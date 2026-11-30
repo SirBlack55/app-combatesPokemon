@@ -15,9 +15,12 @@ function cargaForma(nombre,esForm){
  if(typeof jf!=='function')return Promise.resolve(null);
  return FORMAS[nombre]=jf(API+(esForm?'pokemon-form/':'pokemon/')+nombre).then(p=>{
   const sm={};(p.stats||[]).forEach(x=>sm[x.stat.name]=x.base_stat);
-  const S=p.sprites||{},fi=new Image(),bi=new Image();if(S.front_default)fi.src=S.front_default;if(S.back_default)bi.src=S.back_default;
+  const S=p.sprites||{},O=S.other||{},fi=new Image(),bi=new Image();
+  // algunas formas nuevas (Megas de Z-A) no traen sprite pequeño: se usa el de HOME o el oficial
+  const fr=S.front_default||(O.home&&O.home.front_default)||(O['official-artwork']&&O['official-artwork'].front_default)||null;
+  if(fr)fi.src=fr;if(S.back_default)bi.src=S.back_default;
   return FORMA_OK[nombre]={nombre:p.name,types:(p.types||[]).map(x=>TN[x.type.name]||'normal'),
-   base:p.stats?{atk:sm.attack,def:sm.defense,spa:sm['special-attack'],spd:sm['special-defense'],spe:sm.speed}:null,fi,bi,img:S.front_default,
+   base:p.stats?{hp:sm.hp,atk:sm.attack,def:sm.defense,spa:sm['special-attack'],spd:sm['special-defense'],spe:sm.speed}:null,fi,bi,img:fr,
    hab:((p.abilities||[]).slice().sort((a,b)=>a.slot-b.slot)[0]||{ability:{}}).ability.name||null}})   // habilidad de la forma (Megas)
   .catch(()=>{delete FORMAS[nombre];return null});
 }
@@ -32,16 +35,18 @@ function cambiaForma(m,nombre,op={}){
   return false}
  m.formaPend=null;guardaOrig(m);
  if(F.base&&B&&B.base)for(const k of['atk','def','spa','spd','spe'])m.st[k]=Math.max(1,Math.round(m.st0[k]*F.base[k]/B.base[k]));
+ if(F.base&&B&&B.base&&F.base.hp&&B.base.hp&&F.base.hp!==B.base.hp){   // pocas formas cambian los PS (Mega Zygarde): se mantiene el % de vida
+  const nm=Math.max(1,Math.round(m.max0*F.base.hp/B.base.hp));m.hp=Math.max(1,Math.round(m.hp*nm/m.max));m.max=nm}
  if(op.tipos)m.types=[...op.tipos];else if(F.types&&F.types.length)m.types=[...F.types];
- const key='forma-'+nombre;if(!TY[key])TY[key]={...TY[m.t],fi:F.fi&&F.fi.src?F.fi:TY[m.t].fi,bi:F.bi&&F.bi.src?F.bi:TY[m.t].bi,img:F.img||TY[m.t].img,types:F.types};
+ const key='forma-'+nombre;if(!TY[key])TY[key]={...TY[m.t],fi:F.fi&&F.fi.src?F.fi:TY[m.t].fi,bi:F.bi&&F.bi.src?F.bi:F.fi&&F.fi.src?F.fi:TY[m.t].bi,img:F.img||TY[m.t].img,types:F.types};
  if(!m.ilusion)m.sprT=key;m.forma=nombre;
  if(!op.silencio){avisoF(m,'¡'+(op.texto||'Cambia de forma')+'!');burst(m.x,m.y,'#e9d5ff',16,160,true)}
  if(typeof ui==='function')ui();
  return true;
 }
-function guardaOrig(m){if(!m.st0){m.st0={...m.st};m.types0=[...m.types]}}
+function guardaOrig(m){if(!m.st0){m.st0={...m.st};m.types0=[...m.types];m.max0=m.max}}
 function vuelveForma(m,op={}){if(!m||!m.forma&&!m.formaPend)return;
- if(m.st0){m.st={...m.st0};m.types=[...m.types0]}
+ if(m.st0){m.st={...m.st0};m.types=[...m.types0];if(m.max0&&m.max!==m.max0){m.hp=Math.max(1,Math.round(m.hp*m.max0/m.max));m.max=m.max0}}
  if(!m.ilusion)m.sprT=null;m.forma=null;m.formaPend=null;
  if(!op.silencio){avisoF(m,'¡'+(op.texto||'Vuelve a su forma')+'!');burst(m.x,m.y,'#e9d5ff',10,120,true)}
  if(typeof ui==='function')ui()}
@@ -70,6 +75,7 @@ const PRECARGA={   // formas que conviene tener descargadas al entrar
  'multitype':m=>{const t=tablaTipo(m);return t?[[formaTipo('arceus',t),1]]:[]},
  'rks-system':m=>{const t=discoTipo(m);return t?[[formaTipo('silvally',t),1]]:[]},
  'tera-shift':()=>[['terapagos-terastal']],
+ 'power-construct':()=>[['zygarde-complete']],'battle-bond':()=>[['greninja-ash']],
 };
 function precarga(m){const id=idPoke(m);if(!id)return;
  cargaForma(id).then(()=>{const f=PRECARGA[m.hab];if(f)for(const[n,e]of f(m))if(n)cargaForma(n,!!e);
@@ -141,5 +147,9 @@ Object.assign(HAB,{
  'illusion':{n:'Ilusión',g:'Formas',d:'Entra con el aspecto del último Pokémon de su equipo; el primer golpe deshace la ilusión.',
   golpeado(m,o,d,prim){if(!m.ilusion)return;m.ilusion=null;m.sprT=m.forma?'forma-'+m.forma:null;avisoF(m,'¡Se deshace la ilusión!','#c4b5fd');burst(m.x,m.y,'#a78bfa',14,150,true)}},
  'tera-shift':{n:'Teracambio',g:'Formas',d:'Al entrar adopta la Forma Teracristal (más fuerte).'},
+ 'power-construct':{n:'Agrupamiento',g:'Formas',d:'Con la mitad de PS o menos reúne sus células y pasa a la Forma Completa (muchos más PS).',
+  seg(m){if(!m.completo&&m.hp>0&&m.hp<=m.max*FORMA_CFG.dano){m.completo=1;cambiaForma(m,'zygarde-complete',{texto:'Forma Completa'})}}},
+ 'battle-bond':{n:'Fuerte Afecto',g:'Formas',d:'Al derrotar a un rival se transforma en Greninja Ash (más ataque, ataque especial y velocidad).',
+  alDerrotar(o){if(!o.ash){o.ash=1;cambiaForma(o,'greninja-ash',{texto:'¡Greninja Ash!'})}}},
  'commander':{n:'Comandar',g:'Sin efecto en 1 contra 1',d:'Se mete en la boca de un Dondozo aliado para controlarlo. Sirve en 2 contra 2.'},
 });

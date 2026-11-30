@@ -21,9 +21,10 @@ function auditar(ESP,INFO,H,O,holdables=[]){
  const OG={};
  for(const k of Object.keys(O)){const g=O[k].g||'Otros';(OG[g]=OG[g]||[]).push({id:k,n:O[k].n})}
  const objGrupos=Object.entries(OG).map(([g,l])=>({g,l}));
- const objPend=holdables.filter(k=>!O[k]).sort();
+ const sinC=typeof OBJ_SIN_COMBATE!=='undefined'?OBJ_SIN_COMBATE:new Set();
+ const objPend=holdables.filter(k=>!O[k]&&!sinC.has(k)).sort(),objSin=holdables.filter(k=>!O[k]&&sinC.has(k)).sort();
  const hechas=Object.keys(uso).length-pend.length;
- return{total:Object.keys(uso).length,hechas,grupos,pendientes:pend,objHechos:Object.keys(O).length,objGrupos,objPendientes:objPend};
+ return{total:Object.keys(uso).length,hechas,grupos,pendientes:pend,objHechos:Object.keys(O).length,objGrupos,objPendientes:objPend,objSin};
 }
 if(typeof module!=='undefined'){module.exports={auditar};return}
 
@@ -67,6 +68,7 @@ function pintar(out){
  h+=`<details><summary style="cursor:pointer">Todas (${A.pendientes.length})</summary><div>${A.pendientes.map(x=>chip(x,x.especies+' esp.')).join('')}</div></details>`;
  h+=`<h4>🟢 Objetos hechos (${A.objHechos})</h4>`+A.objGrupos.map(g=>`<div><b>${g.g}</b> ${g.l.map(x=>chip(x)).join('')}</div>`).join('');
  h+=`<h4>🟠 Objetos equipables sin hacer (${A.objPendientes.length})</h4>`+(CH?`<details><summary style="cursor:pointer">Ver lista</summary><div>${A.objPendientes.map(k=>chip({n:cap(k),id:''},'')).join('')}</div></details>`:'<small>Pulsa cargar para descargar la lista de la PokéAPI.</small>');
+ if(CH&&A.objSin&&A.objSin.length)h+=`<h4>⚪ Sin efecto en combate, a propósito (${A.objSin.length})</h4><details><summary style="cursor:pointer">Ver lista</summary><div>${A.objSin.map(k=>chip({n:cap(k),id:''},'')).join('')}</div></details>`;
  out.innerHTML=h;
  const d=$$('button','margin-top:10px','⬇ Descargar habilidades-datos.js');
  d.onclick=()=>{

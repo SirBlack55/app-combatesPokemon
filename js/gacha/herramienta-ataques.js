@@ -18,7 +18,7 @@ const POT_CONDICIONAL=['weather-ball','hex','venoshock','facade','brine','acroba
 const REPITE_TURNOS=['outrage','thrash','petal-dance','uproar','rollout','ice-ball','raging-fury','rage'];
 const EFECTO_EXTRA=['rapid-spin','mortal-spin','brick-break','psychic-fangs','raging-bull','clear-smog','smack-down','thousand-arrows','sparkling-aria','tidy-up','steel-roller','ice-spinner'];
 // Se pueden usar, pero el simulador no tiene la condición (objetos, aliados, formas): se queda la potencia/efecto base
-const APROX=['tera-starstorm'];   // pendiente de Tera (Terapagos)
+const APROX=[];   // ataques que funcionan solo de forma aproximada (ninguno ahora)
 const LISTAS=[
  ['dos','Dos turnos (cargan o son invulnerables en el primero)',DOS_TURNOS],
  ['otra','Daño con otra estadística (p. ej. ataca con Def. en vez de Def. Esp.)',OTRA_ESTAD],
@@ -35,6 +35,9 @@ function auditar(lista){
  let ok=0;
  for(const d of lista){
   const meta=d.meta||{},cl=d.damage_class.name,cat=(meta.category||{}).name||'?',ail=(meta.ailment||{}).name||'none';
+  const bz=d.name.replace(/--(physical|special)$/,'');   // movimientos Z, Maxiataques y G-Max: no se aprenden, salen con su mecánica
+  if((typeof ZT!=='undefined'&&Object.values(ZT).some(z=>z[2]===bz))||(typeof ZX!=='undefined'&&Object.values(ZX).some(x=>x.key===bz))||/^(g-)?max-/.test(bz)){
+   meter('i-mec','info','🟢 Movimiento Z, Maxiataque o G-Max (sale con su mecánica, no se aprende)',d);ok++;continue}
   let mv=null;try{mv=conv0(d)}catch(e){}
   if(!mv){
    if(cl==='status'){

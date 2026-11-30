@@ -27,7 +27,7 @@ function drawProj(e){const t=e.t,rot=e.ph;cx.save();cx.translate(e.x,e.y);cx.glo
  else orb(12,'#e5e7eb','rgba(255,255,255,0)');
  cx.restore()}
 function drawApi(m){const o=TY[m.sprT||m.t];if(Math.abs(Math.cos(m.a))>.25)m.fl=Math.cos(m.a)<0;const up=Math.sin(m.a)<-.6,im=up&&o.bi&&o.bi.naturalWidth?o.bi:o.fi,b=Math.abs(Math.sin(m.ph*2))*3,h=86,wl=Math.max(m.lw>0?1-m.lw/.22:0,m.sqz||0),sx0=m.sx==null?1:m.sx;
- m.sx=sx0+(((m.fl&&!up)?-1:1)-sx0)*.3;
+ m.sx=sx0+(((!m.fl&&!up)?-1:1)-sx0)*.3;   // los sprites de frente de la PokéAPI miran a la izquierda: se voltean al ir hacia la derecha
  if(m.cast>0){const u=1-m.cast/.3;cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.55;cx.fillStyle=m.castc||'#fff';cx.beginPath();cx.arc(0,-30,12+u*26,0,7);cx.fill();cx.restore()}
  cx.imageSmoothingEnabled=false;if(m.flash>0)cx.filter='brightness(4)';
  if(im&&im.naturalWidth){cx.save();cx.translate(0,16-(m.z||0));cx.rotate(Math.sin(m.ph*2)*.06+(m.tilt||0));cx.scale(m.sx*(1+.16*wl+(m.lunge>0?.18:0)+(Math.abs(m.tilt||0)>.3?.15:0)),1-.2*wl-(m.lunge>0?.1:0)-(Math.abs(m.tilt||0)>.3?.12:0));cx.drawImage(im,-h/2,-h+10-b,h,h);cx.restore()}else{cx.fillStyle=o.c[0];cx.beginPath();cx.arc(0,-12,18,0,7);cx.fill()}
