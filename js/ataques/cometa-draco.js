@@ -18,7 +18,7 @@ CUSTOM['draco-meteor']={
 
   // 5 meteoritos escalonados ('delay' lo gestiona el motor: eup() empieza cuando termina).
   // Vienen en diagonal desde el lado con más espacio; el último es el más grande.
-  const N=5,side=tg.x<W/2?-1:1;
+  const N=5,side=tg.x<AW/2?-1:1;
   for(let i=0;i<N;i++){
    const sx=tg.x-side*R(110,230);
    ents.push({k:'u',cu:'draco-meteor',o:m,tg,cat:p.cat,dm:p.p/N,t:0,idx:i,

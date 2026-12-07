@@ -15,6 +15,16 @@
 //   · La entidad con 'delay' la gestiona el motor: eup() empieza a llamarse cuando el delay termina,
 //     y edraw() puede llamarse ANTES del primer eup(): inicializa en start() todo lo que dibujes.
 //   · m.tilt solo estira el sprite si |tilt| > 0.3 (picados). Para vibrar mueve m.x.
+//   · CHOQUES (js/combate/choques.js): para que tu ataque choque con los del rival, di qué es y cuándo:
+//       - Rayo:      en eup() pon e.rayo=true mientras el rayo esté fuera (o fijo: choque:{rayo:[desde,hasta],fija:t}).
+//                    En un pulso eup() deja de llamarse (se congela); si gana, sigue y golpea.
+//       - Proyectil: en eup() pon e.bola={x,y} con la posición (de suelo, como m.x/m.y) y e.bola=null al impactar.
+//                    Golpea con e.dm: si gana un choque, el motor lo reduce.
+//       - Embestida: en run() pon m.embiste=true mientras carga contra el rival (o fijo: choque:{embiste:[desde,hasta]}
+//                    con tiempos de la escena s.t). Si pierde, el motor corta la escena y lo lanza hacia atrás.
+//     Sin nada de esto, el ataque no choca (ataques de estado, explosiones en el objetivo, etc.).
+//   · Restos que se quedan en el campo después del ataque (hielo, charcos…): crea su entidad con deco:true para que no
+//     cuente como ataque en curso (el laboratorio espera a que acaben los ataques antes de lanzar el siguiente).
 // ============================================================================
 
 // ---------- MODELO A: guion sobre el Pokémon (salto con aplastamiento) ----------
@@ -41,6 +51,7 @@ CUSTOM['psybeam']={
     ents.push({k:'u',cu:'psybeam',o:m,tg,cat:p.cat,dm:p.p/3,t:0,tk:0,n:0,life:1.3,delay:0})},   // entidad visual
   run(m,dt,s){return s.t>=1.2},
   eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;e.life=1.3-e.t;if(o.dead){e.life=0;return}
+    e.rayo=e.t>.3&&e.t<1.1;                         // CHOQUES: el rayo está fuera
     if(e.t>.3&&e.t<1.1){e.tk+=dt;if(e.tk>=.2){e.tk=0;e.n++;      // un golpe cada 0.2 s
       if(!t.dead){hit(t,e.dm,'psychic',o,{cat:e.cat,f:e.n==1});imp(t.x,t.y-30,'psychic',.8)}}}},
   edraw(e){const o=e.o,t=e.tg;if(e.t<.3||e.t>1.15)return;

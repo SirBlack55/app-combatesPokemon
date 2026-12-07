@@ -9,7 +9,7 @@ function step(dt){if(hs>0){hs-=dt;return}T+=dt;if(!over){duelT+=dt;if(duelT>40&&
   const v=e.t=='leaf'?330:e.t=='water'?420:380;e.x+=Math.cos(e.a)*v*dt;e.y+=Math.sin(e.a)*v*dt;e.ph+=dt*14;
   trail(e.x,e.y,TCOL[e.t]||'#fff',e.t=='leaf'?2:5,!['leaf','ground','rock','water'].includes(e.t),(IMP[e.t]||IMP.normal).sh);
   if(t&&!t.dead&&Math.hypot(t.x-e.x,t.y-e.y)<17){hit(t,e.dm,e.t,e.o,e);e.life=0}
-  if(e.x<-20||e.x>W+20||e.y<-20||e.y>H+20)e.life=0}
+  if(e.x<-20||e.x>AW+20||e.y<-20||e.y>AH+20)e.life=0}
  ents=ents.filter(e=>e.life>0);
  for(const p of ps){p.l-=dt;if(p.gy)p.vy+=p.gy*dt;if(p.vr)p.r+=p.vr*dt;if(p.sw)p.vx+=Math.sin(T*9+p.r*3)*p.sw*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96}ps=ps.filter(p=>p.l>0);
  for(const t of txt){t.l-=dt;t.y-=25*dt}txt=txt.filter(t=>t.l>0);for(const r of rg)r.l-=dt;rg=rg.filter(r=>r.l>0);for(const q of scars)q.l-=dt;scars=scars.filter(q=>q.l>0);shk=Math.max(0,shk-dt*25);sfl=Math.max(0,sfl-dt*1.5);cz=Math.max(0,cz-dt*.05);dim=Math.max(0,dim-dt*.45);if(bn){bn.l-=dt;if(bn.l<=0)bn=null}

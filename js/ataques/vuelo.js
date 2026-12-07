@@ -6,7 +6,7 @@ CUSTOM['fly']={mv:{r:360,tk:0,cu:'fly',est:'contacto'},fallback:()=>({n:'Vuelo',
    m.sqz=0;
    if(t<.75){const u=(t-.2)/.55;m.z=450*u*u;feathers(m.x+R(-14,14),m.y-m.z-20,2,70);wind(m.x,m.y-m.z);return false}
    if(t<1){m.z=450;if(!s.mk){s.mk=1;s.dir=tg.x>=s.x0?1:-1;ents.push({k:'v',vs:'mark',x:tg.x,y:tg.y+8,life:.5,m:.5,cc:'#93c5fd'})}return false}
-   if(!s.d0){s.d0=1;s.dir=s.dir||(tg.x>=s.x0?1:-1);s.tx=tg.x;s.ty=tg.y;s.sx=Math.max(60,Math.min(W-60,s.tx-s.dir*170));m.a=s.dir>0?0:PI}
+   if(!s.d0){s.d0=1;s.dir=s.dir||(tg.x>=s.x0?1:-1);s.tx=tg.x;s.ty=tg.y;s.sx=Math.max(60,Math.min(AW-60,s.tx-s.dir*170));m.a=s.dir>0?0:PI}
    if(t<1.22){const u=Math.min(1,(t-1)/.22);m.x=s.sx+(s.tx-s.dir*45-s.sx)*u;m.y=s.ty;m.z=450*(1-u*u);m.tilt=s.dir*.9;
     const py=m.y-m.z-30;feathers(m.x,py,4,100);for(let i=0;i<2;i++)ps.push({x:m.x+R(-8,8),y:py+R(-8,8),vx:0,vy:0,l:.25,m:.25,c:'#e0f2fe',s:12,g:1});
     if(u>=1&&!s.h){s.h=1;m.z=0;m.tilt=0;hit(tg,s.p.p,s.p.t,m,{cat:s.p.cat,f:true});feathers(tg.x,tg.y-30,36,280);imp(tg.x,tg.y-20,'flying',1.6);vfx(tg.x,tg.y-25,'punch','flying');shk=Math.max(shk,10)}return false}

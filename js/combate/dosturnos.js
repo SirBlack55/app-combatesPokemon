@@ -41,7 +41,7 @@ const SCRIPTS_INT={dt:{
   finDT(m);
   if(d.k=='inv'){
    const dx=tg.x-m.x,dy=tg.y-m.y,L=Math.hypot(dx,dy)||1;
-   m.x=Math.max(100,Math.min(W-100,tg.x-dx/L*36));m.y=Math.max(100,Math.min(350,tg.y-dy/L*14));
+   m.x=Math.max(LIM.x0,Math.min(LIM.x1,tg.x-dx/L*36));m.y=Math.max(LIM.y0,Math.min(LIM.y1,tg.y-dy/L*14));
    burst(m.x,m.y,col,18,200,true);ring(m.x,m.y,col,60,.4,4);
   }
   m.dtDone=p;m.plan=p;
@@ -72,4 +72,4 @@ function repite(m,p){
   if(f.n>0)m.mc[m.pi]=p.cd*.3;
   else{delete m.vol.furia;if(f.conf)aplicarEst(m,'cnf',m)}
  }
-}
+}

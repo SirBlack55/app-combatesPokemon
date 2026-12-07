@@ -75,3 +75,6 @@ h1{font-size:22px;letter-spacing:2px;text-transform:uppercase;background:linear-
 /* Filtros del buscador */
 #filt select,#filt input{padding:7px;border-radius:8px;border:2px solid var(--bd);background:var(--card);color:var(--fg);font-size:13px}
 .qa{margin-left:auto;display:flex;gap:6px}.qa .qb{margin-left:0}
+/* Laboratorio: pestañas de ataques con animación propia (Últimos / Todos) */
+#lq{display:block}.lqp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.lqp button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+#lqf{flex:1;min-width:150px}#lqb{max-height:150px;overflow-y:auto;margin:0}

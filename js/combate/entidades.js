@@ -5,7 +5,7 @@ function act(e){const t=e.tg,o=e.o;
  if(e.k=='x'){if(t.dead){e.life=0;return}blast(t.x,t.y,e.cc,e.rad);imp(t.x,t.y,e.t,1.8);hit(t,e.dm,e.t,o,e);for(let i=0;i<10;i++)ps.push({x:t.x+R(-50,50),y:t.y+R(-20,30),vx:R(-20,20),vy:R(-170,-60),l:R(.6,1),m:1,c:i%2?'#fde047':e.cc,s:R(6,12),g:1});e.life=0}
  else if(e.k=='w'){e.sx=o.x;e.sy=o.y;e.life=1.2;e.u=0}
  else if(e.k=='s'){e.life=.8;e.tk=.1}
- else if(e.k=='m'){const q=rnd()<.45;e.lx=Math.max(110,Math.min(W-110,t.x+(q?0:RS(-100,100))));e.ly=Math.max(105,Math.min(345,t.y+(q?0:RS(-70,70))));e.life=.6}
+ else if(e.k=='m'){const q=rnd()<.45;e.lx=Math.max(LIM.x0+10,Math.min(LIM.x1-10,t.x+(q?0:RS(-100,100))));e.ly=Math.max(LIM.y0+5,Math.min(LIM.y1-5,t.y+(q?0:RS(-70,70))));e.life=.6}
  else if(e.k=='c'){e.cx=t.x;e.cy=t.y;e.life=.35}}
 function upFx(e,dt){const t=e.tg,o=e.o;
  if(e.k=='u'){CUSTOM[e.cu].eup(e,dt);return}

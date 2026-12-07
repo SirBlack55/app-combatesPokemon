@@ -6,13 +6,13 @@
 //  · Manual: controlas a UNO de tus dos Pokémon; el otro lo lleva la IA. Tecla Q (o tocar a tu otro Pokémon) para cambiar a cuál controlas.
 //    Si cae el tuyo, pasas a controlar al compañero.
 //  · Los ataques y habilidades que afectan a "los dos rivales" o "al aliado" son el siguiente paso (de momento se aplican a un solo rival).
-const DOBLES_CFG={objetivoCada:2.5,relevo:1.4,yArriba:165,yAbajo:290};
+const DOBLES_CFG={objetivoCada:2.5,relevo:1.4,yArriba:165*CAMPO_ESC,yAbajo:290*CAMPO_ESC};
 let modoDobles=false;try{modoDobles=localStorage.getItem('combate-dobles')==='1'}catch(e){}
 let enDobles=false,teamDobles=null;
 const dob=()=>enDobles&&(team===teamDobles||teamDobles==='pend');   // solo el combate que se empezó en 2v2 (no el gacha ni la aventura)
 const sendD=[DOBLES_CFG.relevo,DOBLES_CFG.relevo];
 const vivosLado=s=>mons.filter(m=>m.side===s&&!m.dead&&!m.lab);
-const rivalesDe=m=>mons.filter(o=>o.side!==m.side&&!o.dead&&!o.lab&&!(o.enter>0));
+function rivalesDe(m){return mons.filter(o=>o.side!==m.side&&!o.dead&&!o.lab&&!(o.enter>0)&&!o.oculto)}   // oculto: Tatsugiri dentro de Dondozo (Comandar)
 const aliadoDe=m=>mons.find(o=>o!==m&&o.side===m.side&&!o.dead&&!o.lab)||null;
 const manualDob=()=>dob()&&typeof modoManual!=='undefined'&&modoManual;
 // ---- Puestos y quién controla ----
@@ -53,7 +53,7 @@ if(typeof addEventListener==='function'){
  addEventListener('keydown',e=>{if(!inGame||!manualDob()||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;const q=e.key.toLowerCase();
   if(q==='q'){cambiaControl();e.preventDefault()}else if(q==='e'||q==='tab'){cambiaObjetivo();e.preventDefault()}});
  const cvx=typeof document!=='undefined'&&document.getElementById&&document.getElementById('cv');
- if(cvx&&cvx.addEventListener)cvx.addEventListener('pointerdown',e=>{if(!inGame||!manualDob())return;const r=cvx.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+ if(cvx&&cvx.addEventListener)cvx.addEventListener('pointerdown',e=>{if(!inGame||!manualDob())return;const r=cvx.getBoundingClientRect(),P0=pantallaAMundo((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H),x=P0.x,y=P0.y;
   let b=null,bd=60;for(const o of mons){if(o.dead||o.lab)continue;const d=Math.hypot(o.x-x,o.y-20-y);if(d<bd){bd=d;b=o}}
   if(!b)return;if(b.side===1)cambiaObjetivo(b);else if(b.ctrl!=='jugador')cambiaControl()})}
 // Marcas en la arena: punto de mira en tu objetivo y flecha sobre el que controlas

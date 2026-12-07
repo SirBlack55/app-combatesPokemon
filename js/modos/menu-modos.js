@@ -8,6 +8,8 @@ const MODOS=[
    abrir:c=>Gacha.abrir(c,()=>irA('menu'))},
   {id:'aventura',icono:'🗺️',nombre:'Aventura',desc:'Explora Kanto a tu aire: rutas, capturas y gimnasios',
    abrir:c=>ModoAventura.abrir(c,()=>irA('menu'))},
+  {id:'mazmorra',icono:'🧭',nombre:'Mundo Misterioso',desc:'Mazmorras por turnos: explora, recluta y baja pisos',
+   abrir:c=>ModoMazmorra.abrir(c,()=>irA('menu'))},
 ];
 
 (function(){

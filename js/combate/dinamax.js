@@ -11,7 +11,7 @@
 //  · Ataques de peso (Patada Baja, Hierba Lazo, Golpe Calor, Cuerpo Pesado) no le hacen nada.
 //  · No pueden dinamaxizarse Zacian, Zamazenta ni Eternatus.
 //  · Jugador: botón DINAMAX o tecla G. La IA lo hace cuando está fuerte (o de último recurso).
-const DMX_CFG={ataques:3,maxT:30,dur:3.1,cambio:1.95,escala:3.2,ancla:true,anclaX:105,anclaY:345,iaEspera:1.5,ia:true};   // ia: false = la IA nunca se dinamaxiza
+const DMX_CFG={ataques:3,maxT:30,dur:3.1,cambio:1.95,escala:3.2,ancla:true,anclaX:105*CAMPO_ESC,anclaY:345*CAMPO_ESC,iaEspera:1.5,ia:true};   // ia: false = la IA nunca se dinamaxiza
 const MAXN={normal:'Maxiataque',fighting:'Maxipuño',flying:'Maxiciclón',poison:'Maxiácido',ground:'Maxitemblor',rock:'Maxilito',bug:'Maxinsecto',ghost:'Maxiespectro',steel:'Maximetal',
  fire:'Maxignición',water:'Maxichorro',leaf:'Maxiflora',elec:'Maxitormenta',psychic:'Maxionda',ice:'Maxihelada',dragon:'Maxidraco',dark:'Maxisombra',fairy:'Maxiestela'};
 const MAX_EF={   // efecto de cada Maxiataque: [quién, qué]
@@ -42,7 +42,7 @@ function finDinamax(m,silencio){if(!m||!m.dmx)return;m.dmx=0;m.dmxPh=null;m.dmxF
 {const a0=atk;atk=function(m){const p=m.plan;const r=a0(m);if(m.dmx&&p&&p.mx)m.dmxN--;return r}}
 {const u0=upM;upM=function(m,dt){u0(m,dt);syncDmx();
  if(m.dmx){m.dmxK=Math.min(DMX_CFG.escala,(m.dmxK||1)+dt*2.6);
-  if(DMX_CFG.ancla&&!m.dead){const ax=m.side?W-DMX_CFG.anclaX:DMX_CFG.anclaX,ay=DMX_CFG.anclaY,q=Math.min(1,dt*5);   // se planta en su lado
+  if(DMX_CFG.ancla&&!m.dead){const ax=m.side?AW-DMX_CFG.anclaX:DMX_CFG.anclaX,ay=DMX_CFG.anclaY,q=Math.min(1,dt*5);   // se planta en su lado
    m.x+=(ax-m.x)*q;m.y+=(ay-m.y)*q;m.tx=ax;m.ty=ay;m.kx=m.ky=0;m.z=0;if(m.dmxPh==null)m.dmxPh=m.ph;m.ph=m.dmxPh;m.tilt=0;m.lunge=0;if(m.tg&&!m.tg.dead)m.a=Math.atan2(m.tg.y-m.y,m.tg.x-m.x)}
   if(!m.dead&&!m.sc&&!(m.lunge>0)&&!MEGA_ANIM&&(m.dmxN<=0||T-m.dmxT>DMX_CFG.maxT))finDinamax(m)}
  else if(m.dmxK>1)m.dmxK=Math.max(1,m.dmxK-dt*2.2);

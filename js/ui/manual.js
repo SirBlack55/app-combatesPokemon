@@ -67,7 +67,7 @@ function upJugador(m,dt){const SP=m.spd*mult(m.stg.spe)*estMul(m,'spe')*(m.vol&&
  if(face!=null&&m.lunge<=0)m.a=turn(m.a,face,dt*(J?10:5));
  m.x+=vx*dt;m.y+=vy*dt;if(vx||vy)m.ph+=Math.hypot(vx,vy)*dt*.09;
  for(const o of OB){const dx=m.x-o.x,dy=m.y-o.y,d=Math.hypot(dx,dy),r=o.r+16;if(d<r&&d>0){m.x=o.x+dx/d*r;m.y=o.y+dy/d*r}}
- m.x=Math.max(100,Math.min(W-100,m.x));m.y=Math.max(100,Math.min(350,m.y))}
+ m.x=Math.max(LIM.x0,Math.min(LIM.x1,m.x));m.y=Math.max(LIM.y0,Math.min(LIM.y1,m.y))}
 {const u0=upM;upM=function(m,dt){if(m.ctrl==='jugador'&&!m.lab)return upJugador(m,dt);return u0(m,dt)}}
 
 // ---- Tras un KO: el jugador elige quién entra (con tiempo límite) ----

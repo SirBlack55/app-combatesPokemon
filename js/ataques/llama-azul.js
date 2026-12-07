@@ -142,6 +142,7 @@ CUSTOM['blue-flare']={
     e.hit=1;
 
     hit(t,e.dm,'fire',o,{cat:e.cat,f:true});
+    rastroFuego(o,t.x,t.y,t.x,t.y,{w:44,azul:true});   // suelo calcinado con llamas azules que se apagan
 
     blast(Tx,Ty,'#fff',110);
     blast(Tx,Ty,'#38bdf8',120);

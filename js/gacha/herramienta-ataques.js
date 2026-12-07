@@ -38,6 +38,7 @@ function auditar(lista){
   const bz=d.name.replace(/--(physical|special)$/,'');   // movimientos Z, Maxiataques y G-Max: no se aprenden, salen con su mecánica
   if((typeof ZT!=='undefined'&&Object.values(ZT).some(z=>z[2]===bz))||(typeof ZX!=='undefined'&&Object.values(ZX).some(x=>x.key===bz))||/^(g-)?max-/.test(bz)){
    meter('i-mec','info','🟢 Movimiento Z, Maxiataque o G-Max (sale con su mecánica, no se aprende)',d);ok++;continue}
+  if(typeof DOBLES_MOV!=='undefined'&&DOBLES_MOV[d.name]){meter('i-dob','info','🟢 De combates 2 contra 2 (hechos; en 1 contra 1 no hacen nada, como en los juegos)',d);ok++;continue}
   let mv=null;try{mv=conv0(d)}catch(e){}
   if(!mv){
    if(cl==='status'){
