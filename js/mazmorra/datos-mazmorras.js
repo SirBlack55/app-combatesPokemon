@@ -2,14 +2,19 @@
 // Para añadir una mazmorra: nueva entrada en MAZMORRAS (tileset de TilesMD.TILESETS e imagen de entrada opcional).
 //   enemigos: [número de Pokédex, piso desde el que aparece] · niveles: [nivel en el piso 1, nivel en el último piso]
 const MAZMORRAS=[
-  {id:'valle-yermo',nombre:'Valle Yermo',pisos:5,tileset:'valle-yermo',entrada:'img/mazmorras/entradas/valle-yermo.png',
+  {id:'valle-yermo',nombre:'Valle Yermo',pisos:5,tileset:'valle-yermo',entrada:'img/mazmorras/entradas/valle-yermo.png',entradaProp:'456/404',   // entradaProp = proporción visible (recorta la firma de abajo)
    niveles:[2,6],agua:.6,enemigos:[[74,1],[27,1],[50,1],[41,1],[246,2],[104,2],[231,3],[328,3],[343,4],[111,5]]},
+  // Mazmorra con jefe: el último piso es una sala especial con el jefe (vida = multiplicador de PS, recluta = probabilidad de que se una)
+  {id:'pradera-celebi',nombre:'Pradera del Tiempo',pisos:7,tileset:'pradera-celebi',entrada:'img/mazmorras/entradas/praderaCelebi.png',entradaProp:'1402/1122',rango:'Bronce',
+   niveles:[8,14],agua:.5,enemigos:[[43,1],[69,1],[46,1],[187,1],[165,2],[48,2],[273,2],[191,3],[167,3],[285,4],[406,4],[415,5],[672,5]],
+   jefe:{id:251,nivel:18,vida:4,recluta:.35,texto:'¡Un Pokémon legendario protege la pradera!'}},
 ];
 // Iniciales que se pueden elegir al empezar (todas las generaciones + Pikachu y Eevee, como en Exploradores)
 const INICIALES_MD=[1,4,7,25,133,152,155,158,252,255,258,387,390,393,495,498,501,650,653,656,722,725,728,810,813,816,906,909,912];
 
 const DatosMD=(()=>{
-  const K='md-datos-v1';
+  const K='md-datos-v2';   // v2: ataques con estados alterados
+  try{localStorage.removeItem('md-datos-v1')}catch(e){}
   let C={esp:{},mov:{}};try{C=JSON.parse(localStorage.getItem(K))||C}catch(e){}
   let pend=null;const guardaCache=()=>{clearTimeout(pend);pend=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}},400)};
   // Orden de preferencia para la lista de ataques por nivel (el primer juego que tenga datos de ese Pokémon)
@@ -52,9 +57,10 @@ const DatosMD=(()=>{
         if(mv.sec)m.sec=mv.sec;if(mv.hits)m.hits=mv.hits;
       }else{
         const ef=mv.ef||{};
-        m.usable=!(typeof EFX!=='undefined'&&EFX[key])&&!!(ef.h||ef.s||ef.o);
+        const a=ef.a&&typeof ESTADOS_MD!=='undefined'&&ESTADOS_MD[ef.a.k]?{k:ef.a.k,yo:ef.a.yo}:null;   // estados que ya funcionan aquí
+        m.usable=!(typeof EFX!=='undefined'&&EFX[key])&&!!(ef.h||ef.s||ef.o||a);
         m.alc=YO.includes(tgt)?'yo':SALA.includes(tgt)?'sala':'frente';
-        m.ef={h:ef.h,s:ef.s,o:ef.o,d:ef.d};
+        m.ef={h:ef.h,s:ef.s,o:ef.o,a,d:ef.d};
       }
     }
     C.mov[key]=m;guardaCache();return m;

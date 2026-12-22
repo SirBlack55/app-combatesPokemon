@@ -35,7 +35,7 @@ function potEsp(f,o,t,fx){
   case'castigo':return Math.min(200,60+20*pos(t));
   case'psRival':return Math.max(1,Math.floor(120*t.hp/t.max));
   case'psAtq':return Math.max(1,Math.floor(150*o.hp/o.max));
-  case'magnitud':return pickP([10,30,50,70,90,110,150],[5,10,20,30,20,10,5]);
+  case'magnitud':if(o._mag)return o._mag;return pickP([10,30,50,70,90,110,150],[5,10,20,30,20,10,5]);
   case'presente':return pickP([40,80,120],[40,30,10]);
   case'stk':{const n=o.stk||0;o.stk=0;return 100*Math.max(1,n)}
   case'hardpress':return Math.max(1,Math.floor(100*t.hp/t.max));

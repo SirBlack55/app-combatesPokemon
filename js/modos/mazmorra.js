@@ -2,7 +2,7 @@
 // Necesita: mazmorra/tiles.js, generador.js, sprites-md.js, datos-mazmorras.js, motor-md.js, guardado-mazmorra.js
 //           + pokeapi.js (jf, API, SPR, TN, ERR), conversor.js (conv), tipos.js (tEff, TCOL, TC) y experiencia.js.
 // Controles: teclado (flechas/WASD + Q E Z C o teclado numérico para diagonales; Mayús = solo girar; Espacio = ataque normal;
-//            1-4 = ataques; X o 5 = esperar; Intro = bajar escalera) y en móvil cruceta y botones en pantalla.
+//            G = dejar la cuadrícula a la vista; 1-4 = ataques; X o 5 = esperar; Intro = bajar escalera) y en móvil cruceta y botones en pantalla.
 const ModoMazmorra=(()=>{
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const h=(t,css,html)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;return e};
@@ -36,6 +36,7 @@ const ModoMazmorra=(()=>{
       .md-cw canvas{background:#000;border-radius:12px;touch-action:none}
       .md-preg{position:absolute;inset:auto 0 10px 0;margin:auto;width:max-content;max-width:92%;display:none;background:#0f172aee;border:2px solid #fbbf24;border-radius:12px;padding:10px 12px;text-align:center;font-weight:700;color:#fff}
       .md-preg button{margin:6px 4px 0}
+      .md-moch{inset:8px 8px auto 8px;width:auto;max-width:none}
       .md-log{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.45;min-height:72px;margin-top:6px;color:#e2e8f0}
       .md-log div:last-child{color:#fff;font-weight:600}
       .md-ctl{display:flex;gap:10px;margin-top:8px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
@@ -56,10 +57,17 @@ const ModoMazmorra=(()=>{
   }
 
   // ================= BASE =================
+  async function cargaPartida(){
+    partida=await GuardadoMazmorra.cargar();
+    if(partida&&!Array.isArray(partida.mochila))partida.mochila=['manzana','aranja'];   // partidas de antes de la mochila
+    if(partida&&typeof partida.dinero!=='number')partida.dinero=300;                      // partidas de antes de la tienda
+    if(partida&&!Array.isArray(partida.almacen))partida.almacen=[];
+    if(partida&&!partida.gremio)partida.gremio={puntos:0,activas:[],tablon:null,hechas:0};
+    return partida;
+  }
   async function pantallaBase(){
     limpiar();cont.append(cabecera('🧭 Mundo Misterioso',salir));
-    partida=await GuardadoMazmorra.cargar();
-    if(!partida)return pantallaInicial();
+    if(!partida&&!(await cargaPartida()))return pantallaInicial();
     await cargarNombres(partida.pokes.map(p=>p.id));
     const eq=h('div','');eq.className='md-caja';
     eq.innerHTML='<b>Tu equipo</b><div class="md-grid">'+partida.equipo.map((uid,i)=>{const p=pokeDe(uid);
@@ -67,11 +75,15 @@ const ModoMazmorra=(()=>{
     cont.append(eq);
     const ops=h('div','max-width:640px');
     const op=(html,fn,css='')=>{const b=h('button',css,html);b.className='md-op';b.onclick=fn;ops.append(b)};
-    for(const m of MAZMORRAS){const n=partida.completadas[m.id]||0;
-      op(`🏔️ Explorar: ${esc(m.nombre)}<br><small>${m.pisos} pisos · Nv ${m.niveles[0]}-${m.niveles[1]}${n?` · ✅ superada ${n} ${n===1?'vez':'veces'}`:''}</small>`,()=>explorar(m),'border-color:#7c3aed')}
+    for(const m of MAZMORRAS){const n=partida.completadas[m.id]||0,bloq=m.rango&&!rangoAlcanzado(m.rango);
+      op(`${bloq?'🔒':m.jefe?'👑':'🏔️'} Explorar: ${esc(m.nombre)}<br><small>${bloq?`Requiere rango ${m.rango} en el gremio`:`${m.pisos} pisos · Nv ${m.niveles[0]}-${m.niveles[1]}${m.jefe?' · Jefe al final':''}${n?` · ✅ superada ${n} ${n===1?'vez':'veces'}`:''}`}</small>`,
+        ()=>bloq?alert(`Esta mazmorra se abre con rango ${m.rango}. Cumple misiones del gremio para subir.`):explorar(m),bloq?'opacity:.6':'border-color:#7c3aed')}
+    {const r=rango(partida.gremio.puntos);op(`📋 Gremio · Tablón de misiones<br><small>Rango ${r.n} · ${partida.gremio.puntos} puntos · ${partida.gremio.activas.length} misiones aceptadas</small>`,pantallaGremio,'border-color:#0ea5e9')}
+    op(`🛒 Tienda<br><small>💰 ${partida.dinero} Poké · comprar y vender objetos</small>`,()=>pantallaTienda('comprar'));
+    op(`🎒 Mochila y 📦 Almacén<br><small>Mochila: ${partida.mochila.length?resumenMochila(partida.mochila):'vacía'} · Almacén: ${partida.almacen.length} objetos</small>`,pantallaAlmacen);
     op(`👥 Equipo y box<br><small>${partida.pokes.length} Pokémon · elige hasta 4 (el primero es el líder)</small>`,pantallaEquipo);
     op('ℹ️ Créditos de los gráficos',pantallaCreditos);
-    op('🗑 Borrar partida',async()=>{if(!confirm('¿Borrar la partida de Mundo Misterioso? Se pierde la box entera.'))return;await GuardadoMazmorra.borrar();pantallaBase()},'color:#f87171');
+    op('🗑 Borrar partida',async()=>{if(!confirm('¿Borrar la partida de Mundo Misterioso? Se pierde la box entera.'))return;await GuardadoMazmorra.borrar();partida=null;pantallaInicial()},'color:#f87171');
     cont.append(ops);
   }
 
@@ -99,7 +111,7 @@ const ModoMazmorra=(()=>{
       try{
         const D=await DatosMD.preparar([lider,comp],{[lider]:5,[comp]:5});
         const nuevo=(uid,id)=>({uid,id,nivel:5,xp:MotorMD.xpTotal(D.esp[id].grupo,5),movs:MotorMD.movsIniciales(D,id,5)});
-        partida={version:1,pokes:[nuevo(1,lider),nuevo(2,comp)],equipo:[1,2],completadas:{},sigUid:3};
+        partida={version:1,pokes:[nuevo(1,lider),nuevo(2,comp)],equipo:[1,2],completadas:{},sigUid:3,mochila:['manzana','manzana','aranja'],dinero:300,almacen:[],gremio:{puntos:0,activas:[],tablon:null,hechas:0}};
         await guardar();pantallaBase();
       }catch(e){st.textContent=ERR;ok.disabled=false}
     };
@@ -145,7 +157,7 @@ const ModoMazmorra=(()=>{
     const lista=h('div','max-width:640px');
     const pinta=()=>{lista.innerHTML='';
       for(const m of movs){const on=sel.includes(m.key),b=h('button',`border-left:6px solid ${TC[m.t]||'#64748b'}${on?';border-color:#fbbf24;background:#3b2f0b':''}`,
-        `${on?'✅':'⬜'} ${esc(m.n)} <small>${TIPO_ES[m.t]||''} · ${m.cat==='sta'?'Estado':(m.cat==='phy'?'Físico':'Especial')+' '+m.p} · ${ALC[m.alc]||''} · PP ${m.pp}${m.ef&&m.ef.d?' · '+esc(m.ef.d):''}</small>`);
+        `${on?'✅':'⬜'} ${esc(m.n)} ${nivelTxt(p,m.key)}<br><small>${TIPO_ES[m.t]||''} · ${m.cat==='sta'?'Estado':(m.cat==='phy'?'Físico':'Especial')+' '+m.p} · ${ALC[m.alc]||''} · PP ${m.pp}${m.ef&&m.ef.d?' · '+esc(m.ef.d):''}</small>`);
         b.className='md-op';
         b.onclick=()=>{if(on){if(sel.length>1)sel=sel.filter(k=>k!==m.key)}else if(sel.length<4)sel.push(m.key);else return alert('Ya tiene 4 ataques: quita uno primero.');
           p.movs=[...sel];guardar();pinta()};
@@ -153,6 +165,94 @@ const ModoMazmorra=(()=>{
     cont.append(lista);pinta();
   }
 
+  // ---------- Tienda y almacén ----------
+  function listaObjetos(lista,boton){   // agrupa por objeto: [{k,n,idx}]
+    const g={};lista.forEach((k,i)=>{(g[k]=g[k]||{k,n:0,idx:i}).n++});
+    return Object.values(g).sort((a,b)=>Object.keys(OBJETOS_MD).indexOf(a.k)-Object.keys(OBJETOS_MD).indexOf(b.k));
+  }
+  function filaObjeto(k,extra,txt,fn,dis){
+    const d=OBJETOS_MD[k],b=h('button','',`<b>${d.icono} ${esc(d.n)}${extra}</b> <small>${esc(d.desc)}</small><span style="float:right;font-weight:700">${txt}</span>`);
+    b.className='md-op';b.disabled=!!dis;b.onclick=fn;return b;
+  }
+  function pantallaTienda(pest){
+    limpiar();cont.append(cabecera('🛒 Tienda',pantallaBase));
+    const inf=h('div','font-size:14px;margin:6px 0',`💰 <b>${partida.dinero}</b> Poké · 🎒 Mochila ${partida.mochila.length}/${MOCHILA_MAX}`);
+    const tabs=h('div','display:flex;gap:6px;margin:6px 0');
+    for(const[id,t]of[['comprar','Comprar'],['vender','Vender']]){const b=h('button',pest===id?'border-color:#fbbf24;background:#3b2f0b':'',t);b.onclick=()=>pantallaTienda(id);tabs.append(b)}
+    const l=h('div','max-width:640px');
+    if(pest==='comprar'){
+      for(const[k,pr]of Object.entries(PRECIOS_MD))l.append(filaObjeto(k,'',`💰 ${pr}`,async()=>{
+        if(partida.mochila.length>=MOCHILA_MAX)return alert('La mochila está llena. Guarda algo en el almacén.');
+        if(partida.dinero<pr)return alert('No tienes suficientes Poké.');
+        partida.dinero-=pr;partida.mochila.push(k);await guardar();pantallaTienda('comprar')},partida.dinero<pr||partida.mochila.length>=MOCHILA_MAX));
+    }else{
+      const g=listaObjetos(partida.mochila);
+      if(!g.length)l.append(h('div','opacity:.7','No llevas nada en la mochila para vender.'));
+      for(const o of g){const pr=Math.floor((PRECIOS_MD[o.k]||20)/2);
+        l.append(filaObjeto(o.k,o.n>1?' ×'+o.n:'',`+💰 ${pr}`,async()=>{partida.mochila.splice(partida.mochila.indexOf(o.k),1);partida.dinero+=pr;await guardar();pantallaTienda('vender')}))}
+      l.append(h('div','font-size:12px;opacity:.7;margin-top:4px','Se vende por la mitad de su precio. Solo se vende lo que llevas en la mochila.'));
+    }
+    cont.append(inf,tabs,l);
+  }
+  function pantallaAlmacen(){
+    limpiar();cont.append(cabecera('🎒 Mochila y 📦 Almacén',pantallaBase));
+    cont.append(h('div','font-size:13px;opacity:.85;margin:6px 0','Toca un objeto para pasarlo de un lado a otro. Lo que está en el almacén no se pierde nunca; lo de la mochila te lo llevas a las mazmorras (y lo pierdes si te debilitas).'));
+    const col=(tit,lista,otra,max,vacio)=>{
+      const c=h('div','');c.className='md-caja';c.innerHTML=`<b>${tit} (${lista.length}/${max})</b>`;
+      const g=listaObjetos(lista);if(!g.length)c.append(h('div','opacity:.7;margin-top:6px',vacio));
+      for(const o of g)c.append(filaObjeto(o.k,o.n>1?' ×'+o.n:'',otra===partida.almacen?'📦 Guardar →':'← 🎒 Sacar',async()=>{
+        const lim=otra===partida.almacen?ALMACEN_MAX:MOCHILA_MAX;
+        if(otra.length>=lim)return alert(otra===partida.almacen?'El almacén está lleno.':'La mochila está llena.');
+        lista.splice(lista.indexOf(o.k),1);otra.push(o.k);await guardar();pantallaAlmacen()}));
+      return c;
+    };
+    cont.append(col('🎒 Mochila',partida.mochila,partida.almacen,MOCHILA_MAX,'Vacía.'),col('📦 Almacén',partida.almacen,partida.mochila,ALMACEN_MAX,'Vacío.'));
+  }
+
+  // ---------- Gremio: tablón de misiones ----------
+  const RANGOS=[['Normal',0],['Bronce',50],['Plata',150],['Oro',300],['Diamante',600],['Maestro',1000]];
+  const rangoAlcanzado=n=>{const i=RANGOS.findIndex(r=>r[0]===n);return i<0||partida.gremio.puntos>=RANGOS[i][1]};
+  function rango(p){let i=0;while(i<RANGOS.length-1&&p>=RANGOS[i+1][1])i++;return{n:RANGOS[i][0],sig:RANGOS[i+1]}}
+  const MAX_ACTIVAS=4,PREMIOS=['aranja','aranja','manzanaG','cura','explosiva','zidra','elixir','revivir'],ENTREGAS=['manzana','aranja','gravilla','cura'];
+  const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+  function generaMision(){
+    const azar=l=>l[Math.floor(Math.random()*l.length)],abiertas=MAZMORRAS.filter(m=>!m.rango||rangoAlcanzado(m.rango)),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+    const maz=azar(abiertas),tipo=azar(['rescate','rescate','entrega','derrotar']),piso=ri(tipo==='derrotar'?1:2,maz.jefe?maz.pisos-1:maz.pisos);   // en el piso del jefe no hay misiones
+    const pool=maz.enemigos.filter(([,p])=>p<=piso).map(([id])=>id),est=Math.min(5,Math.ceil(piso*5/maz.pisos));
+    return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),tipo,maz:maz.id,piso,cliente:azar(pool),obj:tipo==='entrega'?azar(ENTREGAS):null,
+      n:tipo==='derrotar'?ri(4,8):0,est,premio:{dinero:ri(8,14)*10*est,obj:Math.random()<.7?azar(PREMIOS.slice(0,3+est)):null,puntos:5+est*5}};
+  }
+  function textoMision(m){
+    const maz=MAZMORRAS.find(x=>x.id===m.maz)||{nombre:m.maz},c=esc(nm(m.cliente));
+    const t=m.tipo==='rescate'?`🆘 Rescata a ${c} (piso ${m.piso})`:m.tipo==='entrega'?`🎁 Lleva ${OBJETOS_MD[m.obj].icono} ${esc(OBJETOS_MD[m.obj].n)} a ${c} (piso ${m.piso})`:`⚔️ Derrota a ${m.n} enemigos`;
+    const p=m.premio,pr=`💰 ${p.dinero}${p.obj?' · '+OBJETOS_MD[p.obj].icono+' '+esc(OBJETOS_MD[p.obj].n):''} · ⭐ ${p.puntos} puntos`;
+    return`${t}<br><small>${esc(maz.nombre)} · ${'★'.repeat(m.est)}${'☆'.repeat(5-m.est)} · Premio: ${pr}</small>`;
+  }
+  async function pantallaGremio(){
+    const G=partida.gremio;
+    if(!G.tablon||G.tablon.fecha!==hoy()){G.tablon={fecha:hoy(),lista:Array.from({length:5},generaMision)};await guardar()}   // el tablón cambia cada día
+    await cargarNombres([...G.tablon.lista,...G.activas].map(m=>m.cliente));
+    limpiar();cont.append(cabecera('📋 Gremio · Tablón de misiones',pantallaBase));
+    const r=rango(G.puntos);
+    if(r.sig){const b=h('button','margin:4px 0;font-size:12px;opacity:.85',`⬆️ Subir a ${r.sig[0]} (prueba)`);   // botón de pruebas: sube de rango sin jugar
+      b.onclick=async()=>{G.puntos=r.sig[1];await guardar();pantallaGremio()};cont.append(b)}
+    cont.append(h('div','font-size:14px;margin:6px 0',`Rango <b>${r.n}</b> · ⭐ ${G.puntos} puntos${r.sig?` (${r.sig[0]} a los ${r.sig[1]})`:''} · Misiones cumplidas: ${G.hechas}`));
+    const ac=h('div','');ac.className='md-caja';ac.innerHTML=`<b>Aceptadas (${G.activas.length}/${MAX_ACTIVAS})</b>`;
+    if(!G.activas.length)ac.append(h('div','opacity:.7;margin-top:6px','Ninguna. Acepta alguna del tablón y luego ve a su mazmorra.'));
+    for(const m of G.activas){const b=h('button','',textoMision(m)+'<br><small style="color:#f87171">Tocar para cancelar</small>');b.className='md-op';
+      b.onclick=async()=>{if(!confirm('¿Cancelar esta misión?'))return;G.activas=G.activas.filter(x=>x!==m);await guardar();pantallaGremio()};ac.append(b)}
+    const tb=h('div','');tb.className='md-caja';tb.innerHTML='<b>Tablón de hoy</b> <small style="opacity:.7">(cambia cada día)</small>';
+    if(!G.tablon.lista.length)tb.append(h('div','opacity:.7;margin-top:6px','Ya no quedan misiones hoy. ¡Vuelve mañana!'));
+    for(const m of G.tablon.lista){const b=h('button','',textoMision(m)+'<br><small style="color:#4ade80">Tocar para aceptar</small>');b.className='md-op';
+      b.disabled=G.activas.length>=MAX_ACTIVAS;
+      b.onclick=async()=>{G.activas.push(m);G.tablon.lista=G.tablon.lista.filter(x=>x!==m);await guardar();pantallaGremio()};tb.append(b)}
+    cont.append(ac,tb);
+  }
+
+  function nivelTxt(p,k){   // "Nv 2 · 34/50 usos"
+    const u=(p.usos||{})[k]||0,nv=MotorMD.nivelMov(u),sig=MotorMD.USOS_NIVEL[nv-1];
+    return`<span style="color:#fde047;font-size:12px">Nv ${nv}${sig?` · ${u}/${sig} usos`:' · máx.'}</span>`;
+  }
   function pantallaCreditos(){
     limpiar();cont.append(cabecera('ℹ️ Créditos',pantallaBase));
     const c=h('div','font-size:14px;line-height:1.6','');c.className='md-caja';
@@ -167,8 +267,9 @@ const ModoMazmorra=(()=>{
   async function explorar(maz){
     limpiar();cont.append(cabecera('🏔️ '+maz.nombre,pantallaBase));
     const st=h('div','font-size:14px;margin:10px 0','Preparando la expedición…');cont.append(st);
-    const equipo=partida.equipo.map(pokeDe).filter(Boolean),ids=[...new Set([...equipo.map(p=>p.id),...maz.enemigos.map(([id])=>id)])],nivelMax={};
+    const equipo=partida.equipo.map(pokeDe).filter(Boolean),ids=[...new Set([...equipo.map(p=>p.id),...maz.enemigos.map(([id])=>id),...(maz.jefe?[maz.jefe.id]:[])])],nivelMax={};
     for(const[id]of maz.enemigos)nivelMax[id]=maz.niveles[1]+2;
+    if(maz.jefe)nivelMax[maz.jefe.id]=Math.max(nivelMax[maz.jefe.id]||0,maz.jefe.nivel+25);   // +25: por si se une al equipo y sube de nivel
     for(const p of equipo)nivelMax[p.id]=Math.max(nivelMax[p.id]||0,p.nivel+25);
     let D;
     try{D=await DatosMD.preparar(ids,nivelMax,n=>{st.textContent=`Preparando la expedición… (${n})`})}catch(e){st.textContent=ERR;return}
@@ -179,12 +280,12 @@ const ModoMazmorra=(()=>{
     // Pantalla de entrada
     limpiar();
     const e=h('div','max-width:640px;margin:10px auto;text-align:center');
-    e.innerHTML=`<div style="position:relative;aspect-ratio:456/404;overflow:hidden;border-radius:12px;background:#000">${maz.entrada?`<img src="${asset(maz.entrada)}" alt="" style="width:100%;image-rendering:pixelated;display:block">`:''}
+    e.innerHTML=`<div style="position:relative;aspect-ratio:${maz.entradaProp||'4/3'};overflow:hidden;border-radius:12px;background:#000">${maz.entrada?`<img src="${asset(maz.entrada)}" alt="" style="width:100%;image-rendering:pixelated;display:block">`:''}
       <div style="position:absolute;left:0;right:0;bottom:12px;font:800 26px system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000">${esc(maz.nombre)}</div></div>
-      <p style="opacity:.85">${maz.pisos} pisos · Llega a la escalera del último piso para superarla.</p>`;
+      <p style="opacity:.85">${maz.pisos} pisos · ${maz.jefe?'Derrota al jefe del último piso para superarla.':'Llega a la escalera del último piso para superarla.'}</p>`;
     const b=h('button','padding:12px 26px;font-size:17px;background:#7c3aed;color:#fff;border-color:#6d28d9','▶ Entrar');
     const v=h('button','margin-left:8px','← Base');v.onclick=pantallaBase;
-    b.onclick=()=>juego(MotorMD.nuevaExpedicion({maz,D,equipo}),sp);
+    b.onclick=()=>juego(MotorMD.nuevaExpedicion({maz,D,equipo,mochila:partida.mochila,misiones:partida.gremio.activas.filter(m=>m.maz===maz.id)}),sp);
     e.append(b,v);cont.append(e);
   }
 
@@ -195,16 +296,17 @@ const ModoMazmorra=(()=>{
     const hud=h('div','');hud.className='md-hud';
     const cw=h('div','');cw.className='md-cw';
     const cv=h('canvas','');const preg=h('div','');preg.className='md-preg';
-    cw.append(cv,preg);
+    const moch=h('div','');moch.className='md-preg md-moch';
+    cw.append(cv,preg,moch);
     const log=h('div','');log.className='md-log';
     const ctl=h('div','');ctl.className='md-ctl';
     const pad=h('div','');pad.className='md-pad';
     const acc=h('div','');acc.className='md-acc';
     ctl.append(pad,acc);
-    raiz.append(hud,cw,log,ctl,h('div','','<div class="md-teclas">Flechas/WASD: mover (dos a la vez, Q E Z C o teclado numérico: diagonal) · Mayús + dirección: girar · Espacio: ataque normal · 1-4: ataques · X: esperar · Intro: bajar</div>'));
+    raiz.append(hud,cw,log,ctl,h('div','','<div class="md-teclas">Flechas/WASD: mover (dos a la vez, Q E Z C o teclado numérico: diagonal) · <b>Mayús</b> (mantener): ver casillas y girar sin moverse · G: casillas siempre a la vista · Espacio: ataque normal · 1-4: ataques · X: esperar · Intro: bajar · I: mochila</div>'));
     cont.append(raiz);
     const g=cv.getContext('2d');
-    J={E,sp,cv,g,hud,log,preg,acc,vis:{},cola:[],actual:null,textos:[],efectos:[],msgs:[],pisoC:null,cam:null,pend:null,girar:false,ban:null,activo:true,t0:performance.now(),fallback:{}};
+    J={E,sp,cv,g,hud,log,preg,moch,acc,trampas:new Set(),vis:{},cola:[],actual:null,textos:[],efectos:[],msgs:[],pisoC:null,cam:null,pend:null,girar:false,shift:false,rejilla:false,ban:null,activo:true,t0:performance.now(),fallback:{}};
     // Cruceta: 7 8 9 / 4 · 6 / 1 2 3 → direcciones del motor (S SE E NE N NO O SO)
     const PAD=[[5,'↖'],[4,'↑'],[3,'↗'],[6,'←'],[-1,'⏳'],[2,'→'],[7,'↙'],[0,'↓'],[1,'↘']];
     for(const[d,s]of PAD){const b=h('button','',s);
@@ -214,27 +316,29 @@ const ModoMazmorra=(()=>{
         b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearInterval(rep)}
       pad.append(b)}
     botones();
-    window.addEventListener('keydown',teclaAbajo);window.addEventListener('keyup',teclaArriba);
+    window.addEventListener('keydown',teclaAbajo);window.addEventListener('keyup',teclaArriba);window.addEventListener('blur',sueltaTodo);
     J.cola.push(...E.ev.splice(0));
     requestAnimationFrame(bucle);
   }
   function salirJuego(){
-    if(!J)return;J.activo=false;window.removeEventListener('keydown',teclaAbajo);window.removeEventListener('keyup',teclaArriba);
+    if(!J)return;J.activo=false;window.removeEventListener('keydown',teclaAbajo);window.removeEventListener('keyup',teclaArriba);window.removeEventListener('blur',sueltaTodo);
   }
   function botones(){
     const{E,acc}=J,L=MotorMD.lider(E);acc.innerHTML='';
     const btn=(html,fn,css='',dis=false)=>{const b=h('button',css,html);b.onclick=fn;b.disabled=dis;acc.append(b);return b};
     btn('👊 Ataque normal<small>Delante · sin PP</small>',()=>intenta({tipo:'atacar'}));
-    btn(`🔄 Girar${J.girar?' (activo)':''}<small>La cruceta solo gira</small>`,()=>{J.girar=!J.girar;botones()},J.girar?'border-color:#fbbf24;background:#3b2f0b':'');
+    btn(`🔄 Girar${J.girar?' (activo)':''}<small>Ver casillas y apuntar</small>`,()=>{J.girar=!J.girar;botones()},J.girar?'border-color:#fbbf24;background:#3b2f0b':'');
     L.movs.forEach((m,i)=>{const d=E.D.mov[m.key];
-      btn(`${i+1}. ${esc(d.n)}<small>${ALC[d.alc]||''} · PP ${m.pp}/${m.ppMax}</small>`,()=>intenta({tipo:'mov',i}),`border-left:6px solid ${TC[d.t]||'#64748b'}`,m.pp<=0)});
+      const nv=MotorMD.nivelMov(m.usos);btn(`${i+1}. ${esc(d.n)}${nv>1?` <span style="color:#fde047">Nv${nv}</span>`:''}<small>${ALC[d.alc]||''} · PP ${m.pp}/${m.ppMax}</small>`,()=>intenta({tipo:'mov',i}),`border-left:6px solid ${TC[d.t]||'#64748b'}`,m.pp<=0)});
     if(E.enEscalera)btn('🪜 Bajar<small>Siguiente piso</small>',()=>intenta({tipo:'bajar'}),'border-color:#fbbf24');
+    btn(`🎒 Mochila (${E.mochila.length})<small>Usar o lanzar objetos</small>`,abreMochila);
     btn('☰ Abandonar<small>Volver a la base</small>',()=>{if(confirm('¿Abandonar la expedición? Conservas la experiencia y los reclutados.')){E.fin='abandono';fin(E)}},'opacity:.8');
   }
   const ocupado=()=>!!(J.actual||J.cola.length);
   function intenta(a){
     if(!J||!J.activo||J.E.fin)return;
     if(J.preg.style.display==='block'&&a.tipo!=='bajar')cierraPregunta();
+    if(a.tipo!=='objeto')cierraMochila();
     if(ocupado()){J.pend=a;return}
     ejecuta(a);
   }
@@ -250,6 +354,24 @@ const ModoMazmorra=(()=>{
   }
   const cierraPregunta=()=>{if(J)J.preg.style.display='none'};
 
+  // Mochila
+  function resumenMochila(l){const c={};for(const k of l)c[k]=(c[k]||0)+1;return Object.entries(c).map(([k,n])=>`${OBJETOS_MD[k].icono} ${OBJETOS_MD[k].n}${n>1?' ×'+n:''}`).join(' · ')}
+  function abreMochila(){
+    if(!J||!J.activo)return;
+    const{E,moch}=J;moch.innerHTML=`🎒 Mochila (${E.mochila.length}/${MOCHILA_MAX}) · 🍎 Barriga ${E.barriga}/${BARRIGA_MAX}`;
+    const lista=h('div','display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:46vh;overflow:auto;text-align:left;font-weight:400');
+    const vistos={};
+    E.mochila.forEach((k,i)=>{if(vistos[k]!=null){vistos[k].n++;vistos[k].b.querySelector('.n').textContent=' ×'+vistos[k].n;return}
+      const d=OBJETOS_MD[k],b=h('button','text-align:left;padding:8px',`<b>${d.icono} ${esc(d.n)}<span class="n"></span></b><small style="display:block;opacity:.8;font-weight:400">${esc(d.desc)}</small>`);
+      b.disabled=!!d.ef.revivir;
+      b.onclick=()=>{cierraMochila();intenta({tipo:'objeto',i:E.mochila.indexOf(k)})};
+      vistos[k]={n:1,b};lista.append(b)});
+    if(!E.mochila.length)lista.append(h('div','opacity:.7','No llevas nada. Los objetos del suelo se recogen al pisarlos.'));
+    const x=h('button','margin-top:8px','Cerrar');x.onclick=cierraMochila;
+    moch.append(lista,x);moch.style.display='block';
+  }
+  const cierraMochila=()=>{if(J)J.moch.style.display='none'};
+
   // Teclado (dos flechas a la vez = diagonal)
   const FLECHAS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]};
   const DIAG={KeyQ:5,KeyE:3,KeyZ:7,KeyC:1,Numpad7:5,Numpad8:4,Numpad9:3,Numpad4:6,Numpad6:2,Numpad1:7,Numpad2:0,Numpad3:1};
@@ -257,22 +379,32 @@ const ModoMazmorra=(()=>{
   const dirDe=(dx,dy)=>MotorMD.DIRS.findIndex(d=>d[0]===dx&&d[1]===dy);
   function teclaAbajo(ev){
     if(!J||!J.activo||document.body.dataset.modo!=='mazmorra'||/INPUT|TEXTAREA|SELECT/.test((ev.target||{}).tagName||''))return;
-    const c=ev.code,girar=ev.shiftKey||J.girar;
+    const c=ev.code;
+    if(c==='ShiftLeft'||c==='ShiftRight'){J.shift=true;return}
+    // En Windows, Mayús + teclado numérico llega sin Mayús y como si fuera Inicio, AvPág...: se detecta aparte
+    const girar=ev.shiftKey||J.girar||(/^Numpad\d$/.test(c)&&!/\d/.test(ev.key)&&ev.getModifierState('NumLock'));
+    if(c==='KeyG'){if(!ev.repeat)J.rejilla=!J.rejilla;return}
+    if(FLECHAS[c]&&girar){   // apuntando: gira al momento y NO se deshace al soltar, así la diagonal se queda puesta
+      ev.preventDefault();clearTimeout(tFlecha);if(ev.repeat)return;pulsadas.add(c);
+      let dx=0,dy=0;for(const k of pulsadas){dx+=FLECHAS[k][0];dy+=FLECHAS[k][1]}
+      dx=Math.sign(dx);dy=Math.sign(dy);if(dx||dy)intenta({tipo:'girar',dir:dirDe(dx,dy)});return}
     if(FLECHAS[c]){ev.preventDefault();pulsadas.add(c);clearTimeout(tFlecha);
       const tocadas=new Set(pulsadas);   // se espera un momento por si se pulsa otra flecha (diagonal)
       tFlecha=setTimeout(()=>{let dx=0,dy=0;for(const k of new Set([...tocadas,...pulsadas])){dx+=FLECHAS[k][0];dy+=FLECHAS[k][1]}
-        dx=Math.sign(dx);dy=Math.sign(dy);if(dx||dy)intenta({tipo:girar?'girar':'mover',dir:dirDe(dx,dy)})},ev.repeat?0:45);return}
+        dx=Math.sign(dx);dy=Math.sign(dy);if(dx||dy)intenta({tipo:'mover',dir:dirDe(dx,dy)})},ev.repeat?0:45);return}
     if(DIAG[c]!=null){ev.preventDefault();intenta({tipo:girar?'girar':'mover',dir:DIAG[c]});return}
     if(c==='Space'){ev.preventDefault();intenta({tipo:'atacar'});return}
     if(/^Digit[1-4]$/.test(c)){intenta({tipo:'mov',i:+c.slice(5)-1});return}
+    if(c==='KeyI'){J.moch.style.display==='block'?cierraMochila():abreMochila();return}
     if(c==='KeyX'||c==='Numpad5'||c==='Period'){intenta({tipo:'esperar'});return}
     if(c==='Enter'||c==='NumpadEnter'){if(J.E.enEscalera){ev.preventDefault();intenta({tipo:'bajar'})}return}
     if(c==='Escape')cierraPregunta();
   }
-  function teclaArriba(ev){pulsadas.delete(ev.code)}
+  function teclaArriba(ev){pulsadas.delete(ev.code);if(J&&(ev.code==='ShiftLeft'||ev.code==='ShiftRight'))J.shift=false}
+  function sueltaTodo(){pulsadas.clear();if(J)J.shift=false}   // al cambiar de ventana no se queda nada pulsado
 
   // ---------- Reproducción de eventos ----------
-  function vis(u){return J.vis[u.uid]||(J.vis[u.uid]={x:u.x,y:u.y,hp:u.hp,dir:u.dir,anim:'Idle',at:0,alfa:1,muerto:false,flash:0,ox:0,oy:0})}
+  function vis(u){return J.vis[u.uid]||(J.vis[u.uid]={x:u.x,y:u.y,hp:u.hp,dir:u.dir,anim:'Idle',at:0,alfa:1,muerto:false,flash:0,ox:0,oy:0,est:u.est?u.est.k:null})}
   const uDe=uid=>J.E.unidades.find(u=>u.uid===uid)||J.E.equipo.find(u=>u.uid===uid)||J.E.reclutados.find(u=>u.uid===uid);
   function anim(v,a){if(v.anim!==a){v.anim=a;v.at=0}}
   function msg(s){J.msgs.push(s);if(J.msgs.length>4)J.msgs.shift();J.log.innerHTML=J.msgs.map(m=>`<div>${esc(m)}</div>`).join('')}
@@ -281,7 +413,7 @@ const ModoMazmorra=(()=>{
     const u=e.u!=null?uDe(e.u):null,v=u?vis(u):null;
     switch(e.k){
       case 'piso':{
-        J.pisoC=null;J.vis={};J.efectos=[];J.textos=[];J.cam=null;
+        J.pisoC=null;J.vis={};J.trampas=new Set();J.efectos=[];J.textos=[];J.cam=null;
         TilesMD.pintarPiso(J.E.mapa,J.E.maz.tileset).then(c=>{J.pisoC=c});
         for(const w of J.E.unidades)vis(w);
         J.ban={s:J.E.maz.nombre,s2:'P'+e.piso,t:0};msg(`${J.E.maz.nombre} · Piso ${e.piso}`);hudPinta();
@@ -297,27 +429,43 @@ const ModoMazmorra=(()=>{
       case 'gira':if(v)v.dir=e.dir;return null;
       case 'msg':msg(e.s);return null;
       case 'ps':if(v)v.hp=e.hp;hudPinta();return null;
-      case 'texto':if(v)flota(v.x,v.y,e.s,e.c);return null;
+      case 'texto':if(v)flota(v.x,v.y,e.s,e.c,e.g);return null;
       case 'cura':if(v){v.hp=e.hp;flota(v.x,v.y,'+'+e.d,'#4ade80')}hudPinta();return null;
       case 'nivel':if(v){v.hp=e.hp;flota(v.x,v.y,'¡Nivel '+e.nivel+'!','#fde047',1)}hudPinta();return null;
       case 'nuevo':if(u)vis(u);return null;
+      case 'barriga':J.barriga=e.v;hudPinta();return null;
+      case 'jefe':J.jefe=e.u;if(v){v.flash=.8}J.ban={s:'👑 '+(u?u.nombre:'Jefe'),s2:'¡Combate contra el jefe!',t:0};hudPinta();return{dur:1.6,paso:p=>{J.ban.t=p},fin:()=>{J.ban=null}};
+      case 'dinero':J.dinero=e.v;hudPinta();return null;
+      case 'estado':if(v)v.est=e.e;hudPinta();return null;
+      case 'trampa':J.trampas.add(e.x+','+e.y);J.efectos.push({k:'golpe',x0:e.x,y0:e.y,c:'#c084fc',t:0,dur:.3});return{dur:.25};
+      case 'tele':if(v){J.efectos.push({k:'yo',x0:v.x,y0:v.y,c:'#a5b4fc',t:0,dur:.45});v.x=e.a[0];v.y=e.a[1];J.efectos.push({k:'yo',x0:v.x,y0:v.y,c:'#a5b4fc',t:0,dur:.45})}return{dur:.35};
+      case 'mochila':botones();if(J.moch.style.display==='block')abreMochila();return null;
+      case 'lanza':{if(v)v.dir=e.dir;if(v)anim(v,'Attack');J.efectos.push({k:'lanza',x0:v?v.x:0,y0:v?v.y:0,x1:e.a[0],y1:e.a[1],ic:e.icono,t:0,dur:.3});
+        return{dur:.3,fin:()=>v&&anim(v,'Idle')}}
       case 'recluta':if(v){v.muerto=false;v.alfa=1;v.hp=e.hp;v.flash=.6;flota(v.x,v.y,'¡Se une!','#fde047',1)}hudPinta();return null;
       case 'escalera':pregunta();return null;
       case 'ataque':{
         if(!v)return null;v.dir=e.dir;anim(v,e.cat==='spe'?'Shoot':'Attack');
         // Busca a quién le da (siguiente evento de daño o de texto) para dibujar el efecto hasta él
         let sig=null;for(const x of J.cola){if(x.k==='ataque')break;if((x.k==='dano'||x.k==='texto')&&x.u!==e.u){sig=x;break}}
-        const b=sig&&uDe(sig.u),vb=b&&vis(b);
+        const recto=!!e.fin,b=recto?(e.obj!=null?uDe(e.obj):null):sig&&uDe(sig.u),vb=b&&vis(b);
         const col=(e.t&&TCOL[e.t])||'#f8fafc',[dx,dy]=MotorMD.DIRS[e.dir];
-        const lejos=e.alc==='proyectil'||e.alc==='rayo';
-        if(lejos){const L=e.alc==='rayo'?10:4,x1=vb?vb.x:v.x+dx*L,y1=vb?vb.y:v.y+dy*L;J.efectos.push({k:e.alc,x0:v.x,y0:v.y,x1,y1,c:col,t:0,dur:.32})}
+        const lejos=e.alc==='proyectil'||e.alc==='rayo',A=typeof ANIM_MD!=='undefined'&&ANIM_MD[e.key];
+        // Punto final: el rival, la última casilla libre o el borde de la pared que lo corta
+        const borde=e.pared?(dx&&dy?.5:.62):0,x1=vb?vb.x:recto?e.fin[0]+dx*borde:v.x+dx,y1=vb?vb.y:recto?e.fin[1]+dy*borde:v.y+dy;
+        if(e.pared)J.efectos.push({k:'muro',x0:x1,y0:y1,dx,dy,t:-(A?A.llega??A.golpe:lejos?.3:.12),dur:.4});
+        if(A){   // animación propia del ataque (js/mazmorra/animaciones/)
+          J.efectos.push({k:'anim',a:A,x0:v.x,y0:v.y,x1,y1,dx,dy,nv:e.nv||1,hay:!!vb,pared:!!e.pared,t:0,dur:A.dur});
+          return{dur:A.golpe,paso:p=>{if(e.alc==='frente'){const s=Math.sin(p*Math.PI)*.38;v.ox=dx*s;v.oy=dy*s}},fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}};
+        }
+        if(lejos)J.efectos.push({k:e.alc,x0:v.x,y0:v.y,x1,y1,c:col,t:0,dur:.32});
         else if(e.alc==='sala')J.efectos.push({k:'sala',x0:v.x,y0:v.y,c:col,t:0,dur:.4});
         else if(e.alc==='yo')J.efectos.push({k:'yo',x0:v.x,y0:v.y,c:col,t:0,dur:.45});
         return{dur:lejos?.34:e.alc==='sala'?.4:.26,paso:p=>{if(!lejos&&e.alc!=='yo'&&e.alc!=='sala'){const s=Math.sin(p*Math.PI)*.38;v.ox=dx*s;v.oy=dy*s}},
           fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}};
       }
       case 'dano':{
-        if(!v)return null;v.hp=e.hp;v.flash=.25;anim(v,'Hurt');hudPinta();
+        if(!v)return null;v.hp=e.hp;v.flash=.25;anim(v,'Hurt');hudPinta();J.temblor=Math.max(J.temblor||0,e.ef>1||e.cr?.25:.14);
         flota(v.x,v.y,'-'+e.d,u.bando==='eq'?'#fca5a5':e.ef>1?'#fde047':e.ef<1?'#cbd5e1':'#fff',e.ef>1||e.cr);
         J.efectos.push({k:'golpe',x0:v.x,y0:v.y,c:'#fff',t:0,dur:.22});
         return{dur:.2,fin:()=>anim(v,'Idle')};
@@ -337,8 +485,10 @@ const ModoMazmorra=(()=>{
   function hudPinta(){
     const{E}=J,L=MotorMD.lider(E),vl=vis(L),pct=u=>Math.max(0,Math.min(100,(vis(u).hp/u.st.hp)*100));
     const barra=(u,w)=>`<span class="b" style="width:${w}px"><i style="width:${pct(u)}%;background:${pct(u)<25?'#ef4444':pct(u)<50?'#fbbf24':'#4ade80'}"></i></span>`;
-    J.hud.innerHTML=`<span>🏔️ P${E.piso}</span><span>${esc(L.nombre)} Nv ${L.nivel} · PS ${Math.max(0,Math.round(vl.hp))}/${L.st.hp}${barra(L,90)}</span>`+
-      MotorMD.vivos(E,'eq').filter(u=>!u.lider).map(u=>`<span class="p">${esc(u.nombre)} Nv ${u.nivel}${barra(u,50)}</span>`).join('');
+    const bar=J.barriga??E.barriga;
+    J.hud.innerHTML=`<span>🏔️ P${E.piso}</span><span style="color:${bar<=0?'#ef4444':bar<=20?'#fbbf24':'inherit'}">🍎 ${bar}/${BARRIGA_MAX}</span><span>💰 ${J.dinero??E.dinero}</span><span>${esc(L.nombre)}${vl.est?' '+ESTADOS_MD[vl.est].ic:''} Nv ${L.nivel} · PS ${Math.max(0,Math.round(vl.hp))}/${L.st.hp}${barra(L,90)}</span>`+
+      MotorMD.vivos(E,'eq').filter(u=>!u.lider).map(u=>`<span class="p">${esc(u.nombre)} Nv ${u.nivel}${barra(u,50)}</span>`).join('')+
+      (()=>{const j=J.jefe&&E.unidades.find(u=>u.uid===J.jefe);return j&&J.vis[j.uid]&&!J.vis[j.uid].muerto&&j.bando==='enem'?`<span style="width:100%;color:#fca5a5">👑 ${esc(j.nombre)} Nv ${j.nivel}${barra(j,160)}</span>`:''})();
   }
 
   // ---------- Dibujo ----------
@@ -359,13 +509,26 @@ const ModoMazmorra=(()=>{
     J.cam=J.cam?{x:J.cam.x+(cx-J.cam.x)*Math.min(1,dt*12),y:J.cam.y+(cy-J.cam.y)*Math.min(1,dt*12)}:{x:cx,y:cy};
     const mx=cv.width/z/2,my=cv.height/z/2,MW=E.mapa.ancho*T,MH=E.mapa.alto*T;   // la cámara no se sale del mapa
     J.cam.x=MW>mx*2?Math.max(mx,Math.min(MW-mx,J.cam.x)):MW/2;J.cam.y=MH>my*2?Math.max(my,Math.min(MH-my,J.cam.y)):MH/2;
-    g.setTransform(z,0,0,z,Math.round(cv.width/2-J.cam.x*z),Math.round(cv.height/2-J.cam.y*z));g.imageSmoothingEnabled=false;
+    J.temblor=Math.max(0,(J.temblor||0)-dt);const tb=J.temblor>0?J.temblor*10:0,sx=(Math.random()-.5)*tb,sy=(Math.random()-.5)*tb;   // temblor al golpear
+    g.setTransform(z,0,0,z,Math.round(cv.width/2-(J.cam.x+sx)*z),Math.round(cv.height/2-(J.cam.y+sy)*z));g.imageSmoothingEnabled=false;
     if(J.pisoC)g.drawImage(J.pisoC,0,0);
+    if(J.shift||J.girar||J.rejilla)cuadricula(g,mx,my);
     // Escalera
     const es=E.mapa.escalera;escalera(g,es.x*T,es.y*T);
+    // Objetos del suelo (el emoji se dibuja a tamaño de pantalla para que salga nítido)
+    const m=g.getTransform(),tr=E.trampas.filter(t=>J.trampas.has(t.x+','+t.y));
+    for(const t of tr){g.fillStyle='rgba(76,29,149,.55)';g.fillRect(t.x*T+3,t.y*T+3,18,18);g.strokeStyle='#c084fc';g.lineWidth=1;g.strokeRect(t.x*T+3.5,t.y*T+3.5,17,17)}
+    for(const o of E.objetos){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(o.x*T+12,o.y*T+18,6,2.5,0,0,7);g.fill()}
+    g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(13*m.a)}px system-ui,sans-serif`;
+    for(const o of E.objetos)g.fillText(OBJETOS_MD[o.k].icono,m.a*(o.x*T+12)+m.e,m.d*(o.y*T+12)+m.f);
+    g.font=`${Math.round(11*m.a)}px system-ui,sans-serif`;for(const t of tr)g.fillText(TRAMPAS_MD[t.k].ic,m.a*(t.x*T+12)+m.e,m.d*(t.y*T+12)+m.f);
+    g.restore();
     // Pokémon (ordenados por altura)
     const lista=E.unidades.concat(E.equipo.filter(u=>!E.unidades.includes(u))).filter(u=>J.vis[u.uid]&&!J.vis[u.uid].muerto).sort((a,b)=>J.vis[a.uid].y-J.vis[b.uid].y);
     for(const u of lista)pokemon(g,u,J.vis[u.uid],dt);
+    g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(9*m.a)}px system-ui,sans-serif`;   // estados encima de la cabeza
+    for(const u of lista){const v=J.vis[u.uid];if(u.bando==='cliente')g.fillText('🆘',m.a*((v.x+v.ox+.5)*T)+m.e,m.d*((v.y+v.oy+.5)*T-20+Math.sin(v.at*4)*2)+m.f);if(v.est&&ESTADOS_MD[v.est])g.fillText(ESTADOS_MD[v.est].ic,m.a*((v.x+v.ox+.5)*T+8)+m.e,m.d*((v.y+v.oy+.5)*T-14+Math.sin(v.at*4)*1.5)+m.f)}
+    g.restore();
     // Efectos y textos
     for(const f of J.efectos)efecto(g,f,dt);J.efectos=J.efectos.filter(f=>f.t<f.dur);
     g.textAlign='center';g.lineJoin='round';
@@ -378,6 +541,20 @@ const ModoMazmorra=(()=>{
       g.fillStyle='#fff';g.textAlign='center';g.font=`800 ${22*dpr}px system-ui,sans-serif`;g.fillText(J.ban.s,cv.width/2,cv.height/2-6*dpr);
       g.font=`700 ${16*dpr}px system-ui,sans-serif`;g.fillStyle='#fbbf24';g.fillText(J.ban.s2,cv.width/2,cv.height/2+20*dpr);g.globalAlpha=1}
     else if(!J.pisoC){g.fillStyle='#fff';g.textAlign='center';g.font=`600 ${14*dpr}px system-ui`;g.fillText('Cargando…',cv.width/2,cv.height/2)}
+  }
+  // Cuadrícula para apuntar: casillas del suelo, las 8 líneas de tiro y, en amarillo, hacia donde miras.
+  // Amarillo fuerte = 4 casillas (proyectil), suave = hasta 10 (rayo); se corta en las paredes. Esquinas rojas = rival a tiro.
+  function cuadricula(g,mx,my){
+    const{E}=J,L=MotorMD.lider(E),libre=(x,y)=>MotorMD.celda(E,x,y)!==0;
+    const xa=Math.floor((J.cam.x-mx)/T)-1,xb=Math.ceil((J.cam.x+mx)/T)+1,ya=Math.floor((J.cam.y-my)/T)-1,yb=Math.ceil((J.cam.y+my)/T)+1;
+    const tiros=MotorMD.DIRS.map((_,d)=>MotorMD.trayecto(E,L,{alc:'rayo'},d));
+    tiros.forEach((r,d)=>r.casillas.forEach(([x,y],i)=>{const mia=d===L.dir;if(!mia&&i>3)return;
+      g.fillStyle=mia?(i<4?'rgba(253,224,71,.45)':'rgba(253,224,71,.2)'):'rgba(255,255,255,.13)';g.fillRect(x*T,y*T,T,T)}));
+    g.fillStyle='rgba(255,255,255,.38)';
+    for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){if(!libre(x,y))continue;const X=x*T,Y=y*T;
+      g.fillRect(X,Y,T,1);g.fillRect(X,Y+1,1,T-1);if(!libre(x+1,y))g.fillRect(X+T,Y,1,T);if(!libre(x,y+1))g.fillRect(X,Y+T,T,1)}
+    tiros.forEach((r,d)=>{if(!r.obj)return;const X=r.obj.x*T,Y=r.obj.y*T,n=d===L.dir?2:1;g.fillStyle='#ef4444';
+      for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){g.fillRect(X+(a?T-7:1),Y+(b?T-n:1),7,n);g.fillRect(X+(a?T-n:1),Y+(b?T-7:1),n,7)}});
   }
   function escalera(g,x,y){   // escalera dibujada (bajando hacia el interior)
     g.fillStyle='#1e1b17';g.fillRect(x+3,y+3,18,18);
@@ -393,7 +570,11 @@ const ModoMazmorra=(()=>{
     const sp=J.sp[u.id],bucle=v.anim==='Idle'||v.anim==='Walk';
     let f=sp&&SpritesMD.fotograma(sp,v.anim,v.dir,v.at,bucle);
     if(f&&f.fin&&!bucle)f=SpritesMD.fotograma(sp,'Idle',v.dir,v.at,true);
-    if(f){g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw/2),Math.round(y-f.fh/2),f.fw,f.fh);
+    if(f&&u.jefe&&u.bando==='enem'){   // el jefe se ve más grande y con aura
+      const k=1.5,a=.35+Math.sin(v.at*3)*.15;g.save();g.globalAlpha=v.alfa*a;g.fillStyle='#86efac';g.beginPath();g.ellipse(x,y+5,14,6,0,0,7);g.fill();g.restore();
+      g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw*k/2),Math.round(y+4-f.fh*k/2-f.fh*(k-1)/3),f.fw*k,f.fh*k);
+      if(v.flash>0){g.globalAlpha=v.alfa*Math.min(1,v.flash*4)*.6;g.globalCompositeOperation='lighter';g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw*k/2),Math.round(y+4-f.fh*k/2-f.fh*(k-1)/3),f.fw*k,f.fh*k);g.globalCompositeOperation='source-over'}}
+    else if(f){g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw/2),Math.round(y-f.fh/2),f.fw,f.fh);
       if(v.flash>0){g.globalAlpha=v.alfa*Math.min(1,v.flash*4)*.6;g.globalCompositeOperation='lighter';g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw/2),Math.round(y-f.fh/2),f.fw,f.fh);g.globalCompositeOperation='source-over'}}
     else{   // sin sprite de PMDCollab: el de la PokéAPI
       let im=J.fallback[u.id];if(!im){im=J.fallback[u.id]=new Image();im.src=SPR+u.id+'.png'}
@@ -404,7 +585,7 @@ const ModoMazmorra=(()=>{
     g.globalAlpha=1;
   }
   function efecto(g,f,dt){
-    f.t+=dt;const p=Math.min(1,f.t/f.dur),c=x=>(x+.5)*T;
+    f.t+=dt;if(f.t<0)return;const p=Math.min(1,f.t/f.dur),c=x=>(x+.5)*T;
     g.save();
     if(f.k==='proyectil'){const x=c(f.x0)+(c(f.x1)-c(f.x0))*p,y=c(f.y0)+(c(f.y1)-c(f.y0))*p-4;
       g.fillStyle=f.c;g.globalAlpha=.35;g.beginPath();g.arc(x,y,6,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(x,y,3,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x,y,1.3,0,7);g.fill()}
@@ -412,6 +593,13 @@ const ModoMazmorra=(()=>{
       g.beginPath();g.moveTo(c(f.x0),c(f.y0)-4);g.lineTo(c(f.x1),c(f.y1)-4);g.stroke();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
     else if(f.k==='sala'){g.globalAlpha=1-p;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(c(f.x0),c(f.y0),6+p*110,0,7);g.stroke()}
     else if(f.k==='yo'){g.globalAlpha=1-p;g.fillStyle=f.c;for(let i=0;i<6;i++){const an=i/6*Math.PI*2+p*3,r=10;g.fillRect(c(f.x0)+Math.cos(an)*r-1.5,c(f.y0)-p*14+Math.sin(an)*r*.5-1.5,3,3)}}
+    else if(f.k==='lanza'){const x=c(f.x0)+(c(f.x1)-c(f.x0))*p,y=c(f.y0)+(c(f.y1)-c(f.y0))*p-6-Math.sin(p*Math.PI)*10;
+      const m=g.getTransform();g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.font=`${Math.round(11*m.a)}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(f.ic,m.a*x+m.e,m.d*y+m.f)}
+    else if(f.k==='anim'){const c2=x=>(x+.5)*T;f.a.dibuja(g,{...f,x0:c2(f.x0),y0:c2(f.y0),x1:c2(f.x1),y1:c2(f.y1)},f.t)}
+    else if(f.k==='muro'){   // trocitos de piedra que saltan al chocar con la pared
+      for(let i=0;i<8;i++){const r=k=>{const s=Math.sin((i+1)*k)*43758.5;return s-Math.floor(s)},lx=(r(12.9)-.5)*26,ly=(r(78.2)-.5)*14,v=8+r(37.7)*10;
+        const x=Math.round(c(f.x0)+lx*(.3+p)-f.dx*v*p),y=Math.round(c(f.y0)-4+ly*(.3+p)-f.dy*v*p-10*p+22*p*p),n=p<.6?2:1;
+        g.fillStyle='#2b2724';g.fillRect(x-1,y-1,n+2,n+2);g.fillStyle=i%3?'#a8a29e':'#e7e5e4';g.fillRect(x,y,n,n)}}
     else if(f.k==='golpe'){g.globalAlpha=1-p;g.strokeStyle=f.c;g.lineWidth=2;g.beginPath();g.arc(c(f.x0),c(f.y0)-2,4+p*10,0,7);g.stroke()}
     g.restore();
   }
@@ -419,11 +607,13 @@ const ModoMazmorra=(()=>{
     const{E}=J,{ancho:W,alto:H,c,sala}=E.mapa,s=Math.max(2,Math.floor(cv.width*.3/W)),ox=8*dpr,oy=8*dpr;
     g.globalAlpha=.75;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!E.vistos[i]||c[i]===0)continue;g.fillStyle=c[i]===2?'#38bdf8':'#c7d2fe';g.fillRect(ox+x*s,oy+y*s,s,s)}
+    g.fillStyle='#c084fc';for(const t of E.trampas)if(J.trampas.has(t.x+','+t.y))g.fillRect(ox+t.x*s,oy+t.y*s,s,s);
+    g.fillStyle='#22d3ee';for(const o of E.objetos)if(E.vistos[o.y*W+o.x])g.fillRect(ox+o.x*s+s/4,oy+o.y*s+s/4,Math.max(1,s/2),Math.max(1,s/2));
     const es=E.mapa.escalera;if(E.vistos[es.y*W+es.x]){g.fillStyle='#fbbf24';g.fillRect(ox+es.x*s-1,oy+es.y*s-1,s+2,s+2)}
     const L=MotorMD.lider(E),sl=sala[L.y*W+L.x];
     for(const u of MotorMD.vivos(E)){
-      const ve=u.bando==='eq'||(sl>=0&&sala[u.y*W+u.x]===sl)||Math.max(Math.abs(u.x-L.x),Math.abs(u.y-L.y))<=2;if(!ve)continue;
-      g.fillStyle=u.lider?'#fde047':u.bando==='eq'?'#4ade80':'#ef4444';g.fillRect(ox+u.x*s-1,oy+u.y*s-1,s+2,s+2)}
+      const ve=u.bando==='eq'||(u.bando==='cliente'&&E.vistos[u.y*W+u.x])||(sl>=0&&sala[u.y*W+u.x]===sl)||Math.max(Math.abs(u.x-L.x),Math.abs(u.y-L.y))<=2;if(!ve)continue;
+      g.fillStyle=u.lider?'#fde047':u.bando==='eq'?'#4ade80':u.bando==='cliente'?'#a3e635':'#ef4444';g.fillRect(ox+u.x*s-1,oy+u.y*s-1,s+2,s+2)}
     g.globalAlpha=1;
   }
 
@@ -431,20 +621,29 @@ const ModoMazmorra=(()=>{
   async function fin(E){
     if(!J||J.fin)return;J.fin=true;salirJuego();
     const antes={};for(const p of partida.pokes)antes[p.uid]=p.nivel;
-    for(const u of E.equipo)if(u.guid!=null){const p=pokeDe(u.guid);if(p){p.nivel=u.nivel;p.xp=u.xp;p.movs=u.movs.map(m=>m.key)}}
+    for(const u of E.equipo)if(u.guid!=null){const p=pokeDe(u.guid);if(p){p.nivel=u.nivel;p.xp=u.xp;p.movs=u.movs.map(m=>m.key);p.usos={...(p.usos||{}),...Object.fromEntries(u.movs.map(m=>[m.key,m.usos]))}}}
     const nuevos=[];
-    for(const u of E.reclutados){const p={uid:partida.sigUid++,id:u.id,nivel:u.nivel,xp:u.xp,movs:u.movs.map(m=>m.key)};partida.pokes.push(p);nuevos.push(p)}
+    for(const u of E.reclutados){const p={uid:partida.sigUid++,id:u.id,nivel:u.nivel,xp:u.xp,movs:u.movs.map(m=>m.key),usos:Object.fromEntries(u.movs.filter(m=>m.usos).map(m=>[m.key,m.usos]))};partida.pokes.push(p);nuevos.push(p)}
+    partida.mochila=E.fin==='derrota'?[]:E.mochila.slice();
+    if(E.fin!=='derrota')partida.dinero+=E.dinero;
+    const cumplidas=E.fin==='derrota'?[]:E.misiones.filter(m=>m.hecho),G=partida.gremio,rAntes=rango(G.puntos).n;
+    for(const m of cumplidas){const p=m.premio;partida.dinero+=p.dinero;G.puntos+=p.puntos;G.hechas++;
+      if(p.obj)(partida.mochila.length<MOCHILA_MAX?partida.mochila:partida.almacen).push(p.obj);
+      G.activas=G.activas.filter(x=>x.id!==m.id)}
+    const rNuevo=rango(G.puntos).n;
     if(E.fin==='victoria')partida.completadas[E.maz.id]=(partida.completadas[E.maz.id]||0)+1;
     await guardar();
     limpiar();
     const t={victoria:['🎉 ¡Has superado '+E.maz.nombre+'!','#4ade80'],derrota:['😵 Tu líder se ha debilitado','#f87171'],abandono:['🏳️ Has abandonado la expedición','#fbbf24']}[E.fin]||['Fin','#fff'];
     const c=h('div','max-width:640px;margin:10px auto');
-    c.innerHTML=`<h2 style="color:${t[1]};text-align:center">${esc(t[0])}</h2><p style="text-align:center;opacity:.85">Llegaste al piso ${E.piso} de ${E.maz.pisos}.${E.fin!=='victoria'?' Conservas la experiencia y los Pokémon reclutados.':''}</p>
+    c.innerHTML=`<h2 style="color:${t[1]};text-align:center">${esc(t[0])}</h2><p style="text-align:center;opacity:.85">Llegaste al piso ${E.piso} de ${E.maz.pisos}.${E.fin!=='victoria'?' Conservas la experiencia y los Pokémon reclutados.':''}${E.fin==='derrota'&&E.mochila.length?' Has perdido los objetos de la mochila.':''}</p>
+      <p style="text-align:center;font-weight:700">${E.dinero?(E.fin==='derrota'?`💸 Has perdido los ${E.dinero} Poké que recogiste.`:`💰 +${E.dinero} Poké (ahora tienes ${partida.dinero})`):''}</p>
+      ${cumplidas.length?`<div class="md-caja"><b>📋 Misiones cumplidas</b>${cumplidas.map(m=>`<div style="margin-top:6px">${textoMision(m)}</div>`).join('')}${rNuevo!==rAntes?`<div style="margin-top:8px;font-weight:800;color:#fde047">🎖️ ¡Tu equipo sube a rango ${rNuevo}!</div>`:''}</div>`:''}
       <div class="md-caja"><b>Equipo</b><div class="md-grid">${partida.equipo.map(pokeDe).filter(Boolean).map(p=>`<div class="md-card" style="cursor:default">${retrato(p.id,56)}<div>${esc(nm(p.id))}</div><small>Nv ${antes[p.uid]??p.nivel}${p.nivel>(antes[p.uid]??p.nivel)?` → <b style="color:#4ade80">${p.nivel}</b>`:''}</small></div>`).join('')}</div></div>
       ${nuevos.length?`<div class="md-caja"><b>¡Nuevos Pokémon en tu box!</b><div class="md-grid">${nuevos.map(p=>`<div class="md-card" style="cursor:default">${retrato(p.id,56)}<div>${esc(nm(p.id))}</div><small>Nv ${p.nivel}</small></div>`).join('')}</div></div>`:''}`;
     const b=h('button','padding:10px 20px;display:block;margin:10px auto','🏠 Volver a la base');b.onclick=pantallaBase;c.append(b);cont.append(c);J=null;
   }
 
-  function abrir(c,s){cont=c;salir=()=>{salirJuego();J=null;s()};estilo();if(J&&J.activo)return;pantallaBase()}
+  function abrir(c,s){cont=c;salir=()=>{salirJuego();J=null;s()};estilo();if(J&&J.activo)return;partida=null;pantallaBase()}
   return{abrir};
 })();

@@ -8,7 +8,7 @@ function bolsa(x,y,s,rot,a){cx.save();cx.translate(x,y);cx.rotate(rot);cx.global
   cx.fillStyle='#ca8a04';cx.beginPath();cx.ellipse(0,-s*.45,s*.5,s*.25,0,0,7);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.5)';cx.beginPath();cx.ellipse(-s*.35,s*.2,s*.15,s*.35,.3,0,7);cx.fill()}
  cx.restore()}
 CUSTOM['fling']={
- mv:{cu:'fling'},
+ mv:{cu:'fling',r:260,tk:0,est:'distancia'},
  fallback:()=>({n:'Lanzamiento',key:'fling',p:50,cd:3.5,c:1,r:260,u:0,t:'dark',cat:'phy',acc:100,sty:'orb',cu:'fling'}),
  start(m,tg,p){m.sc={id:'fling',t:0};nuevaFx('fling',m,tg,{life:4,p,dm:p.p,x:m.x,y:m.y,z:40})},
  run(m,dt,s){const tg=m.tg;if(tg)m.a=turn(m.a,Math.atan2(tg.y-m.y,tg.x-m.x),dt*10);m.tilt=s.t<CARGA?-.35*s.t/CARGA:s.t<CARGA+.1?.35:0;m.sqz=s.t>CARGA&&s.t<CARGA+.1?.25:0;return s.t>=CARGA+.2||m.dead},

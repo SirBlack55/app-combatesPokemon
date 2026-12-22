@@ -131,6 +131,7 @@ X('psych-up','Copia las estadísticas del rival',{pu:1});
 X('haze','Reinicia las estadísticas de los dos',{hz:1});
 X('pain-split','Reparte los PS entre los dos',{pd:1});
 X('belly-drum','Gasta 50% de PS: Ataque al máximo',{s:{atk:6},cost:.5});
+X('fillet-away','Gasta 50% de PS: +2 Ataque, At. Esp. y Velocidad',{s:{atk:2,spa:2,spe:2},cost:.5});
 X('curse','Fantasma: gasta 50% de PS y maldice al rival; otros: +Atq +Def −Vel',{cu:1});
 X('memento','El rival pierde −2 Ataque y −2 At. Esp.; el atacante se debilita',{o:{atk:-2,spa:-2},kam:1,of:1});
 X('spite','Alarga el enfriamiento del último ataque del rival',{sp:1,of:1});
