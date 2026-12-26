@@ -1,6 +1,6 @@
 // MENÚ DE MODOS: pantalla inicial para elegir a qué jugar.
 // No toca el simulador: solo lo oculta o lo muestra con una clase en <body> (data-modo).
-// Para añadir un modo nuevo: añade una entrada a MODOS (con `abrir` si dibuja pantallas propias: recibe su contenedor).
+// Para añadir un modo nuevo: añade una entrada a MODOS (con `abrir` si dibuja pantallas propias: recibe su contenedor; y con `cerrar` si al salir tiene que dejar algo como estaba).
 // Va el ÚLTIMO en la lista de scripts de index.html.
 const MODOS=[
   {id:'simulador',icono:'⚔️',nombre:'Simulador',desc:'Combates por equipos en la arena'},
@@ -10,6 +10,8 @@ const MODOS=[
    abrir:c=>ModoAventura.abrir(c,()=>irA('menu'))},
   {id:'mazmorra',icono:'🧭',nombre:'Mundo Misterioso',desc:'Mazmorras por turnos: explora, recluta y baja pisos',
    abrir:c=>ModoMazmorra.abrir(c,()=>irA('menu'))},
+  {id:'idle',icono:'♾️',nombre:'Idle',desc:'Prueba: tu equipo pelea solo sin parar',
+   abrir:c=>ModoIdle.abrir(c,()=>irA('menu')),cerrar:()=>ModoIdle.cerrar()},
 ];
 
 (function(){
@@ -48,6 +50,8 @@ const MODOS=[
   main.append(menu,...Object.values(conts),volver);
 
   window.irA=id=>{
+    const antes=MODOS.find(x=>x.id===document.body.dataset.modo);
+    if(antes&&antes.id!==id&&antes.cerrar)antes.cerrar();
     document.body.dataset.modo=id;
     const m=MODOS.find(x=>x.id===id);
     if(m&&m.abrir)m.abrir(conts[id]);

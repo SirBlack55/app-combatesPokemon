@@ -18,7 +18,8 @@ function step(dt){if(hs>0){hs-=dt;return}T+=dt;if(!over){duelT+=dt;if(duelT>40&&
  for(let s=0;s<2;s++){const act=mons.some(m=>m.side==s&&!m.dead),nx=typeof siguienteDe==='function'?siguienteDe(s):team[s].find(u=>!u.used);   // cambios.js elige quién entra
   if(!act&&nx){send[s]-=dt;if(send[s]<=0){spawn(s,nx);send[s]=1.4}}
   else if(!act&&!nx&&!over){over=true;const w=1-s;$('#ban').innerHTML=`🏆<br>¡Gana el Equipo ${w+1} ${w?'🔴':'🔵'}!<div style="margin-top:10px"><button id="rv">Revancha</button> <button id="ch">Cambiar equipos</button></div>`;$('#ban').style.display='flex';log('🏆 Gana el Equipo '+(w+1));if(alTerminarCombate)alTerminarCombate(w)}}}
+// spd = velocidad (x0.5, x1, x2, x3): cambia cuántos pasos se dan por fotograma, nunca lo que dura cada paso, así que el combate sale igual.
 const PASO=1/60;let acum=0;
 function loop(t){const dt=Math.min(.25,(t-last)/1000||0)*spd;last=t;
- if(inGame){if(!paused){acum+=dt;let n=0;while(acum>=PASO&&n<40){step(PASO);acum-=PASO;n++}if(n==40)acum=0}draw();if(t-lu>120){lu=t;mvui()}}
+ if(inGame){if(!paused){acum+=dt;let n=0;const tope=40*Math.max(1,spd);while(acum>=PASO&&n<tope){step(PASO);acum-=PASO;n++}if(n>=tope)acum=0}draw();if(t-lu>120){lu=t;mvui()}}
  requestAnimationFrame(loop)}
