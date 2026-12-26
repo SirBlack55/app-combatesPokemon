@@ -25,15 +25,18 @@ const letra=k=>function(...a){letras.push([k,a,this.getTransform(),['font','text
 // Halo sin borde oscuro (el normal acaba en negro transparente: sumando luz no se nota, pero aquí dejaría un cerco)
 const halos=new Map(),glow0=glowSpr;function halo(c){let g=halos.get(c);if(g)return g;g=lienzo();g.width=g.height=64;const x=g.getContext('2d');x.drawImage(glow0(c),0,0);x.globalCompositeOperation='source-in';let q=x.createRadialGradient(32,32,0,32,32,32);
  q.addColorStop(0,'#fff');q.addColorStop(.28,c);x.fillStyle=c;x.fillRect(0,0,64,64);x.fillStyle=q;x.fillRect(0,0,64,64);halos.set(c,g);return g}
-glowSpr=function(c){return M?halo(c):glow0(c)};
+glowSpr=function(c){return M||espera?halo(c):glow0(c)};
 // Luces del suelo: a escalones y sin suavizar
 const luces=new Map();luzSpr=function(c){if(!ESTILO.pixel)return glow0(c);let g=luces.get(c);if(g)return g;g=lienzo();g.width=80;g.height=36;const x=g.getContext('2d');
  try{x.fillStyle=c;for(let j=0;j<36;j++)for(let i=0;i<80;i++){const d=Math.hypot((i-39.5)/40,(j-17.5)/18);if(d<1){x.globalAlpha=Math.ceil((1-d)*6)/6*.85;x.fillRect(i,j,1,1)}}}catch(e){}luces.set(c,g);return g};
-pxIni=function(){if(M)pxFin();if(!ESTILO.pixel||cine()||cv.width<40)return;const t=cx.getTransform();M={t,z:ESTILO.tam*Math.hypot(t.a,t.b)};tintes=[];letras=[];
+// La capa no se aparta hasta que alguien dibuja de verdad en ella: si no hay ningún efecto, no cuesta nada
+let espera=null;const PRIMEROS=['fill','stroke','fillRect','strokeRect','clearRect','drawImage','fillText','strokeText','clip'];
+pxIni=function(){if(M||espera)pxFin();if(!ESTILO.pixel||cine()||cv.width<40)return;espera=cx.getTransform();for(const k of PRIMEROS)cx[k]=function(...a){empieza();return cx[k](...a)}};
+function empieza(){const t=espera;espera=null;for(const k of PRIMEROS)delete cx[k];M={t,z:ESTILO.tam*Math.hypot(t.a,t.b)};tintes=[];letras=[];
  if(fondo.width!==cv.width||fondo.height!==cv.height){fondo.width=cv.width;fondo.height=cv.height}
  const f=fondo.getContext('2d');f.globalCompositeOperation='copy';f.drawImage(cv,0,0);f.globalCompositeOperation='source-over';
- limpio(()=>cx.clearRect(0,0,cv.width,cv.height));cx.stroke=trazo;cx.fillRect=rect;cx.fillText=letra('fillText');cx.strokeText=letra('strokeText')};
-pxFin=function(){if(!M)return;const m=M,z=m.z;M=null;for(const k of ['stroke','fillRect','fillText','strokeText'])delete cx[k];
+ limpio(()=>cx.clearRect(0,0,cv.width,cv.height));cx.stroke=trazo;cx.fillRect=rect;cx.fillText=letra('fillText');cx.strokeText=letra('strokeText')}
+pxFin=function(){if(espera){espera=null;for(const k of PRIMEROS)delete cx[k]}if(!M)return;const m=M,z=m.z;M=null;for(const k of ['stroke','fillRect','fillText','strokeText'])delete cx[k];
  const ox=((m.t.e%z)+z)%z-z,oy=((m.t.f%z)+z)%z-z,w=Math.ceil(cv.width/z)+2,h=Math.ceil(cv.height/z)+2;
  if(mini.width!==w||mini.height!==h){mini.width=pocos.width=w;mini.height=pocos.height=h}
  const a=mini.getContext('2d'),b=pocos.getContext('2d');a.globalCompositeOperation='copy';a.imageSmoothingEnabled=true;a.imageSmoothingQuality='medium';a.drawImage(cv,-ox/z,-oy/z,cv.width/z,cv.height/z);
@@ -44,8 +47,8 @@ pxFin=function(){if(!M)return;const m=M,z=m.z;M=null;for(const k of ['stroke','f
  for(const [k,a,t,e] of letras){cx.save();cx.setTransform(t);cx.globalCompositeOperation='source-over';for(const [c,v] of e)cx[c]=v;cx[k](...a);cx.restore()}letras=[]};
 // Los tintes que un ataque pone encima del propio Pokémon (se vuelve verde, se ilumina…) se pintan con su sprite nítido, debajo de los efectos
 const copia0=copiaSprite;
-copiaSprite=function(m,x,y,a,f){if(M&&Math.abs(x-m.x)<1&&Math.abs(y-m.y)<1){const t=cx.getTransform();if(Math.abs(t.a-M.t.a)<.001&&Math.abs(t.b)<.001&&Math.abs(t.e-M.t.e)<.5&&Math.abs(t.f-M.t.f)<.5){tintes.push([m,x,y,a,f]);return}}return copia0(m,x,y,a,f)};
+copiaSprite=function(m,x,y,a,f){if(espera)empieza();if(M&&Math.abs(x-m.x)<1&&Math.abs(y-m.y)<1){const t=cx.getTransform();if(Math.abs(t.a-M.t.a)<.001&&Math.abs(t.b)<.001&&Math.abs(t.e-M.t.e)<.5&&Math.abs(t.f-M.t.f)<.5){tintes.push([m,x,y,a,f]);return}}return copia0(m,x,y,a,f)};
 // Si un ataque falla al dibujarse, que no se quede el lienzo a medias. Y aquí se aplica cuánto tiembla la pantalla
-{const d0=draw;draw=function(){const s=shk;shk=s*TEMBLORES[ESTILO.temblor];try{return d0()}finally{shk=s;if(M)pxFin()}}}
+{const d0=draw;draw=function(){const s=shk;shk=s*TEMBLORES[ESTILO.temblor];try{return d0()}finally{shk=s;if(M||espera)pxFin()}}}
 })();
 function ponBrillo(k){ESTILO.brillo=k;ESP_CFG.bloomK=BRILLOS[k]}

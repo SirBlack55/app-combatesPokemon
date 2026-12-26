@@ -73,7 +73,7 @@ function anuncio(s,c,d){if(!ESP_CFG.anuncios)return;ESPV.anun={s,c:c||'#fde047',
    cx.globalAlpha=al*.55;cx.drawImage(glowSpr(a.c),m.x-46,y-26,92,52);                                  // charco de luz bajo el Pokémon
    cx.strokeStyle=a.c;for(let i=0;i<3;i++){const r=(70-i*16)*(1-u*.5);cx.globalAlpha=al*(1-i*.22);cx.lineWidth=4-i;cx.beginPath();cx.ellipse(m.x,y,r,r*.5,0,0,7);cx.stroke()}
    cx.strokeStyle='#fff';cx.lineWidth=3;cx.globalAlpha=al;for(let k=0;k<3;k++){const a0=T*7+k*2.09,r=58*(1-u*.45);cx.beginPath();cx.ellipse(m.x,y,r,r*.5,0,a0,a0+.7);cx.stroke()}cx.restore()}
-  pxFin();if(ESP_CFG.bloom)bloomFoto()}
+  pxFin();if(ESP_CFG.bloom&&!mons.length)bloomFoto()}
  if(capa==='aire'){pxFin();if(ESP_CFG.bloom)bloomPost()}}}
 
 // Brillo: solo resplandece lo que los efectos añaden encima (no la hierba, las líneas del campo ni los Pokémon).
@@ -90,9 +90,10 @@ function bloomPost(){if(!_bS||!_bS.ok)return;_bS.ok=0;const[w,h]=bloomTam();if(_
  a.globalCompositeOperation='copy';a.drawImage(cv,0,0,w,h);a.globalCompositeOperation='difference';a.drawImage(_bS,0,0);          // lo que ha cambiado
  b.globalCompositeOperation='copy';b.filter='grayscale(1) brightness(1.5) contrast(4)';b.drawImage(_bA,0,0);b.filter='none';     // máscara: solo cambios fuertes
  b.globalCompositeOperation='multiply';b.drawImage(cv,0,0,w,h);                                                                     // con el color real de la pantalla
- cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='lighter';cx.globalAlpha=ESP_CFG.bloomK;cx.filter='blur('+Math.max(4,cv.width/160)+'px)';cx.drawImage(_bB,0,0,cv.width,cv.height);cx.filter='none';cx.restore()}
+ a.globalCompositeOperation='copy';a.filter='blur('+Math.max(4,cv.width/160)*w/cv.width+'px)';a.drawImage(_bB,0,0);a.filter='none';                  // se difumina en pequeño: se ve igual y cuesta mucho menos
+ cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='lighter';cx.globalAlpha=ESP_CFG.bloomK;cx.imageSmoothingEnabled=true;cx.drawImage(_bA,0,0,cv.width,cv.height);cx.restore()}
 // La foto se hace tras dibujar cada Pokémon: la última (tras todos) es la que vale
-{const m0=drawM;drawM=function(m){const r=m0.apply(this,arguments);if(ESP_CFG.bloom)bloomFoto();return r}}
+{const m0=drawM;drawM=function(m){const r=m0.apply(this,arguments);if(ESP_CFG.bloom&&m===ultM)bloomFoto();return r}}
 
 {const d0=draw;draw=function(){d0();
  const n=performance.now();

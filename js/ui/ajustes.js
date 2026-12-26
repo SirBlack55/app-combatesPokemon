@@ -56,7 +56,8 @@ return{añade,valor,pon,abre,cierra,alCambiar:g=>oyen.push(g)};
 })();
 
 // ---- General ----
-Ajustes.añade('general',{id:'pixel',n:'Estilo píxel en los ataques',d:'Los ataques se ven en pixel art, como el campo y los Pokémon. Mundo Misterioso ya tiene el suyo y no cambia. Si algún móvil va lento, apágalo.',tipo:'si',def:true,pon:v=>{ESTILO.pixel=!!v}});
+Ajustes.añade('general',{id:'pixel',n:'Estilo píxel en los ataques',d:'Los ataques se ven en pixel art, como el campo y los Pokémon. Mundo Misterioso ya tiene el suyo y no cambia.',tipo:'si',def:true,pon:v=>{ESTILO.pixel=!!v}});
+Ajustes.añade('general',{id:'calidad',n:'Calidad gráfica',d:'En Automática el juego la baja solo si el aparato va justo. Baja quita el resplandor.',tipo:'lista',op:{auto:'Automática',alta:'Alta',media:'Media',baja:'Baja'},def:'auto',pon:ponCalidad});
 Ajustes.añade('general',{id:'brillo',n:'Brillo de los ataques',d:'Cuánto deslumbran los golpes y las explosiones.',tipo:'lista',op:{bajo:'Bajo',medio:'Medio',alto:'Alto'},def:'medio',pon:ponBrillo});
 Ajustes.añade('general',{id:'temblor',n:'Temblor de pantalla',d:'Cuánto se mueve el campo con los golpes fuertes.',tipo:'lista',op:{nada:'Nada',suave:'Suave',normal:'Normal'},def:'normal',pon:v=>{ESTILO.temblor=v}});
 // ---- Simulador (los guardan sus propios archivos: manual.js y dobles-simulador.js) ----
