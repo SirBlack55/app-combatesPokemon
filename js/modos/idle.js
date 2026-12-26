@@ -1,6 +1,6 @@
 // MODO IDLE · PRIMERA PRUEBA (solo rendimiento). Tu equipo pelea solo contra salvajes, uno detrás de otro, en la arena de siempre.
 // Todavía no hay inicial, rutas, capturas, gimnasios, guardado ni progreso sin conexión: sirve para ver si va fluido, si calienta el móvil y si aburre.
-// Usa el motor de combate con sus opciones de js/combate/modo-ligero.js (ponLigero, ponVelocidad y MOTOR.fps) y al salir las deja como estaban.
+// Usa el motor de combate con sus opciones de js/combate/modo-ligero.js (ponLigero, ponVelocidad y RUTAS) y al salir las deja como estaban.
 //  · Los PS de tu equipo se conservan de un combate a otro. Si caen los seis, se cura entero y sigue.
 //  · Entre combate y combate se tira todo lo del anterior (Pokémon, clima, trampas, golpes pendientes…); solo se deja acabar la animación del último golpe.
 //  · Los combates van con el bucle del juego, sin temporizadores: con la pantalla apagada o en otra pestaña se paran.
@@ -10,12 +10,13 @@ const CFG={
  equipo:[6,9,3,26,94,68],                                   // tu equipo de prueba (números de la Pokédex)
  salvajes:[17,20,24,28,42,44,49,53,57,61,64,75,77,93,111,117],   // salvajes: sale uno al azar cada vez
  espera:.35,esperaCompleto:1.3,                             // s entre que cae un salvaje y sale el siguiente (ligero / completo)
- fps:60,                                                    // tope de fotogramas por segundo
  atasco:120};                                               // s: un combate que dure más se salta y no cuenta
-let cont,volver,vivo=false,turno=0,previo=null;
+let cont,volver,vivo=false,turno=0;
 let caja=[],libres_=[],ultimo=null;                          // caja: mi equipo {t,s,ps} (ps de 0 a 1) · libres_: salvajes ya cargados
 let espera=null,sigue=-1,dur=0;
 let est,ganados,caidas,sesion,fps,tUlt,tSeg,dib0;
+const OP={vel:1,ligero:false,transf:false};                    // lo elegido en ⚙️ Ajustes → Idle (los botones de velocidad y ligero también lo cambian)
+const seguido=()=>LIGERO.on||!RUTAS.transf;                  // combates seguidos: el que gana se queda en el campo. Con transformaciones, cada combate empieza de cero
 const modo=()=>LIGERO.on?'lig':'com';
 const ceros=()=>{est={lig:{f:0,ms:0,n:0,t:0},com:{f:0,ms:0,n:0,t:0}};ganados=caidas=sesion=0;fps=null;tSeg=0;tUlt=performance.now();dib0=MOTOR.dibujos};
 
@@ -34,21 +35,21 @@ function prepara(){team=[caja.map(ficha),[salvaje()]];if(sigue>=0)team[0][sigue]
 function fin(w){$('#ban').style.display='none';over=false;recoge();
  if(w===0){ganados++;const e=est[modo()];e.n++;e.t+=dur;const m=mons.find(x=>x.side===0&&!x.dead);sigue=m?team[0].indexOf(m.u):-1}
  else{caidas++;sigue=-1;for(const p of caja)p.ps=1}
- prepara();espera={t:LIGERO.on&&w===0?CFG.espera:CFG.esperaCompleto};pinta()}
+ prepara();espera={t:seguido()&&w===0?CFG.espera:CFG.esperaCompleto};pinta()}
 const suelto=m=>!m.sc&&!(m.lunge>0)&&!(m.lw>0)&&!(m.z>0)&&!m.inv&&!m.hide;   // no está a mitad de un ataque
 // Empieza un combate. corte = sin nada que ver con el anterior (al entrar en el modo, al cambiar de modo o si caen los seis)
-function nuevo(corte){const viejo=mons.find(m=>m.side===0&&!m.dead),lig=LIGERO.on&&!corte;espera=null;dur=0;
+function nuevo(corte){const viejo=mons.find(m=>m.side===0&&!m.dead),lig=seguido()&&!corte;espera=null;dur=0;
  // En ligero se deja que acaben solas la animación del último golpe y la caída del derrotado (como mucho duran un combate más); lo demás, fuera
  const caidos=lig?mons.filter(m=>m.dead&&m.fade>0):[],finales=lig?ents.filter(e=>!e._fin&&e.life>0&&(e.k==='v'||(e.k==='u'&&!e.deco&&e.cu[0]!=='_'&&e.o===viejo))):[];
- mons=[];ents=[];scars=[];pulsos.length=0;estPend=[];MEGA_ANIM=null;campo=nuevoCampo();hs=cz=dim=shk=sfl=0;bn=null;logs=[];send=[0,0];over=paused=false;modoManual=false;
- if(!lig){ps=[];txt=[];rg=[];for(const k of['luces','humos','dest','ondas','esc'])FXK[k]=[];FXK.cintas.clear();CAM.ok=false;ESPV.avisos=[];ESPV.anun=null;ESPV.inicio=!LIGERO.on}
+ mons=[];ents=[];scars=[];pulsos.length=0;estPend=[];MEGA_ANIM=null;campo=nuevoCampo();hs=cz=dim=shk=sfl=0;bn=null;logs=[];send=[0,0];over=false;modoManual=false;
+ if(!lig){ps=[];txt=[];rg=[];for(const k of['luces','humos','dest','ondas','esc'])FXK[k]=[];FXK.cintas.clear();CAM.ok=false;ESPV.avisos=[];ESPV.anun=null;ESPV.inicio=!seguido()}
  spawn(1,team[1][0]);
  const u=(sigue>=0&&team[0][sigue])||siguienteDe(0),n=ps.length;u.used=false;spawn(0,u);
  // En ligero, el que ha ganado sigue donde estaba, sin volver a entrar
  const m=mons[1];if(lig&&viejo&&sigue>=0){ps.length=n;for(const k of['x','y','a','dir','sx','fl','ph'])m[k]=viejo[k];m.enter=0}
  for(const e of finales){e._fin=1;if(e.o===viejo)e.o=m;ents.push(e)}
  sigue=-1;mons=[m,mons[0],...caidos];ui()}
-function paso(dt){if(LIGERO.on)CAM.m0=mons[0];   // la cámara no da saltos al cambiar de Pokémon
+function paso(dt){if(seguido())CAM.m0=mons[0];   // la cámara no da saltos al cambiar de Pokémon
  if(!espera){dur+=dt;if(dur<CFG.atasco)return;recoge();sigue=-1;prepara();nuevo(true);return}
  espera.t-=dt;if(espera.t>0)return;const m=mons.find(x=>x.side===0&&!x.dead);if(!m||suelto(m)||espera.t<-1.5)nuevo(sigue<0&&caja.every(p=>p.ps===1))}
 {const s0=step;step=function(dt){s0(dt);if(vivo)paso(dt)}}
@@ -101,17 +102,18 @@ async function abrir(c,v){cont=c;volver=v;const yo=++turno;cont.onclick=toca;if(
  catch(e){if(yo===turno)aviso(ERR,[['Reintentar',()=>abrir(c,v)],['⌂ Salir',salir]]);return}
  empieza();
  for(const id of S){if(yo!==turno)return;try{libres_.push(await carga(id))}catch(e){}}}   // el resto de salvajes se carga mientras juegas
-function empieza(){previo={spd};vivo=true;ceros();ultimo=null;sigue=-1;monta();
+function empieza(){RUTAS.on=true;RUTAS.transf=OP.transf;aplicaRendi();ponTope();paused=false;vivo=true;ceros();ultimo=null;sigue=-1;monta();
  $('#game').style.display='block';$('#ban').style.display='none';document.body.classList.add('idle-on');
- MOTOR.fps=CFG.fps;alTerminarCombate=fin;alSalirCombate=null;inGame=true;rs();ponLigero(true);ponVelocidad(1);botones();prepara();nuevo(true);pantalla(true)}
+ alTerminarCombate=fin;alSalirCombate=null;inGame=true;rs();ponLigero(OP.ligero);ponVelocidad(OP.vel);botones();prepara();nuevo(true);pantalla(true)}
 function cerrar(){turno++;if(!vivo)return;vivo=false;espera=null;pantalla(false);
- ponLigero(false);ponVelocidad(previo.spd);MOTOR.fps=0;alTerminarCombate=null;MEGA_ANIM=null;mons=[];ents=[];ps=[];txt=[];rg=[];team=[[],[]];send=[0,0];campo=nuevoCampo();bn=null;
+ RUTAS.on=false;RUTAS.transf=true;ponLigero(false);aplicaRendi();ponTope();ponVelocidad(RENDI.vel);alTerminarCombate=null;MEGA_ANIM=null;mons=[];ents=[];ps=[];txt=[];rg=[];team=[[],[]];send=[0,0];campo=nuevoCampo();bn=null;
  try{modoManual=localStorage.getItem('combate-manual')==='1'}catch(e){}
  document.body.classList.remove('idle-on');cont.innerHTML='';toSetup()}
 function toca(e){const b=e.target.closest('button');if(!b||!vivo)return;const d=b.dataset;
- if(d.v)ponVelocidad(+d.v);
- else if(d.l){recoge();ponLigero(!LIGERO.on);sigue=-1;if(caja.every(p=>p.ps<=0))for(const p of caja)p.ps=1;prepara();nuevo(true);pinta()}   // el combate a medias no cuenta
- else if(d.s){volver();return}
+ if(d.v)Ajustes.pon('idle-vel',d.v);else if(d.l)Ajustes.pon('idle-ligero',!OP.ligero);else if(d.s)volver()}
+// Lo llama Ajustes. Cambiar de aspecto o quitar transformaciones empieza un combate nuevo (el que va a medias no cuenta)
+function ajusta(k,v){OP[k]=v;if(!vivo)return;if(k==='vel')ponVelocidad(v);
+ else{recoge();if(k==='ligero')ponLigero(v);else{RUTAS.transf=v;aplicaRendi()}sigue=-1;if(caja.every(p=>p.ps<=0))for(const p of caja)p.ps=1;prepara();nuevo(true);pinta()}
  botones()}
-return{abrir,cerrar,CFG,datos:()=>({vivo,ganados,caidas,sesion,fps,est,dur,espera,caja,salvajes:libres_.length})}
+return{abrir,cerrar,ajusta,CFG,datos:()=>({vivo,ganados,caidas,sesion,fps,est,dur,espera,caja,salvajes:libres_.length})}
 })();

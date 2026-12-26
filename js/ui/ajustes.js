@@ -2,7 +2,7 @@
 // Va justo ANTES de principal.js. Lo elegido se guarda en el navegador. Si hay un combate en marcha, se pausa mientras la ventana está abierta.
 // Para añadir un ajuste, desde cualquier archivo que se cargue después (o aquí abajo):
 //   Ajustes.añade('gacha',{id:'saltar-tiradas',n:'Saltar animaciones',d:'Explicación corta',tipo:'si',def:false,pon:v=>{…}});
-//   · pestaña: 'general' o el id de un modo. Una pestaña sin ajustes enseña "Próximamente".
+//   · pestaña: 'general', 'rendimiento' o el id de un modo. Una pestaña sin ajustes enseña "Próximamente".
 //   · tipo 'si' = interruptor; tipo 'lista' = varios botones, con op:{clave:'Texto',…}.
 //   · tipo 'accion' = un botón que cierra la ventana y llama a pon().
 //   · pon(v) aplica el valor (también al arrancar). Con lee() el valor lo guarda otro archivo: no se guarda aquí.
@@ -35,7 +35,7 @@ const b=document.createElement('button');b.id='aj-b';b.textContent='⚙️';b.ti
 const f=document.createElement('div');f.id='aj';f.innerHTML='<div class="v" role="dialog" aria-modal="true" aria-label="Ajustes"><div class="c">⚙️ Ajustes<button data-x="1" aria-label="Cerrar">✕</button></div><div class="t" role="tablist"></div><div class="q"></div></div>';
 document.body.append(b,f);
 
-const pestañas=()=>[{id:'general',icono:'🌍',nombre:'General'},...(typeof MODOS!=='undefined'?MODOS:[]),...(L.some(a=>a.p==='herramientas')?[{id:'herramientas',icono:'🛠️',nombre:'Herramientas'}]:[])];
+const pestañas=()=>[{id:'general',icono:'🌍',nombre:'General'},{id:'rendimiento',icono:'⚡',nombre:'Rendimiento'},...(typeof MODOS!=='undefined'?MODOS:[]),...(L.some(a=>a.p==='herramientas')?[{id:'herramientas',icono:'🛠️',nombre:'Herramientas'}]:[])];
 function pinta(){const T_=pestañas();if(!T_.some(t=>t.id===pest))pest='general';const act=document.activeElement&&f.contains(document.activeElement)?document.activeElement.dataset:null,k=act&&JSON.stringify(act);
  f.querySelector('.t').innerHTML=T_.map(t=>`<button role="tab" data-p="${t.id}" aria-selected="${t.id===pest}">${t.icono} ${t.nombre}</button>`).join('');
  const A=L.filter(a=>a.p===pest);
@@ -60,6 +60,31 @@ Ajustes.añade('general',{id:'pixel',n:'Estilo píxel en los ataques',d:'Los ata
 Ajustes.añade('general',{id:'calidad',n:'Calidad gráfica',d:'En Automática el juego la baja solo si el aparato va justo. Baja quita el resplandor.',tipo:'lista',op:{auto:'Automática',alta:'Alta',media:'Media',baja:'Baja'},def:'auto',pon:ponCalidad});
 Ajustes.añade('general',{id:'brillo',n:'Brillo de los ataques',d:'Cuánto deslumbran los golpes y las explosiones.',tipo:'lista',op:{bajo:'Bajo',medio:'Medio',alto:'Alto'},def:'medio',pon:ponBrillo});
 Ajustes.añade('general',{id:'temblor',n:'Temblor de pantalla',d:'Cuánto se mueve el campo con los golpes fuertes.',tipo:'lista',op:{nada:'Nada',suave:'Suave',normal:'Normal'},def:'normal',pon:v=>{ESTILO.temblor=v}});
+// ---- Rendimiento y velocidad: para todos los modos (las opciones están en js/combate/modo-ligero.js) ----
+{const R=(id,o)=>Ajustes.añade('rendimiento',{id:'r-'+id,...o,pon:v=>ponRendi(id,o.num?+v:v)});
+ // Perfiles: rellenan todas las opciones de abajo de una vez (menos la velocidad)
+ const P={completo:{escenas:'completas',entradas:false,carteles:true,textos:true,particulas:'todas',destrozos:true,restos:true,fogonazos:true,fps:'0'}};
+ P.rapido={...P.completo,escenas:'saltar',entradas:true,carteles:false};
+ P.ahorro={...P.rapido,particulas:'pocas',destrozos:false,restos:false,fogonazos:false,fps:'30'};
+ Ajustes.añade('rendimiento',{id:'r-perfil',n:'Perfil',d:'Cambia de golpe las opciones de abajo. Después puedes retocar cada una.',tipo:'lista',op:{completo:'Completo',rapido:'Rápido',ahorro:'Ahorro'},
+  lee:()=>Object.keys(P).find(p=>Object.entries(P[p]).every(([k,v])=>Ajustes.valor('r-'+k)===v))||'',pon:p=>{for(const [k,v] of Object.entries(P[p]))Ajustes.pon('r-'+k,v)}});
+ R('vel',{n:'Velocidad de los combates',d:'Acelera todo por igual, sin cambiar quién gana. El modo Idle tiene la suya.',tipo:'lista',op:{'0.5':'x0,5','1':'x1','2':'x2','3':'x3'},def:'1',num:1});
+ R('escenas',{n:'Escenas de transformación',d:'Mega, Tera, Dinamax, movimientos Z y cambios de forma. Al saltarlas, la transformación se hace igual.',tipo:'lista',op:{completas:'Enteras',rapidas:'Rápidas',saltar:'Saltar'},def:'completas'});
+ R('entradas',{n:'Entradas rápidas',d:'Menos espera al salir un Pokémon y entre relevos.',tipo:'si',def:false});
+ R('carteles',{n:'Carteles',d:'«¡A luchar!», «¡K.O.!», nombres de ataque en grande y aros de aviso.',tipo:'si',def:true});
+ R('textos',{n:'Números y textos',d:'Daño, «Súper eficaz», fallos y estados sobre los Pokémon.',tipo:'si',def:true});
+ R('particulas',{n:'Partículas',d:'Chispas, humo y trozos que sueltan los ataques.',tipo:'lista',op:{todas:'Todas',menos:'Menos',pocas:'Pocas'},def:'todas'});
+ R('destrozos',{n:'Suelo que se rompe',d:'Cráteres, grietas y árboles destrozados.',tipo:'si',def:true});
+ R('restos',{n:'Restos de los ataques',d:'Fuego, hielo o charcos que se quedan en el campo.',tipo:'si',def:true});
+ R('fogonazos',{n:'Fogonazos',d:'Destellos de los golpes fuertes a pantalla completa.',tipo:'si',def:true});
+ R('fps',{n:'Fotogramas por segundo',d:'Con 30 se gasta menos batería. En el modo Idle nunca pasa de 60.',tipo:'lista',op:{'0':'Sin tope','60':'60','30':'30'},def:'0',num:1});
+ // El botón de velocidad del simulador es el mismo ajuste; el laboratorio lleva la suya
+ $('#bar').addEventListener('click',e=>{if(e.target.id==='sp')Ajustes.pon('r-vel',String(spd))});
+ if($('#labb'))$('#labb').addEventListener('click',()=>{spd=1});$('#lex').addEventListener('click',()=>ponVelocidad(RENDI.vel))}
+// ---- Idle ----
+Ajustes.añade('idle',{id:'idle-vel',n:'Velocidad en las rutas',d:'Se recuerda la última que elijas.',tipo:'lista',op:{'1':'x1','2':'x2','3':'x3'},def:'1',pon:v=>ModoIdle.ajusta('vel',+v)});
+Ajustes.añade('idle',{id:'idle-transf',n:'Transformaciones en las rutas',d:'Mega, Tera, Dinamax y movimientos Z contra salvajes. Los combates duran más.',tipo:'si',def:false,pon:v=>ModoIdle.ajusta('transf',!!v)});
+Ajustes.añade('idle',{id:'idle-ligero',n:'Modo ligero',d:'Todo al mínimo solo en este modo, por encima de lo elegido en Rendimiento. Para dejarlo de fondo o para móviles justos.',tipo:'si',def:false,pon:v=>ModoIdle.ajusta('ligero',!!v)});
 // ---- Simulador (los guardan sus propios archivos: manual.js y dobles-simulador.js) ----
 Ajustes.añade('simulador',{id:'manual',n:'Control manual',d:'Manejas tú al Pokémon azul. También vale en los combates de la aventura.',tipo:'si',lee:()=>modoManual,pon:v=>ponManual(v)});
 Ajustes.añade('simulador',{id:'dobles',n:'Combates 2 contra 2',d:'Cada equipo necesita al menos 2 Pokémon. Se aplica en el próximo combate.',tipo:'si',lee:()=>modoDobles,pon:v=>{if(modoDobles!==v&&$('#dob'))$('#dob').onclick()}});

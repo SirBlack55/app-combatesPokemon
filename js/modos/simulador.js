@@ -3,7 +3,7 @@ function start(){mons=[];ents=[];ps=[];txt=[];logs=[];rg=[];scars=[];campo=nuevo
  $('#setup').style.display=$('#go').style.display=$('#srch').style.display='none';$('#game').style.display='block';inGame=true;rs();spawn(0,team[0][0]);spawn(1,team[1][0])}
 function toSetup(){$('#game').style.display='none';$('#setup').style.display='flex';$('#go').style.display='block';$('#srch').style.display='block';over=true;inGame=false;rend()}
 $('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id=='sp'){spd=spd==1?2:spd==2?.5:1;b.textContent='Velocidad x'+spd}
+ if(b.id=='sp'){spd=spd==1?2:spd==2?3:spd==3?.5:1;b.textContent='Velocidad x'+spd}
  else if(b.id=='pa'){paused=!paused;b.textContent=paused?'Seguir':'Pausa'}
  else if(b.id=='tg'){showMv=!showMv;$('#mvp').style.display=showMv?'flex':'none';b.textContent=showMv?'Ocultar ataques':'Mostrar ataques'}else if(b.id=='rs')toSetup()};
 $('#ban').onclick=e=>{if(e.target.id=='rv')start();if(e.target.id=='ch')toSetup()};

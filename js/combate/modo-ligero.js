@@ -1,55 +1,71 @@
-// MODO LIGERO Y VELOCIDAD: opciones del motor de combate, APAGADAS por defecto. Va justo DESPUÉS de js/nucleo/calidad.js.
-// Son para combates cortos y seguidos (las rutas del modo Idle). El motor, el daño y las animaciones de los ataques son los de siempre.
-//  · ponLigero(true)   quita: Mega, Tera, Dinamax, Poder Z y escenas de cambio de forma · destrozos del suelo y restos de los ataques
-//                      (fuego, hielo, charcos…) · resplandor, fogonazos, carteles, avisos y zoom · esperas largas al entrar.
-//                      reduce: partículas, humo, escombros, temblor y tamaño del lienzo.
-//    ponLigero(false)  lo deja todo como estaba.
-//  · ponVelocidad(n)   x1, x2 o x3: hace n pasos de simulación en el tiempo de uno (bucle.js). Cada paso dura siempre 1/60 s, así que se acelera
-//                      todo por igual (movimiento, recargas, estados, clima) y el resultado del combate no cambia.
-//  · MOTOR.fps         tope de dibujos por segundo (0 = sin tope): en pantallas de 90 o 120 Hz evita dibujar de más y calentar el móvil.
-//    MOTOR.dibujos     cuántos fotogramas se han dibujado (para medir).
+// RENDIMIENTO Y VELOCIDAD: opciones del motor de combate, APAGADAS por defecto. Va justo DESPUÉS de js/nucleo/calidad.js.
+// Se eligen una a una en ⚙️ Ajustes → Rendimiento (js/ui/ajustes.js) y valen para todos los modos. El daño y las reglas no cambian.
+//  · RENDI             lo elegido por el jugador. Para cambiarlo: ponRendi('restos',false).
+//      particulas 'todas' | 'menos' | 'pocas' · destrozos (suelo que se rompe) · restos (fuego, hielo, charcos… que dejan los ataques) ·
+//      carteles (¡A luchar!, ¡K.O.!, nombre del ataque en grande, aros de aviso) · fogonazos (destellos a pantalla completa) · textos (daño, estados) ·
+//      escenas 'completas' | 'rapidas' | 'saltar' (Mega, Tera, Dinamax, Z y cambios de forma: la transformación se hace igual) ·
+//      entradas (true = entradas y relevos rápidos) · vel (x0.5 a x3) · fps (tope de dibujos por segundo, 0 = sin tope)
+//  · ponLigero(true)   modo ligero: todo al mínimo de golpe, sin tocar lo elegido (además: sin resplandor ni zoom, menos temblor, lienzo pequeño y
+//                      sin transformaciones). ponLigero(false) vuelve a lo elegido.
+//  · RUTAS             lo pone el modo Idle: {on: combates seguidos (entradas rápidas y sin anuncios), transf: false = nadie se transforma}
+//  · ponVelocidad(n)   hace n pasos de simulación en el tiempo de uno (bucle.js). Cada paso dura siempre 1/60 s, así que se acelera todo por igual
+//                      (movimiento, recargas, estados, clima) y el resultado del combate no cambia.
+//  · MOTOR.fps         tope que se está usando · MOTOR.dibujos: fotogramas dibujados (para medir).
 const LIGERO_CFG={
- particulas:.35,       // qué parte de las partículas nuevas se queda (1 = todas)…
- maxParticulas:90,     // …y cuántas puede haber a la vez
+ maxParticulas:90,     // cuántas puede haber a la vez en modo ligero
  temblor:3,            // temblor máximo de pantalla (sin modo ligero llega a 15)
- entrada:.35,          // s que tarda un Pokémon en aparecer (normal: .7)
+ entrada:.35,          // entradas rápidas: s que tarda un Pokémon en aparecer (normal: .7)
  primerAtaque:.7,      // s hasta que puede atacar al entrar (normal: 1.4)
  relevo:.4,            // s entre que cae uno y sale el siguiente de su equipo (normal: 1.4)
- ancho:960};           // píxeles de ancho del lienzo como mucho
-const LIGERO={on:false},MOTOR={fps:0,dibujos:0};
-// Restos que algunos ataques dejan en el campo: en modo ligero no se ponen. Las trampas, el sustituto o el deseo sí, porque avisan de algo.
+ ancho:960};           // píxeles de ancho del lienzo como mucho en modo ligero
+const PARTE_PART={todas:1,menos:.6,pocas:.35};   // qué parte de las partículas nuevas se queda
+const RENDI={particulas:'todas',destrozos:true,restos:true,carteles:true,fogonazos:true,textos:true,escenas:'completas',entradas:false,vel:1,fps:0};
+const LIGERO={on:false},RUTAS={on:false,transf:true},MOTOR={fps:0,dibujos:0};
+// Restos que algunos ataques dejan en el campo. Las trampas, el sustituto o el deseo no están aquí porque avisan de algo.
 const LIGERO_RESTOS=new Set(['_fuego','_hielo','_charcoV','_charcoT','_barro','_arenaCaliente','_aplanado','_patines']);
+const seVe=k=>!LIGERO.on&&RENDI[k];                                       // ¿se ve esto ahora?
+const partePart=()=>LIGERO.on?PARTE_PART.pocas:PARTE_PART[RENDI.particulas]||1;
+const entradaRapida=()=>LIGERO.on||RUTAS.on||RENDI.entradas;
 
-let ligPrevio=null;
-function ponLigero(v){v=!!v;if(v===LIGERO.on)return;LIGERO.on=v;
- if(v){ligPrevio={terr:TERR_CFG.activo,aviso:ESP_CFG.aviso,impacto:ESP_CFG.impacto,anuncios:ESP_CFG.anuncios};
-  Terreno.limpia();TERR_CFG.activo=false;ESP_CFG.aviso=ESP_CFG.impacto=ESP_CFG.anuncios=false;ESPV.avisos=[];ESPV.anun=null;ESPV.invHasta=0;
-  ents=ents.filter(e=>!LIGERO_RESTOS.has(e.cu));
-  Object.defineProperty(cx,'shadowBlur',{configurable:true,get:()=>0,set(){}})}   // las sombras difuminadas son lo más caro de dibujar en un móvil
- else{TERR_CFG.activo=ligPrevio.terr;ESP_CFG.aviso=ligPrevio.aviso;ESP_CFG.impacto=ligPrevio.impacto;ESP_CFG.anuncios=ligPrevio.anuncios;delete cx.shadowBlur}
+function aplicaRendi(){const d=!!seVe('destrozos');if(TERR_CFG.activo&&!d)Terreno.limpia();TERR_CFG.activo=d;
+ ESP_CFG.aviso=!!seVe('carteles');ESP_CFG.anuncios=ESP_CFG.aviso&&!RUTAS.on;ESP_CFG.impacto=!!seVe('fogonazos');
+ if(!ESP_CFG.aviso)ESPV.avisos=[];if(!ESP_CFG.anuncios)ESPV.anun=null;if(!ESP_CFG.impacto)ESPV.invHasta=0;if(!seVe('restos'))ents=ents.filter(e=>!LIGERO_RESTOS.has(e.cu))}
+function ponRendi(k,v){RENDI[k]=v;if(k==='vel'){if(!RUTAS.on)ponVelocidad(v)}else if(k==='fps')ponTope();else aplicaRendi()}
+function ponLigero(v){v=!!v;if(v===LIGERO.on)return;LIGERO.on=v;aplicaRendi();
+ if(v)Object.defineProperty(cx,'shadowBlur',{configurable:true,get:()=>0,set(){}});else delete cx.shadowBlur;   // las sombras difuminadas son lo más caro de dibujar en un móvil
  rs()}
-function ponVelocidad(n){spd=n}
+function ponVelocidad(n){spd=n;const b=$('#sp');if(b&&!RUTAS.on)b.textContent='Velocidad x'+n}
+// En el Idle, 60 como mucho. Con un tope de 30, la calidad automática no debe creer que el aparato va justo
+function ponTope(){MOTOR.fps=RENDI.fps||(RUTAS.on?60:0);CALIDAD.minimoFps=MOTOR.fps===30?21:42}
 
-// ---- Sin transformaciones ----
-for(const k of ['puedeMega','puedeUltra','puedeTera','puedeDinamax','puedeEternamax','puedeZ']){const f0=window[k];if(typeof f0==='function')window[k]=function(m){return LIGERO.on?false:f0.apply(this,arguments)}}
-{const r0=regresion;regresion=function(m){return LIGERO.on?false:r0(m)}}                                                          // Groudon y Kyogre
-{const c0=cinematica;cinematica=function(m,f,t,op){if(!LIGERO.on)return c0.apply(this,arguments);if(m&&!m.dead)cambiaForma(m,f,op||{})}}   // Greninja Ash, Zygarde…: cambian sin escena
+// ---- Escenas de transformación: rápidas o saltadas (en el laboratorio se ven siempre enteras) ----
+{const a0=animaMega;animaMega=function(dt){const A=MEGA_ANIM,modo=typeof lab!=='undefined'&&lab?'completas':RENDI.escenas;
+ if(!A||modo==='completas')return a0(dt);
+ if(modo==='rapidas'){a0(dt);if(MEGA_ANIM===A)a0(dt);return}
+ if(A.propia){a0(dt);if(MEGA_ANIM===A&&A.salta){A.salta();a0(dt)}return}                 // movimiento Z: directo al golpe
+ for(let i=0;i<1200&&MEGA_ANIM===A;i++)a0(1/60)}}                                         // las demás: la escena entera en un instante, con todos sus efectos
 
-// ---- Sin restos y con menos partículas ----
-{const n0=nuevaFx;nuevaFx=function(id){const e=n0.apply(this,arguments);if(LIGERO.on&&LIGERO_RESTOS.has(id))ents.splice(ents.indexOf(e),1);return e}}
-{const h0=humo;humo=function(x,y,c,n,t){return h0(x,y,c,LIGERO.on?Math.ceil((n||6)*LIGERO_CFG.particulas):n,t)}}
-{const q0=escombros;escombros=function(x,y,c,n,v){return q0(x,y,c,LIGERO.on?Math.ceil((n||10)*LIGERO_CFG.particulas):n,v)}}
-{const s0=step;step=function(dt){s0(dt);if(!LIGERO.on)return;
- let k=0;for(const p of ps)if(p._lig||Math.random()<LIGERO_CFG.particulas){p._lig=1;ps[k++]=p}   // cada partícula nueva se sortea una sola vez
- ps.length=k;if(k>LIGERO_CFG.maxParticulas)ps.splice(0,k-LIGERO_CFG.maxParticulas);
- shk=Math.min(shk,LIGERO_CFG.temblor);sfl=0;cz=0;bn=null;if(scars.length)scars=[]}}
+// ---- Sin transformaciones (modo ligero o rutas del Idle) ----
+for(const k of ['puedeMega','puedeUltra','puedeTera','puedeDinamax','puedeEternamax','puedeZ']){const f0=window[k];if(typeof f0==='function')window[k]=function(m){return LIGERO.on||!RUTAS.transf?false:f0.apply(this,arguments)}}
+{const r0=regresion;regresion=function(m){return LIGERO.on||!RUTAS.transf?false:r0(m)}}                                                          // Groudon y Kyogre
+{const c0=cinematica;cinematica=function(m,f,t,op){if(!LIGERO.on&&RUTAS.transf)return c0.apply(this,arguments);if(m&&!m.dead)cambiaForma(m,f,op||{})}}   // Greninja Ash, Zygarde…: cambian sin escena
+
+// ---- Restos, partículas, fogonazos, carteles y textos ----
+{const n0=nuevaFx;nuevaFx=function(id){const e=n0.apply(this,arguments);if(LIGERO_RESTOS.has(id)&&!seVe('restos'))ents.splice(ents.indexOf(e),1);return e}}
+{const h0=humo;humo=function(x,y,c,n,t){return h0(x,y,c,partePart()<1?Math.ceil((n||6)*partePart()):n,t)}}
+{const q0=escombros;escombros=function(x,y,c,n,v){return q0(x,y,c,partePart()<1?Math.ceil((n||10)*partePart()):n,v)}}
+{const s0=step;step=function(dt){s0(dt);const q=partePart();
+ if(q<1){let k=0;for(const p of ps)if(p._lig||Math.random()<q){p._lig=1;ps[k++]=p}ps.length=k}   // cada partícula nueva se sortea una sola vez
+ if(!seVe('fogonazos'))sfl=0;if(!seVe('carteles'))bn=null;if(!RENDI.textos&&txt.length)txt=[];
+ if(!seVe('restos')&&scars.length)scars=[];
+ if(LIGERO.on){if(ps.length>LIGERO_CFG.maxParticulas)ps.splice(0,ps.length-LIGERO_CFG.maxParticulas);shk=Math.min(shk,LIGERO_CFG.temblor);cz=0}}}
 
 // ---- Entradas y relevos rápidos ----
 {const s0=spawn;spawn=function(side,u){const r=s0.apply(this,arguments),m=mons[mons.length-1];
- if(LIGERO.on&&m&&!m.lab){m.enter=Math.min(m.enter,LIGERO_CFG.entrada);m.cd=Math.min(m.cd,LIGERO_CFG.primerAtaque)}return r}}
-{const d0=debilitar;debilitar=function(m){const v=m&&!m.dead,r=d0.apply(this,arguments);if(LIGERO.on&&v&&m.dead)send[m.side]=Math.min(send[m.side],LIGERO_CFG.relevo);return r}}
+ if(entradaRapida()&&m&&!m.lab){m.enter=Math.min(m.enter,LIGERO_CFG.entrada);m.cd=Math.min(m.cd,LIGERO_CFG.primerAtaque)}return r}}
+{const d0=debilitar;debilitar=function(m){const v=m&&!m.dead,r=d0.apply(this,arguments);if(entradaRapida()&&v&&m.dead)send[m.side]=Math.min(send[m.side],LIGERO_CFG.relevo);return r}}
 // El motor pregunta en cada paso quién sería el siguiente aunque no haga falta (compara a todo el banquillo): aquí solo cuando cae alguien
-{const s0=siguienteDe;siguienteDe=function(s){return LIGERO.on&&mons.some(m=>m.side===s&&!m.dead)?null:s0(s)}}
+{const s0=siguienteDe;siguienteDe=function(s){return (LIGERO.on||RUTAS.on)&&mons.some(m=>m.side===s&&!m.dead)?null:s0(s)}}
 
 // ---- Dibujo ----
 {const r0=rs;rs=function(){r0();if(!LIGERO.on)return;ESP_CFG.bloom=false;const a=LIGERO_CFG.ancho;if(cv.width>a){cv.width=a;cv.height=Math.round(a*H/W);sc=a/W}}}
