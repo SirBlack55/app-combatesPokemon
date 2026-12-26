@@ -1,14 +1,26 @@
-// Movimiento Z · ROCA · Aplastamiento Gigalítico: una roca gigante cae sobre el rival
-// Tipo rock. Usa las ayudas de js/ataques/z/_base.js (ZA, zRegistra, zP, zMez...).
-ZA.rock={dur:1.7,golpe:1.2,flash:'#e7e5e4',
- init(e,m){e.pt=[];for(let i=0;i<11;i++){const a=i/11*PI*2;e.pt.push([Math.cos(a)*R(.8,1.1),Math.sin(a)*R(.8,1.1)])}},
- up(e,dt){const t=e.t,o=e.o;if(t<.8&&Math.random()<.7){const a=R(0,7);zP(o.x+Math.cos(a)*120,o.y-150+Math.sin(a)*60,-Math.cos(a)*150,-Math.sin(a)*80,.6,'#a8a29e',R(3,7),{sh:'r',r:R(0,6),vr:3})}},
- draw(e){const t=e.t,o=e.o;if(t>1.2)return;let x,y,r;
-  if(t<.8){r=75*zSuave(t/.7);x=o.x;y=o.y-150+Math.sin(t*8)*3}else{const u=(t-.8)/.4;r=75;x=zMez(o.x,e.X,u);y=zMez(o.y-150,e.Y,u)-Math.sin(u*PI)*90}
-  if(r<2)return;cx.globalAlpha=1;const g=cx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#d6d3d1');g.addColorStop(.7,'#78716c');g.addColorStop(1,'#44403c');
-  cx.fillStyle=g;cx.beginPath();e.pt.forEach(([a,b],i)=>i?cx.lineTo(x+a*r,y+b*r):cx.moveTo(x+a*r,y+b*r));cx.closePath();cx.fill();
-  cx.strokeStyle='#292524';cx.lineWidth=3;cx.stroke();cx.beginPath();cx.moveTo(x-r*.4,y-r*.1);cx.lineTo(x+r*.1,y+r*.2);cx.lineTo(x+r*.35,y-r*.3);cx.stroke();
-  if(t>.8){cx.globalAlpha=.3;cx.fillStyle='#000';cx.beginPath();cx.ellipse(e.X,e.Y+40,r*(t-.8)*2.5,r*(t-.8),0,0,7);cx.fill()}},
- impacto(e){imp(e.X,e.Y,'rock',4);ring(e.X,e.Y+30,'#a8a29e',210,.8,12);blast(e.X,e.Y,'#e7e5e4',140);
-  for(let i=0;i<34;i++)zP(e.X+R(-30,30),e.Y,R(-320,320),R(-420,-80),R(.7,1.3),['#78716c','#a8a29e','#57534e'][i%3],R(5,13),{gy:800,sh:'r',r:R(0,6),vr:R(-8,8)})}};
-zRegistra('rock');
+// Movimiento Z · ROCA · Aplastamiento Gigalítico: arranca las piedras del campo, las junta en una montaña y la deja caer encima del rival.
+// Usa el motor y las herramientas de js/ataques/z/_cine.js.
+const ZR_C=['#2b2118','#8a7458','#ecd9b4'],ZR_W=['#241b13','#75624a','#c2a981'];   // en el plano del cielo y en el campo
+zEscena('z-rock',{t:'rock',n:'Aplastamiento Gigalítico',cat:'phy',golpe:2.75,dur:4.3,noche:['#57431f','#090602'],luz:.6,
+ prepara(e){const z=zAz(41);for(let i=0;i<4;i++){zPenon(i+1,ZR_C);zPenon(i+1,ZR_W)}e.Pi=Array.from({length:30},(_,i)=>({x:e.A.x+z(-210,210),y:e.A.y+z(-70,70),s:z(6,20),t:z(.45,.95),r:z(0,7),v:z(-2,2),i,h:z(60,190)})).sort((a,b)=>a.y-b.y);
+  e.Vu=Array.from({length:34},(_,i)=>({a:z(0,7),t:z(1.05,1.62),s:z(20,58),i:i%4+1,r:z(0,7),d:z(420,620)}));e.G=zGrietas(8,80);e.G2=zGrietas(16,230);e.Gr=zGrietas(9,150);e.ch=Array.from({length:11},(_,i)=>({a:-PI*(.04+.92*i/10)+z(-.1,.1),v:z(230,520),s:z(26,54),i:i%4+1,r:z(0,7),w:z(-5,5)}))},
+ paso(e,t,dt,h){const m=e.o;if(e.libre)return;if(h(.38))zCam(e,e.A.x,e.A.y-46,2.1,6);for(const q of[.5,.68,.86])if(h(q)){zTiembla(11);e.pi=t;escombros(e.A.x,e.A.y+6,'#8d7a5c',7,220);m.sqz=.5}m.sqz=Math.max(0,(m.sqz||0)-dt*4);if(h(.7))zCam(e,e.A.x,e.A.y-96,1.35,3.5);if(t>.5&&t<1.05)zTiembla(3);
+  if(h(1.98)){zCorte(e,e.B.x,e.B.y-120,1.12);zFlash(e,.4,'#ffe9bf')}if(h(2.3))zCam(e,e.B.x,e.B.y-50,1.2,6);if(t>1.98)zTiembla(3+9*zTr(t,2,2.75))},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t<1.05&&e.pi)zAnillo(e.A.x,e.A.y+7,120,zTr(t,e.pi,e.pi+.32),'#ffd98a',12);if(t<1.05)zPonGrietas(e.G,e.A.x,e.A.y+7,zTr(t,.5,.9),['#e8a23c','#ffe2a0'],.8,3);if(t>1.98&&t<2.75){const u=zEnt(zTr(t,1.98,2.75));cx.fillStyle=`rgba(0,0,0,${.45+.4*u})`;cx.beginPath();cx.ellipse(X,Y,60+130*u,26+56*u,0,0,7);cx.fill()}
+  if(t>=2.75){const u=t-2.75;zPonGrietas(e.G2,X,Y,zTr(u,0,.22),['#ffae3c','#ffe9b8'],1-zTr(u,.55,1.2),7)}},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t<1.05){for(const q of e.Pi){const u=zTr(t,q.t,q.t+.6);if(u<=0)continue;const y=q.y-q.h*u*u*1.3;sombra(q.x,q.y+4,q.s*.8*(1-u*.6),.4);roca(q.x+Math.sin(t*30+q.i)*(1-u)*1.5,y,q.s,q.r+t*q.v,q.i,1);if(u<.4)glow(q.x,q.y,q.s*1.7,'#d9a441',.35*(1-u*2.5))}return}
+  const r=128,cy=t<2.75?lerp(-300,Y-r*.72,zEnt(zTr(t,1.98,2.75))*.92+.08*zTr(t,1.98,2.75)):Y-r*.72;
+  if(t>1.98&&t<2.75){const u=zTr(t,1.98,2.75);cx.save();cx.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const x=X+(i-4)*r*.24;cx.globalAlpha=.55*u;const g=cx.createLinearGradient(0,cy-r-150*u,0,cy);g.addColorStop(0,'rgba(255,220,150,0)');g.addColorStop(1,'rgba(255,220,150,.9)');cx.fillStyle=g;cx.fillRect(x-1.5-i%3,cy-r-170*u,3+i%3*2,170*u+r*.5)}cx.restore();zPonPenon(X,cy,r,.12+u*.35,1,ZR_W,1)}
+  if(t>=2.75){const u=t-2.75,ro=.32;if(u<ro){const j=Math.sin(u*90)*4*(1-u/ro);zPonPenon(X+j,cy,r,.47,1,ZR_W,1);const k=zTr(u,.04,ro);cx.save();cx.beginPath();cx.arc(X+j,cy,r*.93,0,7);cx.clip();zPonGrietas(e.Gr.map(P=>P.map(p=>[p[0],p[1]*2])),X+j,cy,k,['#ff9d1f','#fff3c4'],1,6);cx.restore();TRF.rayos(X,cy,TRF.sol(10,1,.05,.6),r*2.2*k,'#ffd27a',.7*k,0,r*.7)}
+   else{const v=u-ro;zPua(X,cy,250*zSal(v/.2),15,'#fff3c4',1-zTr(v,.04,.26),3,.9);for(const q of e.ch){const x=X+Math.cos(q.a)*(40+q.v*v),y=cy+20+Math.sin(q.a)*(40+q.v*v*1.05)+560*v*v;if(y>Y+90)continue;zPonPenon(x,y,q.s*(1+v*.5),q.r+q.w*v,q.i,ZR_W,1-zTr(v,.8,1.1))}}
+   zPolvo(X,Y,330,zTr(u,0,1.2),['#33261a','#a08a68','#fff0cf'],.95,30,136,110);zAnillo(X,Y,380,zTr(u,0,.6),'#ffd98a',26);zAnillo(X,Y,300,zTr(u,ro,ro+.6),'#fff3d0',18)}},
+ pant(e,t){if(t<1.05||t>=1.98)return;const u=zTr(t,1.05,1.98),s=e.s,cy=-40;zFondoP(['#120b04','#4a3010','#b07a2c','#ffd28a'],-240,300);TRF.rayos(0,cy,TRF.sol(16,t*.25,.05,.5),560,'#ffcf7a',.4*u,0,130);
+  for(let i=0;i<9;i++)zNube(((i*197+t*70*(1+i%3))%1000)-500,-190+i%4*34,300,i,['#1d1208','#5c3f1a','#e0aa5a'],.85);
+  // contraluz del suelo con el rival mirando hacia arriba
+  cx.fillStyle='#0c0703';cx.beginPath();cx.moveTo(-470,260);for(let x=-470;x<=470;x+=20)cx.lineTo(x,172+Math.sin(x*.03)*6+Math.abs(x)*.03);cx.lineTo(470,260);cx.fill();const R0=lerp(24,142,zSal(zTr(t,1.12,1.72)));
+  glow(0,cy,R0*2.4,'#ffb347',.75);const L=e.Vu.filter(q=>t<q.t+.02);
+  zPonPenon(R(-1,1)*2*u,cy,R0*(1+.06*zPico(t,1.66,1.74,1.9)),t*.25,1,ZR_C,1);for(let i=0;i<4;i++){const q=e.Vu[i*7],a=q.a+t*.25,k=zTr(t,q.t,q.t+.1);if(k>0)zPonPenon(Math.cos(a)*R0*.72,cy+Math.sin(a)*R0*.72,q.s*.95,q.r+t*.25,q.i,ZR_C,1)}
+  for(const q of e.Vu){const k=zTr(t,q.t-.42,q.t);if(k<=0||t>q.t+.03)continue;const d=lerp(q.d,R0*.8,k*k),x=Math.cos(q.a)*d,y=cy+Math.sin(q.a)*d;zPonPenon(x,y,q.s,q.r+t*4,q.i,ZR_C,1);cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.5*k;cx.strokeStyle='#ffd27a';cx.lineWidth=q.s*.25;cx.lineCap='round';cx.beginPath();cx.moveTo(x+Math.cos(q.a)*q.s*1.2,y+Math.sin(q.a)*q.s*1.2);cx.lineTo(x+Math.cos(q.a)*q.s*3.4,y+Math.sin(q.a)*q.s*3.4);cx.stroke();cx.restore()}
+  if(t>1.66){const k=t-1.68;TRF.ondaC(0,cy,520,zTr(k,0,.32),'#ffe2a0',26,1,130);estrella4(-52,cy-62,170*zPico(k,0,.08,.26),'#ffffff',zPico(k,0,.08,.26),.3)}
+  zSpr(e.tg,0,176,74,{mira:-s,luz:['#000000',.55]});TRF.lineasVel(0,cy,170,14,'rgba(255,226,170,.5)',u*.6);return.25},
+ impacto(e,x,y){zFlash(e,.5,'#ffeccc');zCam(e,x,y-52,1.04,5);zTiembla(30);zRompe(x,y,'rock',2.6,13,210);for(let i=0;i<5;i++){const a=R(0,7);Terreno.impacto(x+Math.cos(a)*R(70,130),y+Math.sin(a)*R(34,60),'rock',R(.7,1.2))}zTrozos(e,x,y-30,46,['#8a7458','#57462f','#c9b48c','#3b2f20'],{v:560,up:460,s:[6,20],vz:300,cb:'#efe0bd'});escombros(x,y,'#8d7a5c',26,420)}});

@@ -86,12 +86,19 @@ function precarga(m){const id=idPoke(m);if(!id)return;
  if(tieneHab(m,'illusion')){const L=(team[side]||[]).filter(x=>x!==u&&!x.dead);const d=L[L.length-1];if(d&&TY[d.t]){m.ilusion=d.t;m.sprT=d.t}}
  if(tieneHab(m,'zero-to-hero')&&u.heroe)cambiaForma(m,'palafin-hero',{texto:'¡Forma Heroica!',silencio:0});
  if(tieneHab(m,'tera-shift'))cambiaForma(m,'terapagos-terastal',{texto:'Forma Teracristal'});
- tipoPorObjeto(m)}}
+ tipoPorObjeto(m);
+ // con su tipo ya puesto en la lista, para que la IA y los botones lo vean bien
+ if(m.mv)m.mv=m.mv.map(v=>{const t=v&&tipoPropio(m,v.key);return t&&t!==v.t?{...v,t}:v})}}
 function tipoPorObjeto(m){
  if(tieneHab(m,'multitype')){const t=tablaTipo(m)||'normal';if(m.types[0]!==t||m.types.length>1){t==='normal'?vuelveForma(m,{silencio:1}):cambiaForma(m,formaTipo('arceus',t),{form:1,tipos:[t],silencio:1})}}
  if(tieneHab(m,'rks-system')){const t=discoTipo(m)||'normal';if(m.types[0]!==t||m.types.length>1){t==='normal'?vuelveForma(m,{silencio:1}):cambiaForma(m,formaTipo('silvally',t),{form:1,tipos:[t],silencio:1})}}
 }
 
+// Garrote Liana: el tipo de la máscara de Ogerpon (Turquesa planta, Fuente agua, Horno fuego, Cimiento roca) · Danza Despertar: el primer tipo de quien baila
+function tipoPropio(m,k){
+ if(k==='ivy-cudgel')return typeof esOgerpon==='function'&&esOgerpon(m)?MASC_TIPO[MASCARA(m)]:null;
+ if(k==='revelation-dance'){const t=m.types&&m.types[0];return TCOL[t]?t:null}
+ return null}
 // ---- Al lanzar: Cambio Táctico, Tragamisil, Canto Arcaico · Juicio, Multiataque y Rueda Aural cambian de tipo ----
 {const a0=atk;atk=function(m){const p=m.plan;
  if(p&&tieneHab(m,'stance-change')){
@@ -101,6 +108,7 @@ function tipoPorObjeto(m){
   if(p.key==='judgment'&&tieneHab(m,'multitype'))t=tablaTipo(m);
   if(p.key==='multi-attack'&&tieneHab(m,'rks-system'))t=discoTipo(m);
   if(p.key==='aura-wheel')t=m.hambre?'dark':'elec';
+  if(p.key==='ivy-cudgel'||p.key==='revelation-dance')t=tipoPropio(m,p.key);
   if(t&&t!==p.t)m.plan={...p,t,cv:1}}
  const r=a0(m);
  if(p&&tieneHab(m,'gulp-missile')&&(p.key==='surf'||p.key==='dive')&&!m.trago){m.trago=m.hp>m.max/2?'gulping':'gorging';cambiaForma(m,'cramorant-'+m.trago,{texto:m.trago==='gulping'?'Atrapa un Arrokuda':'Atrapa un Pikachu'})}

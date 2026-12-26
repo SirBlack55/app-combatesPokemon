@@ -1,12 +1,34 @@
-// Movimiento Z · TIERRA · Barrena Telúrica: el suelo se agrieta y estallan columnas de tierra
-// Tipo ground. Usa las ayudas de js/ataques/z/_base.js (ZA, zRegistra, zP, zMez...).
-ZA.ground={dur:1.7,golpe:1.0,flash:'#fde68a',
- init(e,m,g){const n=14;e.gr=[];for(let i=0;i<=n;i++)e.gr.push([i/n,R(-14,14)]);e.col=[[0,0,1.0],[-60,-14,.62],[58,-8,.72],[-36,26,.82],[44,30,.9]]},
- up(e,dt){if(e.t<1.3&&Math.random()<.6)zP(e.X+R(-80,80),e.Y+40,R(-50,50),R(-160,-60),.7,'#a16207',R(3,6),{gy:400});if(e.t<.7)shk=Math.max(shk,3)},
- draw(e){const t=e.t,o=e.o,u=Math.min(1,t/.6),x0=o.x,y0=o.y+6,x1=e.X,y1=e.Y+40;cx.strokeStyle='#422006';cx.lineWidth=4;cx.globalAlpha=t>1.4?Math.max(0,(1.7-t)/.3):1;
-  cx.beginPath();e.gr.forEach(([k,d],i)=>{if(k>u)return;const x=zMez(x0,x1,k),y=zMez(y0,y1,k)+d;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
-  for(const[dx,dy,t0]of e.col){const a=t-t0+.25;if(a<0||a>.6)continue;const h=a<.15?a/.15*130:130*(1-(a-.15)/.45),x=e.X+dx,y=e.Y+40+dy;
-   cx.globalAlpha=1;cx.fillStyle='#92400e';cx.beginPath();cx.moveTo(x-26,y);cx.lineTo(x-14,y-h);cx.lineTo(x+14,y-h);cx.lineTo(x+26,y);cx.fill();
-   cx.fillStyle='#b45309';cx.beginPath();cx.moveTo(x-14,y-h);cx.lineTo(x,y-h-16);cx.lineTo(x+14,y-h);cx.fill()}},
- impacto(e){imp(e.X,e.Y,'ground',3.5);ring(e.X,e.Y+40,'#a16207',200,.8,10);for(let i=0;i<30;i++)zP(e.X+R(-30,30),e.Y+30,R(-280,280),R(-460,-120),R(.7,1.2),['#78350f','#a16207','#d6d3d1'][i%3],R(4,10),{gy:700,sh:'r',r:R(0,6),vr:R(-6,6)})}};
-zRegistra('ground');
+// Movimiento Z · TIERRA · Barrena Telúrica: se mete bajo tierra, arrastra al rival hasta el magma y lo saca disparado en una erupción.
+// Usa el motor y las herramientas de js/ataques/z/_cine.js.
+zEscena('z-ground',{t:'ground',n:'Barrena Telúrica',cat:'phy',golpe:2.8,dur:4.3,noche:['#5a3410','#0a0401'],luz:.65,
+ prepara(e){const z=zAz(31);e.T1=zTex('vena',[[0,'#7f1d05',0],[.42,'#d9480f',.3],[.68,'#ff922b',.9],[.88,'#ffe066',1],[1,'#fff',1]]);e.Tb=zTex('borde',[[0,'#ffd24a',1],[.1,'#ff6a10',1],[.24,'#7a1f04',.9],[.5,'#2a0c04',1],[1,'#170703',1]]);e.Tr=zTex('nube',[[0,'#000000',.45],[.45,'#000000',.05],[.6,'#ffffff',0],[1,'#ffffff',.16]]);
+  e.ro=Array.from({length:44},(_,i)=>({x:z(100,440)*(i%2?1:-1),y:z(0,1),s:z(10,34),r:z(0,7),i}));e.es=Array.from({length:34},()=>({x:z(-1,1),f:z(0,1),v:z(.8,1.8),s:z(4,12),r:z(0,7)}));e.G=zGrietas(15,190);e.hu=Array.from({length:7},(_,i)=>({y:z(0,1),x:z(150,380)*(i%2?1:-1),r:z(-.6,.6)}));e.cl=Array.from({length:5},(_,i)=>({x:[0,-74,70,-128,122][i],w:[92,48,54,30,34][i],h:[330,190,215,120,140][i],t:[0,.07,.05,.14,.12][i]}))},
+ paso(e,t,dt,h){const m=e.o,g=e.tg,s=e.s;if(e.libre)return;if(h(.38))zCam(e,e.A.x+s*16,e.A.y-52,2.1,6);
+  if(t>.42&&t<.62)m.sqz=.6*zTr(t,.42,.55);if(t>=.6&&t<.98){m.sqz=0;const u=zTr(t,.6,.98);m.z=130*Math.sin(Math.min(1,u*1.12)*PI*.9);m.x=e.A.x+s*34*u;m.tilt=s*PI*zTr(u,.35,.8)}
+  if(h(.96)){m._zoc=1;m.tilt=0;m.z=0;zTiembla(12);escombros(e.A.x+s*34,e.A.y+4,'#7a4a22',18,300);humo(e.A.x+s*34,e.A.y,'#8a6238',9,24);Terreno.impacto(e.A.x+s*34,e.A.y,'ground',1.1);zCam(e,(e.A.x+e.B.x)/2,e.M.y,1.6,6);e.px=e.A.x+s*34}
+  if(t>.98&&t<1.32){const x=lerp(e.A.x+s*34,e.B.x,Math.pow(zTr(t,.98,1.32),1.3));Terreno.surco(e.px,e.A.y,x,e.B.y,'ground',26,.7);e.px=x;for(let i=0;i<2;i++){escombros(x+R(-10,10),e.B.y+R(-4,8),i?'#7a4a22':'#a87444',2,230)}humo(x,e.B.y,'#8a6238',1,16);zTiembla(7)}
+  if(h(1.3)){zCam(e,e.B.x,e.B.y-36,2.2,9)}if(t>1.24&&t<1.44){g.x=e.B.x+R(-3,3);g.z=0}if(h(1.36)){zFlash(e,.4,'#e8b878');zTiembla(14);escombros(e.B.x,e.B.y,'#7a4a22',22,340);g._zoc=1}
+  if(h(2.36)){zCorte(e,e.B.x,e.B.y-40,1.22);zFlash(e,.75,'#ffd27a')}if(t>2.36)zTiembla(6+14*zTr(t,2.36,2.8))},
+ suelo(e,t){if(t>1.36){const u=zTr(t,2.36,2.75),f=t<2.8?1:1-zTr(t,3.5,4.2);if(t<2.8||f>0){cx.save();cx.translate(e.B.x,e.B.y+6);cx.scale(1,.45);if(t<2.8){cx.fillStyle='#160a04';cx.beginPath();cx.arc(0,0,44+30*u,0,7);cx.fill()}glow(0,0,(120+200*u),'#ff6a10',.9*u*f);
+    if(u>0){const r=(50+66*u)*(t<2.8?1:1.5);cx.beginPath();cx.arc(0,0,r,0,7);cx.clip();cx.globalAlpha=f;zTeje(e.Tb,-r,-r,r*2,r*2,1.4,t*14,t*9,1,'source-over')}cx.restore()}zPonGrietas(e.G,e.B.x,e.B.y+6,u,['#ff5a00','#ffd36b'],f,6)}},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t>2.36&&t<2.8){const u=zTr(t,2.4,2.8);TRF.rayos(X,Y,TRF.sol(12,t*.6,.05,.6).filter(q=>Math.sin(q[0])<.15),330*u,'#ffb347',.8*u,0,30);zPilar(X,Y,40+50*u,420*u,['#ff6a10','#ffd27a'],.7*u,t)}
+  if(t>=2.8){const u=t-2.8;zDomo(X,Y,185*zSal(u/.36),['#fff0b8','#ff8f1f','#a62a04'],.95*(1-zTr(u,.2,.55)),t,{T:e.T1,tk:1.1,filo:'#ffd98a',k:.8});
+   // columnas de lava
+   for(const q of[...e.cl].sort((a,b)=>Math.abs(b.x)-Math.abs(a.x))){const v=u-q.t;if(v<=0||v>1.15)continue;const H0=q.h*zBot(zTr(v,0,.3))*(1-zEnt(zTr(v,.55,1.1))),w=q.w*(1-.4*zTr(v,.6,1.1)),x=X+q.x,y=Y+Math.abs(q.x)*.08;zChorro(x,y,w,H0,['#a62a04','#ff7a1a','#ffd24a'],e.T1,t,1,q.x)}
+   zAnillo(X,Y,340,zTr(u,0,.6),'#ffb347',26);zPolvo(X,Y,300,zTr(u,.06,1.2),['#2a1508','#8a5a2c','#f0c48a'],.9,30,124,110);zHongo(X,Y,u-.25,1,['#241008','#7a4320','#ffb066'],'#ff8a1e',.9*(1-zTr(u,1,1.5)))}},
+ pant(e,t){if(t<1.42||t>=2.36)return;const u=zTr(t,1.42,2.36),v=t-1.42,D0=v*620+v*v*760,s=e.s;   // corte del subsuelo: D0 = lo hondo que van
+  const CP=[['#7a4a22','#93623a'],['#a0522d','#b96a3c'],['#6b4a3a','#80604e'],['#54504e','#6a6664'],['#3a3634','#4c4644'],['#2a1c1a','#3a2420'],['#3d0f05','#6a1a06'],['#7a1f04','#c23a08']],al=205;const lp=Math.max(0,Math.min(1,(D0-900)/560));
+  for(let i=0;i<14;i++){const y=i*al-D0-150;if(y>270||y<-al-60)continue;const c=CP[Math.min(7,i)];const g=cx.createLinearGradient(0,y,0,y+al);g.addColorStop(0,c[1]);g.addColorStop(1,c[0]);cx.fillStyle=g;cx.beginPath();cx.moveTo(-470,y+al+40);for(let x=-470;x<=470;x+=24)cx.lineTo(x,y+Math.sin(x*.012+i*2)*12+Math.sin(x*.05+i)*4);cx.lineTo(470,y+al+40);cx.fill();cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=5;cx.stroke()}
+  cx.save();cx.beginPath();cx.rect(-460,-260,920,520);cx.clip();zTeje(e.Tr,-460,-260,920,520,2.6,0,-D0,1,'source-over');cx.restore();
+  for(const q of e.ro){const y=((q.y*1700-D0)%1700+1700)%1700-850;if(Math.abs(y)<300)roca(q.x,y,q.s,q.r,q.i,.95*(1-lp*.6))}
+  for(const q of e.hu){const y=((q.y*2100-D0)%2100+2100)%2100-1000;if(Math.abs(y)>290||lp>.6)continue;cx.save();cx.translate(q.x,y);cx.rotate(q.r);cx.strokeStyle='#efe3c8';cx.lineWidth=4;cx.lineCap='round';cx.globalAlpha=.85;cx.beginPath();for(let i=0;i<26;i++){const a=i*.45,r=2+i*.95;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.stroke();cx.restore()}   // fósiles
+  // el túnel
+  const wT=q=>112+9*Math.sin(q*.05+D0*.02)+6*Math.sin(q*.13);cx.beginPath();cx.moveTo(-wT(-260),-260);for(let y=-260;y<=70;y+=14)cx.lineTo(-wT(y),y);cx.quadraticCurveTo(-92,168,0,182);cx.quadraticCurveTo(92,168,wT(70),70);for(let y=70;y>=-260;y-=14)cx.lineTo(wT(y+37),y);cx.closePath();const gt=cx.createLinearGradient(0,-260,0,190);gt.addColorStop(0,'#0c0502');gt.addColorStop(1,lp>0?TRF.mez('#2a1408','#ff7a1a',lp):'#2a1408');cx.fillStyle=gt;cx.fill();cx.strokeStyle='#1a0b04';cx.lineWidth=9;cx.stroke();
+  if(lp>0){cx.save();cx.globalCompositeOperation='lighter';const g=cx.createLinearGradient(0,-120,0,260);g.addColorStop(0,'rgba(255,90,10,0)');g.addColorStop(1,`rgba(255,150,40,${.9*lp})`);cx.fillStyle=g;cx.fillRect(-460,-260,920,520);cx.restore()}
+  // barrena: espirales que giran alrededor de los dos
+  const pinta=l=>{cx.save();for(let i=0;i<7;i++)TRF.cinta(l,{a:-t*19+i*.9,v:1.15,r0:20+i%2*6,r1:102,y0:158,y1:-120,w:15,c:['#ffd9a0','#ffb35c','#fff1d6','#e8873a'][i%4],d:(i*.13)%.35,h:1,al:.62});cx.restore()};pinta(-1);
+  zSpr(e.o,Math.sin(t*36)*7,-34,150,{mira:Math.sin(t*36)>0?s:-s,rot:PI+Math.sin(t*20)*.1,borde:['#ffcf8a',4,.6]});zSpr(e.tg,Math.sin(t*36+2)*5,76,132,{mira:Math.cos(t*36)>0?s:-s,rot:PI*.95+Math.sin(t*18)*.12,luz:['#ff8a1e',.35*lp]});pinta(1);
+  for(const q of e.es){const f=(q.f+t*q.v*2.1)%1,y=lerp(180,-290,f),x=q.x*96*(1-.2*f);roca(x,y,q.s,q.r+t*7,q.v*9|0,.95)}
+  zVeloc(-PI/2,'#ffe2b8',18,.4+.35*u,{h:420});TRF.lineasVel(0,60,210,16,'rgba(255,226,184,.5)',.6);
+  if(t>2.16){cx.globalAlpha=zEnt(zTr(t,2.16,2.36));cx.fillStyle='#ffe6ae';cx.fillRect(-460,-260,920,520)}return.28},
+ impacto(e,x,y){zFlash(e,.5,'#ffdf9e');zCam(e,x,y-70,1.04,5);zTiembla(28);zRompe(x,y,'ground',2.6,11,190);for(let i=0;i<6;i++){const a=R(0,7);Terreno.impacto(x+Math.cos(a)*R(60,130),y+Math.sin(a)*R(30,62),i%2?'fire':'ground',R(.6,1.1))}zTrozos(e,x,y-10,46,['#6b4529','#93623a','#3b2618','#5fae4a','#b98250'],{v:520,up:560,s:[7,24],vz:260});zChispa(e,x,y-30,44,['#ff8a1e','#ffd76b'],{v:560,up:160,g:420,s:4,k:'p',l:1.2})}});

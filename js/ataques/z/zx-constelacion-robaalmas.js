@@ -1,17 +1,33 @@
-// Movimiento Z exclusivo · Marshadow · Constelación Robaalmas (soul-stealing-7-star-strike): arrastra al rival a las sombras y le golpea siete veces, una por estrella
-// Usa las ayudas de js/ataques/z/_base.js (ZA, zRegistraX, zP, zMez...).
-ZA['soul-stealing-7-star-strike']={t:'ghost',dur:2.1,golpe:1.5,flash:'#bbf7d0',
- init(e){e.st=Array.from({length:7},(_,i)=>({a:-PI/2+i*PI*2/7,t0:.5+i*.12}))},
- run(m,dt,s){const tg=s.tg;if(!s.d0){s.d0=1;s.x0=m.x;s.y0=m.y}
-  const k=Math.floor((s.t-.5)/.12);if(s.t>.5&&k<7){const a=-PI/2+k*PI*2/7;m.x=tg.x+Math.cos(a)*70;m.y=tg.y+Math.sin(a)*45;m.a=Math.atan2(tg.y-m.y,tg.x-m.x)}   // aparece en cada estrella
-  else if(s.t>1.34&&s.t<1.5){const u=(s.t-1.34)/.16;m.x=zMez(tg.x,tg.x,u);m.y=zMez(tg.y-80,tg.y-10,u);m.z=60*(1-u)}
-  else if(s.t>=1.5&&!s.vu){s.vu=1;m.z=0;m.x=tg.x-Math.cos(m.a)*50;m.y=tg.y-Math.sin(m.a)*50}},
- draw(e){const t=e.t,fin=t>1.8?Math.max(0,(2.1-t)/.3):1,a=Math.min(1,t/.4)*fin,X=e.X,Y=e.Y;
-  const g=cx.createRadialGradient(X,Y,10,X,Y,260);g.addColorStop(0,'rgba(5,46,22,.85)');g.addColorStop(1,'rgba(2,6,23,0)');cx.globalAlpha=a;cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,260,0,7);cx.fill();
-  for(const s of e.st){const on=t>s.t0,x=X+Math.cos(s.a)*110,y=Y+Math.sin(s.a)*80;cx.globalAlpha=a*(on?1:.35);cx.fillStyle=on?'#86efac':'#334155';zEstrella(x,y,on?14:9,t);cx.fill();
-   if(on&&t-s.t0<.12){cx.strokeStyle='#bbf7d0';cx.lineWidth=5;cx.globalAlpha=1;cx.beginPath();cx.moveTo(x,y);cx.lineTo(X,Y);cx.stroke()}}
-  if(t>.5&&t<1.34){const k=Math.floor((t-.5)/.12);cx.globalAlpha=.8;cx.fillStyle='#fff';cx.beginPath();cx.arc(X+R(-10,10),Y+R(-10,10),20+k*2,0,7);cx.fill()}},
- up(e,dt){const t=e.t;if(t>.5&&t<1.34){e.tg.kx+=R(-60,60);if(Math.random()<.5)zP(e.X,e.Y,R(-200,200),R(-200,200),.4,'#22c55e',R(3,6))}},
- impacto(e){blast(e.X,e.Y,'#22c55e',230,60);ring(e.X,e.Y,'#bbf7d0',240,.8,10);imp(e.X,e.Y,'ghost',5);
-  for(let i=0;i<7;i++){const a=-PI/2+i*PI*2/7;zP(e.X,e.Y,Math.cos(a)*380,Math.sin(a)*380,.8,'#86efac',10,{sh:'s',g:1,r:0,vr:6})}}};
-zRegistraX('soul-stealing-7-star-strike');
+// Movimiento Z exclusivo · Marshadow · Constelación Robaalmas (soul-stealing-7-star-strike): siete golpes que dejan siete estrellas encendidas y le arrancan el alma al rival.
+// Usa el motor y las herramientas de js/ataques/z/_cine.js.
+zEscena('zx-soul-stealing-7-star-strike',{t:'ghost',cat:'phy',n:'Constelación Robaalmas',golpe:3,dur:4.5,noche:['#0f3b3a','#010406'],osc:.96,luz:.6,sep:270,
+ prepara(e){const z=zAz(263);e.Tp=zTex('vena',[[0,'#032b2a',.1],[.42,'#0f9f86',.55],[.72,'#5eead4',.9],[1,'#ffffff',1]]);e.es=Array.from({length:130},()=>({x:z(-450,450),y:z(-240,240),s:z(.7,2.6),f:z(0,7)}));
+  e.st=[[-236,-104],[-150,-132],[-74,-84],[8,-54],[58,46],[186,66],[204,-40]].map((p,i)=>({x:p[0]*e.s,y:p[1],t:[1.24,1.42,1.58,1.72,1.84,1.95,2.05][i]}));e.G=zGrietas(12,190)},
+ final:e=>({x:e.B.x-e.s*92,y:e.B.y+4}),
+ // la misma constelación, tumbada en el campo alrededor del rival
+ cam(e,i){const p=e.st[i];return[e.B.x+p.x*.66,e.B.y+6+p.y*.5+14]},
+ paso(e,t,dt,h){const m=e.o,g=e.tg,s=e.s;if(e.libre)return;if(h(.38))zCam(e,e.A.x,e.A.y-34,2.6,6);if(h(.5)){zFlash(e,.3,'#5eead4');zTiembla(9)}if(t>.82&&t<.96)m.sqz=1.2*zTr(t,.82,.96);if(h(.94)){m._zoc=1;m.sqz=0;zCam(e,e.M.x,e.M.y+8,1.5,4)}for(const q of e.st)if(h(q.t)){zTiembla(13);e.gl=t}
+  if(h(2.52)){zCorte(e,e.B.x,e.B.y-46,1.4);g._zoc=0}if(t>2.52)zTiembla(2+6*zTr(t,2.6,3))},
+ suelo(e,t){const s=e.s,X=e.B.x,Y=e.B.y+6;if(t>.84&&t<1.2){const u=suave(zTr(t,.94,1.16)),x=lerp(e.A.x,e.B.x-s*20,u),y=lerp(e.A.y,e.B.y,u)+7,r=30+6*Math.sin(t*30);const P=Array.from({length:12},(_,i)=>{const v=Math.max(0,u-.4+i*.0364);return[lerp(e.A.x,e.B.x-s*20,v),lerp(e.A.y,e.B.y,v)+7]});zEstela(P,34,['#064e46','#0f9f86','#5eead4'],.7);cx.save();cx.translate(x,y);cx.scale(1,.42);zFlama(0,0,r*1.1,t*2,['#0f9f86','#03201e'],{amp:.7});cx.fillStyle='#010807';cx.globalAlpha=1;cx.beginPath();cx.arc(0,0,r*.9,0,7);cx.fill();cx.restore();for(const q of[-1,1]){glow(x+q*7,y-2,9,'#ff9d3c',1);cx.fillStyle='#ffe0b0';cx.beginPath();cx.ellipse(x+q*7,y-2,3.4,1.9,0,0,7);cx.fill()}}
+  // constelación en el suelo
+  const a=zTr(t,2.52,2.64)*(1-zTr(t,3.5,4));if(a>0){const P=e.st.map((_,i)=>this.cam(e,i));cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';for(const[w,c,q]of[[13,'#0f9f86',.4],[4,'#5eead4',.9],[1.5,'#ffffff',1]]){cx.globalAlpha=q*a;cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();P.forEach(p=>cx.lineTo(p[0],p[1]));cx.stroke()}cx.restore();P.forEach((p,i)=>{glow(p[0],p[1],34,'#5eead4',.9*a);estrella4(p[0],p[1],(17+5*Math.sin(t*24+i))*a,'#ffffff',a,0)})}
+  if(t>=3)zPonGrietas(e.G,X,Y,zTr(t,3,3.24),['#0f9f86','#e0fff8'],1-zTr(t,3.55,4.15),5)},
+ aire(e,t){const s=e.s,X=e.B.x,Y=e.B.y+6,cy=e.B.y-34*e.K;if(t<.96){const u=zTr(t,.46,.62);zFlama(e.o.x,e.A.y-26,34*u,t*1.8,['#064e46','#14b89a','#a7fff0'],{cola:1.5,ang:-PI/2,amp:.55,a:.92});if(!e.o._zoc)zSpr(e.o,e.o.x,e.A.y-32,86,{mira:s,ey:1-.9*zTr(t,.84,.96),luz:['#031413',.55*u],borde:['#5eead4',4,u]});const ox=e.o.x+s*2;if(u>=1&&t<.84)for(const q of[-1,1])estrella4(ox+q*6,e.A.y-42,13+4*Math.random(),'#ffb35c',1,0)}
+  if(t>2.52&&t<3){const u=zTr(t,2.56,2.98);   // el alma sale del cuerpo
+   zSpr(e.tg,X,e.B.y-32*e.K,86*(e.tg.dmxK||1),{mira:-s,luz:['#022320',.7*u]});const y=cy-78*zSal(u)*Math.sqrt(e.K);for(let i=0;i<6;i++){const b=i/6*PI*2+t*3;cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle='#5eead4';cx.globalAlpha=.6*u;cx.lineWidth=2.4;cx.beginPath();cx.moveTo(X+Math.cos(b)*13,cy+10);cx.quadraticCurveTo(X+Math.cos(b+1)*30,(cy+y)/2,X+Math.cos(b)*8,y+16);cx.stroke();cx.restore()}zSpr(e.tg,X+3*Math.sin(t*20),y,86*(e.tg.dmxK||1)*(1+.05*Math.sin(t*14)),{mira:-s,solo:'#8ffbe6',a:.75*u,borde:['#5eead4',6,1]})}
+  if(t>=3){const u=t-3;e.st.forEach((_,i)=>{const p=this.cam(e,i),v=u-i*.035;if(v>0&&v<.7)zPilar(p[0],p[1],40*(1-zEnt(zTr(v,.12,.6))),480,['#0f9f86','#c5fff4'],1-zTr(v,.25,.66),t,{n:5})});zPua(X,cy,225*zSal(u/.18),14,'#ffffff',1-zTr(u,.03,.2),9,.95);zDomo(X,Y,200*zSal(u/.36),['#ffffff','#2dd4bf','#03302e'],.95*(1-zTr(u,.2,.58)),t,{T:e.Tp,tk:1.2,filo:'#d9fff8',k:.95});
+   // estrella de siete puntas
+   const a=1-zTr(u,.2,.7);if(a>0){cx.save();cx.translate(X,cy);cx.globalCompositeOperation='lighter';cx.rotate(u*.7*s);cx.lineJoin='round';const r=240*zSal(u/.35);for(const[w,c,q]of[[16,'#0f9f86',.45],[5,'#8ffbe6',.95],[1.8,'#ffffff',1]]){cx.globalAlpha=q*a;cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();for(let i=0;i<=7;i++){const b=-PI/2+i*3/7*PI*2;cx.lineTo(Math.cos(b)*r,Math.sin(b)*r*.8)}cx.closePath();cx.stroke()}cx.restore()}
+   // el alma vuela hasta Marshadow
+   if(u<.8){const v=suave(zTr(u,.12,.72)),x0=X,y0=cy-80,F=e.o,x=lerp(x0,F.x,v)+Math.sin(v*PI)*-30*s,y=lerp(y0,F.y-36,v)-90*Math.sin(v*PI);zAlma(x,y,17*(1-.5*v),Math.atan2(F.y-36-y,F.x-x),['#064e46','#2dd4bf','#e0fff8'],1-zTr(u,.66,.8),t)}zAnillo(X,Y,360,zTr(u,.03,.66),'#2dd4bf',26);zAnillo(X,Y,260,zTr(u,.12,.8),'#ffb35c',12);zPolvo(X,Y,290,zTr(u,.08,1.2),['#021413','#1a5a52','#a7fff0'],.85,28,120,120)}},
+ // el rival solo en la negrura y siete golpes
+ pant(e,t){if(t<1.16||t>=2.52)return 0;const s=e.s,m=e.o,g=e.tg,H0=196*Math.min(1.35,Math.sqrt(e.K)),fin=t>2.12,L=e.st.filter(q=>t>=q.t),ul=L[L.length-1],d=ul?t-ul.t:9,gl=d<.05&&!fin;zFondoP(gl?['#d8fff6','#5eead4','#0f9f86']:['#010409','#041a1c','#0b3a38'],-230,260);if(!gl){cx.save();for(const q of e.es){cx.globalAlpha=.3+.7*Math.abs(Math.sin(t*3+q.f));cx.fillStyle='#e0fff8';cx.fillRect(q.x-t*9*s,q.y,q.s,q.s)}cx.restore();glow(0,20,250,'#0f9f86',.4)}
+  const al=fin?zTr(t,2.2,2.5):0;zSpr(g,(ul&&d<.12?R(-8,8):0),22+(fin?0:R(-1,1)*2),H0,{mira:-s,rot:ul&&!fin?.16*(L.length%2?1:-1)*(1-zTr(d,.03,.16)):0,solo:gl?'#021413':null,luz:['#010807',gl?0:.25+.45*al],borde:['#5eead4',4,gl?0:.7]});
+  if(al>0)zSpr(g,4*Math.sin(t*18),22-120*zSal(al),H0*(1+.05*Math.sin(t*12)),{mira:-s,solo:'#8ffbe6',a:.7*al,borde:['#5eead4',7,1]});
+  // estrellas y líneas
+  cx.save();cx.lineCap='round';cx.globalCompositeOperation=gl?'source-over':'lighter';for(const[w,c,a]of[[14,'#0f9f86',.45],[4.6,gl?'#021413':'#5eead4',.95],[1.8,gl?'#021413':'#ffffff',1]]){cx.globalAlpha=a;cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();L.forEach((p,i)=>{if(i===L.length-1&&i>0){const a0=L[i-1],v=zTr(d,0,.08);cx.lineTo(lerp(a0.x,p.x,v),lerp(a0.y,p.y,v))}else cx.lineTo(p.x,p.y)});cx.stroke()}cx.restore();
+  L.forEach((p,i)=>{const v=t-p.t,q=fin?1+.5*Math.sin(t*22+i):1;glow(p.x,p.y,62*q,'#5eead4',.8);estrella4(p.x,p.y,(30+60*(1-zTr(v,0,.18)))*q,gl?'#021413':'#ffffff',1,0);estrella4(p.x,p.y,18*q,gl?'#5eead4':'#ffb35c',1,PI/4);TRF.ondaC(p.x,p.y,130,zTr(v,0,.3),'#5eead4',13,1,16)});
+  // Marshadow golpeando en cada estrella
+  if(ul&&!fin){const nx=e.st[L.length],v=zTr(d,0,.09),x=ul.x*1.02,y=ul.y+4,mi=ul.x>0?-1:1;for(let i=3;i>0;i--)zSil(m,x-mi*i*26*(1-v*.4),y-i*9,150,'#14b89a',.25*(1-i/4),mi);zPua((ul.x)*.55,ul.y*.55+10,150*(1-zTr(d,0,.16)),12,gl?'#021413':'#ffffff',.95*(1-zTr(d,.05,.16)),L.length*7,.9);zSpr(m,x,y,156,{mira:mi,rot:mi*.18*(L.length%2?1:-1),luz:['#021413',gl?1:.2],borde:['#5eead4',5,gl?0:1],a:nx?1:1-zTr(d,.05,.1)})}
+  if(fin){const u=zTr(t,2.12,2.5);zSpr(m,s*lerp(250,268,u),124,170,{mira:s,luz:['#021413',.35],borde:['#5eead4',4,1],a:zTr(t,2.12,2.2)});if(t>2.44){cx.globalAlpha=zTr(t,2.44,2.52);cx.fillStyle='#d8fff6';cx.fillRect(-460,-260,920,520)}}return.2},
+ impacto(e,x,y){zFlash(e,.5,'#d8fff6');zCam(e,x,y-68,1.06,5);zTiembla(30);zRompe(x,y,'ghost',2.6,10,170);e.st.forEach((_,i)=>{const p=e.D.cam(e,i);Terreno.impacto(p[0],p[1],'ghost',.55)});zTrozos(e,x,y-18,28,['#14b89a','#064e46','#3b2618','#8ffbe6'],{v:520,up:380,s:[4,14]});zChispa(e,x,y-36,60,['#8ffbe6','#ffffff','#ffb35c'],{v:680,s:4})}});

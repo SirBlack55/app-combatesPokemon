@@ -1,0 +1,17 @@
+// Ataque Rápido (quick-attack) — como en los juegos y el anime (Pikachu): un respingo, una nubecilla de polvo donde estaba y
+// una estela blanca en zigzag que cruza el campo; el golpe llega antes de que el rival lo vea venir. Choca como embestida.
+(()=>{
+const CARGA=.13,VIAJE=.15,DUR=1.05;
+CUSTOM['quick-attack']={
+ mv:{cu:'quick-attack',r:300,tk:1,est:'contacto'},
+ fallback:()=>({n:'Ataque Rápido',key:'quick-attack',p:40,cd:2.6,c:1,r:300,u:0,tk:1,pr:1,t:'normal',cat:'phy',acc:100,sty:'hit',cu:'quick-attack',est:'contacto'}),
+ start(m,tg,p){m.sc={id:'quick-attack',t:0,p};nuevaFx('quick-attack',m,tg,{life:DUR,p,sc:m.sc,x0:m.x,y0:m.y,H:[]})},
+ run(m,dt,s){const r=embestidaRun(m,dt,s,{carga:CARGA,viaje:VIAJE,tras:.24,rebote:.8,sqz:.34,sep:30,alGolpe(tg){const C=cen(tg);s.go={x:C.x,y:C.y,gx:tg.x,gy:tg.y,T0:T,an:Math.atan2(tg.y-s.y0,tg.x-s.x0)};golpe(tg,m,s.p);tg.flash=.08;shk=Math.max(shk,8);destello(C.x,C.y,'#fff',42)}});if(m.embiste){m.z=5;m.tilt=(Math.cos(m.a)<0?-1:1)*.32}else{m.z=0;m.tilt=0}return r},
+ zig(e,u,L){const q=Math.sin(u*PI),z=Math.abs(((u*3)%1)*2-1)*2-1;return z*q*Math.min(26,L*.12)},
+ eup(e,dt){const o=e.o,g=e.go=e.sc.go;e.t+=dt;e.life=DUR-e.t;if(!g&&(o.dead||o.sc!==e.sc)){e.life=0;return}if(e.t<CARGA){e.x0=o.x;e.y0=o.y;return}if(!e.sa){e.sa=1;e.x0=e.sc.x0==null?o.x:e.sc.x0;e.y0=e.sc.y0==null?o.y:e.sc.y0;humo(e.x0,e.y0+6,'#e7e5e4',7,13);shk=Math.max(shk,4)}if(!g){e.x1=o.x;e.y1=o.y;for(let i=0;i<2;i++)pt({x:o.x+R(-10,10),y:o.y-R(4,54),vx:-Math.cos(o.a)*R(60,200),vy:R(-20,20),l:.25,c:i?'#fff':'#e0f2fe',s:3,sh:'k',r:o.a})}
+  else if(!e.go2){e.go2=1;e.x1=g.gx;e.y1=g.gy;for(let i=0;i<14;i++){const a=g.an+R(-1,1);pt({x:g.x,y:g.y,vx:Math.cos(a)*R(120,360),vy:Math.sin(a)*R(120,320),l:R(.25,.5),c:i%3?'#fff':'#fde68a',s:R(3,5),sh:i%2?'v':'s',r:a,g:1})}}},
+ esuelo(e){if(e.x1==null)return;const v=clamp01(1-(e.t-CARGA-VIAJE)/.5),u=(e.t-CARGA)/.35;if(u>0&&u<1)elipse(e.x0,e.y0+5,14+suave(u)*48,'#fff',1-u,4*(1-u)+1,.42);cx.save();cx.lineCap='round';cx.globalAlpha=.5*v;cx.strokeStyle='#a8a29e';cx.lineWidth=6;cx.beginPath();cx.moveTo(e.x0,e.y0+6);cx.lineTo(e.x1,e.y1+6);cx.stroke();cx.restore();if(e.go){const d=(T-e.go.T0)/.35;if(d<1)elipse(e.go.gx,e.go.gy+5,16+suave(d)*70,'#fff',1-d,6*(1-d)+1,.42)}},
+ edraw(e){const o=e.o,g=e.go;if(e.x1==null)return;const v=clamp01(1-(e.t-CARGA-VIAJE)/.24),dx=e.x1-e.x0,dy=e.y1-e.y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;if(v>0&&L>6){cx.save();cx.lineCap='round';cx.lineJoin='round';for(const [w,c,a] of [[26,'#94a3b8',.35],[17,'#e0f2fe',.75],[7,'#fff',1]]){for(let i=1;i<=24;i++){const a0=(i-1)/24,a1=i/24;cx.globalAlpha=a*v*(.2+.8*a1);cx.strokeStyle=c;cx.lineWidth=Math.max(.6,w*a1*v);cx.beginPath();const z0=this.zig(e,a0,L),z1=this.zig(e,a1,L);cx.moveTo(e.x0+dx*a0+nx*z0,e.y0-32+dy*a0+ny*z0);cx.lineTo(e.x0+dx*a1+nx*z1,e.y0-32+dy*a1+ny*z1);cx.stroke()}}cx.restore();if(!o.dead)for(let i=0;i<4;i++){const u=.2+i*.2,z=this.zig(e,u,L);copiaSprite(o,e.x0+dx*u+nx*z,e.y0+dy*u+ny*z,.42*v*(.4+u*.7),'brightness(1.5) saturate(.5)')}}
+  if(g){const u=(T-g.T0)/.3;if(u<1){for(let j=0;j<3;j++)mediaLuna(g.x-Math.cos(g.an)*14,g.y-Math.sin(g.an)*14,g.an,30+suave(u)*30-j*3,14-j*4,['#94a3b8','#e0f2fe','#fff'][j],1-u);cx.save();cx.translate(g.x,g.y);cx.globalAlpha=1-u;for(let i=0;i<8;i++){const b=i/8*PI*2+.3,r0=22+u*24,r1=r0+22*(1-u);cx.strokeStyle=i%2?'#fde68a':'#fff';cx.lineWidth=4.5*(1-u)+.5;cx.lineCap='round';cx.beginPath();cx.moveTo(Math.cos(b)*r0,Math.sin(b)*r0);cx.lineTo(Math.cos(b)*r1,Math.sin(b)*r1);cx.stroke()}cx.restore()}}}
+};
+})();

@@ -19,10 +19,17 @@ function atrapado(m){
  const r=rivalDe(m);if(r&&gancho('atrapa',r,m))return'No puede escapar';
  return false;
 }
+// ¿Tiene un ataque suyo todavía en marcha? (proyectil o rayo en el aire, golpes de una ráfaga, un estado que aún no ha llegado):
+// hasta que no termina del todo no se retira. Los restos que solo adornan el suelo (deco) no cuentan.
+function enAtaque(m){
+ return ents.some(e=>e.o===m&&e.life>0&&e.k!=='v'&&!e.deco)||campo.gp.some(g=>g.o===m)||(typeof estPend!=='undefined'&&estPend.some(x=>x.m===m));
+}
+// ¿Le viene encima un ataque del rival? La IA tampoco se escapa a mitad de un golpe.
+const leAtacan=m=>ents.some(e=>e.tg===m&&e.o&&e.o.side!==m.side&&e.life>0&&e.k!=='v'&&!e.deco)||mons.some(r=>r.side!==m.side&&!r.dead&&r.tg===m&&(r.sc||r.lw>0||r.lunge>0));
 function puedeCambiar(m){
  if(!m||m.dead||over)return'No está en combate';
  if(m.enter>0)return'Está entrando';
- if(m.sc||m.lw>0||m.lunge>0)return'Está atacando';
+ if(m.sc||m.lw>0||m.lunge>0||enAtaque(m))return'Está atacando';
  if(esperaCambio[m.side]>0)return'Espera '+Math.ceil(esperaCambio[m.side])+' s';
  if(!libres(m.side).length)return'No queda nadie en el banquillo';
  const a=atrapado(m);if(a)return a;
@@ -101,6 +108,7 @@ function siguienteDe(s){
 function iaCambio(m){
  if(m.ctrl==='jugador'||m.lab||puedeCambiar(m)!==true)return;
  if(T-(m.entT||0)<CAMBIO_CFG.minCampo)return;
+ if(leAtacan(m)||m.freeze>0)return;
  const r=m.tg&&!m.tg.dead?m.tg:rivalDe(m);if(!r)return;
  const yo=afinidad(m.types,m.mv,m.hp/m.max,r)+(m.hab==='regenerator'&&m.hp/m.max<.5?.5:0)+(m.hab==='natural-cure'&&m.ail?.5:0);
  let mejor=null,mv=-99;for(const u of libres(m.side)){const a=afinU(u,r);if(a>mv){mv=a;mejor=u}}

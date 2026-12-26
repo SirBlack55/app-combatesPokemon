@@ -1,0 +1,20 @@
+// Masa Cósmica (cosmic-power) — como en los juegos y el anime (Clefable, Deoxys): el campo se vuelve espacio exterior; una galaxia
+// entera gira bajo el Pokémon, sus estrellas se van uniendo en constelaciones a su alrededor y todo el cosmos se le mete
+// dentro como una armadura de luz (las subidas de Defensa y Def. Esp. las pone el motor).
+(()=>{
+const GIRA=.95,ENTRA=.35,FIN=GIRA+ENTRA,DUR=FIN+.75;
+const CON=[[-62,-20],[-46,-62],[-14,-86],[20,-78],[54,-56],[64,-12],[38,-34],[-24,-48]],LIN=[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[6,3],[1,7],[7,2],[7,0]];
+CUSTOM['cosmic-power']={
+ mv:{cu:'cosmic-power'},
+ fallback:()=>({n:'Masa Cósmica',key:'cosmic-power',p:0,cd:12.6,c:1,r:999,u:0,t:'psychic',cat:'sta',ef:{s:{def:1,spd:1},d:'+1 Defensa y +1 Def. Esp.'},acc:0,cu:'cosmic-power'}),
+ visual(m){m.sc={id:'cosmic-power',t:0};nuevaFx('cosmic-power',m,null,{life:DUR,x:m.x,y:m.y,G:Array.from({length:120},(_,i)=>{const u=Math.sqrt((i+1)/120);return{r:u*112,b:(i%2)*PI+u*5.2+R(-.32,.32),s:R(1.1,3)*(1.2-u*.4),c:['#f5d0fe','#93c5fd','#fbcfe8','#fef9c3','#c4b5fd'][i%5]}}),E:Array.from({length:54},()=>({x:R(-430,430),y:R(-250,220),s:R(1,2.6),f:R(0,7)}))})},
+ start(){},
+ run(m,dt,s){const t=s.t;m.z=15*suave(t/.4)*clamp01((FIN+.18-t)/.2)+(t<FIN?2.5*Math.sin(t*5):0)*clamp01(t/.4);m.escFx=t>GIRA&&t<FIN+.15?1+.12*Math.sin(clamp01((t-GIRA)/(ENTRA+.15))*PI):1;const f=t>=FIN+.18||m.dead;if(f){m.z=0;m.escFx=1}return f},
+ eup(e,dt){const o=e.o;e.t+=dt;e.life=DUR-e.t;if(o.dead){e.life=0;return}e.x=o.x;e.y=o.y;if(e.t>=FIN&&!e.ok){e.ok=1;const C=cen(o);flechasStat(o,['def','spd']);shk=Math.max(shk,7);destello(C.x,C.y,'#ede9fe',66);onda(C.x,C.y,'#a78bfa',130);luz(o.x,o.y,'#a78bfa',190,.7);for(let i=0;i<28;i++){const a=i/28*PI*2;pt({x:C.x,y:C.y,vx:Math.cos(a)*R(90,240),vy:Math.sin(a)*R(80,200),l:R(.5,1),c:['#f5d0fe','#93c5fd','#fef9c3'][i%3],s:R(3,5.5),sh:'s',r:a,vr:4})}}},
+ esuelo(e){const k=suave(e.t/.35)*clamp01((DUR-e.t)/.5);cx.save();cx.globalAlpha=.72*k;cx.fillStyle='#090420';cx.fillRect(-600,-600,AW+1200,AH+1200);cx.restore();for(const q of e.E){cx.save();cx.globalAlpha=k*(.4+.6*Math.abs(Math.sin(T*2+q.f)));cx.fillStyle='#e0e7ff';cx.beginPath();cx.arc(e.x+q.x,e.y+q.y,q.s,0,7);cx.fill();cx.restore()}
+  // galaxia
+  const v=1-suave((e.t-GIRA)/ENTRA),z=k*v;if(z>.01){aura(e.x-30,e.y,120*z,56*z,'#6d28d9',.75);aura(e.x+36,e.y+10,110*z,50*z,'#1d4ed8',.65);aura(e.x,e.y+6,46*z,22*z,'#f0abfc',.9);cx.save();for(const g of e.G){const b=g.b+T*(2.6-g.r*.011)*1.1,r=g.r*suave(e.t/.6)*v;cx.globalAlpha=k*.95;cx.fillStyle=g.c;cx.beginPath();cx.arc(e.x+Math.cos(b)*r,e.y+6+Math.sin(b)*r*.44,g.s,0,7);cx.fill()}cx.restore()}if(e.ok){const u=(e.t-FIN)/.6;for(let i=0;i<2;i++){const w=clamp01(u-i*.2);if(w>0&&w<1)elipse(e.x,e.y+6,24+suave(w)*92,i?'#93c5fd':'#f5d0fe',1-w,7*(1-w)+1,.42)}}},
+ edraw(e){const o=e.o;if(o.dead)return;const C=cen(o),v=suave((e.t-GIRA)/ENTRA),a=clamp01((FIN-e.t)/.06);if(a>0){const P=CON.map(([x,y],i)=>{const q=suave((e.t-.15-i*.055)/.2),w=1-v;return[C.x+x*w*q,C.y+38+(y)*w*q+Math.sin(T*2+i)*2,q]});cx.save();cx.lineCap='round';LIN.forEach(([i,j],n)=>{const q=suave((e.t-.35-n*.05)/.12);if(q<=0)return;for(const [w,c] of [[5,'#4338ca'],[1.8,'#e0e7ff']]){cx.globalAlpha=.85*a;cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(P[i][0],P[i][1]);cx.lineTo(lerp(P[i][0],P[j][0],q),lerp(P[i][1],P[j][1],q));cx.stroke()}});cx.restore();P.forEach((p,i)=>{if(p[2]>0){aura(p[0],p[1],13,13,'#818cf8',.8);estrella5(p[0],p[1],7*p[2]*(1+.15*Math.sin(T*8+i)),i%2?'#fef9c3':'#e0e7ff',a,T+i)}})}
+  const g=suave((e.t-GIRA*.6)/.5)*clamp01((DUR-e.t)/.35);if(g>0){copiaSprite(o,o.x,o.y,.5*g*(.75+.25*Math.sin(T*7)),'brightness(.7) sepia(1) saturate(6) hue-rotate(205deg)');cx.save();cx.globalAlpha=.75*g;for(let i=0;i<2;i++){cx.strokeStyle=i?'#93c5fd':'#f0abfc';cx.lineWidth=2.6;cx.beginPath();cx.ellipse(C.x,C.y,48+i*5,17+i*3,(i?-.5:.5)+Math.sin(T)*.1,0,7);cx.stroke();const b=T*(i?-5:5),R0=48+i*5,r1=17+i*3,rt=(i?-.5:.5)+Math.sin(T)*.1,x=Math.cos(b)*R0,y=Math.sin(b)*r1;estrella4(C.x+x*Math.cos(rt)-y*Math.sin(rt),C.y+x*Math.sin(rt)+y*Math.cos(rt),13,'#fff',g,0)}cx.restore()}}
+};
+})();

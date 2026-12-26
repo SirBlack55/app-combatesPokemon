@@ -1,0 +1,35 @@
+// Triple Axel (triple-axel) — como en los juegos: el campo se hiela bajo sus patas, el Pokémon patina hacia el rival, salta
+// girando como un patinador y le encadena tres patadas, cada una con una vuelta más, más fuerza y más hielo: la tercera deja
+// una flor de cristal enorme que revienta (los golpes 2 y 3, más fuertes, los cuenta el motor; aquí se reparten para que
+// caigan con cada patada). Choca como embestida.
+(()=>{
+const CARGA=.3,VIAJE=.2,PAT=.34,DUR=CARGA+VIAJE+PAT*2+1.1,FU=[.7,1,1.55];
+function cristal(x,y,L,w,an,a){if(L<2||a<=0)return;cx.save();cx.translate(x,y);cx.rotate(an);cx.globalAlpha=clamp01(a);cx.lineJoin='round';cx.fillStyle='#38bdf8';cx.strokeStyle='#075985';cx.lineWidth=1.8;cx.beginPath();cx.moveTo(0,-w*.5);cx.lineTo(L*.72,-w);cx.lineTo(L,0);cx.lineTo(L*.72,w);cx.lineTo(0,w*.5);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#e0f2fe';cx.beginPath();cx.moveTo(0,-w*.4);cx.lineTo(L*.72,-w*.85);cx.lineTo(L,0);cx.lineTo(L*.15,0);cx.closePath();cx.fill();cx.restore()}
+function copo(x,y,r,rot,a,c){if(r<2||a<=0)return;cx.save();cx.translate(x,y);cx.rotate(rot);cx.globalAlpha=clamp01(a);cx.strokeStyle=c||'#f0f9ff';cx.lineCap='round';cx.lineWidth=Math.max(1,r*.09);for(let i=0;i<6;i++){cx.rotate(PI/3);cx.beginPath();cx.moveTo(0,0);cx.lineTo(r,0);for(const [u,l] of [[.45,.3],[.72,.22]])for(const q of [-1,1]){cx.moveTo(r*u,0);cx.lineTo(r*(u+l*.7),q*r*l)}cx.stroke()}cx.restore()}
+CUSTOM['triple-axel']={
+ mv:{cu:'triple-axel',r:300,tk:1,est:'contacto'},
+ fallback:()=>({n:'Triple Axel',key:'triple-axel',p:20,cd:2.6,c:1,r:300,u:0,tk:1,t:'ice',cat:'phy',acc:90,sty:'hit',hits:[3,3],ramp:1,cu:'triple-axel',est:'contacto'}),
+ start(m,tg,p){m.sc={id:'triple-axel',t:0,p};nuevaFx('triple-axel',m,tg,{life:DUR,p,sc:m.sc,x0:m.x,y0:m.y,H:[],K:[]})},
+ run(m,dt,s){const r=embestidaRun(m,dt,s,{carga:CARGA,viaje:VIAJE,tras:PAT*2+.45,rebote:0,sqz:.3,sep:34,alGolpe(tg){const C=cen(tg),n=campo.gp.length;s.go={x:C.x,y:C.y,gx:tg.x,gy:tg.y,T0:T,tg,an:Math.atan2(tg.y-s.y0,tg.x-s.x0),b:s.w||m.a};golpe(tg,m,s.p);campo.gp.slice(n).forEach((g,i)=>{if(g.o===m)g.t=PAT*(i+1)})}});
+  if(m.dead)return r;const sg=Math.cos(s.go?s.go.an:m.a)<0?-1:1;if(m.embiste){m.z=4;m.tilt=sg*.22}
+  else if(s.go){const d=T-s.go.T0;if(d<PAT*2){const u=(d%PAT)/PAT,n=Math.floor(d/PAT);m.a=s.go.an+suave(u)*PI*2*(n+1);m.z=(14+n*9)*Math.sin(clamp01(u)*PI);m.tilt=-sg*.3*Math.sin(u*PI)}else{const v=d-PAT*2;m.a=turn(m.a,s.go.an,dt*14);m.z=Math.max(0,Math.sin(clamp01(v/.34)*PI)*24);m.tilt=0;if(!s.sa){s.sa=1;m.kx=(m.kx||0)-Math.cos(s.go.an)*240;m.ky=(m.ky||0)-Math.sin(s.go.an)*110}}}
+  if(r){m.z=0;m.tilt=0}return r},
+ eup(e,dt){const o=e.o,g=e.go=e.sc.go;e.t+=dt;e.life=DUR-e.t;if(!g&&(o.dead||o.sc!==e.sc)){e.life=0;return}
+  if(!g||T-g.T0<PAT*2+.2){if(!o.dead){const L=e.H[e.H.length-1];if(!L||Math.hypot(L.x-o.x,L.y-o.y)>3)e.H.push({x:o.x,y:o.y+6})}}
+  if(e.t<CARGA){const a=R(0,7);pt({x:o.x+Math.cos(a)*40,y:o.y+6+Math.sin(a)*17,vx:Math.cos(a)*40,vy:-R(20,80),l:.5,c:Math.random()<.5?'#e0f2fe':'#7dd3fc',s:R(2.5,4),sh:'s',r:a})}
+  else if(o.embiste)for(let i=0;i<3;i++)pt({x:o.x,y:o.y+5,vx:-Math.cos(o.a)*R(60,220)+R(-40,40),vy:-R(20,110),gy:260,l:.45,c:i?'#e0f2fe':'#7dd3fc',s:R(2.5,4.5),sh:'d',vr:7});
+  if(!g)return;const d=T-g.T0,t=g.tg;if(t&&!t.dead){const C=cen(t);g.x=C.x;g.y=C.y;g.gx=t.x;g.gy=t.y}
+  while(e.K.length<3&&d>=e.K.length*PAT){const n=e.K.length;if(n&&(o.dead||!t||t.dead))break;const F=FU[n];e.K.push({t:T,a:g.an+[-.5,.5,-.1][n]});if(t&&!t.dead){t.flash=.08+n*.03;t.kx=(t.kx||0)+Math.cos(g.an)*30*F}shk=Math.max(shk,[6,9,18][n]);if(n===2)hs=Math.max(hs,.06);destello(g.x,g.y,'#e0f2fe',34*F);if(n===2){onda(g.x,g.y,'#7dd3fc',150);luz(g.gx,g.gy,'#7dd3fc',200,.8)}txt.push({x:g.x+[-30,30,0][n],y:g.y-[44,54,76][n],s:['¡1!','¡2!','¡3!'][n],c:'#e0f2fe',l:.7,sm:n<2});for(let i=0;i<12*F;i++){const a=R(0,7);pt({x:g.x,y:g.y,vx:Math.cos(a)*R(80,280)*F,vy:Math.sin(a)*R(80,240)*F-40,gy:380,l:R(.35,.75),c:['#fff','#bae6fd','#38bdf8'][i%3],s:R(3,5.5),sh:'d',r:a,vr:R(-9,9)})}}
+  const k3=e.K[2];if(k3&&T-k3.t>.5&&!e.ro){e.ro=1;shk=Math.max(shk,8);for(let i=0;i<30;i++){const a=R(0,7);pt({x:g.x+Math.cos(a)*40,y:g.y+Math.sin(a)*36,vx:Math.cos(a)*R(70,260),vy:Math.sin(a)*R(60,220)-50,gy:420,l:R(.4,.8),c:['#fff','#7dd3fc','#bae6fd'][i%3],s:R(3,6),sh:'d',r:a,vr:R(-9,9)})}}},
+ esuelo(e){const o=e.o,H=e.H,a=clamp01(e.life/.5),g=e.go;
+  // pista de hielo: disco de salida, franja patinada y disco bajo el rival, con las marcas de las cuchillas
+  const disco=(x,y,r)=>{if(r<2)return;cx.save();cx.globalAlpha=.78*a;cx.fillStyle='#7dd3fc';cx.strokeStyle='#e0f2fe';cx.lineWidth=2.5;cx.beginPath();for(let i=0;i<=18;i++){const b=i/18*PI*2,q=r*(1+.08*Math.sin(i*2.7+x));cx.lineTo(x+Math.cos(b)*q,y+6+Math.sin(b)*q*.42)}cx.closePath();cx.fill();cx.stroke();cx.globalAlpha=.6*a;cx.fillStyle='#e0f2fe';cx.beginPath();cx.ellipse(x-r*.25,y+6-r*.1,r*.45,r*.09,-.12,0,7);cx.fill();cx.restore()};
+  const A=H[0];if(A){if(H.length>1){cx.save();cx.lineCap='round';cx.lineJoin='round';for(const [w,c,q] of [[24,'#7dd3fc',.7],[2,'#f0f9ff',.95]]){cx.globalAlpha=q*a;cx.strokeStyle=c;cx.lineWidth=w;for(const s of w>9?[0]:[-6,6]){cx.beginPath();H.forEach((p,i)=>cx.lineTo(p.x,p.y+s*.5+Math.sin(i*.8)*(s?2:0)));cx.stroke()}}cx.restore()}disco(A.x,A.y-6,46*suave(e.t/CARGA))}
+  if(g){const d=T-g.T0,n=e.K.length;disco(g.gx,g.gy,(44+n*15)*suave(d/.15));cx.save();cx.strokeStyle='#f0f9ff';cx.lineWidth=2;for(let i=0;i<n;i++){cx.globalAlpha=.9*a;cx.beginPath();cx.ellipse(g.gx,g.gy+6,24+i*13,(24+i*13)*.42,0,i*2,i*2+4.4*suave((T-e.K[i].t)/.25));cx.stroke()}cx.restore();if(n===3){const u=(T-e.K[2].t)/.5;for(let i=0;i<2;i++){const v=clamp01(u-i*.18);if(v>0&&v<1)elipse(g.gx,g.gy+6,26+suave(v)*120,i?'#7dd3fc':'#fff',1-v,9*(1-v)+1,.42)}}}},
+ edraw(e){const o=e.o,g=e.go;if(!o.dead&&(e.t<CARGA||o.embiste||(g&&T-g.T0<PAT*2+.1))){const C=cen(o),n=g?Math.min(2,Math.floor((T-g.T0)/PAT)):0,k=e.t<CARGA?e.t/CARGA:1;cx.save();cx.lineCap='round';for(let i=0;i<4;i++){const b=T*(15+n*5)+i*1.57,r=30+i*3+n*5;cx.globalAlpha=.85*k;cx.strokeStyle=i%2?'#7dd3fc':'#f0f9ff';cx.lineWidth=3.6;cx.beginPath();cx.ellipse(C.x,C.y+26-i*17,r,r*.3,0,b,b+1.9);cx.stroke()}cx.restore()}
+  if(!g)return;const k3=e.K[2];
+  // flor de cristal del tercer golpe
+  if(k3){const d=T-k3.t;if(d<.5){const q=suave(d/.12)*(1+.12*Math.sin(clamp01(d/.2)*PI));aura(g.x,g.y,96*q,88*q,'#0284c8',.55);for(let c=0;c<2;c++)for(let i=0;i<9;i++){const b=i/9*PI*2+c*.35+.1,L=(c?52:86)*q*(1+.12*Math.sin(i*4.1));cristal(g.x+Math.cos(b)*7,g.y+Math.sin(b)*7,L,c?10:13,b,.92)}copo(g.x,g.y,34*q,d*1.5,1);for(let i=0;i<3;i++)if(Math.sin(T*17+i*2)>.4)estrella4(g.x+Math.cos(i*2.1)*52,g.y+Math.sin(i*2.1)*44,15,'#fff',1,T)}}
+  e.K.forEach((q,i)=>{const u=(T-q.t)/.28,F=FU[i];if(u>=1)return;for(let j=0;j<3;j++)mediaLuna(g.x-Math.cos(q.a)*18,g.y-Math.sin(q.a)*18,q.a+(i%2?1:-1)*(1-u)*.9,(38+suave(u)*22+j*6)*F,15-j*4,['#0284c8','#7dd3fc','#fff'][j],(1-u)*.95);if(i<2){for(let j=0;j<7;j++){const b=q.a+(j-3)*.42;cristal(g.x+Math.cos(b)*12,g.y+Math.sin(b)*12,46*F*Math.sin(clamp01(u*1.2+.12)*PI*.6),7*F,b,1-u*u)}}copo(g.x,g.y,(24+u*42)*F,u*1.6,1-u)})}
+};
+})();

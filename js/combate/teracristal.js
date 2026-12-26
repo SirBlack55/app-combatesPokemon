@@ -24,7 +24,7 @@ function teraDe(m){if(esTerapagos(m))return'stellar';if(esOgerpon(m))return MASC
 function puedeTera(m){syncTera();return!!(m&&!m.dead&&!m.lab&&!(m.enter>0)&&!m.teraOn&&!teraUsada[m.side]&&!over&&!MEGA_ANIM&&!m.sc&&!(m.lunge>0)&&!(m.lw>0))}
 function teracristaliza(m){if(!puedeTera(m))return false;const t=teraDe(m);
  teraUsada[m.side]=1;if(m.u)m.u.teraOn=t;if(esTerapagos(m))cargaForma('terapagos-stellar');log(`${TY[m.t].n} se teracristaliza (${NT[t]})`);
- MEGA_ANIM={m,f:null,t:0,dur:TERA_CFG.dur,cambio:TERA_CFG.cambio,hecho:false,tipo:'forma',temaObj:temaTera(t),grietas:grietas(),pt:[],aplica:()=>aplicaTera(m,t)};
+ MEGA_ANIM={m,f:null,t:0,dur:TERA_CFG.dur,cambio:TERA_CFG.cambio,hecho:false,tipo:'forma',esc:'tera',tt:t,grietas:grietas(),pt:[],aplica:()=>aplicaTera(m,t)};
  return true}
 function aplicaTera(m,t,silencio){if(m.teraOn)return;m.teraOn=t;m.typesT=[...m.types];if(t!=='stellar')m.types=[t];
  if(m.u)m.u.teraOn=t;
@@ -71,45 +71,8 @@ function teraUtil(m){const t=teraDe(m),r=m.tg;if(esTerapagos(m)||esOgerpon(m))re
  if(m.teraOn==='stellar'&&esTerapagos(m)&&m.forma!=='terapagos-stellar'&&!m.formaPend)cambiaForma(m,'terapagos-stellar',{silencio:1});
  if(!TERA_CFG.ia||m.ctrl==='jugador'||MEGA_ANIM||!puedeTera(m))return;const e=T-(m.entT||0);if(e<TERA_CFG.iaEspera)return;
  if(teraUtil(m)>0||(e>TERA_CFG.iaTarde&&rnd()<.004))teracristaliza(m)}}
-// ---- Cinemática: el cristal se forma alrededor del Pokémon y estalla (diseño propio) ----
-function temaTera(t){const c=TCOL[t]||'#fff',as=t==='stellar',P=as?TERA_ARCO:[c,'#ffffff',c,'#e0f2fe'];
- return{col:P,fondo:'#020617',lejos:1,
-  s1:n=>`¡${n} empieza a brillar!`,s2:n=>`¡${n} se ha teracristalizado! · ${NT[t]}`,
-  antes(tt,A,CY){if(tt<.25)return;const u=Math.min(1,(tt-.25)/1.4);
-   for(let i=0;i<22;i++){const a=i/22*PI*2+i*.3,d=(1-u)*320+70+Math.sin(i*3)*8,x=Math.cos(a)*d,y=Math.sin(a)*d*.75+CY,rr=10+i%3*5;   // esquirlas que se juntan
-    cx.save();cx.translate(x,y);cx.rotate(a+tt*3);cx.globalAlpha=.9*Math.min(1,u*2);cx.fillStyle=P[i%P.length];cx.beginPath();cx.moveTo(0,-rr);cx.lineTo(rr*.6,0);cx.lineTo(0,rr);cx.lineTo(-rr*.6,0);cx.fill();
-    cx.strokeStyle='#fff';cx.lineWidth=1.2;cx.stroke();cx.restore()}
-   if(tt>1.2&&tt<A.cambio){const v=Math.min(1,(tt-1.2)/.5);cx.globalAlpha=.55*v;cx.strokeStyle='#fff';cx.lineWidth=3;   // el cristal que lo encierra
-    const H=120,Wd=78;cx.beginPath();cx.moveTo(0,CY-H);cx.lineTo(Wd,CY-H*.35);cx.lineTo(Wd,CY+H*.45);cx.lineTo(0,CY+H*.8);cx.lineTo(-Wd,CY+H*.45);cx.lineTo(-Wd,CY-H*.35);cx.closePath();
-    cx.fillStyle=as?'rgba(186,230,253,.25)':c+'44';cx.fill();cx.stroke();cx.globalAlpha=.35*v;cx.beginPath();cx.moveTo(0,CY-H);cx.lineTo(0,CY+H*.8);cx.moveTo(-Wd,CY-H*.35);cx.lineTo(Wd,CY+H*.45);cx.moveTo(Wd,CY-H*.35);cx.lineTo(-Wd,CY+H*.45);cx.stroke()}},
-  encima(tt,A,CY){if(tt<A.cambio||tt>A.cambio+.7)return;const u=(tt-A.cambio)/.7;   // el cristal estalla
-   for(let i=0;i<26;i++){const a=i/26*PI*2,d=40+u*300,x=Math.cos(a)*d,y=Math.sin(a)*d*.8+CY,rr=12*(1-u)+3;cx.save();cx.translate(x,y);cx.rotate(a*3+u*8);cx.globalAlpha=1-u;cx.fillStyle=i%2?'#fff':P[i%P.length];
-    cx.beginPath();cx.moveTo(0,-rr);cx.lineTo(rr*.7,rr*.6);cx.lineTo(-rr*.7,rr*.6);cx.fill();cx.restore()}},
-  emblema(tt,u,CY){cx.save();cx.translate(0,CY-104);const s=1+u*.15;cx.scale(s,s);dibujaCorona(t,tt,1.9);cx.restore()}}}
-// Corona de teracristal (joya facetada con el color del tipo; Astral: arcoíris)
-function dibujaCorona(t,tt,k){const c=TCOL[t]||'#fff',as=t==='stellar',r=12*k;
- cx.globalAlpha=.5;const g=cx.createRadialGradient(0,0,2,0,0,r*2.2);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r*2.2,0,7);cx.fill();
- const pts=[[0,-r*1.3],[r*.9,-r*.3],[r*.6,r*.9],[-r*.6,r*.9],[-r*.9,-r*.3]];
- for(let i=0;i<5;i++){const a=pts[i],b=pts[(i+1)%5];cx.globalAlpha=.95;cx.fillStyle=as?TERA_ARCO[(i+Math.floor(tt*4))%7]:(i%2?c:'#ffffff');
-  cx.beginPath();cx.moveTo(0,0);cx.lineTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.closePath();cx.fill()}
- cx.globalAlpha=1;cx.strokeStyle=as?'#fff':c;cx.lineWidth=1.5*k;cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.stroke();
- const I=typeof ICI!=='undefined'&&ICI[t];if(I&&I.naturalWidth){cx.globalAlpha=1;cx.drawImage(I,-r*.55,-r*.45,r*1.1,r*1.1)}
- cx.globalAlpha=.9;cx.fillStyle='#fff';const sp=(Math.sin(tt*5)+1)/2;cx.beginPath();cx.arc(-r*.4,-r*.6,1.5*k*sp+.5,0,7);cx.fill()}
-// ---- Sprite de cristal en combate ----
-const TERA_SPR=new Map();
-function spriteTera(im,t){if(!im||!im.naturalWidth||typeof document==='undefined')return null;const k=(im.src||'')+'|'+t;if(TERA_SPR.has(k))return TERA_SPR.get(k);
- let c=null;try{c=document.createElement('canvas');const w=c.width=im.naturalWidth,h=c.height=im.naturalHeight,g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
-  g.globalCompositeOperation='source-atop';
-  if(t==='stellar'){const gr=g.createLinearGradient(0,0,w,h);TERA_ARCO.forEach((x,i)=>gr.addColorStop(i/6,x));g.globalAlpha=.5;g.fillStyle=gr}else{g.globalAlpha=.58;g.fillStyle=TCOL[t]||'#fff'}
-  g.fillRect(0,0,w,h);g.globalAlpha=.5;g.strokeStyle='#fff';g.lineWidth=1;   // facetas
-  for(let i=-h;i<w;i+=Math.max(6,w/8)){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke()}
-  for(let i=0;i<w+h;i+=Math.max(10,w/5)){g.beginPath();g.moveTo(i,0);g.lineTo(i-h*.6,h);g.stroke()}
-  c.naturalWidth=w;c.naturalHeight=h}catch(e){c=null}
- TERA_SPR.set(k,c);return c}
-{const d0=drawApi;drawApi=function(m){const t=m.teraOn;if(!t)return d0(m);const o=TY[m.sprT||m.t];
- const fi=o&&o.fi,bi=o&&o.bi,a=spriteTera(fi,t),b=spriteTera(bi,t);
- if(a){o.fi=a;if(b)o.bi=b;try{d0(m)}finally{o.fi=fi;o.bi=bi}}else d0(m);
- if(m.enter>0||m.dead)return;cx.save();cx.translate(0,-66-(m.z||0)+Math.sin(T*3)*2);dibujaCorona(t,T,1);cx.restore();cx.globalAlpha=1}}
+// ---- Lo que se ve (la escena, el sprite de cristal y las coronas) está en js/transformaciones/tera.js y tera-coronas.js ----
+let spriteTera=()=>null;   // spriteTera(imagen, tipo) → sprite de cristal
 // ---- Interfaz: estado en el HUD, botón TERA y tecla T ----
 {const e0=estadoHud;estadoHud=function(m){const s=e0(m),t=m&&m.teraOn;
  return t?`<span class="ch" style="background:${TC[t]};color:#fff">💎 ${NT[t]}</span>`+s:s}}

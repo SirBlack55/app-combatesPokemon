@@ -6,6 +6,11 @@
 const BROTA=.45,SUBE=.28,PANAL=.3,CAEN=BROTA+SUBE+PANAL,V=.17,N=46,DUR=CAEN+1.65;
 function flecha(x,y,an,s,a){if(a<=0)return;cx.save();cx.translate(x,y);cx.rotate(an);cx.globalAlpha=clamp01(a);cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#14532d';cx.lineWidth=5*s;cx.beginPath();cx.moveTo(-24*s,0);cx.lineTo(4*s,0);cx.stroke();cx.strokeStyle='#a7f3d0';cx.lineWidth=2.8*s;cx.stroke();cx.fillStyle='#fff';cx.strokeStyle='#14532d';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(15*s,0);cx.lineTo(0,-6*s);cx.lineTo(4*s,0);cx.lineTo(0,6*s);cx.closePath();cx.fill();cx.stroke();cx.strokeStyle='#22c55e';cx.lineWidth=2;for(const q of [-24,-19]){cx.beginPath();cx.moveTo(q*s,0);cx.lineTo((q-5)*s,-4*s);cx.moveTo(q*s,0);cx.lineTo((q-5)*s,4*s);cx.stroke()}cx.restore()}
 function hexa(x,y,r,k){cx.beginPath();for(let i=0;i<6;i++){const b=i*PI/3;cx.lineTo(x+Math.cos(b)*r,y+Math.sin(b)*r*(k||1))}cx.closePath()}
+// Como en los juegos, es el único ataque de Tierra que alcanza a los que no tocan el suelo: a los de tipo Volador les da con
+// daño normal y también ignora Levitación, Levitón y el Globo Helio (solo mientras dura este golpe).
+let alcanza=false;
+{const e0=efTipo;efTipo=function(t,tg){if(alcanza&&t==='ground'&&tg){if(tg.types.includes('flying'))return 1;const q=e0(t,tg);return q===0?tEff('ground',tg.types):q}return e0(t,tg)}}
+function flechazo(t,o,p){alcanza=true;try{golpe(t,o,p)}finally{alcanza=false}}
 CUSTOM['thousand-arrows']={
  mv:{cu:'thousand-arrows',r:300,tk:0,est:'area'},
  fallback:()=>({n:'Mil Flechas',key:'thousand-arrows',p:90,cd:4.2,c:1,r:300,u:0,tk:0,t:'ground',cat:'phy',acc:100,sty:'orb',cu:'thousand-arrows',est:'area'}),
@@ -15,7 +20,7 @@ CUSTOM['thousand-arrows']={
  eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;e.life=DUR-e.t;if(o.dead&&e.t<BROTA){e.life=0;return}if(t&&!t.dead&&e.t<CAEN){e.x=t.x;e.y=t.y}if(e.t<BROTA){e.ox=o.x;e.oy=o.y;shk=Math.max(shk,2)}
   if(e.t>=BROTA&&!e.sb){e.sb=1;shk=Math.max(shk,8);onda(o.x,o.y-10,'#4ade80',110);luz(o.x,o.y,'#22c55e',150,.5)}
   for(const f of e.F){if(!f.c&&e.t>=CAEN+f.d+V){f.c=e.t;shk=Math.max(shk,4);if(Math.random()<.75){const x=e.x+f.x,y=e.y+5+f.y;pt({x,y,vx:R(-50,50),vy:-R(40,130),gy:300,l:.45,c:Math.random()<.5?'#a16207':'#d6a550',s:R(3,6)});pt({x,y,vx:R(-70,70),vy:-R(60,160),l:.3,c:'#86efac',s:3,sh:'v',g:1})}if(t&&!t.dead&&Math.hypot(t.x-e.x-f.x,(t.y-e.y-f.y)*2)<40)t.flash=.03}}
-  if(!e.ok&&e.t>=CAEN+V+.05){e.ok=1;if(t&&!t.dead){golpe(t,o,e.p);t.flash=.1}shk=Math.max(shk,13);humo(e.x,e.y,'#d6a550',5,20)}if(e.t>CAEN+1.05)e.deco=true},
+  if(!e.ok&&e.t>=CAEN+V+.05){e.ok=1;if(t&&!t.dead){flechazo(t,o,e.p);t.flash=.1}shk=Math.max(shk,13);humo(e.x,e.y,'#d6a550',5,20)}if(e.t>CAEN+1.05)e.deco=true},
  esuelo(e){const o=e.o;if(e.t<BROTA+.2&&e.ox!=null){const k=suave(e.t/.2)*clamp01((BROTA+.2-e.t)/.2);aura(e.ox,e.oy+5,96*k,40*k,'#15803d',.55*k);cx.save();cx.strokeStyle='#4ade80';cx.lineWidth=2.4;for(let i=0;i<3;i++){cx.globalAlpha=k*(.9-i*.22);hexa(e.ox,e.oy+5,(34+i*30)*k,.42);cx.stroke()}cx.restore()}
   if(e.t>BROTA+SUBE){const k=suave((e.t-BROTA-SUBE)/.2)*clamp01((CAEN+.95-e.t)/.3);if(k>0){aura(e.x,e.y+5,104*k,44*k,'#14532d',.5*k);cx.save();cx.globalAlpha=.85*k;cx.strokeStyle='#86efac';cx.lineWidth=2.4;cx.setLineDash([10,7]);cx.lineDashOffset=-T*40;hexa(e.x,e.y+5,100*k,.42);cx.stroke();cx.restore()}}
   this.clavadas(e,true)},

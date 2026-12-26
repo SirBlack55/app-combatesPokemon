@@ -1,0 +1,21 @@
+// Danza Lluvia (rain-dance) — como en los juegos y el anime (Politoed, Ludicolo): el Pokémon baila chapoteando en los charcos que se
+// forman a sus pies, lanza una gota enorme al cielo, y donde da se arremolinan nubarrones que tapan la arena y rompen a
+// llover a cántaros (el clima lo pone el motor).
+(()=>{
+const BAILA=.7,SUBE=.26,ABRE=BAILA+SUBE,DUR=ABRE+1.25;
+function gota(x,y,r,a,s){if(r<1||a<=0)return;cx.save();cx.translate(x,y);cx.scale(1,s||1);cx.globalAlpha=clamp01(a);const g=cx.createLinearGradient(0,-r*1.6,0,r);g.addColorStop(0,'#bae6fd');g.addColorStop(.5,'#38bdf8');g.addColorStop(1,'#1d4ed8');cx.fillStyle=g;cx.strokeStyle='#1e3a8a';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,-r*1.75);cx.bezierCurveTo(r*.35,-r*.8,r,-r*.4,r,r*.1);cx.arc(0,r*.1,r,0,PI);cx.bezierCurveTo(-r,-r*.4,-r*.35,-r*.8,0,-r*1.75);cx.fill();cx.stroke();cx.fillStyle='#f0f9ff';cx.beginPath();cx.ellipse(-r*.4,0,r*.18,r*.34,.3,0,7);cx.fill();cx.restore()}
+CUSTOM['rain-dance']={
+ mv:{cu:'rain-dance'},
+ fallback:()=>({n:'Danza Lluvia',key:'rain-dance',p:0,cd:12.6,c:1,r:999,u:0,t:'water',cat:'sta',ef:{cl:'rain',d:'Lluvia 15 s: potencia el agua y debilita el fuego'},acc:0,cu:'rain-dance'}),
+ visual(m){m.sc={id:'rain-dance',t:0};nuevaFx('rain-dance',m,null,{life:DUR,x0:m.x,y0:m.y,N:Array.from({length:24},(_,i)=>{const a=i*2.4,r=Math.sqrt(i/24);return{x:Math.cos(a)*r*330,y:Math.sin(a)*r*34,r:R(46,78),f:R(0,7),d:r*.3}}),L:Array.from({length:110},()=>({x:R(-420,420),y:R(0,1),v:R(1.6,2.5),l:R(18,34)}))})},
+ start(){},
+ run(m,dt,s){const t=s.t;if(t<BAILA){const q=t/BAILA*3;m.z=15*Math.abs(Math.sin(q*PI));m.tilt=.26*Math.sin(q*PI);m.sqz=.18*Math.max(0,Math.cos(q*PI*2)-.6)}else{m.tilt=0;m.z=0;m.sqz=t<ABRE?-.25:0}const f=t>=ABRE+.05||m.dead;if(f){m.z=0;m.tilt=0;m.sqz=0}return f},
+ eup(e,dt){const o=e.o;e.t+=dt;e.life=DUR-e.t;if(o.dead&&e.t<BAILA){e.life=0;return}if(!o.dead&&e.t<BAILA){e.x0=o.x;e.y0=o.y;const n=Math.floor(e.t/BAILA*3);if(n>(e.n||0)){e.n=n;shk=Math.max(shk,3);for(let i=0;i<16;i++){const a=R(-PI,0);pt({x:o.x,y:o.y+6,vx:Math.cos(a)*R(60,200),vy:Math.sin(a)*R(80,240),gy:640,l:R(.35,.6),c:i%2?'#38bdf8':'#e0f2fe',s:R(3,5)})}(e.Q=e.Q||[]).push(e.t)}}
+  if(e.t>=BAILA&&!e.sa){e.sa=1;shk=Math.max(shk,5);destello(e.x0,e.y0-60,'#e0f2fe',40)}if(e.t>=ABRE&&!e.ab){e.ab=1;shk=Math.max(shk,10);onda(e.x0,e.y0-172,'#38bdf8',200);destello(e.x0,e.y0-172,'#e0f2fe',70);for(let i=0;i<24;i++){const a=R(0,7);pt({x:e.x0,y:e.y0-172,vx:Math.cos(a)*R(80,280),vy:Math.sin(a)*R(60,200),gy:320,l:R(.5,.9),c:i%2?'#38bdf8':'#bae6fd',s:R(3,6)})}}},
+ esuelo(e){const n=suave((e.t-ABRE)/.35)*clamp01((DUR-e.t)/.5);if(n>0){cx.save();cx.globalAlpha=.42*n;cx.fillStyle='#0f2147';cx.fillRect(-600,-600,AW+1200,AH+1200);cx.restore();for(let i=0;i<22;i++){const u=(e.t*1.7+i*.37)%1,j=Math.floor(e.t*1.7+i*.37),x=e.x0+((i*137+j*211)%780)-390,y=e.y0+((i*71+j*97)%230)-110;elipse(x,y,2+u*17,'#bae6fd',(1-u)*n,2,.42)}}const k=suave(e.t/.2)*clamp01((ABRE+.5-e.t)/.4);cx.save();cx.globalAlpha=.7*k;cx.fillStyle='#0284c8';cx.beginPath();for(let i=0;i<=40;i++){const b=i/40*PI*2,r=(30+30*suave(e.t/BAILA))*(1+.09*Math.sin(b*5+T*4));cx.lineTo(e.x0+Math.cos(b)*r,e.y0+7+Math.sin(b)*r*.42)}cx.closePath();cx.fill();cx.restore();for(const q of e.Q||[]){const u=(e.t-q)/.45;if(u<1)elipse(e.x0,e.y0+7,14+suave(u)*60,'#e0f2fe',1-u,5*(1-u)+1,.42)}},
+ edraw(e){const o=e.o,k=suave(e.t/.2);if(e.t<BAILA&&!o.dead){for(let i=0;i<6;i++){const b=i/6*PI*2+e.t*6;gota(o.x+Math.cos(b)*52*k,o.y-42+Math.sin(b)*17-Math.abs(Math.sin(e.t*9+i))*14,7*k,1)}gota(o.x,o.y-(o.z||0)-96,17*suave((e.t-.2)/.4),1,1+.1*Math.sin(T*14));return}
+  if(!e.ab){const u=(e.t-BAILA)/SUBE;gota(e.x0,lerp(e.y0-96,e.y0-172,suave(u)),17,1,1.35);return}
+  const n=suave((e.t-ABRE)/.3)*clamp01((DUR-e.t)/.45);cx.save();cx.lineCap='round';for(const l of e.L){const y=(l.y+e.t*l.v)%1,Y=e.y0-150+y*330,X=e.x0+l.x-y*46;if(e.t-ABRE<.15)break;cx.globalAlpha=.8*n;cx.strokeStyle=l.l>28?'#e0f2fe':'#7dd3fc';cx.lineWidth=l.l>28?2.6:1.8;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(X-l.l*.16,Y+l.l);cx.stroke()}cx.restore();
+  for(const s of [0,1])for(const c of e.N){const q=suave((e.t-ABRE-c.d)/.28)*clamp01((DUR-e.t)/.45);if(q>0)aura(e.x0+c.x*q+Math.sin(T*.9+c.f)*8,e.y0-172+c.y*q+(s?-9:7),c.r*q,c.r*.6*q,s?'#64748b':'#1e293b',s?.75:.95)}}
+};
+})();

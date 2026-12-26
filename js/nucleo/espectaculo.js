@@ -73,8 +73,8 @@ function anuncio(s,c,d){if(!ESP_CFG.anuncios)return;ESPV.anun={s,c:c||'#fde047',
    cx.globalAlpha=al*.55;cx.drawImage(glowSpr(a.c),m.x-46,y-26,92,52);                                  // charco de luz bajo el Pokémon
    cx.strokeStyle=a.c;for(let i=0;i<3;i++){const r=(70-i*16)*(1-u*.5);cx.globalAlpha=al*(1-i*.22);cx.lineWidth=4-i;cx.beginPath();cx.ellipse(m.x,y,r,r*.5,0,0,7);cx.stroke()}
    cx.strokeStyle='#fff';cx.lineWidth=3;cx.globalAlpha=al;for(let k=0;k<3;k++){const a0=T*7+k*2.09,r=58*(1-u*.45);cx.beginPath();cx.ellipse(m.x,y,r,r*.5,0,a0,a0+.7);cx.stroke()}cx.restore()}
-  if(ESP_CFG.bloom)bloomFoto()}
- if(capa==='aire'&&ESP_CFG.bloom)bloomPost()}}
+  pxFin();if(ESP_CFG.bloom)bloomFoto()}
+ if(capa==='aire'){pxFin();if(ESP_CFG.bloom)bloomPost()}}}
 
 // Brillo: solo resplandece lo que los efectos añaden encima (no la hierba, las líneas del campo ni los Pokémon).
 // Se guarda la pantalla a tamaño reducido justo después de dibujar los Pokémon y se compara con la final, sin leer

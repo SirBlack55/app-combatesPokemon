@@ -1,0 +1,21 @@
+// Puño Bala (bullet-punch) — como en los juegos y el anime (Scizor, Metagross): el Pokémon se planta delante deslizándose sobre
+// chispas y descarga una ráfaga de puños de acero como si fuera una ametralladora: casquillos volando, fogonazos y las
+// abolladuras quedándose marcadas en el aire; el último atraviesa. Choca como embestida (es un solo golpe).
+(()=>{
+const CARGA=.12,VIAJE=.13,N=7,CAD=.052,DUR=1.35;
+function puno(x,y,s,an,a){if(a<=0||s<=.05)return;const f=Math.cos(an)<0?-1:1;cx.save();cx.translate(x,y);cx.rotate(an);cx.scale(s,s*f);cx.globalAlpha=clamp01(a);cx.lineJoin='round';cx.strokeStyle='#0f172a';cx.lineWidth=2.6;const g=cx.createLinearGradient(0,-15,0,15);g.addColorStop(0,'#e2e8f0');g.addColorStop(.45,'#94a3b8');g.addColorStop(1,'#475569');cx.fillStyle=g;cx.beginPath();cx.moveTo(-24,-10);cx.lineTo(8,-14);cx.quadraticCurveTo(24,-10,25,0);cx.quadraticCurveTo(24,10,8,14);cx.lineTo(-24,10);cx.closePath();cx.fill();cx.stroke();cx.beginPath();for(const q of [-5,0,5]){cx.moveTo(11,q);cx.lineTo(22,q*.8)}cx.moveTo(-12,-11.5);cx.lineTo(-12,11.5);cx.stroke();cx.fillStyle='#ef4444';cx.beginPath();cx.roundRect(-21,-9,6,18,2);cx.fill();cx.restore()}
+CUSTOM['bullet-punch']={
+ mv:{cu:'bullet-punch',r:300,tk:1,est:'contacto'},
+ fallback:()=>({n:'Puño Bala',key:'bullet-punch',p:40,cd:2.6,c:1,r:300,u:0,tk:1,pr:1,t:'steel',cat:'phy',acc:100,sty:'hit',cu:'bullet-punch',est:'contacto'}),
+ start(m,tg,p){m.sc={id:'bullet-punch',t:0,p};nuevaFx('bullet-punch',m,tg,{life:DUR,p,sc:m.sc,x0:m.x,y0:m.y,n:0,Q:[]})},
+ run(m,dt,s){const r=embestidaRun(m,dt,s,{carga:CARGA,viaje:VIAJE,tras:N*CAD+.24,rebote:0,sqz:.3,sep:52,alGolpe(tg){const C=cen(tg);s.go={x:C.x,y:C.y,gx:tg.x,gy:tg.y,T0:T,tg,an:Math.atan2(tg.y-s.y0,tg.x-s.x0)};golpe(tg,m,s.p)}});if(m.dead)return r;if(s.go){const d=T-s.go.T0;m.sqz=d<N*CAD?.12*Math.abs(Math.sin(d/CAD*PI)):0;if(d>N*CAD+.05&&!s.at){s.at=1;m.kx=(m.kx||0)-Math.cos(s.go.an)*210;m.ky=(m.ky||0)-Math.sin(s.go.an)*90}}if(r)m.sqz=0;return r},
+ eup(e,dt){const o=e.o,g=e.go=e.sc.go;e.t+=dt;e.life=DUR-e.t;if(!g&&(o.dead||o.sc!==e.sc)){e.life=0;return}if(e.t<CARGA){e.x0=o.x;e.y0=o.y}else if(o.embiste)for(let i=0;i<4;i++)pt({x:o.x+R(-10,10),y:o.y+8,vx:-Math.cos(o.a)*R(80,280),vy:-R(20,150),gy:520,l:.35,c:i%2?'#fde047':'#fff',s:2.6,sh:'v',g:1});if(!g)return;const t=g.tg;if(t&&!t.dead){const C=cen(t);g.x=C.x;g.y=C.y;g.gx=t.x;g.gy=t.y}const d=T-g.T0;
+  while(e.n<N&&d>=e.n*CAD&&!(o.dead)){const ul=e.n===N-1,q=e.n++,ox=ul?0:R(-15,15),oy=ul?0:[-24,16,-8,26,-18,6,0][q];e.Q.push({t:T,ox,oy,ul});shk=Math.max(shk,ul?14:5);if(t&&!t.dead){t.flash=.05;t.kx=(t.kx||0)+Math.cos(g.an)*(ul?60:14)}if(ul){hs=Math.max(hs,.05);destello(g.x,g.y,'#f1f5f9',62);onda(g.x,g.y,'#94a3b8',125);luz(g.gx,g.gy,'#cbd5e1',150,.5)}
+   if(!o.dead){const C=cen(o);pt({x:C.x,y:C.y-6,vx:-Math.cos(g.an)*R(50,130),vy:-R(120,220),gy:640,l:.6,c:'#f59e0b',s:5,sh:'k',r:R(0,7),vr:16})}for(let i=0;i<(ul?18:5);i++){const a=g.an+R(-1.1,1.1);pt({x:g.x+ox,y:g.y+oy,vx:Math.cos(a)*R(120,ul?460:300),vy:Math.sin(a)*R(110,ul?400:260),l:R(.18,.42),c:['#fff','#fde047','#cbd5e1'][i%3],s:R(2.4,4.4),sh:'v',g:1})}}},
+ esuelo(e){const o=e.o,g=e.go;if(e.t<CARGA+.2&&!o.dead)aura(o.x,o.y+6,50,22,'#1e293b',.7*clamp01(e.t/CARGA));if(g){const l=e.Q[N-1];if(l){const u=(T-l.t)/.4;if(u<1)elipse(g.gx,g.gy+5,18+suave(u)*84,'#e2e8f0',1-u,7*(1-u)+1,.42)}}},
+ edraw(e){const g=e.go,o=e.o;if(o.embiste)for(let i=1;i<4;i++)copiaSprite(o,o.x-(o.x-e.x0)*i*.14,o.y-(o.y-e.y0)*i*.14,.34-.07*i,'grayscale(1) brightness(1.3)');if(!g)return;const ux=Math.cos(g.an),uy=Math.sin(g.an);
+  for(const q of e.Q){const d=T-q.t,X=g.x+q.ox,Y=g.y+q.oy,v=d/(q.ul?.32:.15);if(v<1){const k=v<.35?v/.35:1,at=lerp(-52,q.ul?26:-8,suave(k));cx.save();cx.globalAlpha=.7*(1-v);cx.strokeStyle=q.ul?'#fff':'#e2e8f0';cx.lineCap='round';cx.lineWidth=q.ul?20:11;cx.beginPath();cx.moveTo(X-ux*66,Y-uy*66);cx.lineTo(X+ux*at,Y+uy*at);cx.stroke();cx.restore();puno(X+ux*at,Y+uy*at,q.ul?1.75:1,g.an,clamp01((1-v)*3))}
+   // la marca del impacto
+   const w=d/.42;if(w<1){const r=q.ul?46:20;cx.save();cx.translate(X,Y);cx.globalAlpha=1-w;for(const [z,c] of [[1,q.ul?'#f59e0b':'#94a3b8'],[.6,'#fff']]){cx.fillStyle=c;cx.beginPath();for(let i=0;i<12;i++){const b=i/12*PI*2+q.oy,z2=(i%2?r*.4:r)*z*(1-w*.5);cx.lineTo(Math.cos(b)*z2,Math.sin(b)*z2)}cx.closePath();cx.fill()}cx.restore()}}}
+};
+})();

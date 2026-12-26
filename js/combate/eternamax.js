@@ -12,7 +12,7 @@ const CAZA_GIGANTES=new Set(['behemoth-blade','behemoth-bash','dynamax-cannon'])
 const esEternatus=m=>especieDe(m)===890||idPoke(m)===10190;
 function puedeEternamax(m){syncDmx();return!!(ETX_CFG.permitido&&m&&esEternatus(m)&&!m.dead&&!m.lab&&!(m.enter>0)&&!m.dmx&&!m.etx&&!m.megaF&&!m.teraOn&&!dmxUsado[m.side]&&!over&&!MEGA_ANIM&&!m.sc&&!(m.lunge>0)&&!(m.lw>0))}
 function eternamax(m){if(!puedeEternamax(m))return false;dmxUsado[m.side]=1;cargaForma('eternatus-eternamax');cargaForma(idPoke(m));log(`${TY[m.t].n} alcanza el Eternamax`);
- MEGA_ANIM={m,f:null,t:0,dur:DMX_CFG.dur+.4,cambio:DMX_CFG.cambio+.2,hecho:false,tipo:'forma',temaObj:temaEtx(),grietas:grietas(),pt:[],aplica:()=>aplicaEtx(m)};return true}
+ MEGA_ANIM={m,f:null,t:0,dur:DMX_CFG.dur+.4,cambio:DMX_CFG.cambio+.2,hecho:false,tipo:'forma',esc:'eternamax',grietas:grietas(),pt:[],aplica:()=>aplicaEtx(m)};return true}
 function aplicaEtx(m){if(m.etx||m.dead)return;guardaOrig(m);cambiaForma(m,'eternatus-eternamax',{silencio:1});
  m.etx=1;m.dmx=1;m.dmxN=Infinity;m.dmxT=Infinity;m.dmxK=1;   // usa el tamaño, el aura y el "quieto en su lado" del Dinamax, pero sin final
  m.mvDmx0=m.mv;m.mv=m.mv.map(movMax);   // Maxiataques para siempre
@@ -30,10 +30,4 @@ function aplicaEtx(m){if(m.etx||m.dead)return;guardaOrig(m);cambiaForma(m,'etern
 {const u0=upM;upM=function(m,dt){u0(m,dt);if(!DMX_CFG.ia||m.dead||m.lab||m.ctrl==='jugador'||MEGA_ANIM||!puedeEternamax(m))return;
  if(T-(m.entT||0)<ETX_CFG.iaEspera)return;const vivos=team[m.side]?team[m.side].filter(u=>!u.used||u===m.u).length:1;
  if((m.hp/m.max>.5&&rnd()<.01)||vivos<=1)eternamax(m)}}
-// Cinemática: un vórtice de energía Dinamax rosa y roja (diseño propio)
-function temaEtx(){const B=temaDmx(),a0=B.antes;return{...B,col:['#be185d','#f472b6','#dc2626','#fbcfe8','#ffffff'],fondo:'#12010d',
- s1:n=>`¡${n} absorbe toda la energía Dinamax!`,s2:n=>`¡${n} ha alcanzado el Eternamax!`,
- antes(tt,A,CY){a0.call(this,tt,A,CY);if(tt<.4)return;const u=Math.min(1,(tt-.4)/1.4);   // núcleo y anillo de energía
-  cx.globalAlpha=.8*u;cx.strokeStyle='#f472b6';cx.lineWidth=6;cx.beginPath();cx.ellipse(0,CY,170*u,60*u,tt*.6,0,7);cx.stroke();
-  cx.strokeStyle='#be185d';cx.lineWidth=3;cx.beginPath();cx.ellipse(0,CY,210*u,80*u,-tt*.5,0,7);cx.stroke();
-  const g=cx.createRadialGradient(0,CY-10,2,0,CY-10,40*u);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(244,114,182,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,CY-10,40*u,0,7);cx.fill()}}}
+// La escena está en js/transformaciones/dinamax.js (paleta 'eternamax')

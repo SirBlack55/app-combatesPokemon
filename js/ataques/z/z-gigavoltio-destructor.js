@@ -1,11 +1,26 @@
-// Movimiento Z · ELÉCTRICO · Gigavoltio Destructor: una lanza de electricidad y relámpagos
-// Tipo elec. Usa las ayudas de js/ataques/z/_base.js (ZA, zRegistra, zP, zMez...).
-ZA.elec={dur:1.7,golpe:1.0,flash:'#fef9c3',
- draw(e){const t=e.t,o=e.o;cx.lineCap='round';
-  if(t<1.0){const X=t<.8?o.x:zMez(o.x,e.X,(t-.8)/.2),Y=t<.8?o.y-130:zMez(o.y-130,e.Y,(t-.8)/.2),r=t<.8?45*zSuave(t/.7):40;
-   if(r>2){const g=cx.createRadialGradient(X,Y,2,X,Y,r*1.4);g.addColorStop(0,'#fff');g.addColorStop(.4,'#fde047');g.addColorStop(1,'rgba(250,204,21,0)');cx.globalAlpha=1;cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,r*1.4,0,7);cx.fill();
-    cx.strokeStyle='#fef08a';cx.lineWidth=2.5;for(let i=0;i<5;i++){const a=R(0,7);zRayo(X,Y,X+Math.cos(a)*r*2,Y+Math.sin(a)*r*2,5,8)}
-    if(t>.8){cx.strokeStyle='#fde047';cx.lineWidth=6;zRayo(o.x,o.y-130,X,Y,8,10)}}}
-  if(t>.95&&t<1.45){const n=7;cx.globalAlpha=Math.max(0,1-(t-.95)/.5);for(let i=0;i<n;i++){const x=e.X+R(-90,90);cx.strokeStyle=i%2?'#fff':'#facc15';cx.lineWidth=i%2?3:7;zRayo(x+R(-40,40),-40,e.X+R(-20,20),e.Y,9,16)}}},
- impacto(e){blast(e.X,e.Y,'#facc15',220,60);ring(e.X,e.Y,'#fff',160,.5,8);imp(e.X,e.Y,'elec',4.5)}};
-zRegistra('elec');
+// Movimiento Z · ELÉCTRICO · Gigavoltio Destructor: los rayos lo cargan, forja una lanza de relámpago, la clava y llama a toda la tormenta.
+// Usa el motor y las herramientas de js/ataques/z/_cine.js.
+// Lanza de relámpago (zigzag) apuntando a ang · L largo
+function zLanza(x,y,L,ang,k,t,a){if(a<=0||L<4)return;cx.save();cx.translate(x,y);cx.rotate(ang);glow(0,0,L*.6,'#facc15',.55*a);const P=[[.5,0],[.18,-.11],[.23,-.035],[-.1,-.1],[-.04,-.02],[-.5,-.055],[-.2,.045],[-.25,-.005],[.03,.075],[-.02,.012],[.27,.085],[.2,.03]];for(const[g,c]of[[1.5,'#ca8a04'],[1.12,'#fde047'],[.55,'#ffffff']]){cx.globalAlpha=a*(g>1.4?.7:1);cx.fillStyle=c;cx.beginPath();P.forEach(p=>cx.lineTo(p[0]*L*(g>1.2?1.03:1),p[1]*L*g*k));cx.closePath();cx.fill()}cx.restore();if(Math.random()<.8){const q=R(-.45,.45),b=ang+PI/2*(Math.random()<.5?1:-1);relampago(x+Math.cos(ang)*L*q,y+Math.sin(ang)*L*q,x+Math.cos(ang)*L*q+Math.cos(b)*R(26,60),y+Math.sin(ang)*L*q+Math.sin(b)*R(26,60),{n:5,amp:9,w:1.5,c:'#fde047',a})}}
+zEscena('z-elec',{t:'elec',n:'Gigavoltio Destructor',golpe:2.55,dur:4,noche:['#2c2762','#030209'],osc:.93,luz:.6,sep:290,
+ prepara(e){e.G=zGrietas(16,210);e.Tp=zTex('vena',[[0,'#a16207',0],[.5,'#eab308',.3],[.76,'#fde047',.95],[1,'#ffffff',1]]);const z=zAz(97);e.nb=Array.from({length:16},(_,i)=>({x:z(-420,420),y:z(-30,30),w:z(170,300),i}))},
+ paso(e,t,dt,h){const m=e.o,g=e.tg,s=e.s;if(e.libre)return;if(h(.38))zCam(e,e.A.x,e.A.y-86,1.7,6);
+  for(const q of[.5,.66,.8,.92])if(h(q)){e.ra=t;zTiembla(10);zFlash(e,.3,'#fff6c2');zChispa(e,e.A.x,e.A.y-30,16,['#fde047','#ffffff'],{v:420,s:3})}if(t>.5)m.x=e.A.x+R(-1,1)*1.4;
+  if(h(1.02))zCam(e,e.A.x+s*24,e.A.y-104,1.75,6);if(h(1.44)){zCam(e,e.B.x-s*40,e.B.y-46,1.9,11);zTiembla(8);m.x=e.A.x+s*16}
+  if(h(1.56)){e.cl=t;zFlash(e,.55,'#fff6c2');zTiembla(16);zChispa(e,e.B.x,e.B.y-36,26,['#fde047','#ffffff'],{v:520,s:3.6})}if(t>1.56){g.x=e.B.x+R(-1,1)*2.6;zTiembla(3+7*zTr(t,1.6,2.5))}if(h(1.72))zCam(e,e.B.x,e.B.y-96,1.18,4);
+  if(h(2.44)){zFlash(e,.2,'#ffffff')}},
+ nubes(e,t){const a=zTr(t,.4,.7)*(1-zTr(t,3.1,3.6));if(a<=0)return;const y=CAM.y-205/CAM.z,l=e.ra&&t-e.ra<.12||(t>1.56&&t<2.8&&Math.random()<.35);cx.save();for(const q of e.nb)zNube(CAM.x+q.x/CAM.z*1.05+Math.sin(t*.4+q.i)*10,y+q.y/CAM.z,q.w/CAM.z,q.i,l?['#3a3480','#a9a0f0','#fffbe0']:['#0d0b26','#38327c','#8f86dc'],.95*a);cx.restore()},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>.5&&t<1.5){cx.save();for(let i=0;i<3;i++){const b=R(0,7),r=R(40,96);relampago(e.A.x,e.A.y+6,e.A.x+Math.cos(b)*r,e.A.y+6+Math.sin(b)*r*.45,{n:6,amp:8,w:1.7,c:'#facc15',a:.85})}cx.restore()}
+  if(t>1.56){const u=t<2.55?zTr(t,1.6,2.5):1,f=t<2.55?1:1-zTr(t,3.1,3.7);if(f>0){zPonGrietas(e.G,X,Y,u,['#eab308','#fffbe0','#1a1503'],(.65+.35*Math.random())*f,4);cx.save();cx.translate(X,Y);cx.scale(1,.45);glow(0,0,90+190*u,'#facc15',.7*f);cx.restore()}}},
+ aire(e,t){const s=e.s,X=e.B.x,Y=e.B.y+6,cy=e.B.y-36*e.K,top=CAM.y-235/CAM.z;if(e.ra&&t-e.ra<.13&&t<1.1){const k=1-(t-e.ra)/.13;relampago(e.A.x+R(-30,30),top,e.A.x,e.A.y-44,{n:13,amp:26,w:6*k+2,c:'#fde047',ramas:4});zSpr(e.o,e.o.x,e.A.y-32,86,{mira:s,solo:Math.random()<.5?'#1a1503':'#fffbe0',a:.85*k,borde:['#fde047',4,.9]})}
+  if(t<1.5)zAura(e.o.x,e.A.y+10,84,112,t*2,['#eab308','#fff6c2'],.6*zTr(t,.5,.8),10);
+  const u=zTr(t,1,1.3),v=zTr(t,1.44,1.56),x0=e.A.x+s*12,y0=e.A.y-122,an=s>0?.1:PI-.1;if(t>1&&t<1.56){const w=v*v,x=lerp(x0-s*22*zPico(t,1.28,1.43,1.5),X-s*16,w),y=lerp(y0,cy,w),a2=Math.atan2(cy-y0,X-x0);if(v>0){cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle='#fde047';cx.globalAlpha=.7;cx.lineWidth=16;cx.lineCap='round';cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x,y);cx.stroke();cx.restore()}zLanza(x,y,210*zBot(u),lerp(an,a2,zTr(t,1.25,1.42)),1.15,t,1)}
+  if(t>=1.56&&t<2.55){const q=zTr(t,1.7,2.5),b=Math.random();zLanza(X-s*42,cy-12,150,Math.atan2(cy-y0,X-x0),1.1,t,1-zTr(t,2,2.3));zSpr(e.tg,e.tg.x,e.B.y-32*e.K,86*e.K,{mira:-s,solo:b<.4?'#120f02':b<.7?'#fff6c2':'#facc15',a:b<.85?.9:0,borde:['#fde047',4,.8]});
+   // jaula de rayos
+   const n=8;for(let i=0;i<n;i++){const c=i/n*PI*2+t*1.5,r=98*(1-.25*q),x=X+Math.cos(c)*r,y=Y+Math.sin(c)*r*.45;if((t*9+i*.7)%1<.35+.55*q)relampago(x+R(-14,14),top,x,y,{n:12,amp:17,w:2.2+2.6*q,c:i%2?'#fde047':'#fff6a8',ramas:1,a:.95});if(Math.random()<.3+.5*q)relampago(x,y-R(0,60),X,cy,{n:6,amp:12,w:1.8,c:'#facc15'})}
+   zBola(X,cy,(30+34*q)*Math.sqrt(e.K),{base:['#fffbe0','#facc15','#a16207'],tex:[[e.Tp,1,90,-60,.9]],filo:'#fffbe0',halo:'#facc15',ha:.7,a:.28+.5*q},t)}
+  if(t>=2.55){const w=t-2.55;zPilar(X,Y,190*(1-zEnt(zTr(w,.12,.5))),480,['#eab308','#fff6a8'],1-zTr(w,.24,.52),t,{n:10});if(w<.5)for(let i=0;i<4;i++)relampago(X+R(-90,90),top,X+R(-20,20),Y,{n:14,amp:42,w:(9-i*1.5)*(1-w*1.6),c:i?'#fde047':'#ffffff',ramas:5});
+   zDomo(X,Y,195*zSal(w/.34),['#ffffff','#ffe34d','#b97a06'],.95*(1-zTr(w,.2,.6)),t,{T:e.Tp,tk:1.3,filo:'#fffbe0',k:.95});if(w<.75)for(let i=0;i<9;i++){const c=R(PI,PI*2),r=195*zSal(w/.34);relampago(X,Y-20,X+Math.cos(c)*r*1.15,Y+Math.sin(c)*r*1.05,{n:8,amp:20,w:2.6*(1-w),c:'#fff6a8',ramas:1,a:1-w})}
+   zAnillo(X,Y,350,zTr(w,0,.6),'#fde047',26);zAnillo(X,Y,250,zTr(w,.08,.72),'#ffffff',12);TRF.ondaC(X,cy,270,zTr(w,0,.42),'#facc15',14,1,30);zPolvo(X,Y,280,zTr(w,.1,1.1),['#15122e','#4a4390','#fff0a0'],.8,28,112,120)}},
+ encima(e,t){this.nubes(e,t)},
+ impacto(e,x,y){zFlash(e,.55,'#fffbe0');zCam(e,x,y-66,1.06,5);zTiembla(28);zRompe(x,y,'elec',2.6,12,170);for(let i=0;i<5;i++){const a=R(0,7);Terreno.impacto(x+Math.cos(a)*R(60,120),y+Math.sin(a)*R(28,56),'elec',.7)}zTrozos(e,x,y-16,22,['#fde047','#3a3112','#6b4529'],{v:480,up:360,s:[4,12]});zChispa(e,x,y-36,60,['#fde047','#ffffff'],{v:700,s:4})}});

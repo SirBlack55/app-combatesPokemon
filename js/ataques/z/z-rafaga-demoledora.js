@@ -1,10 +1,25 @@
-// Movimiento Z · LUCHA · Ráfaga Demoledora: lluvia de golpes y gancho final
-// Tipo fighting. Usa las ayudas de js/ataques/z/_base.js (ZA, zRegistra, zP, zMez...).
-ZA.fighting={dur:1.6,golpe:1.15,flash:'#fed7aa',
- run(m,dt,s){zEmbiste(m,s,.1,.35,52);if(s.t>.35&&s.t<1.15){m.x+=R(-3,3);m.tilt=Math.sin(s.t*60)*.08}else m.tilt=0},
- up(e,dt){const t=e.t;if(t>.35&&t<1.12){e.tk=(e.tk||0)+dt;if(e.tk>.045){e.tk=0;const x=e.X+R(-26,26),y=e.Y+R(-26,22);vfx(x,y,Math.random()<.5?'punch':'kick','fighting');
-   for(let i=0;i<5;i++)zP(x,y,R(-160,160),R(-160,160),.3,['#fb923c','#fde68a','#fff'][i%3],R(2,5),{g:1});shk=Math.max(shk,5)}}},
- draw(e){const t=e.t,o=e.o;if(t<.35||t>1.15)return;cx.globalAlpha=.6;   // puños borrosos
-  for(let i=0;i<6;i++){const a=o.a+R(-.5,.5),d=R(20,55);cx.fillStyle=i%2?'#fdba74':'#fff7ed';cx.beginPath();cx.arc(o.x+Math.cos(a)*d,o.y-30+Math.sin(a)*d,R(7,12),0,7);cx.fill()}},
- impacto(e,g){blast(e.X,e.Y,'#fb923c',170);ring(e.X,e.Y,'#fff',120,.4,6);imp(e.X,e.Y,'fighting',3.5);vfx(e.X,e.Y,'punch','fighting');g.kx+=Math.cos(e.o.a)*320;g.ky+=Math.sin(e.o.a)*320}};
-zRegistra('fighting');
+// Movimiento Z · LUCHA · Ráfaga Demoledora: una lluvia de puños de energía cada vez más rápida y, para acabar, un puño gigante.
+// Usa el motor y las herramientas de js/ataques/z/_cine.js.
+// Puño de energía mirando a la derecha · h = alto
+function zPuno(x,y,h,rot,C,a,cola){if(a<=0)return;cx.save();cx.translate(x,y);cx.rotate(rot);if(Math.cos(rot)<0)cx.scale(1,-1);cx.globalAlpha=a;const u=h,R_=(X,Y,w,g,r)=>{cx.beginPath();cx.moveTo(X+r,Y);cx.arcTo(X+w,Y,X+w,Y+g,r);cx.arcTo(X+w,Y+g,X,Y+g,r);cx.arcTo(X,Y+g,X,Y,r);cx.arcTo(X,Y,X+w,Y,r);cx.closePath()};
+ if(cola>0){const g=cx.createLinearGradient(-u*(1+cola),0,-u*.2,0);g.addColorStop(0,zRgba(C[0],0));g.addColorStop(1,C[0]);cx.fillStyle=g;cx.globalCompositeOperation='lighter';cx.beginPath();cx.moveTo(-u*(1+cola),0);cx.quadraticCurveTo(-u*.7,-u*.55,0,-u*.52);cx.lineTo(0,u*.52);cx.quadraticCurveTo(-u*.7,u*.55,-u*(1+cola),0);cx.fill();cx.globalCompositeOperation='source-over'}
+ glow(0,0,u*1.05,C[0],.75*a);cx.globalAlpha=a;const G=cx.createLinearGradient(0,-u*.5,0,u*.5);G.addColorStop(0,C[2]);G.addColorStop(.45,C[1]);G.addColorStop(1,C[0]);cx.lineJoin='round';cx.strokeStyle=C[3];cx.lineWidth=Math.max(1.2,u*.055);cx.fillStyle=G;
+ cx.beginPath();cx.moveTo(-u*.34,-u*.36);cx.lineTo(-u*.86,-u*.27);cx.lineTo(-u*.86,u*.27);cx.lineTo(-u*.34,u*.36);cx.fill();cx.stroke();R_(-u*.46,-u*.47,u*.74,u*.94,u*.17);cx.fill();cx.stroke();
+ for(let i=0;i<4;i++){R_(u*.02,-u*.49+i*u*.245,u*(.46-(i===0||i===3?.05:0)),u*.235,u*.1);cx.fill();cx.stroke()}
+ R_(-u*.24,u*.08,u*.5,u*.27,u*.12);cx.fill();cx.stroke();cx.fillStyle='#ffffff';cx.globalAlpha=a*.6;for(let i=0;i<4;i++){R_(u*.3,-u*.45+i*u*.245,u*.1,u*.07,u*.03);cx.fill()}cx.restore()}
+zEscena('z-fighting',{t:'fighting',n:'Ráfaga Demoledora',cat:'phy',golpe:2.62,dur:3.9,noche:['#5a0f12','#0a0103'],luz:.55,sep:290,
+ prepara(e){const z=zAz(7);e.L=[];let q=.72;for(let i=0;i<60&&q<2;i++){e.L.push({t:q,y0:z(-34,30),y1:z(-30,24),h:z(24,34)+i*.3,c:i%3});q+=Math.max(.017,.05-i*.0016)}e.G=zGrietas(8,70);e.G2=zGrietas(14,200)},
+ paso(e,t,dt,h){const m=e.o,g=e.tg;if(e.libre)return;if(h(.38))zCam(e,e.A.x+e.s*8,e.A.y-38,2.4,6);if(h(.72)){zCam(e,(e.A.x+e.B.x)/2,e.M.y,1.62,7);zFlash(e,.35,'#ffb199')}if(h(1.35))zCam(e,e.B.x-e.s*46,e.B.y-36,2,4);
+  if(t>.74&&t<2.02){m.x=e.A.x+e.s*(10+8*Math.sin(t*70));m.tilt=e.s*.06*Math.sin(t*50);for(const q of e.L)if(h(q.t+.17)){zTiembla(5);const y=e.B.y-34*e.K+q.y1;e.gol=(e.gol||[]).filter(z=>t-z.t<.16);e.gol.push({t,x:e.B.x-e.s*R(2,16),y,r:R(22,38)});zChispa(e,e.B.x-e.s*8,y,3,['#ff6a4d','#ffd0a6'],{v:260,s:3,l:.5})}
+   if(t>.9){g.x=e.B.x+e.s*R(0,7);g.tilt=e.s*.14}}
+  if(h(2.03)){m.x=e.A.x;m.tilt=0;g.tilt=0;zCam(e,e.A.x+e.s*36,e.A.y-92,1.55,9)}if(t>2.05&&t<2.4){zChupa(e,e.A.x+e.s*10,e.A.y-122,3,['#ff4d3d','#ffd0a6'],{r0:60,r:170});m.sqz=.4;g.x=e.B.x+R(-1,1)*2}if(h(2.42)){m.sqz=0;zCam(e,e.B.x-e.s*50,e.B.y-46,1.45,11);zTiembla(10)}},
+ suelo(e,t){if(t<2.62)zPonGrietas(e.G,e.A.x,e.A.y+7,zTr(t,.42,.72),['#ff3b30','#ffc2a1'],.9*(1-zTr(t,2.3,2.6)),3);else{const u=t-2.62;zPonGrietas(e.G2,e.B.x,e.B.y+6,zTr(u,0,.25),['#ff3b30','#ffd9b8'],1-zTr(u,.5,1.05),6)}},
+ aire(e,t){const s=e.s,X=e.B.x,Y=e.B.y+6,C=[['#d81f26','#ff5a3c','#ffd0a6','#4a0508'],['#ef6c1a','#ff9d3c','#fff0c2','#5a1c04'],['#c4144a','#ff4d7a','#ffd3dc','#45041a']];
+  if(t<2.62){const m=e.o;zAura(m.x,e.A.y+12,90,125,t*1.6,['#ff2d20','#ff9a5c'],.8*zTr(t,.4,.7)*(1-zTr(t,2.4,2.6)),12);if(t<.75)TRF.rayos(m.x,e.A.y-36,TRF.sol(10,t,.05,.5),170,'#ff5a3c',.4*zTr(t,.42,.6),0,40);
+   for(const q of e.L){const u=(t-q.t)/.17;if(u<0||u>1)continue;const x0=e.A.x+s*24,y0=e.A.y-34+q.y0,x1=X-s*12,y1=e.B.y-34*e.K+q.y1,w=u*u*.4+u*.6;zPuno(lerp(x0,x1,w),lerp(y0,y1,w),q.h*(.7+.5*u),Math.atan2(y1-y0,x1-x0),C[q.c],Math.min(1,u*5),1.7)}
+   for(const z of e.gol||[]){const u=(t-z.t)/.16;if(u<1){zPua(z.x,z.y,z.r*(.5+u),9,'#fff1dc',1-u,z.r|0,1);zPua(z.x,z.y,z.r*.7*(.5+u),8,'#ff7a45',1-u,z.r+3|0,1)}}
+   if(t>2.05){const c=zTr(t,2.05,2.36),v=zTr(t,2.42,2.62),w=v*v,x=lerp(e.A.x+s*10-s*26*zPico(t,2.3,2.42,2.5),X-s*34,w),y=lerp(e.A.y-122,e.B.y-46,w),H0=(20+84*zBot(c))*(1+.35*w);if(v>0)for(let i=3;i>0;i--)zPuno(x-s*i*34*v,y-i*9*(1-w),H0,s>0?.24*(1-w):PI-.24*(1-w),C[0],.2,0);TRF.rayos(x,y,TRF.sol(13,t*2,.04,.5),H0*2.1,'#ff6a3c',.5*c*(1-v),0,H0*.5);zPuno(x+R(-1,1)*2*c,y,H0,s>0?.24*(1-w):PI-.24*(1-w),C[0],c,.6+2.2*v)}
+   if(t>2.575)zFrame(e,X,Y-40,['#1a0204','#ff3b30','#ffffff','#ffffff'],5)}
+  else{const u=t-2.62;zPua(X,Y-38,230*zSal(u/.2),15,'#ffffff',1-zTr(u,.05,.26),8,.85);zPua(X,Y-38,205*zSal(u/.22),13,'#ff3b30',1-zTr(u,.1,.38),4,.85);zDomo(X,Y,170*zSal(u/.35),['#fff1dc','#ff6a3c','#b3121c'],.95*(1-zTr(u,.16,.5)),t,{filo:'#ffd0a6',k:.85});
+   for(let i=0;i<3;i++)TRF.ondaC(X,Y-34,150+i*90,zTr(u,i*.07,.5+i*.12),i%2?'#ffb199':'#ff3b30',20-i*4,1,30);zAnillo(X,Y,330,zTr(u,.02,.6),'#ff6a4d',24);zPolvo(X,Y,270,zTr(u,.08,1.1),['#2a0a08','#7d3526','#ffb58c'],.85,28,112,90)}},
+ impacto(e,x,y){zFlash(e,.5,'#ffd9c4');zCam(e,x,y-46,1.12,5);zTiembla(26);zRompe(x,y,'fighting',2.6,9,140);zTrozos(e,x,y-16,34,['#6b4529','#93623a','#3b2618','#ff6a4d'],{v:500,up:400,s:[5,16]});zChispa(e,x,y-34,50,['#ff5a3c','#ffd0a6','#ffffff'],{v:640,s:4})}});

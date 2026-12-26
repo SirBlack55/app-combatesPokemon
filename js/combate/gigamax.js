@@ -62,7 +62,7 @@ const puedeGmax=m=>!!(m&&m.u&&m.u.gmax&&gmaxDe(m));
 function movGmax(v,e){const b=movMax(v);return{...b,n:e.n,key:e.k,cu:e.k,p:e.p||b.p,zEf:e.ef||null,gmx:1,rompeProt:e.rompeProt||0}}
 // Al dinamaxizarse con el factor: forma Gigamax + movimiento G-Max
 {const d0=dinamaxiza;dinamaxiza=function(m){const g=puedeGmax(m)&&gmaxDe(m);if(g){cargaForma(g.f);cargaForma(idPoke(m))}
- const r=d0(m);if(r&&g&&MEGA_ANIM){MEGA_ANIM.temaObj=temaGmax();MEGA_ANIM.gmx=g;log(`${TY[m.t].n} se gigamaxiza`)}return r}}
+ const r=d0(m);if(r&&g&&MEGA_ANIM){MEGA_ANIM.esc='gigamax';MEGA_ANIM.gmx=g;log(`${TY[m.t].n} se gigamaxiza`)}return r}}
 {const a0=aplicaDmx;aplicaDmx=function(m){const g=puedeGmax(m)&&gmaxDe(m);
  if(g&&!m.dmx&&!m.dead){guardaOrig(m);cambiaForma(m,g.f,{silencio:1})}   // antes de doblar los PS (si no, al volver se duplicarían)
  a0(m);if(g&&m.dmx){m.gmaxOn=g;m.mv=m.mvDmx0.map(v=>v&&v.cat!=='sta'&&v.t===g.t?movGmax(v,g):movMax(v));
@@ -78,9 +78,4 @@ function movGmax(v,e){const b=movMax(v);return{...b,n:e.n,key:e.k,cu:e.k,p:e.p||
 {const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&o&&tg!==o&&tg.prot&&tg.prot.k!=='endure'&&o.last&&o.last.rompeProt){const pr=tg.prot;tg.prot=null;try{return h0(tg,dm,t,o,e)}finally{if(!tg.dead&&!tg.prot)tg.prot=pr}}return h0(tg,dm,t,o,e)}}
 // HUD
 {const e0=estadoHud;estadoHud=function(m){const s=e0(m);return m&&m.dmx&&m.gmaxOn?s.replace('🔴 Dinamax','🟣 Gigamax'):s}}
-// Cinemática: la del Dinamax con nubes y textos Gigamax
-function temaGmax(){const B=temaDmx(),a0=B.antes;return{...B,col:['#ef4444','#a855f7','#f0abfc','#dc2626','#ffffff'],
- s1:n=>`¡${n} libera su factor Gigamax!`,s2:n=>`¡${n} se ha gigamaxizado!`,
- antes(tt,A,CY){a0.call(this,tt,A,CY);if(tt<.6)return;const u=Math.min(1,(tt-.6)/1.2);   // hexágonos de energía Gigamax
-  for(let i=0;i<10;i++){const a=i/10*PI*2+tt*.8,d=190*(1-u*.3);cx.save();cx.translate(Math.cos(a)*d,CY+Math.sin(a)*d*.6);cx.rotate(tt*2+i);cx.globalAlpha=.6*u;
-   cx.strokeStyle=i%2?'#f0abfc':'#ef4444';cx.lineWidth=3;poligono(6,16,0,0);cx.stroke();cx.restore()}}}}
+// La escena está en js/transformaciones/dinamax.js (paleta 'gigamax')

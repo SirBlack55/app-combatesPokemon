@@ -1,0 +1,20 @@
+// Cascabel Cura (heal-bell) — como en los juegos y el anime (Miltank, Chimecho): baja del cielo una campana dorada con su lazo y da tres
+// toques, ¡ding, dong, ding!; cada tañido es un anillo de luz que barre el campo y le arranca al Pokémon los males, que se
+// deshacen en humo oscuro (curar los estados lo pone el motor).
+(()=>{
+const BAJA=.3,TO=[.42,.78,1.14],FIN=1.3,DUR=FIN+.6;
+function campana(x,y,s,rot,a){if(a<=0||s<=.03)return;cx.save();cx.translate(x,y);cx.scale(s,s);cx.rotate(rot);cx.globalAlpha=clamp01(a);cx.lineJoin='round';cx.strokeStyle='#713f12';cx.lineWidth=3;cx.fillStyle='#b45309';cx.beginPath();cx.arc(Math.sin(rot*2.2)*-12,46,7.5,0,7);cx.fill();cx.stroke();const g=cx.createLinearGradient(-30,0,30,0);g.addColorStop(0,'#d97706');g.addColorStop(.35,'#fde68a');g.addColorStop(.6,'#fbbf24');g.addColorStop(1,'#b45309');cx.fillStyle=g;cx.beginPath();cx.moveTo(-8,-2);cx.bezierCurveTo(-26,0,-19,28,-33,39);cx.quadraticCurveTo(0,49,33,39);cx.bezierCurveTo(19,28,26,0,8,-2);cx.closePath();cx.fill();cx.stroke();cx.strokeStyle='#92400e';cx.lineWidth=2.4;cx.beginPath();cx.moveTo(-23,27);cx.quadraticCurveTo(0,35,23,27);cx.stroke();cx.strokeStyle='#fffbeb';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(-12,8);cx.quadraticCurveTo(-15,18,-19,27);cx.stroke();cx.strokeStyle='#831843';cx.lineWidth=2.4;cx.fillStyle='#fb7185';for(const q of [-1,1]){cx.beginPath();cx.moveTo(0,-7);cx.bezierCurveTo(q*8,-24,q*28,-20,q*22,-7);cx.bezierCurveTo(q*25,1,q*10,2,0,-7);cx.fill();cx.stroke()}cx.beginPath();cx.arc(0,-7,5.5,0,7);cx.fill();cx.stroke();cx.restore()}
+CUSTOM['heal-bell']={
+ mv:{cu:'heal-bell'},
+ fallback:()=>({n:'Cascabel Cura',key:'heal-bell',p:0,cd:12.6,c:1,r:999,u:0,t:'normal',cat:'sta',ef:{cur:1,d:'Cura los estados alterados'},acc:0,cu:'heal-bell'}),
+ visual(m){m.sc={id:'heal-bell',t:0};nuevaFx('heal-bell',m,null,{life:DUR,x:m.x,y:m.y})},
+ start(){},
+ run(m,dt,s){let k=0;for(const q of TO)if(s.t>=q)k=Math.max(k,Math.exp(-(s.t-q)*9));m.sqz=.14*k*Math.sin(s.t*34);m.z=5*k;const f=s.t>=FIN+.12||m.dead;if(f){m.sqz=0;m.z=0}return f},
+ rot(e){const t=e.t;if(t<TO[0]-.12)return 0;return .5*Math.sin((t-TO[0]+.12)/.36*PI+PI/2-.6)*clamp01((FIN+.3-t)/.4)},
+ eup(e,dt){const o=e.o;e.t+=dt;e.life=DUR-e.t;if(o.dead){e.life=0;return}e.x=o.x;e.y=o.y;const C=cen(o);TO.forEach((q,i)=>{if(e.t>=q&&!e['q'+i]){e['q'+i]=1;shk=Math.max(shk,4);txt.push({x:o.x+[-46,46,-40][i],y:o.y-112,s:['¡Ding!','¡Dong!','¡Ding!'][i],c:'#fde68a',l:.7,sm:1});luz(o.x,o.y,'#fbbf24',150+i*30,.5);for(let j=0;j<6;j++){const a=R(0,7);pt({x:C.x+R(-16,16),y:C.y+R(-20,20),vx:Math.cos(a)*R(60,130),vy:-R(40,130),l:R(.5,.8),c:['#581c87','#3f3f46','#3b0764'][j%3],s:R(4,7)})}for(let j=0;j<10;j++){const a=j/10*PI*2;pt({x:C.x+Math.cos(a)*30,y:o.y-88+Math.sin(a)*12,vx:Math.cos(a)*150,vy:Math.sin(a)*90,l:.5,c:j%2?'#fde68a':'#fbcfe8',s:R(3,4.5),sh:'s',r:a})}}});
+  if(e.t>=FIN&&!e.ok){e.ok=1;destello(C.x,C.y,'#fffbeb',60);onda(C.x,C.y,'#fde68a',120);for(let i=0;i<20;i++)pt({x:C.x+R(-32,32),y:C.y+R(-20,40),vx:R(-14,14),vy:-R(50,150),l:R(.6,1),c:['#fde68a','#fff','#bbf7d0'][i%3],s:R(3,5),sh:'s',r:R(0,7),vr:3})}},
+ esuelo(e){const k=suave(e.t/.25)*clamp01((DUR-e.t)/.35);aura(e.x,e.y+6,72*k,31*k,'#a16207',.65);TO.forEach((q,i)=>{for(let j=0;j<2;j++){const u=(e.t-q-j*.09)/.75;if(u>0&&u<1)elipse(e.x,e.y+6,18+suave(u)*190,j?'#fbcfe8':'#fde68a',(1-u)*.95,9*(1-u)+1,.45)}})},
+ edraw(e){const o=e.o;if(o.dead)return;const C=cen(o),b=suave(e.t/BAJA),a=clamp01((DUR-.1-e.t)/.3),y=lerp(e.y-215,e.y-140,b)-(e.t>FIN?suave((e.t-FIN)/.5)*46:0);TO.forEach((q,i)=>{const u=(e.t-q)/.5;if(u>0&&u<1){cx.save();cx.lineCap='round';for(const [w,c] of [[6,'#b45309'],[2.6,'#fef3c7']]){cx.globalAlpha=1-u;cx.strokeStyle=c;cx.lineWidth=w*(1-u*.5);for(const s of [-1,1])for(let j=0;j<2;j++){const r=42+suave(u)*44+j*13;cx.beginPath();cx.arc(e.x,y+24,r,s>0?-.6:PI-.6,s>0?.6:PI+.6);cx.stroke()}}cx.restore()}});
+  aura(e.x,y+22,62*b,58*b,'#d97706',.5*a);campana(e.x,y,1.12*b,this.rot(e),a);const g=suave((e.t-TO[0])/.4)*a;if(g>0)copiaSprite(o,o.x,o.y,.3*g*(.7+.3*Math.sin(T*9)),'brightness(1.5) sepia(.7) saturate(2)')}
+};
+})();

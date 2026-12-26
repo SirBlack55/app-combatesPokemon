@@ -31,7 +31,7 @@ function movMax(v){if(!v||v.mx)return v;
  return{...v,n:MAXN[v.t]||'Maxiataque',key:'max-'+v.t,p:potMax(v),cu:'max-'+v.t,mx:1,acc:0,r:999,tk:0,c:1,sec:null,fx:null,zSt:0,zEf:efMax(v.t),hits:null,rep:null,dt:null,pr:0,orig:v}}
 function puedeDinamax(m){syncDmx();return!!(m&&!m.dead&&!m.lab&&!(m.enter>0)&&!m.dmx&&!m.megaF&&!m.teraOn&&!dmxUsado[m.side]&&!over&&!MEGA_ANIM&&!m.sc&&!(m.lunge>0)&&!(m.lw>0)&&!NO_DMX.includes(especieDe(m)))}
 function dinamaxiza(m){if(!puedeDinamax(m))return false;dmxUsado[m.side]=1;log(`${TY[m.t].n} se dinamaxiza`);
- MEGA_ANIM={m,f:null,t:0,dur:DMX_CFG.dur,cambio:DMX_CFG.cambio,hecho:false,tipo:'forma',temaObj:temaDmx(),grietas:grietas(),pt:[],aplica:()=>aplicaDmx(m)};return true}
+ MEGA_ANIM={m,f:null,t:0,dur:DMX_CFG.dur,cambio:DMX_CFG.cambio,hecho:false,tipo:'forma',esc:'dinamax',grietas:grietas(),pt:[],aplica:()=>aplicaDmx(m)};return true}
 function aplicaDmx(m){if(m.dmx||m.dead)return;m.dmx=1;m.dmxN=DMX_CFG.ataques;m.dmxT=T;m.dmxK=1;
  m.dmxMax0=m.max;m.max=m.max*2;m.hp=Math.min(m.max,m.hp*2);m.mvDmx0=m.mv;m.mv=m.mv.map(movMax);
  txt.push({x:m.x,y:m.y-110,s:'¡Dinamax!',c:'#fca5a5',l:1.8,sm:1});ring(m.x,m.y-40,'#ef4444',160,.8,12);if(typeof ui==='function')ui()}
@@ -64,26 +64,7 @@ function finDinamax(m,silencio){if(!m||!m.dmx)return;m.dmx=0;m.dmxPh=null;m.dmxF
  if(tg&&o&&tg!==o&&tg.prot&&tg.prot.k!=='endure'&&tg.prot.k!=='maxguard'&&o.last&&o.last.mx&&!o.last.z&&!o.dead){   // Maxiataque contra Protección: 25 %
   const pr=tg.prot;tg.prot=null;try{txt.push({x:tg.x,y:tg.y-60,s:'¡Atraviesa la protección!',c:'#fecaca',l:1,sm:1});return h0(tg,dm*.25,t,o,e)}finally{if(!tg.dead)tg.prot=pr}}
  return h0(tg,dm,t,o,e)}}
-// ---- Aspecto en combate: gigante, aura roja y nubes sobre la cabeza ----
-{const d0=drawApi;drawApi=function(m){const k=m.dmxK||1;if(k<=1.001)return d0(m);
- if(m.dmx){const g=cx.createRadialGradient(0,-30*k,6,0,-30*k,60*k);g.addColorStop(0,'rgba(239,68,68,.35)');g.addColorStop(1,'rgba(239,68,68,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,-30*k,60*k,0,7);cx.fill()}
- cx.save();cx.translate(0,16);cx.scale(k,k);cx.translate(0,-16);d0(m);cx.restore();
- if(m.dmx&&!m.dead){const y=-(86*k)+4-(m.z||0);cx.save();   // nubes rojas que giran encima
-  for(let i=0;i<7;i++){const a=T*1.6+i*PI*2/7,x=Math.cos(a)*30*k*.6,yy=y+Math.sin(a)*8;cx.globalAlpha=.75;cx.fillStyle=i%2?'#dc2626':'#f472b6';cx.beginPath();cx.arc(x,yy,7+3*Math.sin(T*3+i),0,7);cx.fill()}
-  cx.restore();cx.globalAlpha=1}}}
-// ---- Cinemática: energía roja que se lo traga y le hace crecer (diseño propio) ----
-function temaDmx(){const P=['#ef4444','#f472b6','#fecaca','#dc2626','#ffffff'];
- return{col:P,fondo:'#1a0306',lejos:1,s1:n=>`¡${n} absorbe la energía Dinamax!`,s2:n=>`¡${n} se ha dinamaxizado!`,
-  antes(tt,A,CY){if(tt<.2)return;const u=Math.min(1,(tt-.2)/1.5);
-   for(let i=0;i<14;i++){const a=i/14*PI*2+tt*1.5,d=260*(1-u)+40;cx.globalAlpha=.7*u;cx.strokeStyle=P[i%4];cx.lineWidth=5;   // remolino de energía roja
-    cx.beginPath();cx.arc(0,CY,d,a,a+.7);cx.stroke()}
-   cx.globalAlpha=.5*u;for(let i=0;i<10;i++){const x=Math.sin(i*2.3+tt)*160,y=CY-165+Math.cos(i*1.7+tt*2)*25;cx.fillStyle=i%2?'#7f1d1d':'#dc2626';cx.beginPath();cx.arc(x,y,40+i%3*12,0,7);cx.fill()}   // nubes
-   if(tt>1.1&&tt<A.cambio){cx.globalAlpha=.85;cx.strokeStyle='#fecaca';cx.lineWidth=10;cx.beginPath();cx.moveTo(0,CY-200);cx.lineTo(0,CY);cx.stroke()}},
-  encima(tt,A,CY){if(tt<A.cambio||tt>A.cambio+.8)return;const u=(tt-A.cambio)/.8;cx.globalAlpha=1-u;cx.strokeStyle='#ef4444';cx.lineWidth=14*(1-u)+2;
-   cx.beginPath();cx.arc(0,CY,60+u*360,0,7);cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=4;cx.beginPath();cx.arc(0,CY,40+u*300,0,7);cx.stroke()},
-  emblema(tt,u,CY){cx.save();cx.translate(0,CY-92);cx.rotate(Math.sin(tt*2)*.1);const s=1.25+u*.15;cx.scale(s,s);   // emblema: una X de nubes rojas
-   for(const r of[-.75,.75]){cx.save();cx.rotate(r);cx.fillStyle='#dc2626';cx.fillRect(-7,-34,14,68);cx.fillStyle='#fecaca';cx.fillRect(-3,-30,6,60);cx.restore()}
-   cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,9,0,7);cx.fill();cx.restore()}}}
+// ---- Lo que se ve (la escena, el gigante, las nubes y las llamas) está en js/transformaciones/dinamax.js ----
 // ---- Interfaz: estado en el HUD, botón DINAMAX y tecla G ----
 {const e0=estadoHud;estadoHud=function(m){const s=e0(m);return m&&m.dmx?`<span class="ch" style="background:#b91c1c;color:#fff">🔴 Dinamax ${Math.max(0,m.dmxN)}</span>`+s:s}}
 let dmxBtn=null;

@@ -1,12 +1,23 @@
-// Movimiento Z · DRAGÓN · Dracoaliento Devastador: una energía con forma de dragón cae sobre el rival
-// Tipo dragon. Usa las ayudas de js/ataques/z/_base.js (ZA, zRegistra, zP, zMez...).
-ZA.dragon={dur:1.7,golpe:1.0,flash:'#ddd6fe',
- draw(e){const t=e.t,o=e.o;if(t>1.05)return;const N=26,u=Math.min(1,t/.95),cab=Math.min(1,u*1.15);
-  const pos=k=>{const s=Math.max(0,cab-k*.5);   // recorrido: sale del atacante, sube en curva y cae sobre el rival
-   const x=zMez(o.x,e.X,s),y=zMez(o.y-40,e.Y,s)-Math.sin(s*PI)*220,w=Math.sin(s*14-T*10)*18*(1-s*.5);return[x+w,y]};
-  for(let i=N;i>=0;i--){const k=i/N,[x,y]=pos(k),r=(1-k)*24+6;cx.globalAlpha=.85*(1-k*.6);cx.fillStyle=i%3?'#7c3aed':'#60a5fa';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
-  const[hx,hy]=pos(0),[px,py]=pos(.04),a=Math.atan2(hy-py,hx-px);cx.globalAlpha=1;cx.save();cx.translate(hx,hy);cx.rotate(a);
-  cx.fillStyle='#a78bfa';cx.beginPath();cx.moveTo(36,0);cx.lineTo(-10,-22);cx.lineTo(-4,0);cx.lineTo(-10,22);cx.fill();
-  cx.fillStyle='#fff';cx.beginPath();cx.arc(10,-7,4,0,7);cx.arc(10,7,4,0,7);cx.fill();cx.strokeStyle='#e0e7ff';cx.lineWidth=4;cx.beginPath();cx.moveTo(-6,-18);cx.lineTo(-26,-34);cx.moveTo(-6,18);cx.lineTo(-26,34);cx.stroke();cx.restore()},
- impacto(e){blast(e.X,e.Y,'#7c3aed',220,60);ring(e.X,e.Y,'#60a5fa',240,.9,12);imp(e.X,e.Y,'dragon',4.5)}};
-zRegistra('dragon');
+// Movimiento Z · DRAGÓN · Dracoaliento Devastador: su aura toma la forma de un dragón gigante que surca el cielo y se traga al rival.
+// Usa el motor y las herramientas de js/ataques/z/_cine.js.
+const ZDR=['#24107a','#6a45f0','#b7a2ff','#f1ecff'];
+zEscena('z-dragon',{t:'dragon',n:'Dracoaliento Devastador',golpe:2.95,dur:4.4,noche:['#2c1a86','#030110'],osc:.93,luz:.65,
+ prepara(e){const z=zAz(113);e.Tp=zTex('vena',[[0,'#24107a',0],[.48,'#6a45f0',.35],[.74,'#b7a2ff',.9],[1,'#ffffff',1]]);e.es=Array.from({length:80},()=>({x:z(-440,440),y:z(-240,240),s:z(.8,2.6),f:z(0,7)}));e.G=zGrietas(13,190)},
+ // camino del dragón en el campo: sale del atacante en espiral, y luego baja del cielo rodeando al rival
+ punto(e,q,fase){const s=e.s;if(fase===0){const b=q*PI*2*1.7-PI*.5*s,r=16+46*Math.min(1,q*1.6);return[e.A.x+Math.cos(b)*r*1.25*s,e.A.y-8-q*250+Math.sin(b)*r*.42]}
+  const X=e.B.x,Y=e.B.y-40*e.K;return zRuta([[-390,-330],[-250,-262],[-90,-214],[50,-172],[128,-108],[140,-22],[78,46],[-26,66],[-118,34],[-142,-42],[-104,-116],[-30,-126],[0,-60],[0,0]].map(p=>[X+s*p[0],Y+p[1]]),q)},
+ cuerpo(e,c,l,fase,n){const P=[];for(let i=0;i<(n||38);i++){const q=c-l*i/((n||38)-1);if(q<0)break;P.push(this.punto(e,q,fase))}return P},
+ paso(e,t,dt,h){const m=e.o,g=e.tg;if(e.libre)return;if(h(.38))zCam(e,e.A.x,e.A.y-60,1.95,6);if(t>.45&&t<1.3){m.x=e.A.x+R(-1,1)*1.2;zChupa(e,e.A.x,e.A.y-36,2,['#b7a2ff','#6a45f0','#ffffff'],{r0:80,r:190})}if(h(.62)){zTiembla(9);zFlash(e,.3,'#b7a2ff');zCam(e,e.A.x+e.s*10,e.A.y-112,1.32,4)}if(h(1.12)){zTiembla(13);e.ru=t}
+  if(h(2.02)){zCorte(e,e.B.x,e.B.y-86,1.2);zFlash(e,.35,'#d8ccff')}if(t>2.02){zTiembla(4+8*zTr(t,2.3,2.95));g.x=e.B.x+R(-1,1)*1.6}if(h(2.7))zCam(e,e.B.x,e.B.y-50,1.6,7)},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+7;if(t<1.4){cx.save();cx.translate(e.A.x,e.A.y+7);cx.scale(1,.45);glow(0,0,150*zTr(t,.45,.9),'#6a45f0',.85);cx.restore()}if(t>=2.95){const u=t-2.95;zPonGrietas(e.G,X,Y,zTr(u,0,.26),['#6a45f0','#e9e2ff'],1-zTr(u,.55,1.15),6)}else if(t>2.1){cx.save();cx.translate(X,Y);cx.scale(1,.45);glow(0,0,190*zTr(t,2.1,2.8),'#6a45f0',.8);cx.restore()}},
+ aire(e,t){const s=e.s,X=e.B.x,Y=e.B.y+7,cy=e.B.y-40*e.K;if(t<1.5)zAura(e.o.x,e.A.y+12,100,140,t*1.5,['#5b35e8','#b7a2ff'],.8*zTr(t,.42,.7),13);
+  if(t>.62&&t<1.34){const u=zTr(t,.62,1.16);zDragon(this.cuerpo(e,.12+.88*zSal(u),.72*zSal(u)+.1,0),13,ZDR,t,zTr(t,.62,.74),.25+.7*zPico(t,1.06,1.16,1.34));if(e.ru)for(let i=0;i<3;i++)TRF.ondaC(e.A.x,e.A.y-250,200,zTr(t,e.ru+i*.06,e.ru+.3+i*.06),'#b7a2ff',12,1,20)}
+  if(t>2.02&&t<2.95){const u=zTr(t,2.02,2.95),c=lerp(.06,1,Math.pow(u,.92));zDragon(this.cuerpo(e,c,.6,1,46),17,ZDR,t,1,.15+.85*zTr(t,2.55,2.8));if(u>.8)TRF.rayos(X,cy,TRF.sol(12,t*2,.05,.5),190*zTr(t,2.72,2.95),'#b7a2ff',.8,0,20)}
+  if(t>=2.95){const u=t-2.95;zPilar(X,Y,180*(1-zEnt(zTr(u,.12,.55))),480,['#5b35e8','#c9b8ff'],1-zTr(u,.28,.6),t);zDomo(X,Y,190*zSal(u/.35),['#ffffff','#8a63ff','#210c74'],.95*(1-zTr(u,.2,.58)),t,{T:e.Tp,tk:1.2,filo:'#d8ccff',k:.95});
+   // el dragón sale disparado hacia el cielo desde la explosión
+   if(u<1){const c=zSal(u/.9),P=[];for(let i=0;i<34;i++){const q=c-i/33*.62;if(q<0)break;const b=q*PI*3.1;P.push([X+Math.cos(b)*(36+30*q),Y-20-q*430+Math.sin(b)*16])}if(P.length>4)zDragon(P,15,ZDR,t,1-zTr(u,.62,.95),.9)}
+   zAura(X,Y+4,300,170,t*1.4,['#5b35e8','#b7a2ff'],.85*zTr(u,.05,.25)*(1-zTr(u,.8,1.3)),18);zAnillo(X,Y,360,zTr(u,0,.62),'#8a63ff',26);zAnillo(X,Y,260,zTr(u,.1,.78),'#ffffff',12);TRF.ondaC(X,cy,250,zTr(u,0,.42),'#b7a2ff',15,1,24);zPolvo(X,Y,290,zTr(u,.08,1.15),['#0d0532','#4a2cc0','#c9b8ff'],.85,28,120,120)}},
+ // el dragón cruza el cielo
+ pant(e,t){if(t<1.34||t>=2.02)return 0;const u=zTr(t,1.34,2.02),s=e.s;zFondoP(['#05021a','#1a0d5c','#4a2cc0','#a98bff'],-230,320);cx.save();for(const q of e.es){cx.globalAlpha=.35+.65*Math.abs(Math.sin(t*4+q.f));cx.fillStyle='#ffffff';cx.fillRect(q.x-u*70*s,q.y,q.s,q.s)}cx.restore();glow(170*s,-90,190,'#c9b8ff',.55);for(let i=0;i<9;i++)zNube(((i*181-t*260*s*(1+i%3*.4))%1000+1000)%1000-500,150+i%3*36,300,i,['#0d0532','#3a22a0','#b7a2ff'],.9);
+  cx.save();cx.scale(s,1);const P=[],c=lerp(-.05,1.5,u);for(let i=0;i<64;i++){const q=c-i*.0215,x=-560+q*1000,y=60-150*Math.sin(q*3.3+.4)-60*q+Math.sin(q*9-t*5)*12;P.push([x,y])}zDragon(P,34+24*u,ZDR,t,1,.3+.6*zPico(u,.3,.62,1));cx.restore();if(u>.4)for(let i=0;i<3;i++)TRF.ondaC(lerp(80,300,u)*s,-90,420,zTr(u,.42+i*.12,.8+i*.12),'#d8ccff',16,1,40);TRF.lineasVel(0,0,230,18,'rgba(216,204,255,.6)',.7);if(u>.88){cx.globalAlpha=zTr(u,.88,1);cx.fillStyle='#efe9ff';cx.fillRect(-460,-260,920,520)}return.25},
+ impacto(e,x,y){zFlash(e,.5,'#e4dbff');zCam(e,x,y-70,1.06,5);zTiembla(28);zRompe(x,y,'dragon',2.6,10,170);for(let i=0;i<5;i++){const a=R(0,7);Terreno.impacto(x+Math.cos(a)*R(60,130),y+Math.sin(a)*R(30,60),'dragon',R(.6,1))}zTrozos(e,x,y-20,34,['#6a45f0','#24107a','#b7a2ff','#3b2618'],{v:520,up:420,s:[5,16]});zChispa(e,x,y-36,56,['#b7a2ff','#ffffff','#6a45f0'],{v:660,s:4})}});
