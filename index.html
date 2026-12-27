@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.26';
-(()=>{const CAMBIADOS=['img/campos/bosque-roto.webp','img/campos/canon-roto.webp','img/campos/cascada-roto.webp','img/campos/cerezos-roto.webp','img/campos/cumbre-roto.webp','img/campos/dojo-roto.webp','img/campos/gargolas-roto.webp','img/campos/hielo-roto.webp','img/campos/huesos-roto.webp','img/campos/jardin-roto.webp','img/campos/laboratorio-roto.webp','img/campos/nevada-roto.webp','img/campos/perdidas-roto.webp','img/campos/plaza-roto.webp','img/campos/setas-roto.webp','img/campos/templo-roto.webp','img/campos/toxica-roto.webp','img/campos/vacio-roto.webp','img/campos/volcan-roto.webp','js/datos/campos-decorado.js','js/nucleo/campos.js','js/ui/campos-selector.js','js/nucleo/dibujo.js','js/nucleo/terreno.js','js/ataques/z/_cine.js','js/transformaciones/dinamax.js','js/idle/arena.js','js/modos/idle.js','js/ui/ajustes.js'],K='arena-version';
+const VERSION_JUEGO='1.0.27';
+(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/impacto-estados.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -480,6 +480,21 @@ const VERSION_JUEGO='1.0.26';
 <script src="js/ataques/espacio-raro.js"></script>
 <script src="js/ataques/niebla-clara.js"></script>
 <script src="js/ataques/danza-llama.js"></script>
+<script src="js/ataques/aria-burbuja.js"></script>
+<script src="js/ataques/velo-aurora.js"></script>
+<script src="js/ataques/canon-floral.js"></script>
+<script src="js/ataques/roca-veloz.js"></script>
+<script src="js/ataques/canon-dinamax.js"></script>
+<script src="js/ataques/moluscanon.js"></script>
+<script src="js/ataques/plegaria-vital.js"></script>
+<script src="js/ataques/salazon.js"></script>
+<script src="js/ataques/danza-acuatica.js"></script>
+<script src="js/ataques/autotomia.js"></script>
+<script src="js/ataques/fria-acogida.js"></script>
+<script src="js/ataques/laser-veleidoso.js"></script>
+<script src="js/ataques/relampago-subito.js"></script>
+<script src="js/ataques/sismico.js"></script>
+<script src="js/ataques/teletransporte.js"></script>
 <script src="js/ataques/_ultimos.js"></script>
 <script src="js/ataques/z/_base.js"></script>
 <script src="js/ataques/z/_cine.js"></script>
