@@ -97,6 +97,7 @@ function tipoPorObjeto(m){
 // Garrote Liana: el tipo de la máscara de Ogerpon (Turquesa planta, Fuente agua, Horno fuego, Cimiento roca) · Danza Despertar: el primer tipo de quien baila
 function tipoPropio(m,k){
  if(k==='ivy-cudgel')return typeof esOgerpon==='function'&&esOgerpon(m)?MASC_TIPO[MASCARA(m)]:null;
+ if(k==='raging-bull'){const T3=m.types||[];return T3.includes('fire')?'fire':T3.includes('water')?'water':T3.includes('fighting')?'fighting':null}   // Furia Taurina: según la variedad de Tauros
  if(k==='revelation-dance'){const t=m.types&&m.types[0];return TCOL[t]?t:null}
  return null}
 // ---- Al lanzar: Cambio Táctico, Tragamisil, Canto Arcaico · Juicio, Multiataque y Rueda Aural cambian de tipo ----
@@ -108,7 +109,7 @@ function tipoPropio(m,k){
   if(p.key==='judgment'&&tieneHab(m,'multitype'))t=tablaTipo(m);
   if(p.key==='multi-attack'&&tieneHab(m,'rks-system'))t=discoTipo(m);
   if(p.key==='aura-wheel')t=m.hambre?'dark':'elec';
-  if(p.key==='ivy-cudgel'||p.key==='revelation-dance')t=tipoPropio(m,p.key);
+  if(p.key==='ivy-cudgel'||p.key==='revelation-dance'||p.key==='raging-bull')t=tipoPropio(m,p.key);
   if(t&&t!==p.t)m.plan={...p,t,cv:1}}
  const r=a0(m);
  if(p&&tieneHab(m,'gulp-missile')&&(p.key==='surf'||p.key==='dive')&&!m.trago){m.trago=m.hp>m.max/2?'gulping':'gorging';cambiaForma(m,'cramorant-'+m.trago,{texto:m.trago==='gulping'?'Atrapa un Arrokuda':'Atrapa un Pikachu'})}

@@ -1,15 +1,18 @@
 // EFECTOS PROPIOS DE ALGUNOS ATAQUES. Va DESPUÉS de impacto-estados.js (envuelve atk, wt, secundarios y dotDano).
 //  · Salazón (salt-cure): el rival queda en salmuera y pierde PS cada segundo; el doble si es de Agua o Acero.
 //  · Tajo Metralla (ceaseless-edge): deja una capa de púas en el lado del rival (hasta tres, como Púas).
+//  · Hachazo Pétreo (stone-axe): deja Trampa Rocas en el lado del rival.
 //  · Relámpago Súbito (thunderclap) y Golpe Bajo (sucker-punch): fallan si el rival no va a atacar. La IA solo los elige cuando pueden servirle.
 //  · Bastión Final (no-retreat): sube todo +1 y ya no puede retirarse (ni repetirlo). · Estruendo Escama (clangorous-soul): sube todo +1 y gasta 1/3 de los PS.
 //  · Recogearena (shore-up): cura 2/3 con tormenta de arena. · Pico Cañón (beak-blast): quema a quien lo toque mientras calienta el pico.
 const EFEC_CFG={salazon:.02,salazonX:2,dura:15,maxPuas:3,antesDe:.35};   // salazonX = cuánto se multiplica contra Agua y Acero · antesDe = s antes de poder atacar en los que ya cuenta
 VOL.sal={n:'En salmuera',c:'#e2e8f0',tag:'SAL',l:EFEC_CFG.dura,dot:EFEC_CFG.salazon};
-SEC_X['salt-cure']='sal';SEC_X['ceaseless-edge']='puas';
+SEC_X['salt-cure']='sal';SEC_X['ceaseless-edge']='puas';SEC_X['stone-axe']='rocas';
 {const d0=dotDano;dotDano=function(m,f,c){return d0(m,c===VOL.sal.c&&f===VOL.sal.dot&&(m.types||[]).some(t=>t==='water'||t==='steel')?f*EFEC_CFG.salazonX:f,c)}}
 {const s0=secundarios;secundarios=function(s,o,tg,d,primero){s0(s,o,tg,d,primero);if(!primero||!s||!s.x)return;
  if(s.x==='sal'&&!tg.dead&&tg.hp>0){if(aplicarEst(tg,'sal',o)&&typeof seVe==='function'&&!ents.some(e=>e.cu==='_salmuera'&&e.o===tg&&e.life>0)&&CUSTOM['_salmuera'])nuevaFx('_salmuera',tg,null,{deco:true,life:9})}
+ else if(s.x==='rocas'){const l=1-o.side,h=campo.haz[l];if(h.rocks)return;h.rocks=1;txt.push({x:tg.x,y:tg.y-74,s:'¡Rocas en el campo rival!',c:'#d6d3d1',l:1.3,sm:1});
+  if(CUSTOM['_rocas']&&!ents.some(q=>q.cu==='_rocas'&&q.lado===l&&q.life>0&&!q.adios))nuevaFx('_rocas',o,null,{deco:true,life:9,lado:l,R:Array.from({length:9},(_,i)=>({a:i/9*PI*2,s:R(12,17),v:R(-9,9),r:R(-.4,.4)})),v:new Set(mons),G:[]})}
  else if(s.x==='puas'){const l=1-o.side,h=campo.haz[l];if((h.spikes||0)>=EFEC_CFG.maxPuas)return;h.spikes=(h.spikes||0)+1;txt.push({x:tg.x,y:tg.y-74,s:'¡Púas en el campo rival!',c:'#fdba74',l:1.3,sm:1});
   if(CUSTOM['_puas']){const q=ents.find(e=>e.cu==='_puas'&&e.lado===l&&!e.adios);if(q)q.n=Math.max(q.n,h.spikes);else nuevaFx('_puas',o,null,{deco:true,life:9,lado:l,n:h.spikes,v:new Set(mons),G:null})}}}}
 // ¿Va a atacar? Tiene elegido un ataque de daño, lo está lanzando, o le falta un suspiro para poder lanzarlo
@@ -31,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}

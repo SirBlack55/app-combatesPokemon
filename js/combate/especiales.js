@@ -55,7 +55,8 @@ function potEsp(f,o,t,fx){
   case'fallo':return T-(o.failT==null?-99:o.failT)<4?fx.b*2:fx.b;   // x2 si su ataque anterior falló
   case'aliado':return team[o.side]&&team[o.side].some(u=>u.dead)?fx.b*2:fx.b;
   case'eficaz':return tEff((o.last&&o.last.t)||'normal',t.types)>1?fx.b*1.33:fx.b;
-  case'sol':return campo.cl&&campo.cl.k=='sun'?fx.b*1.5:fx.b;
+  case'sol':return campo.cl&&campo.cl.k=='sun'?fx.b*3:fx.b;   // ×3 porque el sol parte por dos el agua (campoMul): al final sale ×1,5, como en los juegos
+ 
   case'rollout':{const f=o.vol&&o.vol.furia;return 30*Math.pow(2,f?Math.min(4,f.u||0):0)}
  }
  return 60;

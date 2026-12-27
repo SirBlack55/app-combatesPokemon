@@ -36,7 +36,8 @@ const embiste=m=>!m.dead&&((m.lunge>0&&!m.lhit&&m.plan)||embisteCu(m));
 const planEmb=m=>embisteCu(m)?(m._chP||{p:80,t:'normal'}):(m.plan||{p:40,t:'normal'});
 // Al lanzar un ataque custom se apuntan su poder y tipo reales (en la entidad y en el Pokémon)
 {const a0=atk;atk=function(m){const p=m&&m.plan,n=ents.length,r=a0.apply(this,arguments);
- if(p&&p.cu&&CUSTOM[p.cu]){m._chP={p:p.p,t:p.t};for(let i=n;i<ents.length;i++){const e=ents[i];if(e&&e.k==='u'&&e.o===m){if(e.pw==null)e.pw=p.p;if(e.ty==null)e.ty=p.t}}}return r}}
+ if(p&&p.cu&&CUSTOM[p.cu]){m._chP={p:p.p,t:p.t};for(let i=n;i<ents.length;i++){const q=ents[i];if(q&&q.o===m&&q.cu===p.cu&&q.p&&q.p.t){m._chP.t=q.p.t;break}}   // el tipo de verdad: algunos cambian al lanzarlos (Garrote Liana, Furia Taurina…)
+ for(let i=n;i<ents.length;i++){const e=ents[i];if(e&&e.k==='u'&&e.o===m){if(e.pw==null)e.pw=p.p;if(e.ty==null)e.ty=m._chP.t}}}return r}}
 const colT=t=>(typeof TCOL!=='undefined'&&TCOL[t])||'#fff';
 // ---- Proyectil contra proyectil ----
 function anula(e){e.life=0;e.anulado=1;e.bola=null;e.rayo=false;if(e.alAnular)e.alAnular()}   // alAnular: lo que haya que deshacer si un choque corta el ataque
