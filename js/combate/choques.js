@@ -43,6 +43,8 @@ function anula(e){e.life=0;e.anulado=1;e.bola=null;e.rayo=false}
 function choqueProy(a,b){const pa=fzE(a,b)*azarChoque(),pb=fzE(b,a)*azarChoque(),A=posProy(a),B=posProy(b),x=(A.x+B.x)/2,y=(A.y+B.y)/2-17*((a.k==='u')+(b.k==='u')),mx=Math.max(pa,pb);
  if(Math.abs(pa-pb)/mx<CHOQUE_CFG.empate){anula(a);anula(b);fxChoque(x,y,colT(tipoE(a)),colT(tipoE(b)),mx/60);return}
  const[g,p,pg,pp]=pa>pb?[a,b,pa,pb]:[b,a,pb,pa];anula(p);const k=Math.max(.25,1-pp/pg);g.dm*=k;if(g.pw!=null)g.pw*=k;if(g.k==='u'&&g.p&&g.p.p)g.p={...g.p,p:g.p.p*k};fxChoque(x,y,colT(tipoE(g)),colT(tipoE(p)),pp/60,'¡Choque! Gana '+(g.o&&TY[g.o.t]?TY[g.o.t].n:''))}
+// Lo más cerca que han pasado en este paso (los muy rápidos se cruzarían entre un paso y otro sin llegar a tocarse)
+function cercaProy(a,b,A,B){const p=a._bp||A,q=b._bp||B,x=p.x-q.x,y=p.y-q.y,vx=A.x-B.x-x,vy=A.y-B.y-y,v=vx*vx+vy*vy,u=v?Math.max(0,Math.min(1,-(x*vx+y*vy)/v)):0;return Math.hypot(x+vx*u,y+vy*u)}
 // ---- Pulso de rayos ----
 const pulsos=[];
 function empiezaPulso(a,b){const S={a,b,u:.5,t:0,ka:azarChoque(),kb:azarChoque()};a.cho=b.cho=S;for(const e of[a,b]){const C=choqueCu(e);if(C&&C.fija!=null)e.t=Math.max(e.t,C.fija)}pulsos.push(S);txt.push({x:(a.o.x+b.o.x)/2,y:(a.o.y+b.o.y)/2-50,s:'¡Pulso de rayos!',c:'#fde047',l:1.4,sm:1})}
@@ -98,7 +100,8 @@ const sinChoques=()=>(over&&!(typeof lab!=='undefined'&&lab))||MEGA_ANIM||hs>0; 
 {const s0=step;step=function(dt){if(!sinChoques())revisaEmbestidas(dt);s0(dt);if(sinChoques())return;
  const P=ents.filter(e=>(e.k==='p'||(e.k==='u'&&e.bola))&&!(e.delay>0)&&e.life>0&&e.o);
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(a.life<=0||b.life<=0||a.anulado||b.anulado||a.o.side===b.o.side)continue;const A=posProy(a),B=posProy(b);if(!A||!B)continue;
-  if(Math.hypot(A.x-B.x,A.y-B.y)<CHOQUE_CFG.radio)choqueProy(a,b)}
+  if(cercaProy(a,b,A,B)<CHOQUE_CFG.radio)choqueProy(a,b)}
+ for(const e of P){const q=posProy(e);e._bp=q?{x:q.x,y:q.y}:null}
  const B=ents.filter(e=>(e.k==='s'||(e.k==='u'&&rayoActivo(e)))&&!(e.delay>0)&&e.life>0&&!e.cho&&e.o&&!e.o.dead);
  for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a.cho||b.cho||a.o.side===b.o.side)continue;if(a.tg===b.o&&b.tg===a.o)empiezaPulso(a,b)}
  pasoPulsos(dt);}}

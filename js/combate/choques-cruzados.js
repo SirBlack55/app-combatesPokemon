@@ -20,6 +20,7 @@ const FRENTES={
  'silver-wind':[0.43,0.75],'psystrike':[0.45,0.85],'bleakwind-storm':[0.48,0.80],'clanging-scales':[0.35,0.67],'venoshock':[0.28,0.60],'extrasensory':[0.43,0.75],
  'chilling-water':[0.25,0.58],'blizzard':[0.45,0.95],'electroweb':[0.28,0.60],'fiery-dance':[0.60,0.92],'revelation-dance':[0.85,1.15],'diamond-storm':[0.75,1.03],
  'attack-order':[0.45,0.95],'infestation':[0.36,0.68],'searing-shot':[0.50,0.80],'explosion':[0.40,0.55],'self-destruct':[0.40,0.55],'misty-explosion':[0.35,0.47],
+ 'glacial-lance':[0.62,0.86],'torch-song':[0.40,0.76],'make-it-rain':[0.45,0.85],
  // látigos
  'vine-whip':[0.10,0.37],'fire-lash':[0.10,0.38],'power-whip':[0.11,0.43]};
 const FRENTES_SUELO={'earthquake':[0.26,0,727],'bulldoze':[0.21,0,432],'stomping-tantrum':[0.25,0.78],'magnitude':[0.10,0.35],'precipice-blades':[0.32,0.80]};
