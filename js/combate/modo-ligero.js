@@ -24,7 +24,7 @@ const PARTE_PART={todas:1,menos:.6,pocas:.35};   // qué parte de las partícula
 const RENDI={particulas:'todas',destrozos:true,restos:true,carteles:true,fogonazos:true,textos:true,escenas:'completas',escZ:'completas',escMax:'completas',entradas:false,vel:1,fps:0};
 const LIGERO={on:false},RUTAS={on:false,transf:true},MOTOR={fps:0,dibujos:0};
 // Restos que algunos ataques dejan en el campo. Las trampas, el sustituto o el deseo no están aquí porque avisan de algo.
-const LIGERO_RESTOS=new Set(['_monedas','_viento','_leviton','_salmuera','_fuego','_hielo','_charcoV','_charcoT','_barro','_arenaCaliente','_aplanado','_patines']);
+const LIGERO_RESTOS=new Set(['_neblina','_monedas','_viento','_leviton','_salmuera','_fuego','_hielo','_charcoV','_charcoT','_barro','_arenaCaliente','_aplanado','_patines']);
 const seVe=k=>!LIGERO.on&&RENDI[k];                                       // ¿se ve esto ahora?
 const partePart=()=>LIGERO.on?PARTE_PART.pocas:PARTE_PART[RENDI.particulas]||1;
 const entradaRapida=()=>LIGERO.on||RUTAS.on||RENDI.entradas;

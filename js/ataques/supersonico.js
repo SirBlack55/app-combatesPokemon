@@ -1,0 +1,18 @@
+// Supersónico (supersonic) — como en los juegos y el anime (Zubat, Magnemite): el Pokémon abre la boca y no se oye nada, pero el aire vibra: unos anillos serrados cruzan el campo, el rival se ve doble, tiembla y
+// acaba con pajaritos dándole vueltas (la confusión la pone el motor al llegar).
+(()=>{
+const SALE=.24,VUELO=.42,LLEGA=SALE+VUELO,DUR=LLEGA+1.25;
+function sierra(x,y,r,an,c,w,a,f){if(a<=0||r<2)return;cx.save();cx.translate(x,y);cx.rotate(an);cx.scale(.42,1);cx.lineJoin='round';for(const [z,q] of [[w+4,'#1e1b4b'],[w,c]]){cx.globalAlpha=clamp01(a);cx.strokeStyle=q;cx.lineWidth=z;cx.beginPath();const n=28;for(let i=0;i<=n;i++){const b=i/n*PI*2+f,k=r*(i%2?1.13:.9);cx.lineTo(Math.cos(b)*k,Math.sin(b)*k)}cx.closePath();cx.stroke()}cx.restore()}
+function pajaro(x,y,s,f,al,a){cx.save();cx.translate(x,y);cx.scale(f*s,s);cx.globalAlpha=clamp01(a);cx.lineJoin='round';cx.strokeStyle='#713f12';cx.lineWidth=1.8;cx.fillStyle='#fde047';cx.beginPath();cx.ellipse(0,0,7,5.6,0,0,7);cx.fill();cx.stroke();cx.fillStyle='#fb923c';cx.beginPath();cx.moveTo(6,-1.5);cx.lineTo(12,.4);cx.lineTo(6,2.4);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#facc15';cx.beginPath();cx.moveTo(-3,-1);cx.lineTo(-6,-10*al);cx.lineTo(3,-1);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#1c1917';cx.beginPath();cx.arc(3.4,-1.8,1.2,0,7);cx.fill();cx.restore()}
+CUSTOM['supersonic']={
+ da:LLEGA,mv:{cu:'supersonic',r:320},
+ fallback:()=>({n:'Supersónico',key:'supersonic',p:0,cd:12.6,c:1,r:320,u:0,t:'normal',cat:'sta',ef:{a:{k:'cnf',yo:0},d:'Confunde'},acc:55,cu:'supersonic'}),
+ visual(m,tg){m.sc={id:'supersonic',t:0};nuevaFx('supersonic',m,tg,{life:DUR,x0:m.x,y0:m.y,x:tg.x,y:tg.y})},
+ start(){},
+ run(m,dt,s){const t=s.t;if(m.tg)m.a=turn(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x),dt*12);m.sqz=t<SALE?.16*t/SALE:t<LLEGA+.1?.05*Math.sin(t*90):0;const f=t>=LLEGA+.15||m.dead;if(f)m.sqz=0;return f},
+ eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;e.life=DUR-e.t;if(!t||t.dead||(o.dead&&e.t<LLEGA)){if(t&&e.ti)t.tilt=0;e.life=0;return}if(!o.dead&&e.t<LLEGA){e.x0=o.x;e.y0=o.y}e.x=t.x;e.y=t.y;if(e.t>SALE&&e.t<LLEGA+.2)shk=Math.max(shk,3);const d=e.t-LLEGA;if(d>=0&&!e.ok){e.ok=1;shk=Math.max(shk,7);onda(e.x,e.y-34,'#a78bfa',104);destello(e.x,e.y-34,'#ede9fe',44);for(let i=0;i<14;i++){const a=R(0,7);pt({x:e.x,y:e.y-34,vx:Math.cos(a)*R(70,200),vy:Math.sin(a)*R(60,170),l:R(.3,.55),c:i%2?'#a78bfa':'#fde047',s:R(3,5),sh:'v',r:a})}}if(d>-.1&&d<.9&&!t.sc&&!t.lw&&!t.lunge){e.ti=1;t.tilt=.22*Math.sin((d+.1)*13)*clamp01((.9-d)/.3)}else if(e.ti){e.ti=0;t.tilt=0}},
+ esuelo(e){const k=clamp01(e.t/.15)*clamp01((DUR-e.t)/.35);if(!e.o.dead&&e.t<LLEGA+.2)aura(e.x0,e.y0+6,54*k,24*k,'#312e81',.6);for(let i=0;i<5;i++){const u=(e.t-SALE-i*.07)/VUELO;if(u>0&&u<1)elipse(lerp(e.x0,e.x,u),lerp(e.y0,e.y,u)+7,12+22*u,'#c4b5fd',.8*(1-u*.4),3,.42)}},
+ edraw(e){const o=e.o,an=Math.atan2(e.y-e.y0,e.x-e.x0);for(let i=0;i<7;i++){const u=(e.t-SALE*.6-i*.07)/VUELO;if(u<=0||u>=1.12)continue;const v=Math.min(1,u);sierra(lerp(e.x0,e.x,v)+Math.cos(an)*18*(1-v),lerp(e.y0,e.y,v)-34,12+34*v,an,i%2?'#fde047':'#c4b5fd',3.4,Math.min(1,u*6)*clamp01((1.12-u)/.15),T*5*(i%2?1:-1))}
+  if(!o.dead&&e.t<SALE+.1)estrella4(e.x0+Math.cos(an)*24,e.y0-34,34*clamp01(e.t/SALE),'#ede9fe',1,T*6);const d=e.t-LLEGA,t=e.tg;if(d>-.05&&t&&!t.dead){const q=clamp01((DUR-e.t)/.3),v=clamp01((1-d)/.8);for(const s of [-1,1])copiaSprite(t,t.x+s*(7+9*Math.abs(Math.sin(T*17)))*v,t.y,.4*v,s>0?'sepia(1) saturate(5) hue-rotate(200deg)':'sepia(1) saturate(5) hue-rotate(-20deg)');const L=[0,1,2].map(i=>({b:T*4.4+i*2.1,i})).sort((a,b)=>Math.sin(a.b)-Math.sin(b.b));for(const {b,i} of L)pajaro(e.x+Math.cos(b)*29,e.y-82-(t.z||0)+Math.sin(b)*8,.95+.15*Math.sin(b),Math.sin(b)>0?-1:1,Math.sin(T*26+i*2),q*suave((d-.05)/.2))}}
+};
+})();
