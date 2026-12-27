@@ -1,5 +1,5 @@
 // Dibujo del canvas: campo, Pokémon, proyectiles y efectos.
-const BG=new Image();BG.src=asset('img/campo.jpg');
+let BG=new Image();BG.src=asset('img/campo.jpg');   // la cambia campos.js
 function vdraw(e){const p=1-e.life/e.m,a=1-p,vs=e.vs;cx.globalAlpha=Math.max(0,vs=='crack'?Math.min(1,e.life*1.5):a);cx.translate(e.x,e.y);cx.lineCap='round';cx.shadowColor=e.cc;cx.shadowBlur=14;
  if(vs=='slash'){for(let i=0;i<3;i++){const q=Math.min(1,Math.max(0,p*2.4-i*.3));if(q<=0)continue;cx.strokeStyle=i==1?'#fff':e.cc;cx.lineWidth=7-i*1.5;cx.beginPath();cx.moveTo(-35+i*20,-45);cx.lineTo(-35+i*20+30*q,-45+90*q);cx.stroke()}}
  else if(vs=='bite'){const d=Math.max(0,1-p*3.5)*34;cx.fillStyle='#fff';for(const s of[-1,1]){cx.beginPath();for(let i=0;i<4;i++){const x=-24+i*16;cx.moveTo(x,s*(d+6));cx.lineTo(x+8,s*(d+6)-s*22);cx.lineTo(x+16,s*(d+6))}cx.fill()}}
@@ -47,7 +47,7 @@ function drawFx(e){const t=e.tg;cx.save();
   const g=cx.createRadialGradient(x,y,1,x,y,18);g.addColorStop(0,'#fff');g.addColorStop(.4,'#fb923c');g.addColorStop(1,'rgba(124,58,237,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,18,0,7);cx.fill()}
  else if(e.k=='c'&&e.cx!=null){const p=1-e.life/.35;for(let i=0;i<3;i++){const q=Math.min(1,Math.max(0,p*2.2-i*.35));if(q<=0)continue;const x0=e.cx-35+i*20,y0=e.cy-45;cx.globalAlpha=1-p*.6;cx.strokeStyle=i==1?'#fff':'#c4b5fd';cx.lineWidth=7-i;cx.lineCap='round';cx.shadowColor='#7c3aed';cx.shadowBlur=14;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x0+30*q,y0+90*q);cx.stroke()}}
  cx.restore()}
-function draw(){const sx=shk>0?R(-shk,shk):0,sy=shk>0?R(-shk,shk):0;camActualiza();cx.setTransform(sc,0,0,sc,sx*sc,sy*sc);camAplica();cx.fillStyle='#4aa83c';cx.fillRect(-60,-60,AW+120,AH+120);if(BG.complete&&BG.naturalWidth)cx.drawImage(BG,0,0,AW,AH);
+function draw(){const sx=shk>0?R(-shk,shk):0,sy=shk>0?R(-shk,shk):0;camActualiza();cx.setTransform(sc,0,0,sc,sx*sc,sy*sc);camAplica();cx.fillStyle=Campos.act.f;cx.fillRect(-60,-60,AW+120,AH+120);if(BG.complete&&BG.naturalWidth)cx.drawImage(BG,0,0,AW,AH);
  for(const q of scars){cx.globalAlpha=Math.min(.5,q.l/6);cx.fillStyle='#1c1917';cx.beginPath();cx.ellipse(q.x,q.y,24,14,0,0,7);cx.fill()}cx.globalAlpha=1;if(dim>0){cx.globalAlpha=Math.min(.5,dim);cx.fillStyle='#020617';cx.fillRect(-60,-60,AW+120,AH+120);cx.globalAlpha=1}fxCapa('suelo');const L=[...mons].sort((a,b)=>a.y-b.y);ultM=L[L.length-1];L.forEach(drawM);pxIni();
  for(const e of ents){if(e.delay>0)continue;
   if(e.k=='b'&&e.pts){cx.save();cx.globalAlpha=Math.min(1,e.life*6);cx.lineJoin='round';cx.shadowColor='#facc15';cx.shadowBlur=14;for(const [w,c] of [[7,'#fde047'],[2.5,'#fff']]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();e.pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()}cx.restore();continue}

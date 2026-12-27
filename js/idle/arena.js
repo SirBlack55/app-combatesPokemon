@@ -2,7 +2,7 @@
 // deja como estaban. No sabe de experiencia, dinero ni pantallas: eso es de reglas.js y de js/modos/idle.js, a quienes avisa con ArenaIdle.on.
 //  · ruta()    combates seguidos contra los salvajes de P.zona. Los PS de tu equipo se conservan; quien cae descansa y, si caen los seis, van al
 //              Centro Pokémon. Entre combate y combate se tira todo lo del anterior menos la animación del último golpe.
-//  · reta(r)   gimnasio o jefe, r = {eq:[Pokémon], vida, atq (multiplican sus PS y lo que pega)}: motor completo (transformaciones, anuncios, velocidad normal) y, si quieres, manual.
+//  · reta(r)   gimnasio o jefe, r = {eq:[Pokémon], vida, atq (multiplican sus PS y lo que pega), campo}: motor completo (transformaciones, anuncios, velocidad normal) y, si quieres, manual.
 //  · cambia()  hay que llamarla si cambia el equipo o sus ataques; con true empieza un combate nuevo ya (al viajar).
 // Los Pokémon del Idle se registran en TY con claves propias (i1, g1, w0, l0…), sin pisar los de otros modos.
 // Va DESPUÉS de reglas.js y ANTES de js/modos/idle.js.
@@ -63,7 +63,7 @@ const suelto=m=>!m.sc&&!(m.lunge>0)&&!(m.lw>0)&&!(m.z>0)&&!m.inv&&!m.hide;   // 
 function limpia(todo){scars=[];pulsos.length=0;estPend=[];MEGA_ANIM=null;campo=nuevoCampo();hs=cz=dim=shk=sfl=0;bn=null;logs=[];send=[0,0];over=false;
  if(!todo)return;ps=[];txt=[];rg=[];for(const k of['luces','humos','dest','ondas','esc'])FXK[k]=[];FXK.cintas.clear();CAM.ok=false;ESPV.avisos=[];ESPV.anun=null}
 // Empieza un combate en la ruta. corte = sin nada que ver con el anterior (al entrar, al viajar o al volver del Centro)
-function nuevo(corte){if(sucio||!team[1]||!team[1].length)prepara();const viejo=mons.find(m=>m.side===0&&!m.dead),lig=seguido()&&!corte;espera=null;dur=0;
+function nuevo(corte){{const z=Idle.zona(P.zona);Campos.usa(Campos.paraZona(z.b,z.id))}if(sucio||!team[1]||!team[1].length)prepara();const viejo=mons.find(m=>m.side===0&&!m.dead),lig=seguido()&&!corte;espera=null;dur=0;
  // Se deja que acaben solas la animación del último golpe, la caída del derrotado y la Poké Ball; lo demás, fuera
  const caidos=lig?mons.filter(m=>m.dead&&m.fade>0):[],finales=lig?ents.filter(e=>e.life>0&&(e.cu==='_bola'||!e._fin&&(e.k==='v'||(e.k==='u'&&!e.deco&&e.cu[0]!=='_'&&e.o===viejo)))):[];
  mons=[];ents=[];limpia(!lig);ESPV.inicio=!lig&&!seguido();modoManual=false;
@@ -78,7 +78,7 @@ function paso(dt){real+=dt/spd;if(seguido())CAM.m0=mons[0];   // la cámara no d
  espera.t-=dt;if(espera.t>0)return;const m=mons.find(x=>x.side===0&&!x.dead);if(m&&!suelto(m)&&espera.t>-1.5)return;const c=espera.centro;nuevo(c);if(c)on.vuelve()}
 
 // ---------- Gimnasios y jefes ----------
-function reta(r){recoge();if(!espera){sigue=null;real=0}espera=null;modo='reto';ponLigero(false);RUTAS.on=false;RUTAS.transf=true;aplicaRendi();ponTope();ponVelocidad(RENDI.vel);
+function reta(r){if(r.campo)Campos.usa(r.campo);recoge();if(!espera){sigue=null;real=0}espera=null;modo='reto';ponLigero(false);RUTAS.on=false;RUTAS.transf=true;aplicaRendi();ponTope();ponVelocidad(RENDI.vel);
  const G=Idle.CFG.lider.ps;team=[Idle.equipo(P).map(p=>casilla('g'+p.u,p,{mv:Idle.ataques(P,p),ps:G,obj:Idle.megapiedra(P,p),tera:Idle.teratipo(P,p,r.eq)})),r.eq.map((p,i)=>casilla('l'+i,p,{ps:G*(r.vida||1),atq:r.atq||1,obj:p.obj}))];
  mons=[];ents=[];limpia(true);ESPV.marcas=[];ESPV.inicio=true;modoManual=mano;paused=false;$('#ban').style.display='none';spawn(0,team[0][0]);spawn(1,team[1][0]);ui()}
 function ruta(corte=true){modo='ruta';modoManual=false;RUTAS.on=true;RUTAS.transf=transf;ponLigero(ligero);aplicaRendi();ponTope();ponVelocidad(vel);$('#ban').style.display='none';sigue=null;sucio=true;paused=false;if(corte){mons=[];ents=[]}nuevo(true);if(typeof pintaManual==='function')pintaManual()}

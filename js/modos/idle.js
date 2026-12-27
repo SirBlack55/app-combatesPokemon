@@ -73,7 +73,7 @@ const finCentro=()=>document.querySelectorAll('.id-centro').forEach(e=>e.remove(
 A.on.vuelve=finCentro;
 A.on.fin=g=>{const R=reto;if(!R)return;const r=g?R.t==='lider'?Idle.vence(P,R.id,{auto:OP.evo}):Idle.venceJefe(P,R.id,{auto:OP.evo}):null;if(r)for(const s of r.ev)if(s.k!=='nivel')apunta(V.suceso(P,s));guarda();
  setTimeout(()=>{if(vivo&&reto===R)hoja(V.resultado(P,R,g,r),{cierra:aRuta})},g?1100:900)};
-function combate(x){cierra(true);finCentro();sinAvisos();escenas=[];document.querySelectorAll('.id-esc').forEach(e=>e.remove());reto=V.datosReto(P,x);document.body.classList.add('idle-reto');A.precarga(reto.eq.map(p=>[p.e,0]));A.ponMano(!!P.mano);A.reta({eq:reto.eq,vida:reto.vida,atq:reto.atq});tira();pinta();rs();scrollTo(0,0)}
+function combate(x){cierra(true);finCentro();sinAvisos();escenas=[];document.querySelectorAll('.id-esc').forEach(e=>e.remove());reto=V.datosReto(P,x);document.body.classList.add('idle-reto');A.precarga(reto.eq.map(p=>[p.e,0]));A.ponMano(!!P.mano);A.reta({eq:reto.eq,vida:reto.vida,atq:reto.atq,campo:reto.b?Campos.paraZona(reto.b,reto.id):Campos.paraTipo(reto.tipo)});tira();pinta();rs();scrollTo(0,0)}
 function aRuta(){if(!reto)return;reto=null;document.body.classList.remove('idle-reto');A.ruta();monta();rs();guarda()}
 
 // ---------- Ventanas ----------

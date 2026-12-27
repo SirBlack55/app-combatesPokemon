@@ -137,7 +137,7 @@ function zFondoP(C,y0,y1){const g=cx.createLinearGradient(0,y0==null?-230:y0,0,y
 // Rayas de velocidad en una dirección, distintas en cada fotograma
 function zVeloc(an,c,n,a,o){if(a<=0)return;o=o||{};cx.save();cx.rotate(an);cx.fillStyle=c;for(let i=0;i<n;i++){const y=R(-1,1)*(o.h||270),l=R(90,430)*(o.l||1),x=R(-520,420),w=R(.6,3.2)*(o.w||1);if(o.hueco&&Math.abs(y)<o.hueco)continue;cx.globalAlpha=a*R(.25,.95);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+l*.7,y-w);cx.lineTo(x+l,y);cx.lineTo(x+l*.7,y+w);cx.fill()}cx.restore()}
 // El campo de verdad visto desde el aire: (X,Y) del campo queda en el centro de la pantalla, a escala z
-function zCampo(X,Y,z,rot,a){cx.save();cx.globalAlpha=a==null?1:a;if(rot)cx.rotate(rot);cx.scale(z,z);cx.translate(-X,-Y);cx.fillStyle='#2f7d34';cx.fillRect(-3000,-3000,6800,6500);if(BG.complete&&BG.naturalWidth)cx.drawImage(BG,0,0,AW,AH);if(typeof Terreno!=='undefined')Terreno.dibuja();cx.restore()}
+function zCampo(X,Y,z,rot,a){cx.save();cx.globalAlpha=a==null?1:a;if(rot)cx.rotate(rot);cx.scale(z,z);cx.translate(-X,-Y);cx.fillStyle=Campos.act.f;cx.fillRect(-3000,-3000,6800,6500);if(BG.complete&&BG.naturalWidth)cx.drawImage(BG,0,0,AW,AH);if(typeof Terreno!=='undefined')Terreno.dibuja();cx.restore()}
 // Copia de lo que se ve ahora mismo (para romper la pantalla como un cristal)
 let _zfoto=null;function zFoto(){if(!_zfoto)_zfoto=TRF.lienzo(cv.width,cv.height);if(_zfoto.width!==cv.width||_zfoto.height!==cv.height){_zfoto.width=cv.width;_zfoto.height=cv.height}const g=_zfoto.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(cv,0,0);return _zfoto}
 // ---- El campo queda roto ----

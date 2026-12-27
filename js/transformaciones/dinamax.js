@@ -30,9 +30,9 @@ function vortice(P,lado,x,y,r0,r1,t,o){o=o||{};const n=o.n||34,V=[];for(let i=0;
  V.sort((a,b)=>a[3]-b[3]);cx.save();cx.imageSmoothingEnabled=true;const A=o.a==null?1:o.a;for(const[X,Y,r,z,i]of V){const w=(o.s||1)*(84+r*.6)*(1+z*.16),al=o.hueco?suave((Math.abs(X)-o.hueco)/110):1;if(al<=.02)continue;cx.globalAlpha=A*al;cx.drawImage(nube(P.nube,i),x+X-w/2,y+Y-w*.31,w,w*.6)}cx.restore()}
 // ---- El campo visto a ras de suelo: tiras de la imagen del campo en perspectiva, teñidas ----
 const _cm=new Map();let _arb=null;
-function campoTinte(P){let L=_cm.get(P.suelo);if(L)return L;if(!(BG.complete&&BG.naturalWidth))return null;const w=400,h=225;L=lienzo(w,h);const g=L.getContext('2d'),q=BG.naturalWidth/800;g.drawImage(BG,70*q,93*q,660*q,293*q,0,0,w,h);   // sin la línea de fondo, que en perspectiva parece un fallo
+function campoTinte(P){const K=Campos.act.id+P.suelo;let L=_cm.get(K);if(L)return L;if(!(BG.complete&&BG.naturalWidth))return null;const w=400,h=225;L=lienzo(w,h);const g=L.getContext('2d'),q=BG.naturalWidth/800;g.drawImage(BG,70*q,93*q,660*q,293*q,0,0,w,h);   // sin la línea de fondo, que en perspectiva parece un fallo
  
- g.globalCompositeOperation='multiply';g.fillStyle=mez(P.suelo,'#ffffff',.28);g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=.3;g.fillStyle=P.cielo[1];g.fillRect(0,0,w,h);_cm.set(P.suelo,L);return L}
+ g.globalCompositeOperation='multiply';g.fillStyle=mez(P.suelo,'#ffffff',.28);g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=.3;g.fillStyle=P.cielo[1];g.fillRect(0,0,w,h);if(_cm.size>24)_cm.clear();_cm.set(K,L);return L}
 function arboles(){if(_arb)return _arb;const w=1240,h=90;_arb=lienzo(w,h);const g=_arb.getContext('2d');let s=5;const az=()=>{s=(s*16807)%2147483647;return s/2147483647};
  for(const[c,dy,k]of[['#3a0a18',-7,1],['#12030a',0,1]]){g.fillStyle=c;s=5;for(let x=-20;x<w+20;x+=16+az()*20){const r=(13+az()*15)*k,y=h-14-r*.9;for(const[a,b,q]of[[0,0,1],[-.7,.35,.72],[.7,.35,.72],[0,-.55,.62]]){g.beginPath();g.arc(x+a*r,y+b*r+dy,r*q,0,7);g.fill()}g.fillRect(x-3,h-24,6,24)}}
  g.fillStyle='#12030a';g.fillRect(0,h-14,w,14);return _arb}

@@ -107,6 +107,7 @@ Ajustes.añade('idle',{id:'idle-ligero',n:'Modo ligero',d:'Todo al mínimo solo 
 // ---- Simulador (los guardan sus propios archivos: manual.js y dobles-simulador.js) ----
 Ajustes.añade('simulador',{id:'manual',n:'Control manual',d:'Manejas tú al Pokémon azul. También vale en los combates de la aventura.',tipo:'si',lee:()=>modoManual,pon:v=>ponManual(v)});
 Ajustes.añade('simulador',{id:'dobles',n:'Combates 2 contra 2',d:'Cada equipo necesita al menos 2 Pokémon. Se aplica en el próximo combate.',tipo:'si',lee:()=>modoDobles,pon:v=>{if(modoDobles!==v&&$('#dob'))$('#dob').onclick()}});
+Ajustes.añade('simulador',{id:'campo',n:'Campo de batalla',d:'Al azar o siempre el mismo. Vale también para los eventos del gacha.',tipo:'accion',boton:'Elegir',pon:()=>EligeCampo.abre()});
 // ---- Botón del laboratorio: es el mismo ajuste ----
 {const l=document.querySelector('#lauto');if(l){const n=document.createElement('button');n.id='lpix';const p=()=>{n.textContent='🟪 Estilo píxel: '+(Ajustes.valor('pixel')?'sí':'no')};n.title='Compara con y sin pixel art: cambia a la vez las cuatro opciones de ⚙️ General';
  n.onclick=()=>{const v=!Ajustes.valor('pixel');for(const k of ['pixel','px-max','px-z','px-transf'])Ajustes.pon(k,v)};Ajustes.alCambiar(p);p();(document.querySelector('#lter')||l).after(n)}}

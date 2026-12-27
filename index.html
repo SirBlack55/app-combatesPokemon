@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.23';
-(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/ataques/gmax/gmax-gigaaparicion.js','js/ataques/gmax/gmax-gigaboveda.js','js/ataques/gmax/gmax-gigacanonazo.js','js/ataques/gmax/gmax-gigacastigo.js','js/ataques/gmax/gmax-gigacienfuegos.js','js/ataques/gmax/gmax-gigacolofon.js','js/ataques/gmax/gmax-gigacorrosion.js','js/ataques/gmax/gmax-gigadescarga.js','js/ataques/gmax/gmax-gigadesgaste.js','js/ataques/gmax/gmax-gigadisparo.js','js/ataques/gmax/gmax-gigaesfera-ignea.js','js/ataques/gmax/gmax-gigaespuma.js','js/ataques/gmax/gmax-gigaestupor.js','js/ataques/gmax/gmax-gigafundido.js','js/ataques/gmax/gmax-gigagolpe-brusco.js','js/ataques/gmax/gmax-gigagolpe-fluido.js','js/ataques/gmax/gmax-gigahuracan.js','js/ataques/gmax/gmax-gigalianas.js','js/ataques/gmax/gmax-gigallamarada.js','js/ataques/gmax/gmax-gigamelodia.js','js/ataques/gmax/gmax-gigamonedas.js','js/ataques/gmax/gmax-giganectar.js','js/ataques/gmax/gmax-gigapestilencia.js','js/ataques/gmax/gmax-gigapolvareda.js','js/ataques/gmax/gmax-gigapunicion.js','js/ataques/gmax/gmax-gigarreciclaje.js','js/ataques/gmax/gmax-gigarredoble.js','js/ataques/gmax/gmax-gigarroca-ignea.js','js/ataques/gmax/gmax-gigasopor.js','js/ataques/gmax/gmax-gigaternura.js','js/ataques/gmax/gmax-gigatrampa-acero.js','js/ataques/gmax/gmax-gigatrampa-rocas.js','js/ataques/gmax/gmax-gigatronada.js','js/ataques/max/_cine-max.js'],K='arena-version';
+const VERSION_JUEGO='1.0.24';
+(()=>{const CAMBIADOS=['js/nucleo/dibujo.js','js/nucleo/terreno.js','js/ataques/z/_cine.js','js/transformaciones/dinamax.js','js/idle/arena.js','js/modos/idle.js','js/ui/ajustes.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -42,6 +42,8 @@ const VERSION_JUEGO='1.0.23';
 <script src="js/datos/conversor.js"></script>
 <script src="js/nucleo/efectos.js"></script>
 <script src="js/nucleo/dibujo.js"></script>
+<script src="js/datos/campos-decorado.js"></script>
+<script src="js/nucleo/campos.js"></script>
 <script src="js/nucleo/camara.js"></script>
 <script src="js/nucleo/efectos-kit.js"></script>
 <script src="js/nucleo/bucle.js"></script>
@@ -637,6 +639,7 @@ const VERSION_JUEGO='1.0.23';
 <script src="js/nucleo/espectaculo.js"></script>
 <script src="js/combate/impacto-estados.js"></script>
 <script src="js/nucleo/terreno.js"></script>
+<script src="js/ui/campos-selector.js"></script>
 <script src="js/nucleo/estilo-pixel.js"></script>
 <script src="js/nucleo/calidad.js"></script>
 <script src="js/combate/modo-ligero.js"></script>

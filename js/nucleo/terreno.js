@@ -7,8 +7,9 @@
 //  · Ataques en área: destrozan el suelo alrededor del que los lanza.
 //  · Grietas que unen cráteres y, cuando el combate ya ha pegado mucho, fisuras que parten el campo entero.
 //  · Los escombros que saltan se quedan en el suelo.
-//  · Bordes: los árboles, arbustos y rocas del dibujo se rompen o se queman si les cae cerca (BORDES dice dónde está cada uno en
-//    img/campo.jpg; si cambias esa imagen, pon TERR_CFG.bordes=false o pide las siluetas nuevas).
+//  · Bordes: los árboles, arbustos y rocas de la Pradera se rompen o se queman si les cae cerca (BORDES dice dónde está cada uno en
+//    img/campo.jpg). En los demás campos el decorado no se rompe: campos-decorado.js dice dónde está, y los destrozos no lo pisan.
+//  · Cada campo se rompe con los colores de su suelo (SUELOS, en campos.js). Al cambiar de campo se empieza de nuevo.
 // Desde un ataque custom se puede llamar a mano:  Terreno.impacto(x,y,tipo,k)  ·  Terreno.surco(x0,y0,x1,y1,tipo,ancho,hondo)
 //   ·  Terreno.charco(x,y,radio,tipo)  ·  Terreno.grieta(x,y,angulo,largo)      (coordenadas de suelo, como m.x/m.y; k = 1 normal)
 const TERR_CFG={activo:true,fuerza:1,fisuras:[1100,2500,4200],brasas:90,bordes:true};   // fuerza: 0.5 = se rompe la mitad · fisuras: potencia acumulada a la que se parte el campo
@@ -23,7 +24,8 @@ const MAT={fire:1,ice:2,water:3,poison:4,ghost:5,dark:5,elec:6,dragon:7,psychic:
 {const G=[];for(let i=0;i<64*64;i++)G.push(Math.random());const v=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,w=y-Y,q=(a,b)=>G[(a&63)+(b&63)*64];return(q(X,Y)*(1-u)+q(X+1,Y)*u)*(1-w)+(q(X,Y+1)*(1-u)+q(X+1,Y+1)*u)*w};
  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)N[x+y*GW]=v(x/7,y/5)*.55+v(x/2.6+9,y/2.2+5)*.27+Math.random()*.18}
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],u32=h=>{const c=rgb(h);return(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0};
-const TIERRA=['#b98250','#93623a','#6b4529','#4a3222','#241913'].map(rgb),PASTO=rgb('#3c8f3a'),LABIO=rgb('#dba86c'),FONDO=rgb('#3a2616'),TERRON=rgb('#a87444');
+let TIERRA,PASTO,LABIO,FONDO,TERRON,PIEDRA,GRANO,POLVO;
+function suelo(s){TIERRA=s.T.map(rgb);PASTO=rgb(s.pasto);LABIO=rgb(s.labio);FONDO=rgb(s.fondo);TERRON=rgb(s.terron);PIEDRA=s.piedra;GRANO=s.grano||s.piedra;POLVO=s.polvo}suelo(SUELOS.hierba);
 const PAL={2:['#5fa9da','#9bd6f2','#c9ecfb','#ffffff'],3:['#2f74bd','#4a97dc','#6fb6ee','#d5eefd'],4:['#4c1d74','#7a35ad','#9b55cf','#dcb6f7']};for(const k in PAL)PAL[k]=PAL[k].map(rgb);
 const mz=(c,q,u)=>[c[0]+(q[0]-c[0])*u,c[1]+(q[1]-c[1])*u,c[2]+(q[2]-c[2])*u];
 const CARBON=rgb('#17110d'),NOCHE=rgb('#22123a'),VIDRIO=rgb('#f5d64f'),DRACO=rgb('#231a4a'),ROSA=rgb('#d58be0');
@@ -32,9 +34,13 @@ function marca(x0,y0,x1,y1){x0=Math.max(0,x0-2|0);y0=Math.max(0,y0-2|0);x1=Math.
 {let i=0;if(GW===400&&GH===225)for(const q of BORDES.mapa.matchAll(/(.)(\d+)/g)){const id=' abcdefghijklmnopqrstuvwxyzABCDEF'.indexOf(q[1]),n=+q[2];if(id>0)E.fill(id,i,i+n);i+=n}
  [...BORDES.clase].forEach((c,j)=>OB.push({c,id:j+1,x0:GW,y0:GH,x1:0,y1:0,v:1}));for(let k=0;k<NT;k++)if(E[k]){const o=OB[E[k]-1],x=k%GW,y=k/GW|0;o.x0=Math.min(o.x0,x);o.x1=Math.max(o.x1,x);o.y0=Math.min(o.y0,y);o.y1=Math.max(o.y1,y)}}
 const VIDA={a:2.2,m:.8,r:1.3},repara=()=>{for(const o of OB){o.v=VIDA[o.c];o.roto=false}fuegos=[]};
-const vivo=i=>E[i]&&TERR_CFG.bordes&&!OB[E[i]-1].roto;
-function dana(o,f,m){if(o.roto||!TERR_CFG.bordes)return;o.v-=f;if(m)o.m=m;if(o.v<=0)rompe(o)}
+const vivo=i=>{const o=E[i]&&OB[E[i]-1];return!!o&&(o.fijo||TERR_CFG.bordes&&!o.roto)};
+function dana(o,f,m){if(o.fijo||o.roto||!TERR_CFG.bordes)return;o.v-=f;if(m)o.m=m;if(o.v<=0)rompe(o)}
 function cerca(X,Y,al,f,m){for(const o of OB){if(o.roto)continue;const dx=Math.max(o.x0-X,0,X-o.x1),dy=Math.max(o.y0-Y,0,Y-o.y1)*1.5,d=Math.hypot(dx,dy);if(d<al)dana(o,f*(1-d/al*.8),m)}}
+// Decorado y suelo del campo que toca (campos.js)
+const E0=E.slice(),OB0=OB;
+function viste(c){suelo(SUELOS[c.s]);if(c.id==='pradera'){E.set(E0);OB=OB0}else{E.fill(0);OB=[];const d=typeof CAMPOS_DECORADO!=='undefined'&&CAMPOS_DECORADO[c.id];
+  if(d&&GW===400&&GH===225){let i=0,s=1;for(const n of d.split(',')){const k=parseInt(n,36);if(s)E.fill(1,i,i+k);i+=k;s=1-s}OB=[{c:'f',fijo:1,id:1,x0:0,y0:0,x1:GW-1,y1:GH-1,v:1}]}}limpia()}
 const HIER=['#72cc52','#5ac654','#6ccc4e','#4fb556'].map(u32);
 function P(x,y,c){x|=0;y|=0;if(x<0||y<0||x>=GW||y>=GH)return;const i=x+y*GW;S[i]=u32(c);D[i]=0;A[i]=0;O[i]=0}
 function palo(x0,y0,x1,y1,w,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1)*1.4;for(let i=0;i<=n;i++){const u=i/n,x=lerp(x0,x1,u),y=lerp(y0,y1,u),q=w*(1-u*.45);for(let j=-q/2;j<=q/2;j+=.7)for(let k=-q/2;k<=q/2;k+=.7)P(x+j,y+k,j+k<-q*.35?c[2]:j+k>q*.35?c[0]:c[1])}}
@@ -80,7 +86,7 @@ function hoyo(X,Y,r,h,m,am,rm){const f=aro(),R2=r*Math.max(1.4,rm||1.35)*1.3+2,x
   if(q<1){const s=1-q*q;D[i]=Math.min(2.5,Math.max(0,D[i])+h*Math.pow(s,.7)*(.8+.4*N[i]));if(q<.8&&O[i])O[i]=0}else if(q<1.32&&D[i]<.14&&N[i]>.45)D[i]=-.12;
   if(m){const w=am*(1.18-q/(rm||1.35)*.95);if(w>.1)pon(i,m,w)}}marca(x0,y0,x1,y1)}
 function pincel(X,Y,r,h,m,am){const x0=X-r|0,x1=X+r+1|0,y0=Y-r*.6|0,y1=Y+r*.6+1|0;for(let y=Math.max(0,y0);y<=Math.min(GH-1,y1);y++)for(let x=Math.max(0,x0);x<=Math.min(GW-1,x1);x++){const q=Math.hypot(x-X,(y-Y)/.6)/r;if(q>1)continue;const i=x+y*GW;if(E[i]&&vivo(i)){dana(OB[E[i]-1],.004*h*(OB[E[i]-1].c==='a'?.8:1.6),m);continue}if(h>0)D[i]=Math.max(D[i],h*(1-q*q*.55));if(m)pon(i,m,am*(1.15-q*.7));if(O[i]&&q<.6&&h>.3)O[i]=0}marca(x0,y0,x1,y1)}
-function piedra(X,Y,s,cs){X|=0;Y|=0;const c=(cs||['#3b3631','#8d857c','#b9b1a6','#6a635b']).map(u32),w=Math.max(1,Math.round(s)),h=Math.max(1,Math.round(s*.8));for(let y=-h;y<=h;y++)for(let x=-w;x<=w;x++){const q=(x/w)**2+(y/h)**2;if(q>1.1)continue;const a=X+x,b=Y+y-h+1;if(a<0||b<0||a>=GW||b>=GH)continue;const bo=q>.62&&w>1;O[a+b*GW]=bo&&(y>0||x>0)?c[0]:(x+y<-w*.3?c[2]:x+y>w*.4?c[3]:c[1])}marca(X-w,Y-h*2,X+w,Y+h)}
+function piedra(X,Y,s,cs){X|=0;Y|=0;const c=(cs||PIEDRA).map(u32),w=Math.max(1,Math.round(s)),h=Math.max(1,Math.round(s*.8));for(let y=-h;y<=h;y++)for(let x=-w;x<=w;x++){const q=(x/w)**2+(y/h)**2;if(q>1.1)continue;const a=X+x,b=Y+y-h+1;if(a<0||b<0||a>=GW||b>=GH)continue;const bo=q>.62&&w>1;O[a+b*GW]=bo&&(y>0||x>0)?c[0]:(x+y<-w*.3?c[2]:x+y>w*.4?c[3]:c[1])}marca(X-w,Y-h*2,X+w,Y+h)}
 function mota(X,Y,c){X|=0;Y|=0;if(X<0||Y<0||X>=GW||Y>=GH)return;O[X+Y*GW]=u32(c);marca(X,Y,X,Y)}
 // Grieta: se guarda el camino y se va abriendo poco a poco en cada paso
 function grieta(X,Y,a,L,w,h,op){op=op||{};const P=[];let x=X,y=Y,b=a,rec=0;while(rec<L){const s=R(3,6);b+=R(-.55,.55);b=lerp(b,a,.35);x+=Math.cos(b)*s;y+=Math.sin(b)*s*.6;rec+=s;P.push([x,y,w*(op.igual?1:1-rec/L*.75),rec]);if(!op.rama&&Math.random()<(op.ramas==null?.13:op.ramas))cola.push({espera:rec/(op.v||230),P:camino(x,y,b+(Math.random()<.5?1:-1)*R(.5,1.1),L*R(.15,.34),w*.6),i:0,x,y,h:h*.8,v:op.v||230,r:0,m:op.m})}
@@ -91,7 +97,7 @@ const nz=(s,d)=>N[((s*GW|0)+(d*2.3|0))%NT];
 // Surco irregular: empieza fino y se ensancha, serpentea, a ratos casi no toca el suelo y levanta tierra a los lados. st guarda por dónde va.
 function rasga(x0,y0,x1,y1,r,h,m,am,st){const L=Math.hypot(x1-x0,y1-y0);if(L<.01)return;const nx=-(y1-y0)/L,ny=(x1-x0)/L,paso=Math.max(1,r*.32);for(let q=0;q<L;q+=paso){st.d+=paso;const u=q/L,g=st.fijo?1:.3+.85*clamp01(st.d/60),a=nz(st.s,st.d*.45),b=nz(st.s+31,st.d),c=nz(st.s+67,st.d*1.4),rr=Math.max(.8,r*g*(.5+1.05*a)),z=(b-.5)*r*1.5,X=lerp(x0,x1,u)+nx*z,Y=lerp(y0,y1,u)+ny*z*.7;
   if(c<.3){if(m&&Math.random()<.4)pincel(X,Y,rr*.5,h*.3,m,am*.6)}else pincel(X,Y,rr,h*(.35+1.15*c),m,am*(.55+.8*c));
-  if(h>.25)for(const s of [-1,1])if(Math.random()<.5){const e=rr*R(1.05,1.7)*s,tx=X+nx*e,ty=Y+ny*e*.75,n=1+R(0,3)|0;for(let j=0;j<n;j++){const i=(tx+R(-1.4,1.4)|0)+(ty+R(-1,1)|0)*GW;if(i>=0&&i<NT&&D[i]<.14&&!O[i])D[i]=-.12}marca(tx-2,ty-2,tx+2,ty+2);if(Math.random()<.05)piedra(tx,ty,R(1,1.8),['#4a3018','#a87444','#d6a268','#7d5230'])}}}
+  if(h>.25)for(const s of [-1,1])if(Math.random()<.5){const e=rr*R(1.05,1.7)*s,tx=X+nx*e,ty=Y+ny*e*.75,n=1+R(0,3)|0;for(let j=0;j<n;j++){const i=(tx+R(-1.4,1.4)|0)+(ty+R(-1,1)|0)*GW;if(i>=0&&i<NT&&D[i]<.14&&!O[i])D[i]=-.12}marca(tx-2,ty-2,tx+2,ty+2);if(Math.random()<.05)piedra(tx,ty,R(1,1.8),GRANO)}}}
 // Salpicaduras sueltas en vez de una raya
 function salpica(X,Y,r,m,h){hoyo(X+R(-2.5,2.5),Y+R(-2,2),r*R(.45,1.05),h==null?.12:h,m,R(.6,.95),1.35);for(let i=0;i<4;i++){const x=X+R(-2.4,2.4)*r|0,y=Y+R(-1.4,1.4)*r|0;if(x>0&&y>0&&x<GW-1&&y<GH){const i2=x+y*GW;if(!vivo(i2)){pon(i2,m,.9);if(Math.random()<.5)pon(i2+1,m,.8)}marca(x,y,x+1,y)}}}
 function brasa(X,Y,c){if(brasas.length<TERR_CFG.brasas)brasas.push({x:X|0,y:Y|0,l:R(7,18),f:R(0,7),c})}
@@ -102,7 +108,7 @@ function impacto(wx,wy,t,k){if(!TERR_CFG.activo)return;if(t==='electric')t='elec
  const r=(5.2+9*k)*(du?1.12:.95),h=(.3+.3*k)*(du?1.2:['water','ice','poison','flying','psychic','fairy'].includes(t)?.62:.9);hoyo(X,Y,r,h,m,m?.55+.35*k:0,{fire:2,ice:2.1,water:1.7,poison:1.65,elec:1.5,ghost:1.9,dark:1.9,dragon:1.8}[t]||1.4);
  const ng=Math.round((du?4:2)*k+R(0,1.6));for(let i=0;i<ng;i++){const a=i/ng*PI*2+R(-.4,.4);grieta(X+Math.cos(a)*r*.7,Y+Math.sin(a)*r*.36,a,r*R(.9,1.9)*(t==='elec'?1.35:1),1.1+.6*k,1.15+.4*k,{m:t==='elec'?6:t==='fire'?1:0})}
  // piedras: pocas y amontonadas a un lado del cráter, con alguna grande
- const np=Math.round((t==='rock'?6:du?3:.7)*k+R(0,.7)),am0=R(0,7),cp=t==='steel'?['#334155','#94a3b8','#e2e8f0','#64748b']:t==='ground'?['#4a3018','#a87444','#d6a268','#7d5230']:null;for(let i=0;i<np;i++){const a=am0+(i%5===4?PI:0)+R(-.38,.38),q=r*R(1,1.45);piedra(X+Math.cos(a)*q,Y+Math.sin(a)*q*.52,i===0&&du&&k>.9?R(3.2,5.4):R(1.2,2.4),cp)}
+ const np=Math.round((t==='rock'?6:du?3:.7)*k+R(0,.7)),am0=R(0,7),cp=t==='steel'?['#334155','#94a3b8','#e2e8f0','#64748b']:t==='ground'?GRANO:null;for(let i=0;i<np;i++){const a=am0+(i%5===4?PI:0)+R(-.38,.38),q=r*R(1,1.45);piedra(X+Math.cos(a)*q,Y+Math.sin(a)*q*.52,i===0&&du&&k>.9?R(3.2,5.4):R(1.2,2.4),cp)}
  cerca(X,Y,14+24*k,k,m);
  if(t==='ice')for(let i=0;i<4*k;i++){const a=R(0,7),q=r*R(.7,1.8),x=X+Math.cos(a)*q|0,y=Y+Math.sin(a)*q*.52|0,z=R(2,5)|0;for(let j=0;j<z;j++){mota(x,y-j,j>z-2?'#ffffff':'#9bd6f2');if(j<z-1)mota(x+1,y-j,'#5fa9da')}}
  if(t==='leaf'||t==='bug'||t==='fairy'){const cs=t==='leaf'?['#1f7a34','#2fa84a','#7ed957']:t==='bug'?['#6b8e23','#a3c644','#3f5a16']:['#f9a8d4','#fbcfe8','#f472b6'];for(let i=0;i<16*k;i++){const a=R(0,7),q=r*R(.4,2.1),x=X+Math.cos(a)*q,y=Y+Math.sin(a)*q*.52,c=cs[i%3];mota(x,y,c);mota(x+1,y,c);if(i%3===0)mota(x+1,y-1,cs[2])}}
@@ -124,7 +130,7 @@ const tipoDe=m=>(m._chP&&m._chP.t)||(m.sc&&CUSTOM[m.sc.id]&&CUSTOM[m.sc.id].fall
 const potDe=m=>(m._chP&&m._chP.p)||(m.last&&m.last.p)||60;
 const ALAIRE=new Set(['flying','ghost','psychic','fairy']);
 function paso(dt){if(campo!==ref){ref=campo;limpia()}if(!TERR_CFG.activo)return;
- for(let i=cola.length-1;i>=0;i--){const q=cola[i];if(q.espera>0){q.espera-=dt;continue}q.r+=q.v*dt;while(q.i<q.P.length&&q.P[q.i][3]<=q.r){const p=q.P[q.i++];linea(q.x,q.y,p[0],p[1],Math.max(.75,p[2]*.62),q.h,q.m||0,q.m?.8:0);q.x=p[0];q.y=p[1];if(q.polvo&&q.i%5===0)humo(q.x*C,q.y*C,'#a8845a',1,11)}if(q.i>=q.P.length)cola.splice(i,1)}
+ for(let i=cola.length-1;i>=0;i--){const q=cola[i];if(q.espera>0){q.espera-=dt;continue}q.r+=q.v*dt;while(q.i<q.P.length&&q.P[q.i][3]<=q.r){const p=q.P[q.i++];linea(q.x,q.y,p[0],p[1],Math.max(.75,p[2]*.62),q.h,q.m||0,q.m?.8:0);q.x=p[0];q.y=p[1];if(q.polvo&&q.i%5===0)humo(q.x*C,q.y*C,POLVO,1,11)}if(q.i>=q.P.length)cola.splice(i,1)}
  // Embestidas: surco por el camino
  for(const m of mons){const x=m.x,y=m.y,em=!m.dead&&!m.hide&&((typeof embiste==='function'&&embiste(m)));if(em&&m._tx!=null){const d=Math.hypot(x-m._tx,y-m._ty);if(d>1.5&&d<170){const t=tipoDe(m),p=Math.min(1.6,potDe(m)/90),al=(m.z||0)>24;if(!al)surco(m._tx,m._ty,x,y,t,ALAIRE.has(t)?6:t==='ice'||t==='water'?17+7*p:9+8*p,ALAIRE.has(t)?.2:.38+.24*p,m._su=m._su||{d:0,s:R(0,200)|0})}}if(!em)m._su=null;m._tx=x;m._ty=y}
  // Rayos y proyectiles
@@ -141,6 +147,7 @@ function dibuja(){if(!TERR_CFG.activo)return;pinta();if(!cv2)return;cx.save();cx
  for(const b of brasas){const a=clamp01(b.l/4)*(.55+.45*Math.sin(T*6+b.f));if(a<.15)continue;cx.globalAlpha=a;cx.fillStyle=b.c;cx.fillRect(b.x*C,b.y*C,C,C)}cx.globalAlpha=1;
  // árboles y arbustos ardiendo (llamas en pixel art)
  for(const f of fuegos){const h=f.h*clamp01(f.l/2)*(1+.25*Math.sin(T*11+f.f)),q=Math.floor(T*9+f.f*3);for(const [k,c] of [[1,'#dc2626'],[.72,'#f97316'],[.42,'#fde047']]){cx.fillStyle=c;const H=Math.round(h*k);for(let y=0;y<H;y++){const w=Math.max(1,Math.round((1-y/H)*h*.42*k+((y+q)%3===0?1:0))),s=Math.round(Math.sin(y*.8+q)*y/H*1.5);cx.fillRect((Math.round(f.x)+s-w)*C,(Math.round(f.y)-y)*C,(w*2)*C,C)}}}}
+Campos.alCambiar(viste);if(Campos.act.id!=='pradera')viste(Campos.act);
 return{bordes:()=>OB.map(o=>o.c+(o.roto?'x':'')).join(' '),rompe:(j,m)=>{OB[j].m=m;rompe(OB[j])},impacto,surco,charco,area,limpia,paso,dibuja,grieta:(x,y,a,L)=>grieta(x/C,y/C,a,L/C,1.7,1.2),fisura:(x,y)=>{fase++;fisura(x/C,y/C)},info:()=>({total,fase,cola:cola.length,piedras})}})();
 // Las marcas de los golpes fuertes (espectaculo.js) y las que pongan los ataques a mano pasan a ser para siempre
 marcaSuelo=function(x,y,t,k){Terreno.impacto(x,y,t,((k||1)-.62)*1.35)};
