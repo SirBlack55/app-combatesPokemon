@@ -4,7 +4,7 @@
 //   Ajustes.añade('gacha',{id:'saltar-tiradas',n:'Saltar animaciones',d:'Explicación corta',tipo:'si',def:false,pon:v=>{…}});
 //   · pestaña: 'general', 'rendimiento' o el id de un modo. Una pestaña sin ajustes enseña "Próximamente".
 //   · tipo 'si' = interruptor; tipo 'lista' = varios botones, con op:{clave:'Texto',…}.
-//   · tipo 'accion' = un botón que cierra la ventana y llama a pon().
+//   · tipo 'accion' = un botón (con el texto de boton, si no "Abrir") que cierra la ventana y llama a pon().
 //   · pon(v) aplica el valor (también al arrancar). Con lee() el valor lo guarda otro archivo: no se guarda aquí.
 const Ajustes=(()=>{
 const CLAVE='ajustes-v1',L=[];let G={},abierto=false,pest='general',pausado=false,foco=null;
@@ -39,7 +39,7 @@ const pestañas=()=>[{id:'general',icono:'🌍',nombre:'General'},{id:'rendimien
 function pinta(){const T_=pestañas();if(!T_.some(t=>t.id===pest))pest='general';const act=document.activeElement&&f.contains(document.activeElement)?document.activeElement.dataset:null,k=act&&JSON.stringify(act);
  f.querySelector('.t').innerHTML=T_.map(t=>`<button role="tab" data-p="${t.id}" aria-selected="${t.id===pest}">${t.icono} ${t.nombre}</button>`).join('');
  const A=L.filter(a=>a.p===pest);
- f.querySelector('.q').innerHTML=A.map(a=>{const v=valor(a.id);return`<div class="a"><div><b>${a.n}</b><small>${a.d||''}</small></div>`+(a.tipo==='accion'?`<button data-a="${a.id}" aria-label="Abrir ${a.n}">Abrir</button>`:a.tipo==='si'?`<button class="si" role="switch" aria-checked="${!!v}" aria-label="${a.n}" data-a="${a.id}">${v?'Sí':'No'}</button>`:
+ f.querySelector('.q').innerHTML=A.map(a=>{const v=valor(a.id);return`<div class="a"><div><b>${a.n}</b><small>${a.d||''}</small></div>`+(a.tipo==='accion'?`<button data-a="${a.id}" aria-label="${a.boton||'Abrir'}: ${a.n}">${a.boton||'Abrir'}</button>`:a.tipo==='si'?`<button class="si" role="switch" aria-checked="${!!v}" aria-label="${a.n}" data-a="${a.id}">${v?'Sí':'No'}</button>`:
   `<div class="o" role="group" aria-label="${a.n}">${Object.entries(a.op).map(([c,s])=>`<button aria-pressed="${c===v}" data-a="${a.id}" data-v="${c}">${s}</button>`).join('')}</div>`)+'</div>'}).join('')||'<div class="p"><span>🚧</span>Próximamente</div>';
  if(k){const e=[...f.querySelectorAll('button')].find(e=>JSON.stringify(e.dataset)===k);if(e)e.focus()}}
 function abre(p){if(abierto)return;abierto=true;foco=document.activeElement;pest=p||document.body.dataset.modo||'general';
@@ -84,7 +84,19 @@ Ajustes.añade('general',{id:'temblor',n:'Temblor de pantalla',d:'Cuánto se mue
 // ---- Idle ----
 Ajustes.añade('idle',{id:'idle-vel',n:'Velocidad en las rutas',d:'Se recuerda la última que elijas.',tipo:'lista',op:{'1':'x1','2':'x2','3':'x3'},def:'1',pon:v=>ModoIdle.ajusta('vel',+v)});
 Ajustes.añade('idle',{id:'idle-transf',n:'Transformaciones en las rutas',d:'Mega, Tera, Dinamax y movimientos Z contra salvajes. Los combates duran más.',tipo:'si',def:false,pon:v=>ModoIdle.ajusta('transf',!!v)});
-Ajustes.añade('idle',{id:'idle-ligero',n:'Modo ligero',d:'Todo al mínimo solo en este modo, por encima de lo elegido en Rendimiento. Para dejarlo de fondo o para móviles justos.',tipo:'si',def:false,pon:v=>ModoIdle.ajusta('ligero',!!v)});
+Ajustes.añade('idle',{id:'idle-ligero',n:'Modo ligero',d:'Todo al mínimo solo en las rutas, por encima de lo elegido en Rendimiento. Para dejarlo de fondo o para móviles justos.',tipo:'si',def:false,pon:v=>ModoIdle.ajusta('ligero',!!v)});
+{const S=(k,def,n,d)=>Ajustes.añade('idle',{id:'idle-'+k,n,d,tipo:'si',def,pon:v=>ModoIdle.ajusta(k,!!v)}),A=(k,boton,n,d)=>Ajustes.añade('idle',{id:'idle-'+k,n,d,boton,tipo:'accion',pon:()=>ModoIdle.accion(k)});
+ S('evo',true,'Evolucionar solos','Al llegar al nivel, si aún no tienes al siguiente. Las evoluciones con objeto las eliges siempre tú.');
+ S('escena',true,'Escena al evolucionar','El combate espera unos segundos para verla.');
+ S('bola',true,'Poké Ball al atrapar','Se ve la bola cuando atrapas a un salvaje.');
+ S('luz',false,'No apagar la pantalla','Mientras estés en este modo. Si se apaga no pierdes nada: cuenta como tiempo fuera.');
+ A('copia','Guardar copia','Copia de la partida','Descarga un archivo con tu partida, para tenerla a salvo o llevarla a otro aparato.');
+ A('recupera','Elegir archivo','Recuperar una copia','Sustituye la partida de este aparato por la del archivo.');
+ A('borra','Borrar','Empezar de cero','Borra la partida del modo Idle. Los demás modos no se tocan.');
+ // Para probar el modo sin esperar: cuando esté equilibrado se pueden borrar estas tres líneas
+ S('xp10',false,'🧪 Experiencia x10','Para probar gimnasios y evoluciones sin esperar.');
+ A('hora','Adelantar','🧪 Una hora fuera','Como si hubieras cerrado el juego una hora.');
+ A('dinero','Sumar','🧪 50.000 de dinero','Para probar la tienda.')}
 // ---- Simulador (los guardan sus propios archivos: manual.js y dobles-simulador.js) ----
 Ajustes.añade('simulador',{id:'manual',n:'Control manual',d:'Manejas tú al Pokémon azul. También vale en los combates de la aventura.',tipo:'si',lee:()=>modoManual,pon:v=>ponManual(v)});
 Ajustes.añade('simulador',{id:'dobles',n:'Combates 2 contra 2',d:'Cada equipo necesita al menos 2 Pokémon. Se aplica en el próximo combate.',tipo:'si',lee:()=>modoDobles,pon:v=>{if(modoDobles!==v&&$('#dob'))$('#dob').onclick()}});
