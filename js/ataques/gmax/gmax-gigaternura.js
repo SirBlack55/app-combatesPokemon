@@ -1,8 +1,11 @@
-// Eevee · Un abrazo esponjoso gigante entre corazones (enamora al rival).
-// Movimiento G-Max (g-max-cuddle). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-cuddle']={t:'normal',dur:1.6,golpe:.95,flash:'#fff',
- draw(e){maxInicio(e,'#fcd34d');const t=e.t,a=gFase(t,.5,1.45,.2);if(!a)return;const u=Math.min(1,(t-.5)/.35);
-  cx.globalAlpha=.8*a;cx.fillStyle='#fef3c7';for(let i=0;i<10;i++){const an=i/10*PI*2;cx.beginPath();cx.arc(e.X+Math.cos(an)*110*(1.4-u*.6),e.Y+Math.sin(an)*60*(1.4-u*.6),30,0,7);cx.fill()}
-  for(let i=0;i<6;i++){const an=t*2+i;cx.globalAlpha=a;cx.fillStyle='#f472b6';zCorazon(e.X+Math.cos(an)*90,e.Y-60+Math.sin(an)*40,14);cx.fill()}},
- impacto(e){blast(e.X,e.Y,'#fcd34d',210,50);ring(e.X,e.Y,'#f9a8d4',220,.8,8);imp(e.X,e.Y,'normal',4.5)}};
-gmaxRegistra('g-max-cuddle');
+// Movimiento G-Max · Eevee · Gigaternura: salta con todas sus ganas y aplasta al rival en un abrazo gigante lleno de corazones.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+maxEscena('g-max-cuddle',{t:'normal',c:['#a8436b','#ff9ac0','#fff0f6'],golpe:2.75,dur:4.3,noche:['#c25a88','#2a0a1a'],osc:.8,
+ prepara(e){e.T=zTex('nube',[[0,'#ffd0e2',.9],[.5,'#ffffff',.6],[1,'#ffffff',1]]);e.G=zGrietas(10,170);const z=zAz(71);e.co2=Array.from({length:46},()=>({a:z(0,7),v:z(120,340),r:z(9,25),f:z(0,7),c:['#ff5f8f','#ff9ac0','#ffd0e2'][z(0,3)|0]}))},
+ cor(x,y,r,c,a,b){if(a<=0||r<1)return;cx.save();cx.globalAlpha=a;cx.fillStyle=b||'#ffffff';zCorazon(x,y,r*1.16);cx.fillStyle=c;zCorazon(x,y,r);cx.fillStyle='rgba(255,255,255,.75)';cx.beginPath();cx.ellipse(x-r*.42,y-r*.42,r*.2,r*.13,-.6,0,7);cx.fill();cx.restore()},
+ paso(e,t,dt,h){const m=e.o,X=e.B.x,Y=e.B.y,k=e.KA;if(e.libre){if(m._zoc&&t>3.28){m._zoc=0;zChispa(e,e.A.x,e.Pie-120,26,['#ff9ac0','#ffffff'],{v:300,k:'e',s:8})}return}if(h(1)){zCam(e,e.A.x+e.s*70,e.Pie-120,1.16,6)}if(t>1&&t<1.35)m.sqz=.7*Math.sin(zTr(t,1,1.35)*PI);if(h(1.35)){m.sqz=0;zTiembla(20);for(let i=0;i<7;i++)humo(e.A.x+R(-80,80),e.Pie,'#e8c4d4',3,26)}if(t>1.35&&t<1.72)m.z=lerp(0,430/k,zEnt(zTr(t,1.35,1.72))*.4+.6*zTr(t,1.35,1.72));if(h(1.72)){m._zoc=1;zCorte(e,X,Y-96,1.06)}if(t>1.9)e.tg.x=X+R(-1.5,1.5);if(t>2.3)zTiembla(3+8*zTr(t,2.4,2.75))},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.72&&t<2.75){sombra(X,Y,lerp(20,165,zTr(t,1.8,2.75)),.55);for(let i=0;i<2;i++)zAnillo(X,Y,180,(t*1.8+i/2)%1,'#ffd0e2',8,.42)}if(t>=2.75)zPonGrietas(e.G,X,Y,zTr(t,2.75,2.95),['#ff9ac0','#ffffff'],1-zTr(t,3.2,3.8),6)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.72&&t<3.3){const u=Math.pow(zTr(t,1.78,2.75),2.2),v=t-2.75,ap=v>0?Math.sin(zTr(v,0,.3)*PI):0,y=t<2.75?lerp(-150,Y-104,u):Y-104,h=300;for(let i=0;i<9;i++){const b=i/9*PI*2+t;if(t<2.75)this.cor(X+Math.cos(b)*150,y-150-40*Math.sin(b*2+t*4),13,'#ff5f8f',u*.9)}zSpr(e.o,X,y+34*ap,h,{mira:-e.s,ex:1+.24*ap,ey:1-.28*ap,a:1-zTr(v,.35,.55),borde:['#ffd0e2',4,.8],rot:t<2.75?Math.sin(t*7)*.08:0});if(t<2.75)for(let i=0;i<8;i++){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.5*u;cx.fillStyle='#ffffff';cx.fillRect(X+(i-3.5)*34,y-430,2+i%3*2,280);cx.restore()}}
+  if(t>=2.75){const u=t-2.75;zPolvo(X,Y,310,zTr(u,0,1.1),['#d98aac','#ffe0ec','#ffffff'],.95,30,140,80);zAnillo(X,Y,380,zTr(u,0,.6),'#ff9ac0',28);zAnillo(X,Y,280,zTr(u,.1,.75),'#ffffff',14);const k=zBot(zTr(u,.3,.62));if(u>.3)this.cor(X,Y-120,(96+7*Math.sin(t*16))*k,'#ff5f8f',1-zTr(u,1,1.35));for(const q of e.co2){const v=zSal(u/1.2),x=X+Math.cos(q.a)*q.v*v,y=Y-60+Math.sin(q.a)*q.v*.5*v-90*v+Math.sin(t*5+q.f)*6;this.cor(x,y,q.r*zBot(zTr(u,.02,.25)),q.c,1-zTr(u,.95,1.45))}}},
+ impacto(e,x,y){e.o._zoc=1;   // sigue encima del rival hasta que acaba el abrazo
+  mxRompe(e,x,y,'normal',this.c,{n:3,tz:['#ff9ac0','#ffffff','#ff5f8f']})}});

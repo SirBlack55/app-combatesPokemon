@@ -1,8 +1,10 @@
-// Garbodor · Nubes de basura apestosa envuelven al rival (lo envenena).
-// Movimiento G-Max (g-max-malodor). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-malodor']={t:'poison',dur:1.6,golpe:.95,flash:'#fff',
- draw(e){maxInicio(e,'#a3e635');const t=e.t,a=gFase(t,.45,1.5,.25);if(!a)return;
-  for(let i=0;i<16;i++){const an=t*1.4+i*.4,r=30+(i%5)*24;cx.globalAlpha=.55*a;cx.fillStyle=i%2?'#65a30d':'#7e22ce';cx.beginPath();cx.arc(e.X+Math.cos(an)*r,e.Y+10+Math.sin(an)*r*.5,24+i%3*10,0,7);cx.fill()}
-  cx.strokeStyle='#bef264';cx.lineWidth=3;for(let i=0;i<4;i++){cx.globalAlpha=a*.8;cx.beginPath();for(let k=0;k<=10;k++){const y=e.Y-30-k*10;cx[k?'lineTo':'moveTo'](e.X-60+i*40+Math.sin(t*8+k+i)*8,y)}cx.stroke()}},
- impacto(e){blast(e.X,e.Y,'#7e22ce',210,50);ring(e.X,e.Y,'#a3e635',220,.8,8);imp(e.X,e.Y,'poison',4.5)}};
-gmaxRegistra('g-max-malodor');
+// Movimiento G-Max · Garbodor · Gigapestilencia: vomita bolsas de basura hasta enterrar al rival y el montón fermenta y estalla en gas.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+maxEscena('g-max-malodor',{t:'poison',c:['#3a4a12','#9fc23a','#e8ffb0'],golpe:2.9,dur:4.5,noche:['#3d4a1a','#060802'],
+ prepara(e){const z=zAz(39),X=e.B.x,Y=e.B.y+6;e.T=zTex('nube',[[0,'#3a4a12',.9],[.5,'#9fc23a',.5],[.8,'#e8ffb0',.8],[1,'#ffffff',.9]]);e.G=zGrietas(12,190);e.cb2=['#4d6b2a','#6b4a8a','#2f5a6b','#8a5a2a'];e.bo=Array.from({length:30},(_,i)=>{const p=i/30,a=i*2.4,r=(1-p)*110+z(0,18);return{x:X+Math.cos(a)*r,y:Y+Math.sin(a)*r*.34-p*96,z:Math.sin(a)*r,r:z(26,40),t:1.42+i*.036,c:e.cb2[i%4],f:z(-.6,.6)}});e.mo=Array.from({length:16},()=>({a:z(0,7),w:z(5,11),r:z(40,120),f:z(0,7)}))},
+ paso(e,t,dt,h){const X=e.B.x,Y=e.B.y;if(e.libre)return;if(h(1.02)){zCam(e,e.M.x,e.M.y,1.12,5)}for(const q of e.bo)if(h(q.t)){zTiembla(7);humo(q.x,q.y+10,'#7d8a4a',1,18)}if(t>1.5)e.tg.x=X+R(-1.8,1.8);if(h(2.3))zCam(e,X,Y-80,1.24,4);if(t>2.4)zTiembla(3+15*zTr(t,2.4,2.9))},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6,a=zTr(t,1.4,2.2)*(1-zTr(t,3.8,4.4));if(a>0){cx.save();cx.translate(X,Y);cx.scale(1,.42);glow(0,0,250,'#9fc23a',.6*a);cx.restore();gTinta(X,Y,150*zTr(t,1.5,2.6),'#4a5a14',.8*a,12,.4)}if(t>=2.9)zPonGrietas(e.G,X,Y,zTr(t,2.9,3.1),['#9fc23a','#f4ffd0'],1-zTr(t,3.5,4.1),6)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6,o={x:e.Cab.x+e.s*26,y:e.Cab.y+30};if(t<2.98){const in_=1+.1*zTr(t,2.4,2.9)*(1+Math.sin(t*46));for(const q of e.bo){const u=zTr(t,q.t-.42,q.t);if(u<=0)continue;const x=lerp(o.x,X+(q.x-X)*in_,u),y=lerp(o.y,Y+(q.y-Y)*in_,u)-120*Math.sin(u*PI);gBolsa(x,y-q.r*.6,q.r*(.5+.5*u)*in_,u<1?u*9:q.f,q.c,1-zTr(t,2.9,2.98))}}
+  const g=zTr(t,2,2.8)*(1-zTr(t,2.9,3));for(let i=0;i<7;i++){const v=(t*.7+i/7)%1;zNube(X+Math.sin(i*2.4+t)*90,Y-60-150*v,90+70*v,i,['#3a4a12','#8aa82e','#e8ffb0'],.8*g*Math.sin(v*PI))}if(t>1.9&&t<3.9){cx.save();cx.fillStyle='#0d120a';for(const q of e.mo){const b=q.a+t*q.w,x=X+Math.cos(b)*q.r+Math.sin(t*13+q.f)*8,y=Y-90+Math.sin(b*1.3)*q.r*.5;cx.globalAlpha=zTr(t,1.9,2.2)*(1-zTr(t,3.5,3.9));cx.beginPath();cx.arc(x,y,2.4,0,7);cx.fill();cx.globalAlpha*=.5;cx.fillRect(x-4,y-3,8,1.4)}cx.restore()}
+  if(t>=2.9){const u=t-2.9;zHongo(X,Y+4,u-.02,1.45,['#2a3a0c','#7d9a26','#e8ffb0'],'#c8f04a',1-zTr(u,1.1,1.6));mxEstalla(e,X,Y,u,['#4a5a14','#a8cc3a','#f4ffd0'],e.T,t,1.05,{sinPilar:1});for(let i=0;i<13;i++){const a=-PI*(.05+.9*i/12),v=260+i*47%230,x=X+Math.cos(a)*v*u,y=Y-60+Math.sin(a)*v*u*1.2+560*u*u;if(y<Y+80)gBolsa(x,y,24,u*7+i,e.cb2[i%4],1-zTr(u,1,1.3))}}},
+ impacto(e,x,y){mxRompe(e,x,y,'poison',this.c,{tz:['#4d6b2a','#6b4a8a','#c8c8c8','#8a5a2a']})}});

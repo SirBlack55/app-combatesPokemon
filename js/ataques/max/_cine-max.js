@@ -1,4 +1,4 @@
-// ESCENAS DE LOS MAXIATAQUES Y GIGAMAX · Va DESPUÉS de js/ataques/max/_base.js y ANTES de los max-*.js y gmax-*.js.
+// ESCENAS DE LOS MAXIATAQUES Y GIGAMAX · Va DESPUÉS de los movimientos Z (js/ataques/z/) y ANTES de los max-*.js y gmax-*.js.
 // Usa el motor de los movimientos Z (js/ataques/z/_cine.js: ahí se explica cada parte de una escena) y le añade lo propio de un gigante:
 //   maxEscena('max-fire',{t:'fire', c:[oscuro,medio,claro], golpe, dur, prepara, paso, suelo, aire, pant, impacto …})
 //   · El gigante no se mueve de su sitio. Antes de cada ataque ruge y junta energía de su tipo hasta el segundo «carga» (.95; 0 = sin carga).

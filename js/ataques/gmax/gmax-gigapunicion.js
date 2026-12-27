@@ -1,9 +1,11 @@
-// Machamp · Una tormenta de puñetazos gigantes desde todos lados (más críticos para él).
-// Movimiento G-Max (g-max-chi-strike). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-chi-strike']={t:'fighting',dur:1.6,golpe:.95,flash:'#fff',
- draw(e){maxInicio(e,'#fb923c');const t=e.t,a=gFase(t,.5,1.4,.05);if(!a)return;
-  for(let i=0;i<6;i++){const k=((t-.5)*4+i/6)%1,an=i/6*PI*2+.3,d=170*(1-k)+30,x=e.X+Math.cos(an)*d,y=e.Y+Math.sin(an)*d*.6;
-   cx.save();cx.translate(x,y);cx.rotate(an+PI);cx.globalAlpha=a*(.4+.6*k);cx.fillStyle='#ea580c';cx.beginPath();cx.roundRect?cx.roundRect(-26,-20,44,40,10):cx.rect(-26,-20,44,40);cx.fill();
-   cx.strokeStyle='#fed7aa';cx.lineWidth=3;cx.stroke();cx.restore()}},
- impacto(e){blast(e.X,e.Y,'#fb923c',230,60);for(let i=0;i<4;i++)ring(e.X+R(-30,30),e.Y+R(-20,20),'#fed7aa',140,.5,6);imp(e.X,e.Y,'fighting',5)}};
-gmaxRegistra('g-max-chi-strike');
+// Movimiento G-Max · Machamp · Gigapuñición: concentra su energía en sus puños y descarga una tormenta de golpes desde todos lados, rematada con cuatro a la vez.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+maxEscena('g-max-chi-strike',{t:'fighting',c:['#8a1606','#ff6a2b','#ffd9a0'],golpe:2.95,dur:4.3,
+ prepara(e){e.C=['#7a1204','#ff7a2b','#ffe2b0'];e.T=zTex('vena',[[0,'#ff6a2b',0],[.5,'#ff9a4d',.4],[.8,'#ffe2b0',1],[1,'#ffffff',1]]);e.G=zGrietas(17,250);const z=zAz(35);e.pu=Array.from({length:14},(_,i)=>({t:1.72+i*.062,a:i*2.4+z(-.3,.3),r:z(26,44)}))},
+ paso(e,t,dt,h){const X=e.B.x;gRival(e,t,h,1.6,1.42,46);if(e.libre)return;for(const q of e.pu)if(h(q.t)){zTiembla(15);zFlash(e,.16,'#ffffff');zChispa(e,X,e.Bc.y,8,['#ff6a2b','#ffd9a0','#ffffff'],{v:460,s:4});e.tg.x=X-Math.cos(q.a)*14;e.tg.z=6/e.K;e.tg.tilt=-Math.cos(q.a)*.3}if(h(2.64)){e.tg.x=X;e.tg.tilt=0;zCam(e,X,e.B.y-60,1.12,7)}if(t>2.64)zTiembla(4+12*zTr(t,2.64,2.95))},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.6&&t<2.95){cx.save();cx.translate(X,Y);cx.scale(1,.42);glow(0,0,220,'#ff6a2b',.7);cx.restore()}if(t>=2.95)zPonGrietas(e.G,X,Y,zTr(t,2.95,3.12),['#ff6a2b','#ffe2b0'],1-zTr(t,3.6,4.2),8)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6,cy=e.Bc.y;for(const q of e.pu){const u=zTr(t,q.t-.13,q.t),v=t-q.t;if(u<=0||v>.16)continue;const d=lerp(330,34,u*u)*Math.sqrt(e.K);mxPuno(X+Math.cos(q.a)*d,cy+Math.sin(q.a)*d*.75,q.r,q.a+PI,e.C,v>0?1-v/.16:1);if(v>0)zPua(X+Math.cos(q.a)*16,cy+Math.sin(q.a)*12,95*zSal(v/.06),11,'#ffffff',1-v/.16,q.t*20|0,.95)}
+  if(t>2.62&&t<3.15){const u=zEnt(zTr(t,2.68,2.95)),v=t-2.95,a=(zTr(t,2.62,2.7))*(1-zTr(v,.06,.2));for(let i=0;i<4;i++){const b=PI/4+i*PI/2,d=lerp(290,74,u);mxPuno(X+Math.cos(b)*d*1.15,cy+Math.sin(b)*d*.8,78,b+PI,e.C,a)}if(v<0)TRF.rayos(X,cy,TRF.sol(12,t*3,.05,.5),260*u,'#ffe2b0',.7*u,0,20)}
+  if(t>=2.95){const u=t-2.95;if(u<.08)zFrame(e,X,cy,['#ff6a2b','#ffffff','#2a0802','#2a0802'],13);mxEstalla(e,X,Y,u,this.c,e.T,t,1.15);zPua(X,cy,330*zSal(zTr(u,.02,.15)),18,'#ffffff',1-zTr(u,.07,.27),8,.85)}},
+ pant(e,t){if(t<1||t>=1.6)return 0;const u=zTr(t,1,1.6),P=mxPlano(e,t,this.c,{gx:0,h:480,solo:1,luz:.15+.2*u}),k=zSal(zTr(u,0,.4));for(let i=0;i<4;i++){const s=i%2?1:-1,y=i<2?-70:70,x=s*(250-50*zPico(u,.4,.6,.8)),v=zPico(u,.45+i*.1,.52+i*.1,.72+i*.1);TRF.ondaC(x,y,150,.4+.3*((t*3+i/4)%1),'#ffb27a',9,1,30);zAura(x,y+70,130,150,t*2,['#ff6a2b','#ffd9a0'],.7*k,7);mxPuno(x,y,58*k*(1+.25*v),s>0?PI*.93:PI*.07,e.C,k);if(v>0)estrella4(x,y,150*v,'#ffffff',v,.3)}TRF.lineasVel(0,0,260,20,'rgba(255,226,176,.6)',u);if(u>.9){cx.globalAlpha=zTr(u,.9,1);cx.fillStyle='#fff3dc';cx.fillRect(-460,-260,920,520)}return.24},
+ impacto(e,x,y){e.tg.tilt=0;mxRompe(e,x,y,'fighting',this.c,{k:40,n:7})}});

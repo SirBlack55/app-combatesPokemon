@@ -1,9 +1,11 @@
-// Butterfree · Nubes de polvos de colores envuelven al rival (veneno, parálisis o sueño).
-// Movimiento G-Max (g-max-befuddle). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-befuddle']={t:'bug',dur:1.6,golpe:.95,flash:'#fff',
- draw(e){maxInicio(e,'#c084fc');const t=e.t,a=gFase(t,.45,1.5,.25);if(!a)return;
-  for(let i=0;i<14;i++){const an=t*2.2+i*.45,r=40+(i%4)*26,c=['rgba(192,132,252,.5)','rgba(250,204,21,.5)','rgba(74,222,128,.5)'][i%3];
-   cx.globalAlpha=a;cx.fillStyle=c;cx.beginPath();cx.arc(e.X+Math.cos(an)*r,e.Y+Math.sin(an)*r*.6,26+i%3*8,0,7);cx.fill()}},
- up(e){if(e.t>.5&&e.t<1.4)zP(e.X+R(-90,90),e.Y+R(-70,40),R(-40,40),R(-60,10),.8,['#c084fc','#facc15','#4ade80'][Math.floor(R(0,3))],R(2,4))},
- impacto(e){blast(e.X,e.Y,'#c084fc',200,50);ring(e.X,e.Y,'#facc15',220,.8,8);imp(e.X,e.Y,'bug',4.5)}};
-gmaxRegistra('g-max-befuddle');
+// Movimiento G-Max · Butterfree · Gigaestupor: despliega unas alas enormes y suelta tres nubes de polvos (veneno, parálisis y sueño) que estallan juntas.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+maxEscena('g-max-befuddle',{t:'bug',c:['#4a1f7a','#c06bff','#ffe9ff'],golpe:2.8,dur:4.3,
+ prepara(e){e.C=['#4a1f7a','#c06bff','#ffd9ff'];e.pc=[['#4d0f6b','#b84ae8','#f2c4ff'],['#8a6500','#ffd21f','#fff7c0'],['#1d5a2a','#5fd66a','#dcffd8']];e.T=zTex('vena',[[0,'#c06bff',0],[.5,'#e4b8ff',.4],[.8,'#ffffff',1],[1,'#ffffff',1]]);e.G=zGrietas(12,200);const z=zAz(45);e.po=Array.from({length:120},(_,i)=>({c:i%3,a:z(0,7),r:z(0,95),t:z(1.62,2.2),s:z(3,8),f:z(0,7)}))},
+ nu(e,i,t){const b=i/3*PI*2-PI/2+t*1.6*e.s,k=1-zEnt(zTr(t,2.45,2.8));return{x:e.B.x+Math.cos(b)*150*k,y:e.B.y-26+Math.sin(b)*66*k}},
+ paso(e,t,dt,h){gRival(e,t,h,1.62,1.14,76);if(e.libre)return;if(t>1.62){e.tg.tilt=Math.sin(t*9)*.35*zTr(t,1.8,2.4);zTiembla(2+8*zTr(t,2.4,2.8))}},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.62&&t<2.9)for(let i=0;i<3;i++){const p=this.nu(e,i,t);cx.save();cx.translate(p.x,p.y+34);cx.scale(1,.42);glow(0,0,130,e.pc[i][1],.7*zTr(t,1.62,2));cx.restore()}if(t>=2.8)zPonGrietas(e.G,X,Y,zTr(t,2.8,3),['#c06bff','#ffffff'],1-zTr(t,3.4,4),5)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.6&&t<2.95){for(const i of[0,1,2]){const p=this.nu(e,i,t),a=zTr(t,1.65,2)*(1-zTr(t,2.8,2.95));for(let j=0;j<6;j++){const b=j*1.05+t*2*(j%2?1:-1);zNube(p.x+Math.cos(b)*42,p.y+Math.sin(b)*24,130,j+i,e.pc[i],.82*a)}}for(const q of e.po){if(t<q.t)continue;const p=this.nu(e,q.c,t),b=q.a+t*3;estrella4(p.x+Math.cos(b)*q.r,p.y+Math.sin(b)*q.r*.6,q.s*2.2,e.pc[q.c][2],.6+.4*Math.sin(t*14+q.f),q.f)}}
+  if(t>=2.8){const u=t-2.8;mxEstalla(e,X,Y,u,['#5a1f9a','#d98aff','#ffffff'],e.T,t,1);for(let i=0;i<18;i++){const b=i/18*PI*2,v=zSal(u/1.1),C=e.pc[i%3];zNube(X+Math.cos(b)*240*v,Y-40-70*v*(i%2)+Math.sin(b)*105*v,90+110*v,i,C,.85*(1-zTr(u,.6,1.25)))}for(const q of e.po){const v=zSal(u/1.2),x=X+Math.cos(q.a)*(q.r*3.4)*v,y=Y-50+Math.sin(q.a)*q.r*1.7*v+70*u*u;estrella4(x,y,q.s*2.6,e.pc[q.c][2],(1-zTr(u,.8,1.4))*(.5+.5*Math.sin(t*15+q.f)),q.f)}}},
+ pant(e,t){if(t<1||t>=1.62)return 0;const u=zTr(t,1,1.62);zFondoP(['#12042a','#3a1466','#8a3ac0','#ffc4f4'],-240,320);const k=zSal(zTr(u,0,.5));for(let i=0;i<3;i++){cx.save();cx.rotate(i*PI*2/3+t*.9);TRF.rayos(0,0,TRF.sol(6,0,.12,.3),620,e.pc[i][1],.4*k,0,60);cx.restore()}for(let i=5;i>0;i--)mxMariposa(0,-8,(230+i*34)*k,.55+.45*Math.sin(t*13-i*.3),e.pc[i%3],.14*k);mxMariposa(0,-8,220*k*(1+.2*zEnt(zTr(u,.7,1))),.6+.4*Math.sin(t*13),e.C,k);for(const q of e.po){const v=(t*1.3+q.f)%1;glow(Math.cos(q.a)*(60+440*v),Math.sin(q.a)*(40+250*v),q.s*2.2,e.pc[q.c][1],Math.sin(v*PI))}if(u>.88){cx.globalAlpha=zTr(u,.88,1);cx.fillStyle='#fff4ff';cx.fillRect(-460,-260,920,520)}return.22},
+ impacto(e,x,y){e.tg.tilt=0;mxRompe(e,x,y,'bug',this.c,{n:3})}});

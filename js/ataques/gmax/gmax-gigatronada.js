@@ -1,8 +1,12 @@
-// Pikachu · Un rayo gigantesco cae del cielo sobre el rival (lo paraliza).
-// Movimiento G-Max (g-max-volt-crash). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-volt-crash']={t:'elec',dur:1.6,golpe:.95,flash:'#fff',
- draw(e){maxInicio(e,'#facc15');const t=e.t,a=gFase(t,.65,1.25,.05);if(!a)return;cx.lineCap='round';
-  for(const[w,c]of[[46,'rgba(250,204,21,.45)'],[22,'#fde047'],[8,'#fff']]){cx.globalAlpha=a;cx.strokeStyle=c;cx.lineWidth=w;zRayo(e.X+R(-10,10),-40,e.X,e.Y,9,20)}
-  cx.globalAlpha=.4*a;cx.fillStyle='#fef9c3';cx.fillRect(-2000,-2000,6000,6000)},
- impacto(e){blast(e.X,e.Y,'#facc15',260,70);ring(e.X,e.Y+30,'#fde047',280,.9,12);imp(e.X,e.Y,'elec',5);shk=Math.max(shk,24)}};
-gmaxRegistra('g-max-volt-crash');
+// Movimiento G-Max · Pikachu · Gigatronada: levanta la cola hacia la tormenta y clava en el rival un relámpago macizo del tamaño de una torre.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+const G_RAYO=[[.1,-1],[-.34,-.08],[-.02,-.13],[-.26,.4],[.02,.33],[-.12,1],[.36,.1],[.08,.16],[.34,-.36],[.04,-.29],[.42,-1]];   // relámpago macizo: punta abajo
+maxEscena('g-max-volt-crash',{t:'elec',c:['#5a4300','#ffd21f','#fffbd0'],golpe:2.65,dur:4.2,noche:['#3a3560','#05050f'],osc:.94,
+ prepara(e){e.C=['#ff9d00','#ffe23d','#ffffff'];e.T=zTex('vena',[[0,'#ffd21f',0],[.5,'#ffe97a',.4],[.8,'#ffffff',1],[1,'#ffffff',1]]);e.G=zGrietas(18,260);const z=zAz(15);e.ra=Array.from({length:14},(_,i)=>{const a=i/14*PI*2,L=[];for(let j=0;j<8;j++)L.push([e.B.x+Math.cos(a)*j*36+(j?z(-15,15):0),e.B.y+6+Math.sin(a)*j*16+(j?z(-9,9):0)]);return L})},
+ macizo(x,y,h,rot,a,ex){if(a<=0)return;cx.save();cx.translate(x,y);cx.rotate(rot||0);const P=k=>G_RAYO.map(p=>[p[0]*h*.62*k*(ex||1),p[1]*h/2*(1+(k-1)*.4)]);glow(0,0,h*.75,'#ffd21f',.6*a);cx.globalAlpha=a;gPoli(P(1.25),'#ff9d00');gPoli(P(1),'#ffe23d','#fffbd0',4);cx.globalAlpha=a*.9;gPoli(P(.5),'#ffffff');cx.restore()},
+ paso(e,t,dt,h){const X=e.B.x,Y=e.B.y;if(e.libre)return;if(h(1.02)){zCam(e,e.A.x+e.s*70,e.Pie-190,1.12,6);zFlash(e,.4,'#fffbd0');zTiembla(18)}if(h(1.7)){zCorte(e,X,Y-120,1.02)}if(t>1.7){zTiembla(4+8*zTr(t,2,2.65));e.tg.x=X+R(-2.5,2.5)}},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.7&&t<2.65){const u=zTr(t,1.7,2.65);for(let i=0;i<3;i++)zAnillo(X,Y,260,1-((t*1.8+i/3)%1),'#ffe23d',8,.42);cx.save();cx.translate(X,Y);cx.scale(1,.42);glow(0,0,210*u,'#ffd21f',.9);cx.restore()}if(t>=2.65){const u=t-2.65;zPonGrietas(e.G,X,Y,zTr(u,0,.16),['#ffb800','#fffbd0'],1-zTr(u,.8,1.4),9);for(const L of e.ra)if(Math.sin(t*46+L[2][0])>-.35)zZigzag(L,zTr(u,0,.14),8,e.C,1-zTr(u,.55,1))}},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1&&t<1.7)for(let i=0;i<4;i++)relampago(e.Cab.x+R(-60,60),-60,e.Cab.x+R(-10,10),e.Cab.y-20,{n:9,amp:24,w:4,c:i%2?'#fffbd0':'#ffd21f',a:R(.4,1)});
+  if(t>1.7){const a=zTr(t,1.7,1.76)*(1-zTr(t,3.3,3.9));for(let i=0;i<11;i++)zNube(X+(i-5)*92+Math.sin(t+i)*16,Y-334+i%3*26,240,i,['#15152e','#3d3d78','#ffe97a'],.95*a);if(t<2.65){const u=zTr(t,1.75,2.4),v=zEnt(zTr(t,2.44,2.65));this.macizo(X,lerp(Y-236,Y-128,v),lerp(60,250,zSal(u)),.09*Math.sin(t*40)*(1-v),zTr(t,1.75,1.9),1);if(v>0)for(let i=1;i<4;i++)this.macizo(X,lerp(Y-236,Y-128,v)-i*44*v,250,0,.2,1)}}
+  if(t>=2.65){const u=t-2.65;if(u<.08)zFrame(e,X,e.Bc.y,['#ffe23d','#ffffff','#2a1f00','#2a1f00'],11);if(u<.6){const on=Math.sin(u*80)>-.5?1:.55;this.macizo(X,Y-128,250,0,(1-zTr(u,.35,.6))*on,1+.5*zTr(u,.3,.6))}mxEstalla(e,X,Y,u,['#ff9d00','#ffd21f','#fffbd0'],e.T,t,1.15);if(u>.2)for(let i=0;i<5;i++){const b=R(0,7),r=R(50,220);relampago(X+Math.cos(b)*r,Y+Math.sin(b)*r*.45,X+Math.cos(b+.4)*r*1.3,Y+Math.sin(b+.4)*r*.55-R(0,60),{n:5,amp:12,w:3,c:'#fff28a',a:1-zTr(u,.85,1.35)})}}},
+ impacto(e,x,y){mxRompe(e,x,y,'elec',this.c,{k:38,n:6});zFlash(e,.95,'#fffbd0')}});

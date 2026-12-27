@@ -1,8 +1,9 @@
-// Venusaur · Lianas gigantes azotan al rival una y otra vez (daño continuo a los que no son Planta).
-// Movimiento G-Max (g-max-vine-lash). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-vine-lash']={t:'leaf',dur:1.6,golpe:.95,flash:'#fff',
- draw(e){maxInicio(e,'#4ade80');const t=e.t,a=gFase(t,.5,1.45);if(!a)return;cx.lineCap='round';
-  for(let i=0;i<5;i++){const s=i%2?1:-1,an=Math.sin(t*9+i)*.9*s,ox=e.X+s*(90+i*12),oy=e.Y+40;cx.globalAlpha=a;cx.strokeStyle='#166534';cx.lineWidth=13;
-   cx.beginPath();cx.moveTo(ox,oy);cx.quadraticCurveTo(ox,oy-150,e.X+Math.cos(an)*40,e.Y-20+Math.sin(an)*30);cx.stroke();cx.strokeStyle='#4ade80';cx.lineWidth=4;cx.stroke()}},
- impacto(e){blast(e.X,e.Y,'#4ade80',220,60);ring(e.X,e.Y+40,'#166534',240,.9,12);imp(e.X,e.Y,'leaf',5)}};
-gmaxRegistra('g-max-vine-lash');
+// Movimiento G-Max · Venusaur · Gigalianas: brotan lianas como torres, azotan al rival una tras otra y al final caen todas a la vez.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+maxEscena('g-max-vine-lash',{t:'leaf',c:['#0f4a1c','#4ecb52','#e4ffb0'],golpe:2.85,dur:4.3,noche:['#1c5a24','#020a03'],
+ prepara(e){e.T=zTex('vena',[[0,'#4ecb52',0],[.5,'#9ef07a',.4],[.8,'#f0ffd0',1],[1,'#ffffff',1]]);e.G=zGrietas(15,220);const z=zAz(61);e.li=Array.from({length:8},(_,i)=>{const a=i/8*PI*2+.3;return{x:Math.cos(a)*z(110,165),y:Math.sin(a)*z(46,70),h:z(210,290),w:z(17,25),t:1.15+i*.05,g:i<5?1.72+i*.17:2.72,f:z(0,7)}}).sort((a,b)=>a.y-b.y)},
+ pts(e,q,t){const X=e.B.x+q.x,Y=e.B.y+6+q.y,u=zSal(zTr(t,q.t,q.t+.35))*(1-zTr(t,3.5,3.9)),D=(g)=>zPico(t,g-.12,g,g+.22),k=Math.max(D(q.g),D(2.85)),on=Math.sin(t*4+q.f)*26*(1-k),tx=lerp(X+Math.sign(q.x)*46+on,e.B.x-q.x*.25,k),ty=lerp(Y-q.h*u,e.B.y-18,k),P=[];for(let i=0;i<=20;i++)P.push(gBez([X,Y],[X+Math.sign(q.x)*50,Y-q.h*.6*u],[X+(tx-X)*.3+Math.sign(q.x)*30,lerp(Y-q.h*1.15*u,Y-q.h*.95,k)],[tx,ty],i/20*Math.min(1,u+.01)));return P},
+ paso(e,t,dt,h){if(e.libre)return;if(h(1.05)){zCam(e,e.B.x,e.B.y-86,1.12,5);zTiembla(14)}for(const q of e.li){if(h(q.t)){escombros(e.B.x+q.x,e.B.y+q.y,'#5b3d1e',6,260);zTiembla(9)}if(q.g<2.7&&h(q.g)){zTiembla(20);zFlash(e,.25,'#f0ffd0');zRompe(e.B.x,e.B.y+6,'leaf',1,2,80);zChispa(e,e.B.x,e.Bc.y,18,['#9ef07a','#ffffff'],{v:440,s:4});e.tg.tilt=-Math.sign(q.x)*.5}}e.tg.tilt*=Math.pow(.01,dt);if(t>1.6)e.tg.x=e.B.x+R(-2,2)},
+ suelo(e,t){for(const q of e.li)if(q.y<0&&t>q.t)gLiana(this.pts(e,q,t),q.w,['#0d3314','#3f9a3a','#c8ff8a'],1,'#5fd04e');if(t>=2.85)zPonGrietas(e.G,e.B.x,e.B.y+6,zTr(t,2.85,3.05),['#4ecb52','#f0ffd0'],1-zTr(t,3.5,4.1),7)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;for(const q of e.li)if(q.y>=0&&t>q.t)gLiana(this.pts(e,q,t),q.w,['#0d3314','#3f9a3a','#c8ff8a'],1,'#5fd04e');for(const q of e.li)if(q.g<2.7){const u=t-q.g;if(u>0&&u<.25){zPua(X,e.Bc.y,130*zSal(u/.1),12,'#ffffff',1-u/.25,q.g*10|0,.9);TRF.ondaC(X,Y,190,u/.25,'#9ef07a',14,.45,20)}}if(t>=2.85){const u=t-2.85;mxEstalla(e,X,Y,u,this.c,e.T,t,1.1,{polvo:['#16401a','#5fae44','#f0ffc0']});zPua(X,Y-40,290*zSal(zTr(u,0,.13)),16,'#ffffff',1-zTr(u,.05,.24),5,.8)}},
+ impacto(e,x,y){e.tg.tilt=0;mxRompe(e,x,y,'leaf',this.c,{tz:['#4ecb52','#2c7a30','#c8ff8a','#5b3d1e']})}});

@@ -1,9 +1,13 @@
-// Charizard · Un anillo de fuego enorme rodea al rival y estalla (daño continuo a los que no son Fuego).
-// Movimiento G-Max (g-max-wildfire). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-wildfire']={t:'fire',dur:1.6,golpe:.95,flash:'#fff',
- draw(e){maxInicio(e,'#fb923c');const t=e.t,a=gFase(t,.5,1.45);if(!a)return;const u=Math.min(1,(t-.5)/.4);
-  for(let i=0;i<24;i++){const an=i/24*PI*2,x=e.X+Math.cos(an)*150*u,y=e.Y+40+Math.sin(an)*55*u,h=40+Math.sin(t*20+i)*14;
-   cx.globalAlpha=a;cx.fillStyle=i%2?'#f97316':'#fde047';cx.beginPath();cx.moveTo(x-12,y);cx.quadraticCurveTo(x,y-h*1.6,x+12,y);cx.fill()}
-  if(t>.85){const g=cx.createRadialGradient(e.X,e.Y,5,e.X,e.Y,120);g.addColorStop(0,'rgba(254,240,138,.9)');g.addColorStop(1,'rgba(234,88,12,0)');cx.globalAlpha=a;cx.fillStyle=g;cx.beginPath();cx.arc(e.X,e.Y,120,0,7);cx.fill()}},
- impacto(e){blast(e.X,e.Y,'#f97316',250,70);ring(e.X,e.Y+40,'#dc2626',280,1,14);imp(e.X,e.Y,'fire',5)}};
-gmaxRegistra('g-max-wildfire');
+// Movimiento G-Max · Charizard · Gigallamarada: un dragón de fuego sale de sus llamas, encierra al rival en un anillo ardiente y se lanza sobre él.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+maxEscena('g-max-wildfire',{t:'fire',c:['#8a1c02','#ff7a1a','#ffe58a'],golpe:2.9,dur:4.5,noche:['#5a1606','#0a0201'],luz:.7,
+ prepara(e){e.T=zTex('vena',[[0,'#d9480f',0],[.5,'#ff922b',.4],[.8,'#ffe066',1],[1,'#ffffff',1]]);e.G=zGrietas(16,240);e.Cd=['#7a1404','#f0560c','#ffc23d','#fff4c4']},
+ punto(e,q){const X=e.B.x,Y=e.B.y+2,k=Math.sqrt(e.K);if(q<.22){const u=q/.22;return[lerp(e.Cab.x+e.s*20,X-e.s*170,u),lerp(e.Cab.y+20,Y-70,u)-90*Math.sin(u*PI)]}if(q<.8){const u=(q-.22)/.58,b=PI*(e.s>0?1:0)+u*PI*4.4*e.s;return[X+Math.cos(b)*150*k,Y-24+Math.sin(b)*58*k-34*Math.sin(u*PI)]}const u=(q-.8)/.2,b=PI*(e.s>0?1:0)+PI*4.4*e.s,x0=X+Math.cos(b)*150*k,y0=Y-24+Math.sin(b)*58*k;return[lerp(x0,X,u*u),lerp(y0,Y-30,u*u)-250*Math.sin(Math.pow(u,.7)*PI)]},
+ cuerpo(e,c){const P=[];for(let i=0;i<34;i++){const q=c-i*.0075;if(q<0)break;P.push(this.punto(e,q))}return P},
+ av(t){return zTr(t,1,2.9)},
+ paso(e,t,dt,h){if(e.libre)return;if(h(1)){zCam(e,e.M.x+e.s*20,e.M.y,1.14,5);zFlash(e,.3,'#ffe58a')}if(h(1.4))zCam(e,e.B.x,e.B.y-80,1.12,4);if(t>1){const p=this.punto(e,this.av(t));zTiembla(5);TRF.part(e,{k:'p',x:p[0]+R(-14,14),y:p[1]+R(-14,14),vx:R(-60,60),vy:-R(40,160),l:R(.4,.9),c:Math.random()<.5?'#ff7a1a':'#ffd76b',s:R(3,6)});if(t>1.42&&t<2.5&&Math.random()<.5)Terreno.impacto(p[0],p[1]+22,'fire',.55)}if(t>1.8)e.tg.x=e.B.x+R(-2,2);if(h(2.55))zCam(e,e.B.x,e.B.y-120,1.02,6)},
+ anillo(e,t,l){const a=zTr(t,1.45,2.1)*(1-zTr(t,3.2,3.7));if(a<=0)return;const k=Math.sqrt(e.K),n=22;for(let i=0;i<n;i++){const b=i/n*PI*2;if((Math.sin(b)>=0?1:-1)!==l)continue;const v=zTr(zTr(t,1.45,2.2)*1.3-((b*e.s/(PI*2)+2)%1)*.3,0,.6);zAura(e.B.x+Math.cos(b)*150*k,e.B.y+8+Math.sin(b)*58*k,60,(78+30*Math.sin(t*9+i*2))*v,t*1.6+i,['#ff5a10','#ffc04d'],.85*a,4)}},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.4){cx.save();cx.translate(X,Y);cx.scale(1,.42);glow(0,0,260,'#ff6a10',.8*zTr(t,1.4,2.2)*(1-zTr(t,3.5,4.3)));cx.restore()}this.anillo(e,t,-1);if(t>=2.9)zPonGrietas(e.G,X,Y,zTr(t,2.9,3.1),['#ff5a00','#ffcf70'],1-zTr(t,3.6,4.3),8)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1&&t<2.9){const c=this.av(t),P=this.cuerpo(e,c);if(P.length>4)zDragon(P,17,e.Cd,t,1,.3+.6*zPico(c,.75,.92,1.1))}this.anillo(e,t,1);
+  if(t>=2.9){const u=t-2.9;for(let i=0;i<3;i++)zChorro(X+[0,-84,82][i],Y+[4,-12,-8][i],[160,70,74][i]*(1-.3*zTr(u,.7,1.2)),[400,230,250][i]*zBot(zTr(u,i*.04,.24+i*.04))*(1-.6*zTr(u,.8,1.3)),['#b32404','#ff7a1a','#ffe58a'],e.T,t,.95*(1-zTr(u,.75,1.25)),i*3);mxEstalla(e,X,Y,u,['#d93806','#ff9d1f','#fff3c8'],e.T,t,1.1,{sinPilar:1,polvo:['#1c0a07','#7a2c10','#ff9a4a']})}},
+ impacto(e,x,y){mxRompe(e,x,y,'fire',this.c,{tz:['#2a1712','#ff7a1a','#5b2a16']});rastroFuego(e.o,x,y,x,y,{w:100,dura:9})}});

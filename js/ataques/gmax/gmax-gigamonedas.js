@@ -1,9 +1,10 @@
-// Meowth · Una lluvia de monedas de oro aplasta al rival (lo confunde).
-// Movimiento G-Max (g-max-gold-rush). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-gold-rush']={t:'normal',dur:1.6,golpe:.95,flash:'#fff',
- init(e){e.c=Array.from({length:30},(_,i)=>({x:R(-130,130),t0:.45+i*.025,vr:R(4,10)}))},
- draw(e){maxInicio(e,'#fde047');const t=e.t;for(const c of e.c){const u=(t-c.t0)/.35;if(u<0||u>1.15)continue;const x=e.X+c.x*(1-u*.6),y=zMez(e.Y-320,e.Y+20,u),w=Math.abs(Math.cos(t*c.vr))*12+2;
-  cx.globalAlpha=1;cx.fillStyle='#facc15';cx.beginPath();cx.ellipse(x,y,w,12,0,0,7);cx.fill();cx.strokeStyle='#a16207';cx.lineWidth=2;cx.stroke()}},
- impacto(e){blast(e.X,e.Y,'#facc15',220,50);ring(e.X,e.Y,'#fef08a',230,.8,10);imp(e.X,e.Y,'normal',4.5);
-  for(let i=0;i<20;i++)zP(e.X,e.Y,R(-300,300),R(-380,-80),R(.6,1.1),'#facc15',R(5,8),{gy:700})}};
-gmaxRegistra('g-max-gold-rush');
+// Movimiento G-Max · Meowth · Gigamonedas: hace llover monedas de oro sobre todo el campo hasta que cae una tan grande como él.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+maxEscena('g-max-gold-rush',{t:'normal',c:['#7a4a00','#ffcf2e','#fff6c8'],golpe:2.8,dur:4.5,noche:['#6b4a10','#0c0701'],
+ prepara(e){const z=zAz(77),X=e.B.x,Y=e.B.y+6;e.T=zTex('vena',[[0,'#ffcf2e',0],[.5,'#ffe58a',.4],[.8,'#ffffff',1],[1,'#ffffff',1]]);e.G=zGrietas(14,220);e.mo=Array.from({length:62},(_,i)=>{const a=z(0,7),r=Math.sqrt(z(0,1))*220;return{x:X+Math.cos(a)*r,y:Y+Math.sin(a)*r*.44,t:z(1.35,2.6),r:z(9,17),w:z(7,15),f:z(0,7)}}).sort((a,b)=>a.y-b.y);e.sa=Array.from({length:54},()=>({a:z(-2.95,-.2),v:z(200,560),r:z(8,16),w:z(8,18),f:z(0,7)}))},
+ paso(e,t,dt,h){const X=e.B.x,Y=e.B.y;if(e.libre)return;if(h(1.02))zCam(e,X-e.s*30,Y-100,1.06,5);for(const q of e.mo)if(h(q.t)){zTiembla(5);if(q.r>13)zChispa(e,q.x,q.y,3,['#ffe58a','#ffffff'],{v:180,up:120,k:'e',s:5})}if(t>1.5)e.tg.x=X+R(-1.8,1.8);if(h(2.34)){zTiembla(8);zCam(e,X,Y-130,1.02,6)}if(t>2.4)zTiembla(3+14*zTr(t,2.4,2.8))},
+ una(e,q,t){const u=t-q.t;if(u<-.35||t>3.9)return;if(u<0)gMoneda(q.x,q.y-460*Math.pow(-u/.35,1),q.r,t*q.w+q.f,1);else{const v=u*3,z=Math.abs(Math.sin(Math.min(v,PI*2)))*26*Math.max(0,1-v/6);gMoneda(q.x,q.y-z-3,q.r,v<6?t*q.w+q.f:1.15,1-zTr(t,3.5,3.9))}},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.2){cx.save();cx.translate(X,Y);cx.scale(1,.42);glow(0,0,260,'#ffcf2e',.6*zTr(t,1.3,2.4)*(1-zTr(t,3.6,4.3)));cx.restore()}for(const q of e.mo)if(q.y<Y)this.una(e,q,t);if(t>2.34&&t<2.8)sombra(X,Y,150*zTr(t,2.34,2.8),.6);if(t>=2.8)zPonGrietas(e.G,X,Y,zTr(t,2.8,3),['#ffcf2e','#ffffff'],1-zTr(t,3.4,4),7)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;for(const q of e.mo)if(q.y>=Y)this.una(e,q,t);if(t>2.2&&t<3.25){const u=Math.pow(zTr(t,2.2,2.8),2),v=t-2.8,y=t<2.8?lerp(-120,Y-70,u):Y-70-90*Math.sin(zTr(v,0,.45)*PI);glow(X,y,210,'#ffcf2e',.6*(1-zTr(v,.2,.45)));gMoneda(X,y,122,t<2.8?Math.sin(t*5)*.5:v*14,1-zTr(v,.25,.45));if(t<2.8)for(let i=0;i<9;i++){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.5*u;cx.fillStyle='#fff6c8';cx.fillRect(X+(i-4)*25,y-460,2+i%3*2,360);cx.restore()}}
+  if(t>=2.8){const u=t-2.8;mxEstalla(e,X,Y,u,['#d18a00','#ffcf2e','#fff6c8'],e.T,t,1.08,{sinDomo:1});zPua(X,Y-30,310*zSal(zTr(u,0,.13)),17,'#ffffff',1-zTr(u,.05,.24),6,.7);for(const q of e.sa){const x=X+Math.cos(q.a)*q.v*u,y=Y-20+Math.sin(q.a)*q.v*u*1.4+640*u*u;if(y<Y+90)gMoneda(x,y,q.r,t*q.w+q.f,1-zTr(u,1.05,1.4))}for(let i=0;i<9;i++){const k=zPico(u,.1+i*.08,.18+i*.08,.36+i*.08);estrella4(X+Math.cos(i*2.4)*170,Y-50+Math.sin(i*2.4)*80,70*k,'#ffffff',k,.4)}}},
+ impacto(e,x,y){mxRompe(e,x,y,'normal',this.c,{tz:['#ffcf2e','#fff6b8','#b87a00'],k:36})}});

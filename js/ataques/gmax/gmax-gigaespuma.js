@@ -1,8 +1,9 @@
-// Kingler · Una avalancha de burbujas de espuma cubre al rival (−2 Velocidad).
-// Movimiento G-Max (g-max-foam-burst). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-foam-burst']={t:'water',dur:1.6,golpe:.95,flash:'#fff',
- init(e){e.bb=Array.from({length:26},()=>({x:R(-120,120),y:R(-110,50),r:R(10,30),t0:R(.5,.9)}))},
- draw(e){maxInicio(e,'#7dd3fc');const t=e.t,a=gFase(t,.5,1.5,.1);if(!a)return;for(const b of e.bb){const u=Math.min(1,(t-b.t0)/.2);if(u<=0)continue;const x=e.X+b.x,y=e.Y+b.y-Math.sin(t*3+b.x)*6,r=b.r*u;
-  cx.globalAlpha=.75*a;cx.fillStyle='rgba(224,242,254,.5)';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.strokeStyle='#e0f2fe';cx.lineWidth=2;cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(x-r*.35,y-r*.35,r*.2,0,7);cx.fill()}},
- impacto(e){blast(e.X,e.Y,'#7dd3fc',210,50);ring(e.X,e.Y,'#e0f2fe',230,.8,8);imp(e.X,e.Y,'water',4.5)}};
-gmaxRegistra('g-max-foam-burst');
+// Movimiento G-Max · Kingler · Gigaespuma: escupe una marea de espuma que sepulta el campo en burbujas y las revienta todas a la vez.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+maxEscena('g-max-foam-burst',{t:'water',c:['#0b4a96','#6fc8f5','#ffffff'],golpe:2.85,dur:4.3,noche:['#2a7ab0','#04182c'],osc:.85,
+ prepara(e){const z=zAz(53),X=e.B.x,Y=e.B.y+6;e.T=zTex('celda',[[0,'#ffffff',.9],[.3,'#c4ecff',.5],[1,'#6fc8f5',.1]]);e.G=zGrietas(12,190);e.bu=Array.from({length:105},(_,i)=>{const a=z(0,7),r=Math.sqrt(z(0,1));return{x:X+Math.cos(a)*r*175,y:Y+Math.sin(a)*r*66,h:(1-r)*z(20,150),r:z(12,34),t:z(1.35,2.45),f:z(0,7),v:z(.85,1.15),p:z(0,.22)}}).sort((a,b)=>a.y-b.y)},
+ paso(e,t,dt,h){if(e.libre)return;if(h(1.02)){zCam(e,e.M.x,e.M.y+8,1.12,5);zTiembla(14)}if(h(1.6))zCam(e,e.B.x,e.B.y-70,1.16,4);if(t>1.6)e.tg.x=e.B.x+R(-1.5,1.5);if(t>2.45)zTiembla(3+12*zTr(t,2.45,2.85))},
+ una(e,q,t){const u=zTr(t,q.t-.5,q.t);if(u<=0)return;const k=t<2.85?1:1-zTr(t,2.85+q.p,2.9+q.p);if(k<=0){TRF.ondaC(q.x,q.y-q.h,q.r*2.6,zTr(t,2.9+q.p,3.15+q.p),'#dff6ff',5,1,q.r);return}const x=lerp(e.Cab.x+e.s*30,q.x,suave(u)),y=lerp(e.Cab.y+24,q.y-q.h,u)-60*Math.sin(u*PI),tem=t>2.45?1+.12*Math.sin(t*50+q.f):1;gBurbuja(x,y+Math.sin(t*3+q.f)*3,q.r*(.35+.65*u)*tem,.95)},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6,a=zTr(t,1.5,2.2)*(1-zTr(t,3.6,4.2));if(a>0){cx.save();cx.translate(X,Y);cx.scale(1,.42);const r=260*zTr(t,1.4,2.6);cx.globalAlpha=.85*a;cx.fillStyle='#d6f1ff';cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();cx.clip();zTeje(e.T,-r,-r,r*2,r*2,1.2,t*12,0,.8*a,'source-over');cx.restore()}for(const q of e.bu)if(q.y<Y)this.una(e,q,t);if(t>=2.85)zPonGrietas(e.G,X,Y,zTr(t,2.85,3.05),['#6fc8f5','#ffffff'],1-zTr(t,3.4,4),5)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;for(const q of e.bu)if(q.y>=Y)this.una(e,q,t);if(t>1&&t<2.3)gBurbuja(e.Cab.x+e.s*32,e.Cab.y+24,26+6*Math.sin(t*30),.9);if(t>2.2&&t<2.87){const u=zTr(t,2.2,2.75);gBurbuja(X,Y-70,150*zBot(u)*Math.sqrt(e.K)*(1+.04*Math.sin(t*44)*zTr(t,2.5,2.8)),.8)}if(t>=2.85){const u=t-2.85;zCorona(X,Y,zTr(u,0,.7),300,170,['#6fc8f5','#ffffff']);mxEstalla(e,X,Y,u,['#2b9be0','#a8e0ff','#ffffff'],e.T,t,1.1,{polvo:['#8fc4e0','#e4f6ff','#ffffff']});for(let i=0;i<20;i++){const b=i*2.4,v=zSal(u/1.3),r=80+i*11;gBurbuja(X+Math.cos(b)*r*v*1.3,Y-30-150*v*((i%4)/3)+Math.sin(b)*r*.5*v,9+i%5*4,(1-zTr(u,.8+i*.02,1.1+i*.02))*.95)}}},
+ impacto(e,x,y){mxRompe(e,x,y,'water',this.c,{n:3});for(let i=0;i<6;i++)Terreno.charco(x+R(-150,150),y+R(-60,60),R(18,40),'water',.12)}});

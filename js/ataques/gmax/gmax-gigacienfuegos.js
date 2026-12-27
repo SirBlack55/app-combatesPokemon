@@ -1,8 +1,11 @@
-// Centiskorch · Un ciempiés de fuego gigante se enrosca alrededor del rival (lo deja atrapado y le hace daño).
-// Movimiento G-Max (g-max-centiferno). Usa las ayudas de js/ataques/max/_base.js (maxInicio, gFase, gmaxRegistra) y de js/ataques/z/_base.js.
-MAX_A['g-max-centiferno']={t:'fire',dur:1.6,golpe:.95,flash:'#fff',
- draw(e){maxInicio(e,'#f97316');const t=e.t,a=gFase(t,.45,1.55,.2);if(!a)return;
-  for(let i=0;i<22;i++){const q=i/22,an=t*5-q*PI*3.2,r=140-q*60,x=e.X+Math.cos(an)*r,y=e.Y+10+Math.sin(an)*r*.45-q*40;cx.globalAlpha=a;cx.fillStyle=i===0?'#fde047':i%2?'#ea580c':'#dc2626';cx.beginPath();cx.arc(x,y,16-q*8,0,7);cx.fill();
-   cx.fillStyle='#fde047';cx.beginPath();cx.moveTo(x-6,y-10);cx.quadraticCurveTo(x,y-28,x+6,y-10);cx.fill()}},
- impacto(e){blast(e.X,e.Y,'#f97316',230,60);ring(e.X,e.Y,'#dc2626',240,.9,12);imp(e.X,e.Y,'fire',5)}};
-gmaxRegistra('g-max-centiferno');
+// Movimiento G-Max · Centiskorch · Gigacienfuegos: un ciempiés de fuego cruza el campo, se enrosca en espiral sobre el rival y arde entero.
+// Usa js/ataques/gmax/_figuras.js (figuras g…), js/ataques/max/_cine-max.js (mx…) y js/ataques/z/_cine.js (z…).
+maxEscena('g-max-centiferno',{t:'fire',c:['#8a1c02','#ff7a1a','#ffe58a'],golpe:2.95,dur:4.5,noche:['#5a1606','#0a0201'],luz:.7,
+ prepara(e){e.T=zTex('vena',[[0,'#d9480f',0],[.5,'#ff922b',.4],[.8,'#ffe066',1],[1,'#ffffff',1]]);e.G=zGrietas(16,240)},
+ punto(e,q){const X=e.B.x,Y=e.B.y+20,k=Math.sqrt(e.K);if(q<.3){const u=q/.3;return[lerp(e.A.x+e.s*40,X-e.s*165*k,u),lerp(e.Pie-14,Y,u)+30*Math.sin(u*PI*3)]}const u=(q-.3)/.7,b=(e.s>0?PI:0)+u*PI*7.2*e.s,r=lerp(165,38,Math.pow(u,.85))*k;return[X+Math.cos(b)*r,Y+Math.sin(b)*r*.4-128*k*u*u]},
+ cuerpo(e,t){const P=[],c=zTr(t,1,2.7);let u=null;for(let q=c;q>=0&&P.length<58;q-=.0012){const p=this.punto(e,q);if(!u||Math.hypot(p[0]-u[0],p[1]-u[1])>=17){P.push(p);u=p}}return P},
+ paso(e,t,dt,h){const X=e.B.x,Y=e.B.y;if(e.libre)return;if(h(1)){zCam(e,e.M.x,e.M.y+16,1.14,5);zTiembla(14)}if(h(1.55))zCam(e,X,Y-56,1.3,4);if(t>1){const P=this.cuerpo(e,t);zTiembla(4+10*zTr(t,2.4,2.95));if(P.length){const p=P[Math.random()*P.length|0];TRF.part(e,{k:'p',x:p[0]+R(-16,16),y:p[1],vx:R(-40,40),vy:-R(60,190),l:R(.4,.9),c:Math.random()<.5?'#ff7a1a':'#ffd76b',s:R(3,6)});if(t<1.9){const q=P[0];if(e.gx!=null)Terreno.surco(e.gx,e.gy,q[0],q[1]+10,'fire',22,.45);e.gx=q[0];e.gy=q[1]+10}}}if(t>1.7)e.tg.x=X+R(-2.2,2.2)},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.5){cx.save();cx.translate(X,Y);cx.scale(1,.42);glow(0,0,270,'#ff6a10',.85*zTr(t,1.5,2.4)*(1-zTr(t,3.5,4.3)));cx.restore()}if(t>=2.95)zPonGrietas(e.G,X,Y,zTr(t,2.95,3.12),['#ff5a00','#ffcf70'],1-zTr(t,3.6,4.3),8)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1&&t<3.02){const P=this.cuerpo(e,t),a=1-zTr(t,2.92,3.02);gCiempies(P,14,t,a);const k=zTr(t,2.4,2.95);if(k>0){for(let i=0;i<P.length;i+=3)glow(P[i][0],P[i][1],46*k,'#fff0b0',.8*k);zAura(X,Y+14,200,230,t*1.6,['#ff5a10','#ffd06a'],.75*k,12)}}
+  if(t>=2.95){const u=t-2.95;mxTornado(X,Y,360*zSal(u/.2),70,150,t*1.4,['#b32404','#ff7a1a','#ffe58a'],-1,1-zTr(u,.7,1.15));zChorro(X,Y,150*(1-.3*zTr(u,.7,1.2)),400*zBot(zTr(u,0,.22))*(1-.6*zTr(u,.8,1.3)),['#b32404','#ff7a1a','#ffe58a'],e.T,t,.9*(1-zTr(u,.75,1.25)),2);mxTornado(X,Y,360*zSal(u/.2),70,150,t*1.4,['#ff7a1a','#ffc23d','#fff4c8'],1,1-zTr(u,.7,1.15));mxEstalla(e,X,Y,u,['#d93806','#ff9d1f','#fff3c8'],e.T,t,1.1,{sinPilar:1,polvo:['#1c0a07','#7a2c10','#ff9a4a']})}},
+ impacto(e,x,y){mxRompe(e,x,y,'fire',this.c,{tz:['#2a1712','#ff7a1a','#ffb02e']});rastroFuego(e.o,x,y,x,y,{w:100,dura:9})}});
