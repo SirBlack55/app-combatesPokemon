@@ -14,7 +14,7 @@ const labBusy=()=>mons.some(m=>m.sc||m.lw>0||m.lunge>0||m.freeze>0)||ents.some(e
 // ¿Está ESE Pokémon en mitad de un ataque? (el otro puede lanzar el suyo mientras tanto: así se prueba Protección contra un ataque en marcha)
 const labBusyDe=m=>!!(m.sc||m.lw>0||m.lunge>0||m.freeze>0||ents.some(e=>e.o===m&&e.k!='v'&&!labPers(e)));
 const labObj=()=>lab2?mons[labTg!=null&&labTg!==labSide&&mons[labTg]?labTg:labRival(labSide)]:mons[1-labSide];
-function labLanza(m,o,base){if(!m||!o||!base)return;m.tg=o;const mv={...base,acc:100};m.mv=[mv];m.mc=[0];m.pi=0;m.plan=mv;m.freeze=0;m.cd=0;atk(m)}
+function labLanza(m,o,base){if(!m||!o||!base)return;m.tg=o;let mv={...base,acc:100};if(m.dmx)mv=maxDe(m,mv);m.mv=[mv];m.mc=[0];m.pi=0;m.plan=mv;m.freeze=0;m.cd=0;atk(m)}
 function labFire(){if(!labMv)return;if(labChq)return labChoque();const m=mons[labSide],o=labObj();if(!m||!o)return;o.tg=m;labLanza(m,o,labMv)}
 function labChoque(){const m=mons[labSide],o=labObj();if(!m||!o||!labMv)return;labLanza(m,o,labMv);labLanza(o,m,labMv2||labMv)}
 async function labMove(name){name=name.trim().toLowerCase().replace(/\s+/g,'-');let mv=null;try{mv=await mvData({n:name,u:API+'move/'+name+'/'})}catch(e){}if(!mv&&CUSTOM[name])mv=CUSTOM[name].fallback();return mv}

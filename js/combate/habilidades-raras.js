@@ -23,7 +23,7 @@ function transformar(m,o){
  m.tfDone=1;m.types=[...o.types];
  for(const k of['atk','def','spa','spd','spe'])m.st[k]=o.st[k];
  m.stg={...o.stg};m.spd=o.spd;
- m.mv=o.mv.map(v=>({...v}));m.mc=m.mv.map(v=>v.u?3:0);m.us={};m.pi=null;m.plan=null;
+ m.mv=(o.mvDmx0||o.mv).map(v=>({...v}));m.mc=m.mv.map(v=>v.u?3:0);m.us={};m.pi=null;m.plan=null;
  if(o.hab&&cambiable(o.hab))ponerHab(m,o.hab);
  m.sprT=o.sprT||o.t;
  avisoR(m,'¡Transformación!','#e9d5ff');ring(m.x,m.y,'#e9d5ff',55,.6);

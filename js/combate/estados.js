@@ -65,7 +65,7 @@ function applySt(m,tg,p){const ef=p.ef||{};
  if(ef.pd&&tg){const a=Math.round((m.hp+tg.hp)/2);m.hp=Math.min(m.max,a);tg.hp=Math.min(tg.max,a)}
  if(ef.ce)aplicarEst(m,'focus',m);
  if(ef.lf)m.lf=1;if(ef.lk)m.lock=1;
- if(ef.mi){const q=tg&&tg.last;if(!q||q.cat===undefined||(q.ef&&q.ef.mi)||m.mv.includes(q))fallo(m);else{m.mv[m.pi]=q;m.mc[m.pi]=0;txt.push({x:m.x,y:m.y-56,s:'¡Aprendió '+q.n+'!',c:'#fde047',l:1.4,sm:1})}}
+ if(ef.mi){const q=sinMax(tg&&tg.last);if(!q||q.cat===undefined||(q.ef&&q.ef.mi)||m.mv.includes(q))fallo(m);else{m.mv[m.pi]=q;m.mc[m.pi]=0;txt.push({x:m.x,y:m.y-56,s:'¡Aprendió '+q.n+'!',c:'#fde047',l:1.4,sm:1})}}
  if(ef.cv&&m.mv[0])m.types=[m.mv[0].t];
  if(ef.tys)m.types=[ef.tys];
  if(ef.rt&&tg)m.types=[...tg.types];

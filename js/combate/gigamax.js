@@ -65,7 +65,7 @@ function movGmax(v,e){const b=movMax(v);return{...b,n:e.n,key:e.k,cu:e.k,p:e.p||
  const r=d0(m);if(r&&g&&MEGA_ANIM){MEGA_ANIM.esc='gigamax';MEGA_ANIM.gmx=g;log(`${TY[m.t].n} se gigamaxiza`)}return r}}
 {const a0=aplicaDmx;aplicaDmx=function(m){const g=puedeGmax(m)&&gmaxDe(m);
  if(g&&!m.dmx&&!m.dead){guardaOrig(m);cambiaForma(m,g.f,{silencio:1})}   // antes de doblar los PS (si no, al volver se duplicarían)
- a0(m);if(g&&m.dmx){m.gmaxOn=g;m.mv=m.mvDmx0.map(v=>v&&v.cat!=='sta'&&v.t===g.t?movGmax(v,g):movMax(v));
+ a0(m);if(g&&m.dmx){m.gmaxOn=g;m.mv=m.mvDmx0.map(v=>maxDe(m,v));
   txt.push({x:m.x,y:m.y-130,s:'¡Gigamax!',c:'#f0abfc',l:1.8,sm:1})}}}
 {const f0=finDinamax;finDinamax=function(m,sil){const g=m&&m.dmx&&m.gmaxOn;f0(m,sil);if(g){m.gmaxOn=null;vuelveForma(m,{silencio:1})}}}
 // Precarga del sprite Gigamax al entrar

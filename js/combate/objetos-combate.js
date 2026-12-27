@@ -85,9 +85,9 @@ for(const t of Object.keys(NT))OBJ_EQ['gem-'+t]={n:'Joya '+NT[t],i:'💎',g:'Con
 // ---- Objetos de combate ----
 const ELEG={'choice-band':['Cinta Elegida','🎀','phy','Ataque'],'choice-specs':['Gafas Elegidas','👓','spe','At. Esp.']};
 for(const[k,[n,i,c,s]]of Object.entries(ELEG))OBJ_EQ[k]={n,i,g:'Daño',d:`+50 % de ${s}, pero se queda con el primer ataque que use durante todo el combate.`,elegido(){return 1},
- danoMul(m,tg,t,cat){return cat===c?OBJ_CFG2.elegido:1}};
+ danoMul(m,tg,t,cat){return cat===c&&!m.dmx?OBJ_CFG2.elegido:1}};
 OBJ_EQ['choice-scarf']={n:'Pañuelo Elegido',i:'🧣',g:'Velocidad',d:'+50 % de Velocidad, pero se queda con el primer ataque que use durante todo el combate.',elegido(){return 1},
- statMul(m,k){return k==='spe'?OBJ_CFG2.elegido:1}};
+ statMul(m,k){return k==='spe'&&!m.dmx?OBJ_CFG2.elegido:1}};
 {const p0=plan;plan=function(m){   // Elegidos: tras el primer ataque solo usa ese; si está recargando, espera
   const L=gancho('elegido',m);
   if(L&&m.elegI!=null&&m.mv[m.elegI]){const v=m.mv[m.elegI];if(m.mc[m.elegI]>0){m.plan=null;return}if(wt(m,v,m.elegI)>0){m.plan=v;m.pi=m.elegI;return}}

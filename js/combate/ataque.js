@@ -1,4 +1,5 @@
 // Lanzamiento de ataques.
+const sinMax=v=>v&&v.mx&&v.orig||v;   // quien copia un Maxiataque se queda con el ataque del que sale
 function atk(m){let p=m.plan;const tg=m.tg;const pk=tg?ganchoMul('cdRec',tg,m):1;   // Presión del rival: recarga más lenta
  m.cd=2*Math.pow(100/stat(m,'spe'),.5)*pk;m.mc[m.pi]=p.cd*pk;m.say=1.2;m.sayT=p.n;
  // Bola Climática / Pulso Terreno: cambian de tipo y potencia con el clima o el terreno
@@ -7,7 +8,7 @@ function atk(m){let p=m.plan;const tg=m.tg;const pk=tg?ganchoMul('cdRec',tg,m):1
  m.last=p;if(fallaEst(m))return;
  if(gancho('cancelaAtaque',m,p)){m.freeze=.5;m.plan=null;return}   // Holgazán: se salta el ataque
 (m.us=m.us||{})[m.pi]=1;
- if(p.ef&&p.ef.cp){const q=tg&&tg.last;if(!q||(q.ef&&q.ef.cp)){txt.push({x:m.x,y:m.y-46,s:'¡Falló!',c:'#cbd5e1',l:1,sm:1});m.freeze=.3;m.plan=null;return}m.plan=q;return atk(m)}
+ if(p.ef&&p.ef.cp){const q=sinMax(tg&&tg.last);if(!q||(q.ef&&q.ef.cp)){txt.push({x:m.x,y:m.y-46,s:'¡Falló!',c:'#cbd5e1',l:1,sm:1});m.freeze=.3;m.plan=null;return}m.plan=q;return atk(m)}
  if(p.cat=='sta'){if(tg&&ofensivoSt(p)&&conAtq(m,()=>gancho('bloqMove',tg,m,p))){txt.push({x:tg.x,y:tg.y-48,s:'No afecta',c:'#e2e8f0',l:1,sm:1});log(`${tn(m.t)} usó ${p.n}`);m.freeze=.35;m.plan=null;return}
   if(p.ef&&p.ef.a&&!p.ef.a.yo&&p.acc&&rnd()*100>accEf(m,tg,p)){txt.push({x:tg.x,y:tg.y-30,s:'¡Falló!',c:'#cbd5e1',l:1,sm:1});m.freeze=.35;m.plan=null;return}const pr0=m.prot;conAtq(m,()=>applySt(m,tg,p));if(p.cu&&CUSTOM[p.cu]&&CUSTOM[p.cu].visual){CUSTOM[p.cu].visual(m,tg,p,pr0);if(m.prot&&m.prot!==pr0)m.prot.vis=1}log(`${tn(m.t)} usó ${p.n}`);m.freeze=.35;m.plan=null;return}
  if(p.rep)repite(m,p);

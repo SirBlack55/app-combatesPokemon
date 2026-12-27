@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.19';
-(()=>{const CAMBIADOS=['js/modos/idle.js','js/modos/menu-modos.js','js/ui/ajustes.js','js/idle/kanto.js','js/idle/reglas.js','js/idle/arena.js','js/idle/pantallas.js'],K='arena-version';
+const VERSION_JUEGO='1.0.20';
+(()=>{const CAMBIADOS=['js/combate/ataque.js','js/combate/ataques-restantes.js','js/combate/dinamax.js','js/combate/estados.js','js/combate/gigamax.js','js/combate/habilidades-raras.js','js/combate/objetos-combate.js','js/ui/laboratorio.js','js/ui/manual.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();

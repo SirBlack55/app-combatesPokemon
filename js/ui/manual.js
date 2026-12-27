@@ -27,7 +27,7 @@ function puedeUsar(m,i){const v=m.mv[i];if(!v)return'—';
  if(V.sil&&typeof SONIDO!=='undefined'&&SONIDO.includes(v.key))return'Silenciado';
  if(V.disable&&V.disable.i===i)return'Anulado';
  if(V.sellar&&V.sellar.keys&&V.sellar.keys.includes(v.key))return'Sellado';   // Sellar (ataques-restantes.js)
- if(V.taunt&&v.cat==='sta')return'Provocado';
+ if(V.taunt&&(v.cat==='sta'||v.key==='max-guard'))return'Provocado';
  if(v.key==='sleep-talk'&&!(m.ail&&m.ail.k==='slp'))return'Solo dormido';
  if(v.fx&&v.fx.k==='ultimo'&&!m.mv.every((x,j)=>j===i||(m.us&&m.us[j])))return'Usa antes los demás';
  if(m.elegI!=null&&m.elegI!==i&&gancho('elegido',m))return'Bloqueado por el objeto';
