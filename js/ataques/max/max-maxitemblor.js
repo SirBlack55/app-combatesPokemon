@@ -1,9 +1,14 @@
-// Maxitemblor (tierra) · El suelo se abre bajo el rival y salen columnas de tierra. Efecto: +1 Def. Esp. propia.
-MAX_A.ground={dur:1.55,golpe:.95,flash:'#fde68a',
- init(e){e.col=Array.from({length:7},(_,i)=>({a:i/7*PI*2,d:R(40,90),h:R(70,140)}))},
- draw(e){maxInicio(e,'#d97706');const t=e.t;if(t<.55||t>1.4)return;const u=Math.min(1,(t-.55)/.25),a=t>1.15?Math.max(0,(1.4-t)/.25):1;
-  cx.globalAlpha=a;cx.strokeStyle='#451a03';cx.lineWidth=4;for(let i=0;i<8;i++){const an=i/8*PI*2;cx.beginPath();cx.moveTo(e.X,e.Y+40);cx.lineTo(e.X+Math.cos(an)*140*u,e.Y+40+Math.sin(an)*50*u);cx.stroke()}
-  for(const c of e.col){const x=e.X+Math.cos(c.a)*c.d,y=e.Y+40+Math.sin(c.a)*c.d*.35,h=c.h*Math.min(1,(t-.7)/.2);if(h<=0)continue;cx.fillStyle='#92400e';cx.fillRect(x-14,y-h,28,h);cx.fillStyle='#b45309';cx.fillRect(x-14,y-h,10,h)}},
- impacto(e){blast(e.X,e.Y+20,'#d97706',230,60);ring(e.X,e.Y+40,'#92400e',280,1,14);imp(e.X,e.Y,'ground',5);shk=Math.max(shk,24);
-  for(let i=0;i<30;i++)zP(e.X+R(-60,60),e.Y+40,R(-300,300),R(-380,-80),R(.6,1.1),['#92400e','#b45309','#78350f'][i%3],R(5,10),{gy:700})}};
-maxRegistra('ground');
+// Maxiataque · TIERRA · Maxitemblor: salta y al caer parte el campo en dos; la falla se abre bajo el rival, lo engulle y se cierra. Sube la Defensa Especial.
+// Usa js/ataques/max/_cine-max.js (herramientas mx… y motor de los gigantes) y js/ataques/z/_cine.js (herramientas z…).
+maxEscena('max-ground',{t:'ground',c:['#5a3212','#e0a04a','#ffe7b5'],golpe:2.85,dur:4.4,noche:['#6b4319','#0d0602'],
+ prepara(e){e.G=zGrietas(18,260);const z=zAz(31);e.F=Array.from({length:19},(_,i)=>[i/18,z(-13,13),z(-13,13)]);e.lo=Array.from({length:26},(_,i)=>({q:z(.03,1),l:i%2?1:-1,h:z(44,104),w:z(28,54),d:z(10,38),i:i+2}));e.T=zTex('borde',[[0,'#fff0b0',1],[.08,'#ff9d2e',1],[.25,'#a33c08',.8],[1,'#3a1206',.9]]);e.pt2=q=>({x:lerp(e.A.x+e.s*30,e.B.x+e.s*70,q),y:lerp(e.Pie,e.B.y+10,q)})},
+ falla(e,u,ab){const P=[],Q=[];for(const[q,a,b]of e.F){if(q>u)break;const p=e.pt2(q),w=ab*(8+58*Math.pow(q,1.6))*Math.min(1,(u-q)*6+.1);P.push([p.x+a*.7,p.y+a*.4-w*.62]);Q.push([p.x+b*.7,p.y+b*.4+w*.62])}return P.concat(Q.reverse())},
+ paso(e,t,dt,h){const m=e.o,g=e.tg;if(e.libre)return;if(h(.97))zCam(e,e.A.x+e.s*80,e.Pie-130,1.16,6);if(t>1&&t<1.55)m.z=130/e.KA*Math.sin(zTr(t,1,1.55)*PI);
+  if(h(1.55)){m.z=0;zFlash(e,.5,'#ffe7b5');zTiembla(34);zRompe(e.A.x,e.Pie-8,'ground',2.4,9,140);for(let i=0;i<10;i++)humo(e.A.x+R(-110,110),e.Pie,'#a5865a',3,30);zCam(e,e.M.x+e.s*20,e.M.y+30,1.14,4);escombros(e.A.x,e.Pie,'#6b4a28',22,380)}
+  if(t>1.55&&t<2.3){zTiembla(12);const p=e.pt2(zTr(t,1.55,2.05));escombros(p.x,p.y,'#8a6236',1,300)}
+  if(t>2.02&&t<2.4){const u=zTr(t,2.02,2.4);g.z=-60*u*u/e.K;g.tilt=u*1.6;e.tg.invA=1-zTr(u,.5,1)}if(h(2.4)){g._zoc=1;g.z=0;g.tilt=0;zCam(e,e.B.x,e.B.y-20,1.45,6)}if(t>2.4)zTiembla(6+16*zTr(t,2.4,2.85))},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.55){const u=zTr(t,1.55,2.1),ab=zSal(zTr(t,1.6,2.25))*(1-zEnt(zTr(t,2.55,2.85))),P=this.falla(e,u,ab);if(P.length>3&&ab>.01){cx.save();cx.lineJoin='round';cx.beginPath();P.forEach(p=>cx.lineTo(p[0],p[1]));cx.closePath();cx.strokeStyle='#e8b26a';cx.lineWidth=7;cx.stroke();cx.fillStyle='#160802';cx.fill();cx.clip();zTeje(e.T,0,0,AW,AH,1.1,t*14,-t*60,.95,'source-over');const g=cx.createLinearGradient(0,Y-50,0,Y+60);g.addColorStop(0,'rgba(10,3,0,.95)');g.addColorStop(1,'rgba(10,3,0,0)');cx.fillStyle=g;cx.fillRect(0,0,AW,AH);cx.restore();cx.save();cx.translate(X,Y);cx.scale(1,.45);glow(0,0,190,'#ff8a1f',.7*ab);cx.restore()}}
+  if(t<2.4&&t>1.55)zAnillo(e.A.x,e.Pie,600,zTr(t,1.55,2.3),'#ffd48a',30,.42);if(t>=2.85)zPonGrietas(e.G,X,Y,zTr(t,2.85,3.1),['#ff8a1f','#fff0c0'],1-zTr(t,3.6,4.3),9)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6,C=['#3d2410','#9a6a36','#e8bd7c'];if(t>1.55&&t<3.3)for(const q of e.lo){const u=zTr(t,1.6+q.q*.5,1.85+q.q*.5)*(1-zTr(t,2.75,3.2));if(u<=0)continue;const p=e.pt2(q.q),w=14+62*Math.pow(q.q,1.6);mxLosa(p.x+q.d*.4,p.y+q.l*w*.62+q.l*q.d*.4,q.h*zBot(u),q.w,q.l*e.s*.24,C,q.i,1)}
+  if(t>=2.85){const u=t-2.85;mxEstalla(e,X,Y,u,['#7a3a0c','#ff9d2e','#ffe7b5'],e.T,t,1.1,{polvo:['#3a2a18','#a08050','#ffe9c0']});for(let i=0;i<9;i++){const a=-PI*(.06+.88*i/8),v=330+i%3*90,x=X+Math.cos(a)*v*u,y=Y-20+Math.sin(a)*v*u*1.25+560*u*u;if(y<Y+80)zPonPenon(x,y,(26+i%3*11),u*4+i,i%4+1,C,1-zTr(u,1,1.3))}}},
+ impacto(e,x,y){mxRompe(e,x,y,'ground',this.c,{k:36,n:8,tz:['#8a6236','#5a3a1a','#e8bd7c','#3b2618']})}});

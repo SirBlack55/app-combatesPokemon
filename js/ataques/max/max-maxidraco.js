@@ -1,7 +1,12 @@
-// Maxidraco (dragón) · Un remolino de energía dracónica gira alrededor del rival y lo engulle. Efecto: −1 Ataque al rival.
-MAX_A.dragon={dur:1.6,golpe:1.0,flash:'#e9d5ff',
- draw(e){maxInicio(e,'#8b5cf6');const t=e.t;if(t<.5||t>1.45)return;const a=Math.min(1,(t-.5)/.2)*(t>1.2?Math.max(0,(1.45-t)/.25):1),u=Math.min(1,(t-.5)/.5);
-  for(let i=0;i<3;i++){cx.globalAlpha=.8*a;cx.strokeStyle=['#6d28d9','#a78bfa','#22d3ee'][i];cx.lineWidth=12-i*3;cx.lineCap='round';cx.beginPath();
-   for(let k=0;k<=40;k++){const q=k/40,an=q*PI*4+t*8+i*2,r=(140-q*100)*(1-u*.4),x=e.X+Math.cos(an)*r,y=e.Y+20+Math.sin(an)*r*.4-q*150;k?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}},
- impacto(e){blast(e.X,e.Y,'#8b5cf6',220,60);ring(e.X,e.Y,'#22d3ee',230,.8,8);imp(e.X,e.Y,'dragon',5)}};
-maxRegistra('dragon');
+// Maxiataque · DRAGÓN · Maxidraco: tres dragones de energía salen de su aura, se enroscan alrededor del rival en un ciclón y se lanzan a la vez. Baja el Ataque.
+// Usa js/ataques/max/_cine-max.js (herramientas mx… y motor de los gigantes) y js/ataques/z/_cine.js (herramientas z…).
+maxEscena('max-dragon',{t:'dragon',c:['#1b1470','#5a6bff','#dfe4ff'],golpe:2.85,dur:4.4,osc:.94,
+ prepara(e){e.P=[['#24107a','#6a45f0','#b7a2ff','#f1ecff'],['#0b3a6e','#2f7df0','#9fd8ff','#ecf8ff'],['#6e0b4a','#f02f8c','#ffa8d6','#fff0f8']];e.T=zTex('vena',[[0,'#24107a',0],[.48,'#5a6bff',.35],[.74,'#b9c4ff',.9],[1,'#ffffff',1]]);e.G=zGrietas(16,240)},
+ punto(e,i,q){const s=e.s,X=e.B.x,Y=e.B.y+4,f=i*PI*2/3;if(q<.3){const u=q/.3,b=u*4+f;return[e.A.x+Math.cos(b)*64+s*40*u*u,lerp(e.Pie-20,e.Cab.y-120,u)+Math.sin(b)*24]}if(q<.5){const u=(q-.3)/.2,x0=e.A.x+Math.cos(4+f)*64+s*40,y0=e.Cab.y-120+Math.sin(4+f)*24,b=f,x1=X+Math.cos(b)*150,y1=Y-250+Math.sin(b)*56;return[lerp(x0,x1,suave(u)),lerp(y0,y1,suave(u))-70*Math.sin(u*PI)]}const u=(q-.5)/.5,b=f+u*u*13*s,r=lerp(150,6,Math.pow(u,3)),k=Math.sqrt(e.K);return[X+Math.cos(b)*r*k,lerp(Y-250,Y-34*e.K,Math.min(1,u*1.05))+60*Math.sin(u*PI)+Math.sin(b)*r*.36*k]},
+ cuerpo(e,i,c,l,n){const P=[];for(let j=0;j<n;j++){const q=c-l*j/(n-1);if(q<0)break;P.push(this.punto(e,i,q))}return P},
+ paso(e,t,dt,h){const X=e.B.x,Y=e.B.y,g=e.tg;if(e.libre)return;if(h(.98)){zCam(e,e.A.x+e.s*60,e.Pie-190,1.12,6);zTiembla(18)}if(h(1.55))zCam(e,X-e.s*40,Y-120,1.08,4);if(t>1.95){zTiembla(5+12*zTr(t,1.95,2.85));g.z=34*zTr(t,2,2.4)/e.K;g.tilt=-e.s*t*4*zTr(t,2,2.4);const p=e.B;humo(p.x+R(-90,90),p.y+R(-10,20),'#3a2f8a',1,24)}},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1.7&&t<2.85){const a=zTr(t,1.7,2.1);mxTornado(X,Y,300,46*Math.sqrt(e.K),165,t,['#24107a','#5a6bff','#dfe4ff'],-1,.75*a);cx.save();cx.translate(X,Y);cx.scale(1,.42);glow(0,0,230,'#5a6bff',.8*a);cx.restore()}if(t>1)this.dr(e,t,-1);if(t>=2.85)zPonGrietas(e.G,X,Y,zTr(t,2.85,3.05),['#5a6bff','#ffffff'],1-zTr(t,3.5,4.1),8)},
+ dr(e,t,l){const c=Math.pow(zTr(t,1,2.85),.9);if(t>=2.85)return;for(let i=0;i<3;i++){const P=this.cuerpo(e,i,c,.26,30);if(P.length<5)continue;const atras=c>.52&&P[0][1]<e.B.y-70&&Math.sin(i*PI*2/3+Math.pow((c-.5)*2,2)*13*e.s)<0;if((atras?-1:1)!==l)continue;zDragon(P,15,e.P[i],t+i,zTr(t,1,1.12),.2+.8*zTr(t,2.4,2.7))}},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6,cy=e.Bc.y;if(t>1)this.dr(e,t,1);if(t>1.7&&t<2.85)mxTornado(X,Y,300,46*Math.sqrt(e.K),165,t,['#5a6bff','#b9c4ff','#ffffff'],1,.55*zTr(t,1.7,2.1));if(t>2.55&&t<2.85)TRF.rayos(X,cy,TRF.sol(13,t*2,.05,.5),230*zTr(t,2.55,2.85),'#dfe4ff',.8,0,20);
+  if(t>=2.85){const u=t-2.85;mxEstalla(e,X,Y,u,['#24107a','#6a5cff','#dfe4ff'],e.T,t,1.1,{polvo:['#0d0532','#3a3ac0','#c9d0ff']});zAura(X,Y+4,330,190,t*1.4,['#4a45f0','#b9c4ff'],.85*zTr(u,.05,.25)*(1-zTr(u,.9,1.4)),18);if(u<1.1)for(let i=0;i<3;i++){const c=zSal(u/1),P=[];for(let j=0;j<26;j++){const q=c-j/25*.55;if(q<0)break;const b=i*PI*2/3+q*5;P.push([X+Math.cos(b)*(20+190*q),Y-20-q*380+Math.sin(b)*30])}if(P.length>4)zDragon(P,14,e.P[i],t,1-zTr(u,.7,1.05),.9)}}},
+ impacto(e,x,y){mxRompe(e,x,y,'dragon',this.c,{k:36,n:6})}});

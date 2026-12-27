@@ -63,13 +63,16 @@ Ajustes.añade('general',{id:'temblor',n:'Temblor de pantalla',d:'Cuánto se mue
 // ---- Rendimiento y velocidad: para todos los modos (las opciones están en js/combate/modo-ligero.js) ----
 {const R=(id,o)=>Ajustes.añade('rendimiento',{id:'r-'+id,...o,pon:v=>ponRendi(id,o.num?+v:v)});
  // Perfiles: rellenan todas las opciones de abajo de una vez (menos la velocidad)
- const P={completo:{escenas:'completas',entradas:false,carteles:true,textos:true,particulas:'todas',destrozos:true,restos:true,fogonazos:true,fps:'0'}};
- P.rapido={...P.completo,escenas:'saltar',entradas:true,carteles:false};
+ const P={completo:{escenas:'completas',escZ:'completas',escMax:'completas',entradas:false,carteles:true,textos:true,particulas:'todas',destrozos:true,restos:true,fogonazos:true,fps:'0'}};
+ P.rapido={...P.completo,escenas:'saltar',escZ:'saltar',escMax:'saltar',entradas:true,carteles:false};
  P.ahorro={...P.rapido,particulas:'pocas',destrozos:false,restos:false,fogonazos:false,fps:'30'};
  Ajustes.añade('rendimiento',{id:'r-perfil',n:'Perfil',d:'Cambia de golpe las opciones de abajo. Después puedes retocar cada una.',tipo:'lista',op:{completo:'Completo',rapido:'Rápido',ahorro:'Ahorro'},
   lee:()=>Object.keys(P).find(p=>Object.entries(P[p]).every(([k,v])=>Ajustes.valor('r-'+k)===v))||'',pon:p=>{for(const [k,v] of Object.entries(P[p]))Ajustes.pon('r-'+k,v)}});
  R('vel',{n:'Velocidad de los combates',d:'Acelera todo por igual, sin cambiar quién gana. El modo Idle tiene la suya.',tipo:'lista',op:{'0.5':'x0,5','1':'x1','2':'x2','3':'x3'},def:'1',num:1});
- R('escenas',{n:'Escenas de transformación',d:'Mega, Tera, Dinamax, movimientos Z y cambios de forma. Al saltarlas, la transformación se hace igual.',tipo:'lista',op:{completas:'Enteras',rapidas:'Rápidas',saltar:'Saltar'},def:'completas'});
+ R('escenas',{n:'Escenas de transformación',d:'Mega, Tera, Dinamax y cambios de forma. Al saltarlas, la transformación se hace igual.',tipo:'lista',op:{completas:'Enteras',rapidas:'Rápidas',saltar:'Saltar'},def:'completas'});
+ {const d=Ajustes.valor('r-escenas');   // quien ya tuviera las escenas rápidas o saltadas las conserva así también en los ataques
+ R('escZ',{n:'Movimientos Z',d:'La escena de cada movimiento Z. Al saltarla, el golpe llega directamente.',tipo:'lista',op:{completas:'Enteros',rapidas:'Rápidos',saltar:'Saltar'},def:d});
+ R('escMax',{n:'Maxiataques y Gigamax',d:'«Solo el primero»: ves entero el primer ataque de cada Dinamax y los demás van directos al golpe.',tipo:'lista',op:{completas:'Enteros',primera:'Solo el primero',rapidas:'Rápidos',saltar:'Saltar'},def:d})}
  R('entradas',{n:'Entradas rápidas',d:'Menos espera al salir un Pokémon y entre relevos.',tipo:'si',def:false});
  R('carteles',{n:'Carteles',d:'«¡A luchar!», «¡K.O.!», nombres de ataque en grande y aros de aviso.',tipo:'si',def:true});
  R('textos',{n:'Números y textos',d:'Daño, «Súper eficaz», fallos y estados sobre los Pokémon.',tipo:'si',def:true});

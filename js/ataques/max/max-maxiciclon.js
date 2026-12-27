@@ -1,8 +1,13 @@
-// Maxiciclón (volador) · Un tornado gigante envuelve al rival. Efecto: +1 Velocidad propia.
-MAX_A.flying={dur:1.6,golpe:1.0,flash:'#e0f2fe',
- draw(e){maxInicio(e,'#bae6fd');const t=e.t;if(t<.5||t>1.45)return;const a=Math.min(1,(t-.5)/.2)*(t>1.2?Math.max(0,(1.45-t)/.25):1);
-  for(let i=0;i<14;i++){const h=i/14,y=e.Y+40-h*260,r=20+h*110,ph=t*12+i*.7;cx.globalAlpha=.65*a;cx.strokeStyle=i%2?'#e0f2fe':'#7dd3fc';cx.lineWidth=5-h*2;
-   cx.beginPath();cx.ellipse(e.X+Math.sin(t*6+h*3)*12,y,r,r*.28,0,ph,ph+4);cx.stroke()}},
- up(e){if(e.t>.6&&e.t<1.3&&Math.random()<.6)zP(e.X+R(-60,60),e.Y+R(-150,30),R(-200,200),R(-150,-40),.6,'#e0f2fe',R(3,6))},
- impacto(e){blast(e.X,e.Y,'#bae6fd',200,50);ring(e.X,e.Y,'#7dd3fc',240,.8,8);imp(e.X,e.Y,'flying',4.5)}};
-maxRegistra('flying');
+// Maxiataque · VOLADOR · Maxiciclón: bate el aire hasta crear un tornado descomunal que se traga al rival, lo eleva y lo estrella. Sube la Velocidad.
+// Usa js/ataques/max/_cine-max.js (herramientas mx… y motor de los gigantes) y js/ataques/z/_cine.js (herramientas z…).
+maxEscena('max-flying',{t:'flying',c:['#3f6fa8','#a9d8ff','#f4fbff'],golpe:2.75,dur:4.2,noche:['#7fb2df','#16304f'],osc:.8,
+ prepara(e){e.C=['#6b9fd4','#bfe2ff','#ffffff'];const z=zAz(9);e.re=Array.from({length:34},()=>({v:z(0,1),a:z(0,7),w:z(5,11),s:z(3,9),c:z()<.5,k:z(.8,1.25)}));e.G=zGrietas(12,190)},
+ sitio(e,t){const q=suave(zTr(t,1.05,1.8));return{x:lerp(e.A.x+e.s*90,e.B.x,q),y:lerp(e.Pie-6,e.B.y+6,q)+Math.sin(t*5)*4,h:330*zSal(zTr(t,1,1.45)),r:lerp(18,34,q),R:lerp(70,150,q)}},
+ paso(e,t,dt,h){const g=e.tg,X=e.B.x,Y=e.B.y;if(e.libre)return;if(h(1)){zCam(e,e.M.x,e.M.y,1.12,4)}if(t>1&&t<2.72){const p=this.sitio(e,t);zTiembla(4+5*zTr(t,1.6,2.2));if(e.px!=null&&t<1.8)Terreno.surco(e.px,e.py,p.x,p.y,'ground',26,.4);e.px=p.x;e.py=p.y;humo(p.x+R(-30,30),p.y,'#c7d7e6',1,24)}
+  if(t>1.74&&t<2.45){const u=zTr(t,1.74,2.45),a=u*u*30;g.x=X+Math.cos(a)*(12+58*u);g.z=215*suave(u)/e.K;g.tilt=a;if(h(1.76))zCam(e,X,Y-110,1.12,5)}
+  if(h(2.45)){zFlash(e,.3,'#ffffff');zTiembla(10)}if(t>=2.45){const u=zEnt(zTr(t,2.47,2.75));g.x=X;g.z=lerp(215,0,u)/e.K;g.tilt=PI}},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1&&t<2.75){const p=this.sitio(e,t);cx.save();cx.translate(p.x,p.y);cx.scale(1,.4);aura(0,0,p.R*1.5,p.R*1.5,'#20364f',.55);cx.restore();for(let i=0;i<3;i++)zAnillo(p.x,p.y,170,(t*1.6+i/3)%1,'#e8f6ff',9,.4);mxTornado(p.x,p.y,p.h,p.r,p.R,t,e.C,-1,1-zTr(t,2.5,2.75))}if(t>=2.75)zPonGrietas(e.G,X,Y,zTr(t,2.75,2.95),['#7dbdf2','#ffffff'],1-zTr(t,3.3,3.9),6)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1&&t<2.75){const p=this.sitio(e,t),a=1-zTr(t,2.5,2.75);cx.save();for(const q of e.re){const v=(q.v+t*.45)%1,r=lerp(p.r,p.R,v*v)*q.k*1.1,b=q.a+t*q.w,Z=Math.sin(b);cx.globalAlpha=a*(Z>0?1:.4);cx.fillStyle=q.c?'#4e8f45':'#7a5634';cx.save();cx.translate(p.x+Math.cos(b)*r,p.y-p.h*v+Z*r*.26);cx.rotate(b*2);cx.fillRect(-q.s,-q.s*.35,q.s*2,q.s*.7);cx.restore()}cx.restore();mxTornado(p.x,p.y,p.h,p.r,p.R,t,e.C,1,a);if(p.h>200)for(let i=0;i<7;i++){const b=t*3+i*.9;zNube(p.x+Math.cos(b)*p.R*1.1,p.y-p.h+Math.sin(b)*18,170,i,['#4f7196','#a7c8e6','#ffffff'],a*.9)}}
+  if(t>2.47&&t<2.75)for(let i=0;i<9;i++){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.7;cx.fillStyle='#ffffff';cx.fillRect(X+(i-4)*15,Y-380,2+i%3*2,300*zTr(t,2.47,2.75));cx.restore()}
+  if(t>=2.75){const u=t-2.75;mxEstalla(e,X,Y,u,['#5b93cc','#bfe2ff','#ffffff'],null,t,1.1,{polvo:['#7d93a8','#c9dbea','#ffffff']});for(let i=0;i<10;i++){const b=i/10*PI*2+u*4,r=60+300*zSal(u/.7);mediaLuna(X+Math.cos(b)*r,Y-26+Math.sin(b)*r*.42,b,38*(1-u*.7),12,'#ffffff',.9*(1-zTr(u,.3,.7)))}}},
+ impacto(e,x,y){mxRompe(e,x,y,'flying',this.c)}});

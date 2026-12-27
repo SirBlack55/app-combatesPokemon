@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.20';
-(()=>{const CAMBIADOS=['js/combate/ataque.js','js/combate/ataques-restantes.js','js/combate/dinamax.js','js/combate/estados.js','js/combate/gigamax.js','js/combate/habilidades-raras.js','js/combate/objetos-combate.js','js/ui/laboratorio.js','js/ui/manual.js'],K='arena-version';
+const VERSION_JUEGO='1.0.21';
+(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/ataques/max/_base.js','js/ataques/max/max-maxiacido.js','js/ataques/max/max-maxiataque.js','js/ataques/max/max-maxibarrera.js','js/ataques/max/max-maxichorro.js','js/ataques/max/max-maxiciclon.js','js/ataques/max/max-maxidraco.js','js/ataques/max/max-maxiespectro.js','js/ataques/max/max-maxiestela.js','js/ataques/max/max-maxiflora.js','js/ataques/max/max-maxignicion.js','js/ataques/max/max-maxihelada.js','js/ataques/max/max-maxilito.js','js/ataques/max/max-maximetal.js','js/ataques/max/max-maxinsecto.js','js/ataques/max/max-maxionda.js','js/ataques/max/max-maxipuno.js','js/ataques/max/max-maxisombra.js','js/ataques/max/max-maxitemblor.js','js/ataques/max/max-maxitormenta.js','js/combate/modo-ligero.js','js/ui/ajustes.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -517,6 +517,7 @@ const VERSION_JUEGO='1.0.20';
 <script src="js/ataques/z/zx-embestida-solar.js"></script>
 <script src="js/ataques/z/zx-fotodestruccion-apocaliptica.js"></script>
 <script src="js/ataques/max/_base.js"></script>
+<script src="js/ataques/max/_cine-max.js"></script>
 <script src="js/ataques/max/max-maxiataque.js"></script>
 <script src="js/ataques/max/max-maxipuno.js"></script>
 <script src="js/ataques/max/max-maxiciclon.js"></script>

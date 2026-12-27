@@ -3,7 +3,8 @@
 //  · RENDI             lo elegido por el jugador. Para cambiarlo: ponRendi('restos',false).
 //      particulas 'todas' | 'menos' | 'pocas' · destrozos (suelo que se rompe) · restos (fuego, hielo, charcos… que dejan los ataques) ·
 //      carteles (¡A luchar!, ¡K.O.!, nombre del ataque en grande, aros de aviso) · fogonazos (destellos a pantalla completa) · textos (daño, estados) ·
-//      escenas 'completas' | 'rapidas' | 'saltar' (Mega, Tera, Dinamax, Z y cambios de forma: la transformación se hace igual) ·
+//      escenas 'completas' | 'rapidas' | 'saltar' (Mega, Tera, Dinamax y cambios de forma: la transformación se hace igual) ·
+//      escZ (movimientos Z) y escMax (Maxiataques y Gigamax): lo mismo; escMax también 'primera' = solo el primero de cada Dinamax. El daño llega igual ·
 //      entradas (true = entradas y relevos rápidos) · vel (x0.5 a x3) · fps (tope de dibujos por segundo, 0 = sin tope)
 //  · ponLigero(true)   modo ligero: todo al mínimo de golpe, sin tocar lo elegido (además: sin resplandor ni zoom, menos temblor, lienzo pequeño y
 //                      sin transformaciones). ponLigero(false) vuelve a lo elegido.
@@ -19,7 +20,7 @@ const LIGERO_CFG={
  relevo:.4,            // s entre que cae uno y sale el siguiente de su equipo (normal: 1.4)
  ancho:960};           // píxeles de ancho del lienzo como mucho en modo ligero
 const PARTE_PART={todas:1,menos:.6,pocas:.35};   // qué parte de las partículas nuevas se queda
-const RENDI={particulas:'todas',destrozos:true,restos:true,carteles:true,fogonazos:true,textos:true,escenas:'completas',entradas:false,vel:1,fps:0};
+const RENDI={particulas:'todas',destrozos:true,restos:true,carteles:true,fogonazos:true,textos:true,escenas:'completas',escZ:'completas',escMax:'completas',entradas:false,vel:1,fps:0};
 const LIGERO={on:false},RUTAS={on:false,transf:true},MOTOR={fps:0,dibujos:0};
 // Restos que algunos ataques dejan en el campo. Las trampas, el sustituto o el deseo no están aquí porque avisan de algo.
 const LIGERO_RESTOS=new Set(['_fuego','_hielo','_charcoV','_charcoT','_barro','_arenaCaliente','_aplanado','_patines']);
@@ -39,10 +40,13 @@ function ponVelocidad(n){spd=n;const b=$('#sp');if(b&&!RUTAS.on)b.textContent='V
 function ponTope(){MOTOR.fps=RENDI.fps||(RUTAS.on?60:0);CALIDAD.minimoFps=MOTOR.fps===30?21:42}
 
 // ---- Escenas de transformación: rápidas o saltadas (en el laboratorio se ven siempre enteras) ----
-{const a0=animaMega;animaMega=function(dt){const A=MEGA_ANIM,modo=typeof lab!=='undefined'&&lab?'completas':RENDI.escenas;
+// Qué opción manda en cada escena. 'primera': entera si es el primer Maxiataque de ese Dinamax; las demás, directas al golpe
+function modoEscena(A){if(typeof lab!=='undefined'&&lab)return'completas';if(!A||!A.propia)return RENDI.escenas;const e=zViva(),D=e&&e.D;if(!D||!D.max)return RENDI.escZ;
+ if(RENDI.escMax!=='primera')return RENDI.escMax;const m=e.o;if(A.primera==null){A.primera=m.mxVista!==m.dmxT;m.mxVista=m.dmxT}return A.primera?'completas':'saltar'}
+{const a0=animaMega;animaMega=function(dt){const A=MEGA_ANIM,modo=modoEscena(A);
  if(!A||modo==='completas')return a0(dt);
  if(modo==='rapidas'){a0(dt);if(MEGA_ANIM===A)a0(dt);return}
- if(A.propia){a0(dt);if(MEGA_ANIM===A&&A.salta){A.salta();a0(dt)}return}                 // movimiento Z: directo al golpe
+ if(A.propia){a0(dt);if(MEGA_ANIM===A&&A.salta){A.salta();a0(dt)}return}                 // movimientos Z y Maxiataques: directo al golpe
  for(let i=0;i<1200&&MEGA_ANIM===A;i++)a0(1/60)}}                                         // las demás: la escena entera en un instante, con todos sus efectos
 
 // ---- Sin transformaciones (modo ligero o rutas del Idle) ----

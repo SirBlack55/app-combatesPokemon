@@ -1,8 +1,11 @@
-// Maximetal (acero) · Pinchos de acero gigantes brotan alrededor del rival. Efecto: +1 Defensa propia.
-MAX_A.steel={dur:1.5,golpe:.92,flash:'#f1f5f9',
- draw(e){maxInicio(e,'#cbd5e1');const t=e.t;if(t<.5||t>1.35)return;const a=t>1.1?Math.max(0,(1.35-t)/.25):1;
-  for(let i=0;i<9;i++){const an=i/9*PI*2,u=Math.min(1,(t-.5-i*.03)/.18);if(u<=0)continue;const x=e.X+Math.cos(an)*80,y=e.Y+40+Math.sin(an)*30,h=130*u;
-   cx.globalAlpha=a;const g=cx.createLinearGradient(x-12,0,x+12,0);g.addColorStop(0,'#64748b');g.addColorStop(.5,'#f8fafc');g.addColorStop(1,'#475569');cx.fillStyle=g;
-   cx.beginPath();cx.moveTo(x-13,y);cx.lineTo(x+Math.cos(an)*-30*u,y-h);cx.lineTo(x+13,y);cx.fill()}},
- impacto(e){blast(e.X,e.Y,'#cbd5e1',210,50);ring(e.X,e.Y+30,'#94a3b8',240,.8,10);imp(e.X,e.Y,'steel',4.5)}};
-maxRegistra('steel');
+// Maxiataque · ACERO · Maximetal: clava la energía en el suelo y una hilera de pinchos de acero cada vez mayores ensarta al rival. Sube la Defensa.
+// Usa js/ataques/max/_cine-max.js (herramientas mx… y motor de los gigantes) y js/ataques/z/_cine.js (herramientas z…).
+maxEscena('max-steel',{t:'steel',c:['#33475c','#9fc3e2','#ffffff'],golpe:2.6,dur:4.2,noche:['#41586e','#070b11'],
+ prepara(e){e.C=['#3a4d60','#9db5ca','#f4fbff'];const z=zAz(44);e.fi=[];for(let i=0;i<11;i++){const q=.06+i*.078;for(const l of i<2?[0]:[-1,1])e.fi.push({x:lerp(e.A.x+e.s*70,e.B.x-e.s*46,q/.84),y:lerp(e.Pie-4,e.B.y+8,q/.84)+l*(8+i*2)+z(-4,4),h:34+i*11+z(-6,10),w:16+i*2,a:e.s*(.28+z(-.1,.1)),t:1.15+i*.095})}e.fi.sort((a,b)=>a.y-b.y);
+  e.cor=Array.from({length:13},(_,i)=>{const a=i/13*PI*2;return{x:Math.cos(a)*(56+40*(e.K>1)),y:Math.sin(a)*32,h:z(130,215),w:z(28,44),a:Math.cos(a)*.46,t:z(0,.09)}}).sort((a,b)=>a.y-b.y);e.G=zGrietas(16,220)},
+ paso(e,t,dt,h){if(e.libre)return;if(h(1))zCam(e,e.A.x+e.s*110,e.Pie-90,1.3,6);if(h(1.12)){zTiembla(22);zFlash(e,.3,'#ffffff');zRompe(e.A.x+e.s*50,e.Pie-6,'steel',1.4,5,80)}for(const q of e.fi)if(h(q.t)){zTiembla(9);escombros(q.x,q.y,'#6b4a28',3,240);zChispa(e,q.x,q.y-10,4,['#ffffff','#9fc3e2'],{v:260,up:120})}
+  if(t>1.2&&t<2.2){const q=zTr(t,1.2,2.2);zCam(e,lerp(e.A.x+e.s*110,e.B.x-e.s*20,q),lerp(e.Pie-90,e.B.y-60,q),1.3)}if(h(2.24)){zTiembla(6);e.tg.sqz=.3;zCam(e,e.B.x,e.B.y-50,1.7,7)}if(t>2.24)e.tg.x=e.B.x+R(-2.4,2.4)},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;for(const q of e.fi)mxPincho(q.x,q.y,q.h,q.w,q.a,zTr(t,q.t,q.t+.14)*(1-zTr(t,3.5,3.8)),e.C,1);if(t>2.2&&t<2.6){zPonGrietas(e.G,X,Y,.4*zTr(t,2.24,2.6),['#9fc3e2','#ffffff'],1,5);cx.save();cx.translate(X,Y);cx.scale(1,.42);glow(0,0,170,'#cfe6fa',zTr(t,2.2,2.6));cx.restore()}if(t>=2.6){zPonGrietas(e.G,X,Y,zTr(t,2.6,2.8),['#9fc3e2','#ffffff'],1-zTr(t,3.3,3.9),7);for(const q of e.cor)if(q.y<0)this.pin(e,q,t)}},
+ pin(e,q,t){mxPincho(e.B.x+q.x,e.B.y+8+q.y,q.h*Math.sqrt(e.K),q.w,q.a,zTr(t,2.6+q.t,2.74+q.t)*(1-zTr(t,3.4,3.65)),e.C,1)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t>=2.6){const u=t-2.6;for(const q of e.cor)if(q.y>=0)this.pin(e,q,t);if(u<.09)zFrame(e,X,e.Bc.y,['#dff0ff','#ffffff','#16202b','#16202b'],6);zPua(X,e.Bc.y,300*zSal(zTr(u,.02,.14)),18,'#ffffff',1-zTr(u,.08,.28),4,.9);zAnillo(X,Y,400,zTr(u,0,.62),'#9fc3e2',30);zAnillo(X,Y,290,zTr(u,.1,.8),'#ffffff',14);zPolvo(X,Y,330,zTr(u,.1,1.2),['#2b3643','#7f95a8','#ffffff'],.85,28,130,150);for(let i=0;i<7;i++){const k=zPico(u,.15+i*.09,.24+i*.09,.42+i*.09),q=e.cor[i*2%13];estrella4(X+q.x*1.3,Y-q.h*.8,70*k,'#ffffff',k,.3)}}},
+ impacto(e,x,y){e.tg.sqz=0;mxRompe(e,x,y,'steel',this.c,{tz:['#9db5ca','#3a4d60','#f4fbff','#5b4632']})}});

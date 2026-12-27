@@ -1,9 +1,14 @@
-// Maxinsecto (bicho) · Unas alas de energía verde gigantes se cierran sobre el rival. Efecto: −1 At. Esp. al rival.
-MAX_A.bug={dur:1.5,golpe:.95,flash:'#d9f99d',
- draw(e){maxInicio(e,'#a3e635');const t=e.t;if(t<.5||t>1.3)return;const u=t<.95?zSuave((t-.5)/.45):1,a=t>1.1?Math.max(0,(1.3-t)/.2):1,ab=(1-u)*1.1;
-  for(const s of[-1,1]){cx.save();cx.translate(e.X,e.Y-20);cx.scale(s,1);cx.rotate(-ab);cx.globalAlpha=.75*a;
-   const g=cx.createLinearGradient(0,0,150,-80);g.addColorStop(0,'#65a30d');g.addColorStop(1,'rgba(217,249,157,.5)');cx.fillStyle=g;
-   cx.beginPath();cx.moveTo(0,0);cx.bezierCurveTo(60,-150,170,-110,150,-20);cx.bezierCurveTo(130,30,60,30,0,0);cx.fill();cx.strokeStyle='#ecfccb';cx.lineWidth=3;cx.stroke();
-   cx.beginPath();cx.moveTo(10,-5);cx.lineTo(120,-70);cx.moveTo(20,0);cx.lineTo(130,-10);cx.stroke();cx.restore()}},
- impacto(e){blast(e.X,e.Y,'#84cc16',210,50);ring(e.X,e.Y,'#d9f99d',220,.8,8);imp(e.X,e.Y,'bug',4.5)}};
-maxRegistra('bug');
+// Maxiataque · BICHO · Maxinsecto: suelta un enjambre de luz que se junta en una mariposa colosal y cae en picado sobre el rival. Baja el Ataque Especial.
+// Usa js/ataques/max/_cine-max.js (herramientas mx… y motor de los gigantes) y js/ataques/z/_cine.js (herramientas z…).
+maxEscena('max-bug',{t:'bug',c:['#3d5a06','#b6e01f','#f4ffb8'],golpe:2.75,dur:4.2,
+ prepara(e){e.C=['#4b6b08','#b6e01f','#f4ffb8'];e.T=zTex('vena',[[0,'#b6e01f',0],[.5,'#d9f56a',.4],[.8,'#ffffff',1],[1,'#ffffff',1]]);const z=zAz(19);e.en=Array.from({length:90},()=>({a:z(0,7),r:z(20,200),w:z(3,8),f:z(0,7),s:z(3,7),t:z(0,.4)}));e.G=zGrietas(12,190);e.F=[[.02,-.32],[.4,-1.02],[1.08,-1.05],[1.1,-.3],[.42,.03],[.98,.32],[.68,1],[.2,.5],[0,.2]]},
+ paso(e,t,dt,h){if(e.libre)return;if(h(1))zCam(e,e.A.x+e.s*70,e.Pie-170,1.15,6);if(h(2.05)){zCorte(e,e.B.x,e.B.y-96,1.1);zFlash(e,.45,'#f4ffb8')}if(t>2.05){zTiembla(4+10*zTr(t,2.2,2.75));const g=e.tg;g.x=e.B.x+R(-1.5,1.5);const p=this.pos(e,t);for(let i=0;i<3;i++)TRF.part(e,{k:i?'p':'e',x:p.x+R(-90,90),y:p.y+R(-30,30),vx:R(-60,60),vy:R(-60,40),l:.6,c:i%2?'#b6e01f':'#f4ffb8',s:R(3,7)})}},
+ pos(e,t){const u=zTr(t,2.05,2.75),v=zEnt(u);return{x:e.B.x-e.s*lerp(150,0,suave(u)),y:lerp(e.B.y-330,e.Bc.y,v),r:lerp(105,150,u)}},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>2.05&&t<2.75){const p=this.pos(e,t);sombra(p.x,Y,p.r*(.4+.5*zTr(t,2.2,2.75)),.45)}if(t>=2.75)zPonGrietas(e.G,X,Y,zTr(t,2.75,2.95),['#b6e01f','#ffffff'],1-zTr(t,3.3,3.9),6)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6;if(t>.9&&t<1.5)for(const q of e.en){const u=zTr(t,.92+q.t*.6,1.4);if(u<=0)continue;const b=q.a+t*q.w,r=q.r*u;glow(e.A.x+Math.cos(b)*r+e.s*60*u,e.Pie-130-190*u*u+Math.sin(b)*r*.5,q.s*2.6,'#d9f56a',1)}
+  if(t>2.05&&t<2.75){const p=this.pos(e,t);for(let i=3;i>0;i--){const q=this.pos(e,t-i*.035);mxMariposa(q.x,q.y,q.r,Math.sin(t*19-i*.5),e.C,.18,e.s*.18)}mxMariposa(p.x,p.y,p.r,Math.sin(t*19),e.C,1,e.s*.18)}
+  if(t>=2.75){const u=t-2.75;mxEstalla(e,X,Y,u,this.c,e.T,t,1.02);for(const q of e.en){const v=zSal(u/1.1),r=40+q.r*2*v,b=q.a+u*q.w*.5;glow(X+Math.cos(b)*r,Y-40-90*v*Math.abs(Math.sin(q.f))+Math.sin(b)*r*.45,q.s*2.6,'#e5ff7a',(1-zTr(u,.8,1.35))*(.6+.4*Math.sin(t*20+q.f)))}for(const d of[-1,1])mxMariposa(X+d*150*zSal(u/.9),Y-60-170*zSal(u/1),34,Math.sin(t*24),e.C,1-zTr(u,.7,1.1),d*.4)}},
+ pant(e,t){if(t<1.4||t>=2.05)return 0;const u=zTr(t,1.4,2.05);zFondoP(['#0c1a02','#27420a','#7ea312','#eaff8a'],-240,330);for(let i=0;i<8;i++)zNube(((i*173+t*40)%1000)-500,170+i%3*36,300,i,['#16240a','#4d6e12','#cfe86a'],.9);const k=zSal(zTr(u,.35,.62)),c=zTr(u,0,.5);
+  cx.save();cx.globalCompositeOperation='lighter';e.en.forEach((q,i)=>{const F=e.F[i%e.F.length],G=e.F[(i+1)%e.F.length],v=(i*.37)%1,sg=i%2?1:-1,tx=sg*lerp(F[0],G[0],v)*190,ty=-20+lerp(F[1],G[1],v)*190,b=q.a+t*4,x=lerp(Math.cos(b)*(300+q.r),tx,suave(c)),y=lerp(-20+Math.sin(b)*(200+q.r*.5),ty,suave(c)),r=q.s*3.2;cx.globalAlpha=.95*(1-zTr(u,.75,.95));cx.drawImage(glowSpr('#d9f56a'),x-r,y-r,r*2,r*2)});cx.restore();
+  if(k>0){TRF.rayos(0,-20,TRF.sol(16,t*.4,.05,.5),560,'#d9f56a',.5*k,0,60);mxMariposa(0,-20+8*Math.sin(t*8),190*(1+.35*zEnt(zTr(u,.8,1))),.75+.25*Math.sin(t*15),e.C,k)}if(k>0)TRF.ondaC(0,-20,470,zTr(u,.4,.8),'#f4ffb8',18,1,40);if(u>.9){cx.globalAlpha=zTr(u,.9,1);cx.fillStyle='#fbffe0';cx.fillRect(-460,-260,920,520)}return.25},
+ impacto(e,x,y){mxRompe(e,x,y,'bug',this.c)}});

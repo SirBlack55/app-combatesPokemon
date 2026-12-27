@@ -1,7 +1,10 @@
-// Maxibarrera · Una cúpula roja enorme protege al Pokémon de todo (también de Maxiataques y movimientos Z).
-MAX_A.guard={dur:.8,golpe:.05,flash:'#fecaca',
- draw(e){const t=e.t,o=e.o,k=o.dmxK||1,X=o.x,Y=o.y-30*k,u=Math.min(1,t/.3),a=t>.55?Math.max(0,(.8-t)/.25):1,r=(70+20*u)*k*.8;
-  cx.globalAlpha=.35*a;cx.fillStyle='#ef4444';cx.beginPath();cx.arc(X,Y,r*u,0,7);cx.fill();cx.globalAlpha=a;cx.strokeStyle='#fecaca';cx.lineWidth=5;cx.stroke();
-  cx.strokeStyle='#dc2626';cx.lineWidth=2;for(let i=0;i<6;i++){const an=i/6*PI*2+t*2;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(X+Math.cos(an)*r*u,Y+Math.sin(an)*r*u);cx.stroke()}},
- impacto(e,g,o){ring(o.x,o.y-30,'#ef4444',120,.6,10)}};
-maxRegistra('guard');
+// Maxiataque · ESTADO · Maxibarrera: levanta de golpe tres murallas de energía y se encierra en una cúpula que lo para todo. Es más corta que las demás.
+// Usa js/ataques/max/_cine-max.js (herramientas mx… y motor de los gigantes) y js/ataques/z/_cine.js (herramientas z…).
+maxEscena('max-guard',{t:'normal',c:['#7a0a1c','#ff4a55','#ffe0dc'],carga:.42,titulo:1.05,golpe:1.15,dur:2.1,tras:.15,luz:.2,osc:.75,
+ prepara(e){e.T=zTex('borde',[[0,'#ffffff',1],[.05,'#ff8f95',.8],[.16,'#ff4a55',.15],[1,'#7a0a1c',.1]]);e.r=128*e.KA/3.2;e.pa=[-1,0,1].map((d,i)=>({d,t:.5+i*.13}))},
+ paso(e,t,dt,h){if(e.libre)return;for(const q of e.pa)if(h(q.t+.1)){zTiembla(14);zChispa(e,e.A.x+q.d*e.r*.9,e.Pie-e.r*.7,14,['#ff4a55','#ffe0dc','#ffffff'],{v:300})}if(h(.9)){zTiembla(20);zFlash(e,.4,'#ffe0dc')}},
+ hex(x,y,w,H,a,T,t){if(a<=0)return;cx.save();cx.translate(x,y);cx.beginPath();cx.moveTo(0,-H);cx.lineTo(w/2,-H*.78);cx.lineTo(w/2,-H*.2);cx.lineTo(0,8);cx.lineTo(-w/2,-H*.2);cx.lineTo(-w/2,-H*.78);cx.closePath();cx.globalAlpha=.42*a;cx.fillStyle='#ff4a55';cx.fill();cx.save();cx.clip();zTeje(T,-w,-H,w*2,H*1.2,.9,0,t*40,a);cx.restore();cx.globalCompositeOperation='lighter';for(const[l,c,q]of[[12,'#ff4a55',.5],[3.5,'#ffffff',1]]){cx.globalAlpha=q*a;cx.lineWidth=l;cx.strokeStyle=c;cx.stroke()}cx.restore()},
+ suelo(e,t){if(t>.8){const a=zTr(t,.85,.95)*(1-zTr(t,1.7,2.1));zAnillo(e.A.x,e.Pie,e.r*2.6,zTr(t,.9,1.6),'#ff8f95',24,.4);cx.save();cx.translate(e.A.x,e.Pie);cx.scale(1,.38);glow(0,0,e.r*2,'#ff4a55',.8*a);cx.restore()}},
+ aire(e,t){const X=e.A.x,Y=e.Pie,r=e.r;for(const q of e.pa){const u=zTr(t,q.t,q.t+.12),a=u*(1-zTr(t,.92,1.12));this.hex(X+q.d*r*.86,Y+(q.d?-6:10)-260*(1-zEnt(u)),r*.95,r*1.9,a,e.T,t)}
+  if(t>.88){const u=zBot(zTr(t,.88,1.1)),a=.72*(1-zTr(t,1.6,2.05));zDomo(X,Y,r*1.45*u,['rgba(255,224,220,.1)','rgba(255,74,85,.28)','rgba(160,10,40,.75)'],a,t,{T:e.T,tk:.9,v:26,filo:'#ffffff',k:1.5});const k=zPico(t,1,1.14,1.5);estrella4(X+e.s*r*.6,Y-r*1.75,120*k,'#ffffff',k,.4);TRF.ondaC(X,Y-r,r*3,zTr(t,.92,1.5),'#ff8f95',16,1,r)}},
+ impacto(e){zFlash(e,.25,'#ffe0dc');zCam(e,e.A.x+e.s*90,e.A.y-90,1.06,4)}});

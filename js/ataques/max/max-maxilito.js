@@ -1,9 +1,12 @@
-// Maxilito (roca) · Rocas gigantes brotan del suelo alrededor del rival. Efecto: tormenta de arena.
-MAX_A.rock={dur:1.55,golpe:.95,flash:'#fef3c7',
- init(e){e.ro=Array.from({length:6},(_,i)=>({a:i/6*PI*2+R(-.2,.2),h:R(90,150)}))},
- draw(e){maxInicio(e,'#d6c7a1');const t=e.t;if(t<.55||t>1.4)return;const a=t>1.15?Math.max(0,(1.4-t)/.25):1;
-  e.ro.forEach((r,i)=>{const u=Math.min(1,(t-.55-i*.04)/.2);if(u<=0)return;const x=e.X+Math.cos(r.a)*70,y=e.Y+40+Math.sin(r.a)*26,h=r.h*u;
-   cx.globalAlpha=a;cx.fillStyle='#78716c';cx.beginPath();cx.moveTo(x-26,y);cx.lineTo(x-14,y-h);cx.lineTo(x+8,y-h-12);cx.lineTo(x+26,y);cx.fill();cx.fillStyle='#a8a29e';cx.beginPath();cx.moveTo(x-14,y-h);cx.lineTo(x+8,y-h-12);cx.lineTo(x,y);cx.fill()})},
- impacto(e){blast(e.X,e.Y,'#a8a29e',220,60);ring(e.X,e.Y+40,'#78716c',260,.9,12);imp(e.X,e.Y,'rock',5);
-  for(let i=0;i<26;i++)zP(e.X,e.Y,R(-380,380),R(-380,-40),R(.6,1.2),['#78716c','#a8a29e','#d6c7a1'][i%3],R(5,11),{gy:700,sh:'k',r:R(0,6),vr:6})}};
-maxRegistra('rock');
+// Maxiataque · ROCA · Maxilito: hace brotar un monolito más alto que él detrás del rival y lo deja caer encima. Levanta tormenta de arena.
+// Usa js/ataques/max/_cine-max.js (herramientas mx… y motor de los gigantes) y js/ataques/z/_cine.js (herramientas z…).
+maxEscena('max-rock',{t:'rock',c:['#4a3a22','#c9a566','#fff0cc'],golpe:2.8,dur:4.4,noche:['#5c4826','#0a0703'],
+ prepara(e){e.C=['#40321f','#9b8258','#e6d2a4'];e.G=zGrietas(16,240);e.px=e.B.x+e.s*96;e.py=e.B.y+2;if(e.px>AW-20||e.px<20)e.px=e.B.x+e.s*70;const z=zAz(8);e.pi=Array.from({length:9},(_,i)=>({x:z(-70,70),y:z(-16,30),h:z(30,80),w:z(20,38),a:z(-.35,.35),i:i+4,t:z(1.05,1.5)}));e.ar=Array.from({length:70},()=>[z(-460,460),z(-250,250),z(.5,1.5),z(20,70)])},
+ paso(e,t,dt,h){const X=e.B.x,Y=e.B.y;if(e.libre)return;if(h(1)){zCorte(e,lerp(X,e.px,.5),Y-90,1.16);zFlash(e,.3,'#fff0cc')}if(t>1&&t<1.75){zTiembla(12);escombros(e.px+R(-50,50),e.py,'#8d7a5c',1,300);if(Math.random()<.6)humo(e.px+R(-70,70),e.py+6,'#b7a27c',2,26)}if(h(1.75)){zTiembla(20);zCam(e,X,Y-104,1.05,4)}
+  if(t>2.1)zTiembla(4+16*zEnt(zTr(t,2.1,2.8)));if(t>1.9)e.tg.x=X+R(-1.5,1.5)},
+ suelo(e,t){const X=e.B.x,Y=e.B.y+6;if(t>1&&t<1.8)zAnillo(e.px,e.py+4,190,(t*2.4)%1,'#ffdf9f',12,.42);if(t>2.05&&t<2.8){const u=zEnt(zTr(t,2.05,2.8));cx.fillStyle=`rgba(0,0,0,${.2+.45*u})`;cx.beginPath();cx.ellipse(e.px-e.s*115*u,e.py+12,50+115*u,20+22*u,0,0,7);cx.fill()}if(t>=2.8)zPonGrietas(e.G,X,Y,zTr(t,2.8,3.02),['#ffb84d','#fff0cc'],1-zTr(t,3.5,4.2),8)},
+ aire(e,t){const X=e.B.x,Y=e.B.y+6,s=e.s;if(t>1){const u=t-2.8;for(const q of e.pi)mxLosa(e.px+q.x,e.py+q.y,q.h*zBot(zTr(t,q.t,q.t+.2))*(1-zTr(u,.6,1)),q.w,q.a,e.C,q.i,1);
+   if(u<.26){const H=232*zSal(zTr(t,1.02,1.75)),an=-s*(.06*Math.sin(t*26)*zTr(t,1.8,2.05)*(1-zTr(t,2.05,2.1))+1.5*Math.pow(zTr(t,2.02,2.8),2.6));if(t>2.02)for(let i=1;i<4;i++)mxLosa(e.px,e.py+8,H,96,an+s*i*.09*zTr(t,2.4,2.8),e.C,2,.16);mxLosa(e.px,e.py+8,H,96,an,e.C,2,1-zTr(u,.12,.26));if(H>228&&t<2.7){const k=zPico(t,1.75,1.86,2.1);estrella4(e.px-s*30,e.py-H+30,90*k,'#ffffff',k,.4)}}}
+  if(t>=2.8){const u=t-2.8;mxEstalla(e,X,Y,u,['#5c4826','#e0b568','#fff0cc'],null,t,1.1,{sinPilar:1,sinDomo:1,polvo:['#33291a','#a08a5e','#fff0cf']});zPua(X,Y-20,330*zSal(zTr(u,0,.13)),17,'#fff6dc',1-zTr(u,.05,.24),7,.6);for(let i=0;i<14;i++){const a=-PI*(.03+.94*i/13),v=280+i*37%240,x=lerp(e.px,X-s*130,i/13)+Math.cos(a)*v*u,y=Y-30+Math.sin(a)*v*u*1.3+580*u*u;if(y<Y+90)zPonPenon(x,y,24+i%4*12,u*5+i,i%4+1,e.C,1-zTr(u,1.05,1.35))}
+   const v=zTr(u,.4,.8)*(1-zTr(u,1.2,1.6));if(v>0){cx.save();cx.strokeStyle='#f0d9a4';cx.lineCap='round';for(const q of e.ar){const x=((q[0]+u*900*q[2]+460)%920)-460;cx.globalAlpha=.55*v;cx.lineWidth=q[2]*2;cx.beginPath();cx.moveTo(X+x,Y+q[1]);cx.lineTo(X+x-q[3],Y+q[1]-5);cx.stroke()}cx.restore()}}},
+ impacto(e,x,y){mxRompe(e,x,y,'rock',this.c,{k:38,n:4,tz:['#9b8258','#5a4a30','#e6d2a4','#3b2f20']});for(let i=0;i<5;i++)Terreno.impacto(lerp(e.px,x-e.s*150,i/4),y+R(-8,8),'rock',1.5)}});
