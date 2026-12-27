@@ -152,6 +152,7 @@ function pinta(mundo){const A=MEGA_ANIM,E=de(A);if(!A.on)empieza(A);const t=A.t,
   const C=A.cam,s=C.s;cx.save();cx.translate(W/2+(s?R(-s,s):0),TRF_CFG.suelo+(s?R(-s,s)*.8:0));cx.translate(0,-105);if(C.g)cx.rotate(C.g);cx.scale(C.z,C.z);cx.translate(C.x,105+C.y);
   E.dibuja(A,t);cx.restore();
   if(!A.lento)brilloGeneral(TRF_CFG.brillo*(E.brillo==null?1:typeof E.brillo==='function'?E.brillo(A):E.brillo));
+  pxPlano(A.esc==='z'||A.temaObj&&A.temaObj.esc==='z'?'z':'transf');   // estilo píxel (js/nucleo/estilo-pixel.js); los textos van después, nítidos
   cx.setTransform(sc,0,0,sc,0,0);if(A.fl>0){cx.globalAlpha=Math.min(1,A.fl);cx.fillStyle=A.flc;cx.fillRect(0,0,W,H);cx.globalAlpha=1}
   const bh=38*sale(tr(t,ENTRA*.7,ENTRA+.2));cx.fillStyle='#000';cx.fillRect(0,0,W,bh);if(!E.sinBarraAbajo)cx.fillRect(0,H-bh,W,bh);
   if(E.textos)E.textos(A,t);cx.restore()}

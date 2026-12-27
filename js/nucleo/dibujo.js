@@ -73,5 +73,5 @@ function draw(){const sx=shk>0?R(-shk,shk):0,sy=shk>0?R(-shk,shk):0;camActualiza
 function fxCapa(capa){}
 // Las capas de efectos se dibujan entre pxIni() y pxFin() (las rellena estilo-pixel.js: pixel art en los ataques)
 let ultM=null;   // último Pokémon que se dibuja
-function pxIni(){}function pxFin(){}
+function pxIni(){}function pxFin(){}function pxPlano(){}
 function rs(){const d=window.devicePixelRatio||1,w=cv.clientWidth;cv.width=w*d;cv.height=w*d*H/W;sc=cv.width/W}

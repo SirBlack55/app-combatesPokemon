@@ -57,7 +57,7 @@ function zMotor(){
  {const d0=draw;draw=function(){const e=zViva();if(!e)return d0();const n=performance.now(),q=n-(e._p||n);e._p=n;if(q<200){e._m=(e._m||16)*.9+q*.1;e.lento=e._m>30}
   let tapa=0;const bk=ESP_CFG.bloomK;ESP_CFG.bloomK=bk*lerp(1,e.D.brillo==null?.42:e.D.brillo,clamp01((e.osc||0)*1.2));try{d0()}finally{ESP_CFG.bloomK=bk;if(e._mons){mons=e._mons;e._mons=null}}
   cx.save();cx.setTransform(sc,0,0,sc,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.filter='none';
-  if(e.D.pant&&!e.roto){cx.save();const s=shk;cx.translate(W/2+(s?R(-s,s):0),H/2+(s?R(-s,s):0));_zM=cx.getTransform();zProt(e,()=>{tapa=e.D.pant(e,e.t)});cx.restore();if(tapa&&!e.lento)TRF.brilloGeneral(typeof tapa==='number'?tapa:.3);cx.setTransform(sc,0,0,sc,0,0)}
+  if(e.D.pant&&!e.roto){cx.save();const s=shk;cx.translate(W/2+(s?R(-s,s):0),H/2+(s?R(-s,s):0));_zM=cx.getTransform();zProt(e,()=>{tapa=e.D.pant(e,e.t)});cx.restore();if(tapa&&!e.lento)TRF.brilloGeneral(typeof tapa==='number'?tapa:.3);if(tapa)pxPlano(e.D.max?'max':'z');cx.setTransform(sc,0,0,sc,0,0);if(e.D.letras&&!e.roto){cx.save();e.D.letras(e,e.t);cx.restore()}}
   if(e.fl>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,e.fl)*.85;cx.fillStyle=e.flc;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.max(0,e.fl-.35);cx.fillRect(0,0,W,H);cx.globalAlpha=1}
   const b=30*zSal(zTr(e.t,.02,.3))*(1-zEnt(zTr(e.t,e.D.golpe+.12,e.D.golpe+.45)));if(b>.3){cx.fillStyle='#000';cx.fillRect(0,0,W,b);cx.fillRect(0,H-b,W,b)}cx.restore()}}
 }

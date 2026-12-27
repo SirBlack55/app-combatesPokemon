@@ -56,7 +56,11 @@ return{añade,valor,pon,abre,cierra,alCambiar:g=>oyen.push(g)};
 })();
 
 // ---- General ----
-Ajustes.añade('general',{id:'pixel',n:'Estilo píxel en los ataques',d:'Los ataques se ven en pixel art, como el campo y los Pokémon. Mundo Misterioso ya tiene el suyo y no cambia.',tipo:'si',def:true,pon:v=>{ESTILO.pixel=!!v}});
+// Estilo píxel: un interruptor por tipo de animación
+const PIXELES={pixel:['Píxel: ataques normales','Los ataques se ven en pixel art, como el campo y los Pokémon. Mundo Misterioso ya tiene el suyo y no cambia.'],
+ max:['Píxel: Maxiataques y Gigamax','Las escenas de los ataques de un Pokémon dinamaxizado.'],z:['Píxel: movimientos Z','La escena del cristal Z y la del ataque.'],
+ transf:['Píxel: transformaciones','Mega, Tera, Dinamax, Gigamax y cambios de forma.']};
+for(const [k,[n,d]] of Object.entries(PIXELES))Ajustes.añade('general',{id:k==='pixel'?k:'px-'+k,n,d,tipo:'si',def:true,pon:v=>{ESTILO[k]=!!v}});
 Ajustes.añade('general',{id:'calidad',n:'Calidad gráfica',d:'En Automática el juego la baja solo si el aparato va justo. Baja quita el resplandor.',tipo:'lista',op:{auto:'Automática',alta:'Alta',media:'Media',baja:'Baja'},def:'auto',pon:ponCalidad});
 Ajustes.añade('general',{id:'brillo',n:'Brillo de los ataques',d:'Cuánto deslumbran los golpes y las explosiones.',tipo:'lista',op:{bajo:'Bajo',medio:'Medio',alto:'Alto'},def:'medio',pon:ponBrillo});
 Ajustes.añade('general',{id:'temblor',n:'Temblor de pantalla',d:'Cuánto se mueve el campo con los golpes fuertes.',tipo:'lista',op:{nada:'Nada',suave:'Suave',normal:'Normal'},def:'normal',pon:v=>{ESTILO.temblor=v}});
@@ -71,8 +75,8 @@ Ajustes.añade('general',{id:'temblor',n:'Temblor de pantalla',d:'Cuánto se mue
  R('vel',{n:'Velocidad de los combates',d:'Acelera todo por igual, sin cambiar quién gana. El modo Idle tiene la suya.',tipo:'lista',op:{'0.5':'x0,5','1':'x1','2':'x2','3':'x3'},def:'1',num:1});
  R('escenas',{n:'Escenas de transformación',d:'Mega, Tera, Dinamax y cambios de forma. Al saltarlas, la transformación se hace igual.',tipo:'lista',op:{completas:'Enteras',rapidas:'Rápidas',saltar:'Saltar'},def:'completas'});
  {const d=Ajustes.valor('r-escenas');   // quien ya tuviera las escenas rápidas o saltadas las conserva así también en los ataques
- R('escZ',{n:'Movimientos Z',d:'La escena de cada movimiento Z. Al saltarla, el golpe llega directamente.',tipo:'lista',op:{completas:'Enteros',rapidas:'Rápidos',saltar:'Saltar'},def:d});
- R('escMax',{n:'Maxiataques y Gigamax',d:'«Solo el primero»: ves entero el primer ataque de cada Dinamax y los demás van directos al golpe.',tipo:'lista',op:{completas:'Enteros',primera:'Solo el primero',rapidas:'Rápidos',saltar:'Saltar'},def:d})}
+ R('escZ',{n:'Movimientos Z',d:'La escena de cada movimiento Z. Al saltarla solo sale el nombre del ataque y llega el golpe.',tipo:'lista',op:{completas:'Enteros',rapidas:'Rápidos',saltar:'Saltar'},def:d});
+ R('escMax',{n:'Maxiataques y Gigamax',d:'«Solo el primero»: ves entero el primer ataque de cada Dinamax y los demás, solo su nombre y el golpe.',tipo:'lista',op:{completas:'Enteros',primera:'Solo el primero',rapidas:'Rápidos',saltar:'Saltar'},def:d})}
  R('entradas',{n:'Entradas rápidas',d:'Menos espera al salir un Pokémon y entre relevos.',tipo:'si',def:false});
  R('carteles',{n:'Carteles',d:'«¡A luchar!», «¡K.O.!», nombres de ataque en grande y aros de aviso.',tipo:'si',def:true});
  R('textos',{n:'Números y textos',d:'Daño, «Súper eficaz», fallos y estados sobre los Pokémon.',tipo:'si',def:true});
@@ -104,8 +108,8 @@ Ajustes.añade('idle',{id:'idle-ligero',n:'Modo ligero',d:'Todo al mínimo solo 
 Ajustes.añade('simulador',{id:'manual',n:'Control manual',d:'Manejas tú al Pokémon azul. También vale en los combates de la aventura.',tipo:'si',lee:()=>modoManual,pon:v=>ponManual(v)});
 Ajustes.añade('simulador',{id:'dobles',n:'Combates 2 contra 2',d:'Cada equipo necesita al menos 2 Pokémon. Se aplica en el próximo combate.',tipo:'si',lee:()=>modoDobles,pon:v=>{if(modoDobles!==v&&$('#dob'))$('#dob').onclick()}});
 // ---- Botón del laboratorio: es el mismo ajuste ----
-{const l=document.querySelector('#lauto');if(l){const n=document.createElement('button');n.id='lpix';const p=()=>{n.textContent='🟪 Estilo píxel: '+(Ajustes.valor('pixel')?'sí':'no')};n.title='Compara el ataque con y sin pixel art (es el mismo ajuste que ⚙️ General)';
- n.onclick=()=>Ajustes.pon('pixel',!Ajustes.valor('pixel'));Ajustes.alCambiar(p);p();(document.querySelector('#lter')||l).after(n)}}
+{const l=document.querySelector('#lauto');if(l){const n=document.createElement('button');n.id='lpix';const p=()=>{n.textContent='🟪 Estilo píxel: '+(Ajustes.valor('pixel')?'sí':'no')};n.title='Compara con y sin pixel art: cambia a la vez las cuatro opciones de ⚙️ General';
+ n.onclick=()=>{const v=!Ajustes.valor('pixel');for(const k of ['pixel','px-max','px-z','px-transf'])Ajustes.pon(k,v)};Ajustes.alCambiar(p);p();(document.querySelector('#lter')||l).after(n)}}
 // ---- Herramientas de desarrollo (js/gacha/herramienta-*.js) ----
 // Cada una crea su botón flotante; aquí se recogen todos en una pestaña para que no estorben. Al acabar el juego basta con borrar esos archivos y sus
 // <script> de index.html: la pestaña desaparece sola cuando no queda ninguna.

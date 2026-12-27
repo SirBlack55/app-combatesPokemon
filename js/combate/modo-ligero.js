@@ -18,6 +18,7 @@ const LIGERO_CFG={
  entrada:.35,          // entradas rápidas: s que tarda un Pokémon en aparecer (normal: .7)
  primerAtaque:.7,      // s hasta que puede atacar al entrar (normal: 1.4)
  relevo:.4,            // s entre que cae uno y sale el siguiente de su equipo (normal: 1.4)
+ cartel:.5,            // con las escenas de ataque saltadas: s que se para el combate para leer qué ataque es
  ancho:960};           // píxeles de ancho del lienzo como mucho en modo ligero
 const PARTE_PART={todas:1,menos:.6,pocas:.35};   // qué parte de las partículas nuevas se queda
 const RENDI={particulas:'todas',destrozos:true,restos:true,carteles:true,fogonazos:true,textos:true,escenas:'completas',escZ:'completas',escMax:'completas',entradas:false,vel:1,fps:0};
@@ -41,13 +42,23 @@ function ponTope(){MOTOR.fps=RENDI.fps||(RUTAS.on?60:0);CALIDAD.minimoFps=MOTOR.
 
 // ---- Escenas de transformación: rápidas o saltadas (en el laboratorio se ven siempre enteras) ----
 // Qué opción manda en cada escena. 'primera': entera si es el primer Maxiataque de ese Dinamax; las demás, directas al golpe
-function modoEscena(A){if(typeof lab!=='undefined'&&lab)return'completas';if(!A||!A.propia)return RENDI.escenas;const e=zViva(),D=e&&e.D;if(!D||!D.max)return RENDI.escZ;
+function modoEscena(A){if(typeof lab!=='undefined'&&lab)return'completas';if(!A)return RENDI.escenas;if(!A.propia)return A.esc==='z'||A.temaObj&&A.temaObj.esc==='z'?RENDI.escZ:RENDI.escenas;   // la escena del cristal Z va con su ataque
+ const e=zViva(),D=e&&e.D;if(!D||!D.max)return RENDI.escZ;
  if(RENDI.escMax!=='primera')return RENDI.escMax;const m=e.o;if(A.primera==null){A.primera=m.mxVista!==m.dmxT;m.mxVista=m.dmxT}return A.primera?'completas':'saltar'}
 {const a0=animaMega;animaMega=function(dt){const A=MEGA_ANIM,modo=modoEscena(A);
  if(!A||modo==='completas')return a0(dt);
  if(modo==='rapidas'){a0(dt);if(MEGA_ANIM===A)a0(dt);return}
- if(A.propia){a0(dt);if(MEGA_ANIM===A&&A.salta){A.salta();a0(dt)}return}                 // movimientos Z y Maxiataques: directo al golpe
+ if(A.propia){const e=zViva();if(e&&(A.cart=(A.cart||0)+dt)<LIGERO_CFG.cartel){ponCartel(e.p.n,e.o,e.D.t,e.D.c);return}                 // un momento quieto, con el nombre del ataque
+  a0(dt);if(MEGA_ANIM===A&&A.salta){A.salta();a0(dt)}return}                 // movimientos Z y Maxiataques: directo al golpe
+ if(A.temaObj&&A.temaObj.esc==='z')ponCartel(A.temaObj.nombre,A.m,A.temaObj.t);
  for(let i=0;i<1200&&MEGA_ANIM===A;i++)a0(1/60)}}                                         // las demás: la escena entera en un instante, con todos sus efectos
+
+// ---- Cartel de ataque: cuando se salta la escena de un movimiento Z o de un Maxiataque, dice quién lo lanza y cuál es ----
+let CARTEL=null;
+function ponCartel(n,m,t,c){n=String(n||'');if(CARTEL&&CARTEL.n===n&&CARTEL.m===m&&CARTEL.t<CARTEL.d)return;CARTEL={n,m,c:c?c[1]:TRF.colorTipo(t),t:0,d:1.35,h:performance.now()}}
+{const d0=draw;draw=function(){d0.apply(this,arguments);const C=CARTEL;if(!C)return;const h=performance.now();C.t+=Math.min(.1,(h-C.h)/1000)*(paused?0:Math.max(1,spd));C.h=h;if(C.t>=C.d||!mons.includes(C.m)&&!C.m.dead){CARTEL=null;return}
+ const P=TRF.posPant(C.m),a=1-TRF.tr(C.t,.35,.8);cx.save();cx.setTransform(sc,0,0,sc,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';if(a>0&&!C.m.dead){const r=60*Math.sqrt(C.m.dmxK||1);TRF.ondaC(P.x,P.y,r*2.2,TRF.tr(C.t,0,.5),C.c,12,1,r*.4);glow(P.x,P.y,r*1.6,C.c,.55*a)}
+ TRF.rotulo(C.t,{grande:C.n.toUpperCase(),chico:`${TRF.nombre(C.m)} ${C.m.side?'🔴':'🔵'}`,cols:[C.c,'#ffffff',C.c],claro:.2,fin:1-TRF.tr(C.t,C.d-.25,C.d),y:392});cx.restore()}}
 
 // ---- Sin transformaciones (modo ligero o rutas del Idle) ----
 for(const k of ['puedeMega','puedeUltra','puedeTera','puedeDinamax','puedeEternamax','puedeZ']){const f0=window[k];if(typeof f0==='function')window[k]=function(m){return LIGERO.on||!RUTAS.transf?false:f0.apply(this,arguments)}}
