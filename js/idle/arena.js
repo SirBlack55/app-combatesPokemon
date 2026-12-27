@@ -40,7 +40,7 @@ function casilla(key,p,o={}){const e=p.e,E=KANTO_ESP[e],I=imagen(e,p.sh),s=Idle.
  TY[key]=Object.assign(TY[key]||{},{n:E.n,e:'',c:[TCOL[E.t[0]],'#fff','#334155'],st,H:s.ps,types:E.t,ds:[0],api:1,learn:{},img:I.src,fi:I.f,bi:I.b,idp:e,esp:e,nv:p.n});
  if(!FORMA_OK[e])FORMA_OK[e]={nombre:E.k,types:E.t,base:{hp:a,atk:b,def:c,spa:d,spd:f,spe:g},fi:imagen(e).f,bi:imagen(e).b,img:imagen(e).src,hab:null};   // así el motor no la descarga
  const i=indices(e,o.mv||p.mv);TY[key].pool=BOLSA[e].mv;const v=o.vida==null?1:o.vida;
- return{t:key,s:i,hab:p.hab||null,obj:o.obj||null,genero:p.g||'N',sh:p.sh,ctrl:'ia',used:false,dead:!!o.ko,uid:p.u,vida:v<1&&!o.ko?{hp:Math.max(1,Math.round(v*s.ps)),ail:null,obj:null,objPropio:false,objGK:null,objGDyo:false,mc:null,liv:0}:null}}
+ return{t:key,s:i,hab:p.hab||null,obj:o.obj||null,tera:o.tera,genero:p.g||'N',sh:p.sh,ctrl:'ia',used:false,dead:!!o.ko,uid:p.u,vida:v<1&&!o.ko?{hp:Math.max(1,Math.round(v*s.ps)),ail:null,obj:null,objPropio:false,objGK:null,objGDyo:false,mc:null,liv:0}:null}}
 
 // ---------- Rutas ----------
 const vida=u=>PS.has(u)?PS.get(u):1;
@@ -79,7 +79,7 @@ function paso(dt){real+=dt/spd;if(seguido())CAM.m0=mons[0];   // la cámara no d
 
 // ---------- Gimnasios y jefes ----------
 function reta(r){recoge();if(!espera){sigue=null;real=0}espera=null;modo='reto';ponLigero(false);RUTAS.on=false;RUTAS.transf=true;aplicaRendi();ponTope();ponVelocidad(RENDI.vel);
- const G=Idle.CFG.lider.ps;team=[Idle.equipo(P).map(p=>casilla('g'+p.u,p,{mv:Idle.ataques(P,p),ps:G,obj:Idle.megapiedra(P,p)})),r.eq.map((p,i)=>casilla('l'+i,p,{ps:G*(r.vida||1),atq:r.atq||1,obj:p.obj}))];
+ const G=Idle.CFG.lider.ps;team=[Idle.equipo(P).map(p=>casilla('g'+p.u,p,{mv:Idle.ataques(P,p),ps:G,obj:Idle.megapiedra(P,p),tera:Idle.teratipo(P,p,r.eq)})),r.eq.map((p,i)=>casilla('l'+i,p,{ps:G*(r.vida||1),atq:r.atq||1,obj:p.obj}))];
  mons=[];ents=[];limpia(true);ESPV.marcas=[];ESPV.inicio=true;modoManual=mano;paused=false;$('#ban').style.display='none';spawn(0,team[0][0]);spawn(1,team[1][0]);ui()}
 function ruta(corte=true){modo='ruta';modoManual=false;RUTAS.on=true;RUTAS.transf=transf;ponLigero(ligero);aplicaRendi();ponTope();ponVelocidad(vel);$('#ban').style.display='none';sigue=null;sucio=true;paused=false;if(corte){mons=[];ents=[]}nuevo(true);if(typeof pintaManual==='function')pintaManual()}
 // Control manual, solo en los retos y sin tocar el ajuste del simulador

@@ -191,11 +191,15 @@ function alEquipo(P,u,i){if(P.equipo.includes(u)||!poke(P,u))return false;if(i!=
 function aCaja(P,u){if(P.equipo.length<2||!P.equipo.includes(u))return false;P.equipo=P.equipo.filter(x=>x!==u);return true}
 function intercambia(P,a,b){const i=P.equipo.indexOf(a),j=P.equipo.indexOf(b);if(i<0||j<0)return false;P.equipo[i]=b;P.equipo[j]=a;return true}
 const equipoAuto=P=>{P.equipo=[...P.pokes].map(p=>[poder(P,p),p.u]).sort((a,b)=>b[0]-a[0]).slice(0,CFG.equipo).map(x=>x[1])};
-// Los seis mejores contra unos rivales concretos: su poder, contando lo que les hacen y lo que reciben según los tipos
+// Elegir a los mejores contra unos rivales concretos: se calcula el duelo de cada uno con cada rival, es decir, lo que pega cada lado por segundo (sus
+// ataques, los tipos y lo que ataca frente a lo que defiende el otro) y lo que aguanta. Comparado con el motor de verdad acierta bastante bien quién rinde más.
 const efic=(t,ds)=>ds.reduce((a,d)=>a*((CH[t]||{})[d]??1),1);
-function ventaja(P,p,rivales){let v=0;for(const q of rivales){const m=(A,t,d)=>{const L=A.map(k=>MOV[IX[k]]).filter(x=>x[6]>0);return L.length?L.reduce((a,x)=>a+efic(x[2],d)*(t.includes(x[2])?1.5:1),0)/L.length:.5};
-  v+=Math.sqrt(Math.max(.15,m(ataques(P,p),E[p.e].t,E[q.e].t))/Math.max(.25,m(q.mv,E[q.e].t,E[p.e].t)))}return v/rivales.length}
-const equipoContra=(P,rivales)=>{P.equipo=P.pokes.map(p=>[poder(P,p)*Math.pow(ventaja(P,p,rivales),.67),p.u]).sort((a,b)=>b[0]-a[0]).slice(0,CFG.equipo).map(x=>x[1])};
+const pega=(ks,ta,a,tb,b,tera)=>{const L=ks.map(k=>MOV[IX[k]]).filter(x=>x[6]>0);return L.length?L.reduce((s,x)=>s+x[6]*(x[2]===tera?2:ta.includes(x[2])?1.5:1)*efic(x[2],tb)*(x[3]==='phy'?a.atk/b.def:a.spa/b.spd),0)/L.length*Math.sqrt(a.spe/80):.3};
+const duelo=(P,p,q,tera)=>{const a=stats(p),b=stats(q),ta=E[p.e].t,tb=E[q.e].t;return Math.min(6,Math.max(.03,a.ps*pega(ataques(P,p),ta,a,tb,b,tera)/(b.ps*Math.max(.5,pega(q.mv,tb,b,tera?[tera]:ta,a)))))};
+// Media de sus duelos: 1 = igualado, 2 = vencería a dos como ellos (sin contar los PS de más que tienen los líderes y los jefes)
+const ventaja=(P,p,rivales,tera)=>Math.exp(rivales.reduce((s,q)=>s+Math.log(duelo(P,p,q,tera)),0)/rivales.length);
+const mejoresContra=(P,rivales)=>P.pokes.map(p=>[ventaja(P,p,rivales),p.u]).sort((a,b)=>b[0]-a[0]).slice(0,CFG.equipo).map(x=>x[1]),equipoContra=(P,rivales)=>{P.equipo=mejoresContra(P,rivales)};
+const teratipo=(P,p,rivales)=>E[p.e].t.map(t=>[ventaja(P,p,rivales,t),t]).sort((a,b)=>b[0]-a[0])[0][1];   // al teracristalizar se queda con el tipo que más le conviene de los suyos
 // Transferir: solo si hay otro igual (si no, desaparecería de tu caja). Da caramelos, y devuelve los de sus estrellas
 const transferible=(P,p)=>P.pokes.some(q=>q!==p&&q.e===p.e)&&!(P.equipo.includes(p.u)&&P.equipo.length<2);
 function transfiere(P,u){const p=poke(P,u);if(!p||!transferible(P,p))return 0;const c=5+CFG.caramelos.slice(0,p.est).reduce((a,b)=>a+b,0),l=linea(p.e);P.caramelos[l]=(P.caramelos[l]||0)+c;P.pokes=P.pokes.filter(q=>q!==p);P.equipo=P.equipo.filter(x=>x!==u);return c}
@@ -210,6 +214,6 @@ function objetivo(P){const l=K.lideres.find(x=>!P.vencidos[x.id]);if(!l){const j
 const donde=e=>K.zonas.filter(z=>z.enc.some(x=>x[0]===e)).map(z=>({id:z.id,n:z.n,p:Math.round(z.enc.find(x=>x[0]===e)[1]/z.enc.reduce((a,b)=>a+b[1],0)*100)}));
 return{CFG,IX,OHKO,ANTES,linea,zona,lider,jefe,nombre,poke,equipo,mejora,objeto,campeon,especies,nuevoPoke,nueva,stats,potencial,sabe,proximo,mejores,ataques,ponAtaque,poder,poderEquipo,cura,xpNivel,xpDe,dineroDe,bonoDex,bonoDinero,
  evoluciones,evoluciona,sube,puedeEstrella,subeEstrella,requisito,abiertas,viaja,salvaje,ataquesSalvaje,equipoLider,equipoJefe,probCaptura,captura,victoria,derrota,vence,probJefe,venceJefe,apuntaRitmo,ritmo,fuera,
- tienda,compra,megapiedra,alEquipo,aCaja,intercambia,equipoAuto,equipoContra,ventaja,transferible,transfiere,objetivo,donde};
+ tienda,compra,megapiedra,alEquipo,aCaja,intercambia,equipoAuto,mejoresContra,equipoContra,ventaja,teratipo,transferible,transfiere,objetivo,donde};
 })();
 if(typeof module!=='undefined')module.exports=Idle;

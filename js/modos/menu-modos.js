@@ -41,6 +41,7 @@ const MODOS=[
     b.onclick=()=>irA(m.id);g.append(b);
   }
   menu.append(g);
+  if(typeof VERSION_JUEGO!=='undefined'){const v=document.createElement('p');v.style.cssText='opacity:.6;font-size:13px;margin:0';v.textContent='Versión '+VERSION_JUEGO;menu.append(v)}   // está en index.html
 
   const conts={};   // un contenedor por cada modo con pantallas propias
   for(const m of conAbrir){const d=document.createElement('div');d.id='mm-'+m.id;d.className='mm';conts[m.id]=d}
