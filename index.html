@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.34';
-(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/choques.js','js/combate/especiales.js','js/combate/efectos-ataques.js','js/combate/formas.js'],K='arena-version';
+const VERSION_JUEGO='1.0.35';
+(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.34';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/patada-giro.js"></script>
+<script src="js/ataques/megapatada.js"></script>
+<script src="js/ataques/doble-patada.js"></script>
+<script src="js/ataques/pisoton.js"></script>
+<script src="js/ataques/atizar.js"></script>
+<script src="js/ataques/atadura.js"></script>
+<script src="js/ataques/corte.js"></script>
+<script src="js/ataques/guillotina.js"></script>
+<script src="js/ataques/aranazo.js"></script>
+<script src="js/ataques/dia-de-pago.js"></script>
+<script src="js/ataques/megapuno.js"></script>
+<script src="js/ataques/puno-cometa.js"></script>
+<script src="js/ataques/doble-bofeton.js"></script>
+<script src="js/ataques/golpe-karate.js"></script>
+<script src="js/ataques/destructor.js"></script>
 <script src="js/ataques/canon-batidor.js"></script>
 <script src="js/ataques/espada-lamento.js"></script>
 <script src="js/ataques/puno-furia.js"></script>
