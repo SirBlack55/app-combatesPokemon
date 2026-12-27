@@ -15,12 +15,14 @@
 //    Rayo en pulso: su animación se congela; si gana sigue donde estaba y golpea, si pierde desaparece.
 //    Proyectil que gana: sigue con e.dm reducido (usa e.dm en su hit). Embestida que pierde: se corta su escena y sale despedido.
 //  · Z, Maxiataques y G-Max no chocan.
+//  · Las ondas y los choques entre clases distintas (rayo contra proyectil, embestida contra rayo…) están en choques-cruzados.js.
 const CHOQUE_CFG={azar:.15,radio:26,empate:.1,pulsoVel:.9,pulsoMax:2.2,embestida:46,rebote:340};
 function fuerzaChoque(dm,t,tOtro,o){const e=typeof tEff==='function'?tEff(t,[tOtro]):1;return(dm||40)*(e===0?.25:e)*(o&&o.types&&o.types.includes(t)?1.5:1)}
 const azarChoque=()=>1+RS(-CHOQUE_CFG.azar,CHOQUE_CFG.azar);   // un poco de suerte en cada choque (si no, en un combate espejo empatarían siempre)
 function fxChoque(x,y,c1,c2,k,txt_){k=k||1;golpeFuerte(x,y,'normal',.6+k*.5);chispas(x,y,c1,10+6*k,360);chispas(x,y,c2,10+6*k,360);luz(x,y+20,c1,80,.5);luz(x,y+20,c2,80,.5);
  shk=Math.max(shk,6+k*4);if(txt_!==false)txt.push({x,y:y-40,s:txt_||'¡Choque!',c:'#fde047',l:1.2,sm:1})}
-const CHOQUE_CUSTOM={'hyper-beam':{rayo:[.55,.78],fija:.69},'hydro-pump':{rayo:[.55,1.5],fija:.65},'giga-impact':{embiste:[.7,1.02]}};
+const CHOQUE_CUSTOM={'hyper-beam':{rayo:[.55,.78],fija:.69},'hydro-pump':{rayo:[.55,1.5],fija:.65},'giga-impact':{embiste:[.7,1.02]},
+ 'thunderbolt':{rayo:[.22,1.05],fija:.38},'blue-flare':{rayo:[.54,1.6],fija:.64},'focus-punch':{embiste:[.9,1.12]}};
 const choqueId=id=>CUSTOM[id]?(CUSTOM[id].choque||CHOQUE_CUSTOM[id]||null):null;
 const choqueCu=e=>e.k==='u'?choqueId(e.cu):null;
 const fbCu=e=>e._fb||(e._fb=CUSTOM[e.cu].fallback());

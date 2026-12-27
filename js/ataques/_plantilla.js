@@ -22,6 +22,8 @@
 //                    Golpea con e.dm: si gana un choque, el motor lo reduce.
 //       - Embestida: en run() pon m.embiste=true mientras carga contra el rival (o fijo: choque:{embiste:[desde,hasta]}
 //                    con tiempos de la escena s.t). Si pierde, el motor corta la escena y lo lanza hacia atrás.
+//       - Onda (grito, viento, ola, enjambre…): añádela a FRENTES en js/combate/choques-cruzados.js, o CUSTOM['x'].choque={frente:[sale,llega]}.
+//     Las distintas clases también chocan entre ellas (rayo contra proyectil, embestida contra rayo…).
 //     Sin nada de esto, el ataque no choca (ataques de estado, explosiones en el objetivo, etc.).
 //   · Restos que se quedan en el campo después del ataque (hielo, charcos…): crea su entidad con deco:true para que no
 //     cuente como ataque en curso (el laboratorio espera a que acaben los ataques antes de lanzar el siguiente).
