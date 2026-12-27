@@ -1,5 +1,6 @@
 // Relámpago Súbito (thunderclap) — como en los juegos (Electromelena): sin avisar, una nube revienta sobre el rival y le cae un rayo antes de que
-// termine lo que estaba haciendo; el trueno llega después, en una onda. Es un ataque con prioridad.
+// termine lo que estaba haciendo; el trueno llega después, en una onda. Tiene prioridad, pero falla si el rival no
+// va a atacar (js/combate/efectos-ataques.js).
 (()=>{
 const AVISO=.16,DUR=1.15;
 CUSTOM['thunderclap']={

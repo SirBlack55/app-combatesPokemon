@@ -1,11 +1,12 @@
 // Tajo Metralla (ceaseless-edge) — como en los juegos (Samurott de Hisui): el Pokémon desenvaina una hoja negra de concha y le da un tajo de abajo arriba
-// tan fuerte que la hoja se astilla: las esquirlas saltan girando y se clavan en el suelo alrededor del rival. Choca como embestida.
+// tan fuerte que la hoja se astilla: las esquirlas saltan girando, se clavan en el suelo alrededor del rival y dejan
+// púas en su lado (js/combate/efectos-ataques.js). Choca como embestida.
 (()=>{
 const CARGA=.26,VIAJE=.13,DUR=1.75;
 function esq(x,y,s,rot,a){if(a<=0)return;cx.save();cx.translate(x,y);cx.rotate(rot);cx.globalAlpha=clamp01(a);cx.lineJoin='round';cx.fillStyle='#312e81';cx.strokeStyle='#0b0920';cx.lineWidth=1.8;cx.beginPath();cx.moveTo(0,-s*1.5);cx.lineTo(s*.55,s*.2);cx.lineTo(0,s*.8);cx.lineTo(-s*.5,0);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#a5b4fc';cx.beginPath();cx.moveTo(0,-s*1.2);cx.lineTo(0,s*.5);cx.lineTo(-s*.32,0);cx.closePath();cx.fill();cx.restore()}
 CUSTOM['ceaseless-edge']={
  mv:{cu:'ceaseless-edge',r:300,tk:1,est:'contacto'},
- fallback:()=>({n:'Tajo Metralla',key:'ceaseless-edge',p:65,cd:3.4,c:1,r:300,u:0,tk:1,t:'dark',cat:'phy',acc:90,sty:'slash',cu:'ceaseless-edge',est:'contacto'}),
+ fallback:()=>({n:'Tajo Metralla',key:'ceaseless-edge',p:65,cd:3.4,c:1,r:300,u:0,tk:1,t:'dark',cat:'phy',acc:90,sty:'slash',cu:'ceaseless-edge',est:'contacto',sec:{x:'puas'}}),
  start(m,tg,p){m.sc={id:'ceaseless-edge',t:0,p};nuevaFx('ceaseless-edge',m,tg,{life:DUR,p,sc:m.sc,H:[],K:[]})},
  run(m,dt,s){const r=embestidaRun(m,dt,s,{carga:CARGA,viaje:VIAJE,tras:.4,rebote:.5,sqz:.34,sep:34,alGolpe(tg){const C=cen(tg);s.go={x:C.x,y:C.y,gx:tg.x,gy:tg.y,T0:T,an:Math.atan2(tg.y-s.y0,tg.x-s.x0)};golpe(tg,m,s.p);tg.flash=.11;hs=Math.max(hs,.06);shk=Math.max(shk,14)}});if(m.dead)return r;const sg=Math.cos(s.go?s.go.an:m.a)<0?-1:1;if(m.embiste)m.tilt=sg*.3;else if(s.go){const d=T-s.go.T0;m.tilt=-sg*.4*clamp01(1-d/.25);m.z=15*Math.sin(clamp01(d/.25)*PI)}if(r)m.z=m.tilt=0;return r},
  eup(e,dt){const o=e.o,g=e.go=e.sc.go;e.t+=dt;e.life=DUR-e.t;if(!g&&(o.dead||o.sc!==e.sc)){e.life=0;return}if(!g){if(o.embiste){e.H.push([o.x,o.y-30]);pt({x:o.x,y:o.y+4,vx:-Math.cos(o.a)*R(60,200),vy:-R(20,90),l:.35,c:'#4338ca',s:R(3,5)})}return}

@@ -22,7 +22,7 @@ const azarChoque=()=>1+RS(-CHOQUE_CFG.azar,CHOQUE_CFG.azar);   // un poco de sue
 function fxChoque(x,y,c1,c2,k,txt_){k=k||1;golpeFuerte(x,y,'normal',.6+k*.5);chispas(x,y,c1,10+6*k,360);chispas(x,y,c2,10+6*k,360);luz(x,y+20,c1,80,.5);luz(x,y+20,c2,80,.5);
  shk=Math.max(shk,6+k*4);if(txt_!==false)txt.push({x,y:y-40,s:txt_||'¡Choque!',c:'#fde047',l:1.2,sm:1})}
 const CHOQUE_CUSTOM={'hyper-beam':{rayo:[.55,.78],fija:.69},'hydro-pump':{rayo:[.55,1.5],fija:.65},'giga-impact':{embiste:[.7,1.02]},
- 'thunderbolt':{rayo:[.22,1.05],fija:.38},'blue-flare':{rayo:[.54,1.6],fija:.64},'focus-punch':{embiste:[.9,1.12]}};
+ 'thunderbolt':{rayo:[.22,1.05],fija:.38},'focus-punch':{embiste:[.9,1.12]}};
 const choqueId=id=>CUSTOM[id]?(CUSTOM[id].choque||CHOQUE_CUSTOM[id]||null):null;
 const choqueCu=e=>e.k==='u'?choqueId(e.cu):null;
 const fbCu=e=>e._fb||(e._fb=CUSTOM[e.cu].fallback());

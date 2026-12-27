@@ -1,0 +1,17 @@
+// Mordisco (bite) — como en los juegos y el anime (Growlithe, Totodile): el Pokémon salta con la boca abierta y dos filas de colmillos de sombra se
+// cierran sobre el rival por los lados, ¡ñac!, y le dejan la marca de los dientes (puede hacer retroceder: lo pone el motor). Choca como
+// embestida.
+(()=>{
+const CARGA=.2,VIAJE=.13,NAC=.1,DUR=1.2;
+function fila(x,y,sg,a,s){if(a<=0)return;cx.save();cx.translate(x,y);cx.scale(sg*s,s);cx.globalAlpha=clamp01(a);cx.lineJoin='round';cx.fillStyle='#4c0519';cx.strokeStyle='#1c0510';cx.lineWidth=2.6;cx.beginPath();cx.moveTo(-8,-46);cx.quadraticCurveTo(-46,0,-8,46);cx.quadraticCurveTo(-17,0,-8,-46);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#fff';for(const [Y,L,h] of [[-35,17,7],[-20,29,8],[-6,17,6.5],[7,17,6.5],[21,29,8],[36,17,7]]){const X=-13-(1-Y*Y/2100)*8;cx.beginPath();cx.moveTo(X,Y-h);cx.lineTo(X+L,Y);cx.lineTo(X,Y+h);cx.closePath();cx.fill();cx.stroke()}cx.restore()}
+CUSTOM['bite']={
+ mv:{cu:'bite',r:300,tk:1,est:'contacto'},
+ fallback:()=>({n:'Mordisco',key:'bite',p:60,cd:3.3,c:1,r:300,u:0,tk:1,t:'dark',cat:'phy',acc:100,sty:'bite',cu:'bite',est:'contacto',sec:{f:30}}),
+ start(m,tg,p){m.sc={id:'bite',t:0,p};nuevaFx('bite',m,tg,{life:DUR,p,sc:m.sc,H:[]})},
+ run(m,dt,s){const r=embestidaRun(m,dt,s,{carga:CARGA,viaje:VIAJE,tras:NAC+.3,rebote:0,sqz:.36,sep:34,alGolpe(tg){const C=cen(tg);s.go={x:C.x,y:C.y,gx:tg.x,gy:tg.y,T0:T,tg,an:Math.atan2(tg.y-s.y0,tg.x-s.x0)}}});if(m.dead)return r;const sg=Math.cos(s.go?s.go.an:m.a)<0?-1:1;if(m.embiste){m.z=14*Math.sin(clamp01((s.t-CARGA)/VIAJE)*PI);m.tilt=sg*.28}else m.z=m.tilt=0;if(s.go){const d=T-s.go.T0;if(d>=NAC&&!s.na){s.na=1;const t=s.go.tg;if(t&&!t.dead){golpe(t,m,s.p);t.flash=.08}hs=Math.max(hs,.04);shk=Math.max(shk,11)}if(d>NAC+.14&&!s.at){s.at=1;m.kx=(m.kx||0)-Math.cos(s.go.an)*190;m.ky=(m.ky||0)-Math.sin(s.go.an)*80}}if(r)m.z=m.tilt=0;return r},
+ eup(e,dt){const o=e.o,g=e.go=e.sc.go;e.t+=dt;e.life=DUR-e.t;if((!g||!e.sc.na)&&(o.dead||o.sc!==e.sc)){e.life=0;return}if(!g){if(o.embiste)e.H.push([o.x,o.y-30-(o.z||0)]);return}const t=g.tg;if(t&&!t.dead){const C=cen(t);g.x=C.x;g.y=C.y;g.gx=t.x;g.gy=t.y}if(e.sc.na&&!e.ok){e.ok=1;e.T1=T;destello(g.x,g.y,'#fff',52);onda(g.x,g.y,'#be123c',90);txt.push({x:g.x,y:g.y-52,s:'¡Ñac!',c:'#fecdd3',l:.7,sm:1});for(let i=0;i<18;i++){const a=R(0,7);pt({x:g.x,y:g.y,vx:Math.cos(a)*R(80,250),vy:Math.sin(a)*R(70,220),l:R(.25,.5),c:['#fff','#881337','#fda4af'][i%3],s:R(3,5),sh:'v',r:a})}}},
+ esuelo(e){const o=e.o;if(!e.go){if(!o.dead)aura(o.x,o.y+6,50*clamp01(e.t/.15),22*clamp01(e.t/.15),'#4c0519',.7);return}if(e.ok){const u=(T-e.T1)/.4;if(u<1)elipse(e.go.gx,e.go.gy+6,16+suave(u)*74,'#fecdd3',1-u,6*(1-u)+1,.42)}},
+ edraw(e){const g=e.go,o=e.o;if(!g){for(let i=1;i<e.H.length;i++){cx.save();cx.lineCap='round';cx.globalAlpha=.6*i/e.H.length;cx.strokeStyle='#4c0519';cx.lineWidth=26*i/e.H.length;cx.beginPath();cx.moveTo(...e.H[i-1]);cx.lineTo(...e.H[i]);cx.stroke();cx.restore()}return}const d=T-g.T0,k=d<NAC?1-Math.pow(d/NAC,2):0,a=d<NAC?clamp01(d/.04):clamp01((NAC+.24-d)/.14),A=9+46*k+(d>NAC?Math.sin(d*90)*1.5:0);fila(g.x-A,g.y,1,a,1);fila(g.x+A,g.y,-1,a,1);
+  if(e.ok){const u=(T-e.T1)/.6;if(u<1){cx.save();cx.globalAlpha=1-u;cx.fillStyle='#881337';for(const s of [-1,1])for(let i=0;i<5;i++){const y=g.y-24+i*12;cx.beginPath();cx.ellipse(g.x+s*(17-Math.abs(i-2)*3),y,4.4,2.6,s*.3,0,7);cx.fill()}cx.restore();if(u<.5)estrella4(g.x,g.y,54*(1-u*2),'#fff',1-u*2,.4)}}}
+};
+})();

@@ -1,11 +1,12 @@
 // Salazón (salt-cure) — como en los juegos (Garganacl): el Pokémon pisa fuerte y lanza un chorro de sal gorda que cae en arco sobre el rival, lo
-// entierra hasta la cintura y cuaja en cristales que se le quedan pegados. Proyectil: puede chocar.
+// entierra hasta la cintura y cuaja en cristales que se le quedan pegados y le van quitando PS (el doble si es de Agua o
+// Acero: js/combate/efectos-ataques.js). Proyectil: puede chocar.
 (()=>{
 const CARGA=.3,VUELA=.4,DA=CARGA+VUELA;
 function cubo(x,y,s,rot,a,i){if(s<1||a<=0)return;cx.save();cx.translate(x,y);cx.rotate(rot);cx.globalAlpha=clamp01(a);cx.lineJoin='round';cx.strokeStyle='#64748b';cx.lineWidth=Math.max(1,s*.13);const h=s*.45;for(const [P,c] of [[[[-s,-h],[0,-h*2],[s,-h],[0,0]],'#ffffff'],[[[-s,-h],[0,0],[0,s],[-s,s-h]],i%3?'#dbe7f3':'#fbd5dc'],[[[s,-h],[0,0],[0,s],[s,s-h]],i%3?'#a9bdd2':'#eaa9b6']]){cx.fillStyle=c;cx.beginPath();P.forEach(p=>cx.lineTo(p[0],p[1]));cx.closePath();cx.fill();cx.stroke()}cx.restore()}
 CUSTOM['salt-cure']={
  mv:{cu:'salt-cure',r:290,est:'distancia'},
- fallback:()=>({n:'Salazón',key:'salt-cure',p:40,cd:2.6,c:1,r:290,u:0,t:'rock',cat:'phy',acc:100,sty:'orb',cu:'salt-cure',est:'distancia'}),
+ fallback:()=>({n:'Salazón',key:'salt-cure',p:40,cd:2.6,c:1,r:290,u:0,t:'rock',cat:'phy',acc:100,sty:'orb',cu:'salt-cure',est:'distancia',sec:{x:'sal'}}),
  start(m,tg,p){m.sc={id:'salt-cure',t:0};nuevaFx('salt-cure',m,tg,{life:4,p,x0:m.x,y0:m.y-40,G:Array.from({length:30},(_,i)=>({t:CARGA+i*.009,s:R(4,9),r:R(0,7),v:R(-8,8),dx:R(-26,26),dy:R(-14,10),h:R(50,96),i})),C:Array.from({length:13},(_,i)=>({x:Math.cos(i*2.4)*R(12,38),y:R(-54,6),s:R(6,12),r:R(-.6,.6),i,t:R(0,.25)}))})},
  run(m,dt,s){const t=s.t;if(m.tg)m.a=turn(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x),dt*12);m.sqz=t<CARGA?.32*t/CARGA:0;m.z=t<CARGA?0:12*Math.sin(clamp01((t-CARGA)/.2)*PI);if(t>=CARGA+.2&&!s.pi){s.pi=1;shk=Math.max(shk,7);humo(m.x,m.y+5,'#e2e8f0',6,14);escombros(m.x,m.y+4,'#cbd5e1',7,170)}const f=t>=CARGA+.42||m.dead;if(f)m.sqz=m.z=0;return f},
  eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;if(e.T1!=null){const d=T-e.T1;e.life=1.35-d;if(t&&!t.dead&&d<1){e.x=t.x;e.y=t.y}if(d>1&&!e.ro){e.ro=1;for(let i=0;i<18;i++)pt({x:e.x+R(-34,34),y:e.y-R(0,50),vx:R(-70,70),vy:-R(20,110),gy:420,l:R(.4,.7),c:i%3?'#fff':'#fbd5dc',s:R(3,5),sh:'d',r:R(0,7),vr:7})}return}if(e.t<CARGA){if(o.dead||!t){e.life=0;return}e.x0=o.x+Math.cos(o.a)*18;e.y0=o.y-44;const a=R(0,7);pt({x:o.x+Math.cos(a)*50,y:o.y+Math.sin(a)*20,vx:-Math.cos(a)*90,vy:-R(60,130),l:.35,c:'#f1f5f9',s:R(2.5,4),sh:'d',r:a});return}
@@ -14,4 +15,9 @@ CUSTOM['salt-cure']={
  esuelo(e){const o=e.o;if(e.t<CARGA+.1&&!o.dead){const k=clamp01(e.t/CARGA);aura(o.x,o.y+6,56*k,25*k,'#475569',.6);elipse(o.x,o.y+6,58-30*k,'#f1f5f9',k,3,.42)}if(e.x!=null&&e.T1==null&&e.t>CARGA)sombra(e.x,e.y+5,24*clamp01((e.t-CARGA)/VUELA),.3);if(e.T1!=null){const d=T-e.T1,a=clamp01((1.35-d)/.35),r=62*suave(d/.2);cx.save();cx.globalAlpha=.95*a;cx.fillStyle='#e8eef5';cx.strokeStyle='#94a3b8';cx.lineWidth=2.4;cx.beginPath();for(let i=0;i<=40;i++){const b=i/40*PI*2,q=r*(1+.08*Math.sin(b*8)+.05*Math.sin(b*5+1));cx.lineTo(e.x+Math.cos(b)*q,e.y+7+Math.sin(b)*q*.42)}cx.closePath();cx.fill();cx.stroke();cx.restore();const u=d/.5;if(u<1)elipse(e.x,e.y+6,24+suave(u)*88,'#fff',1-u,7*(1-u)+1,.42)}},
  edraw(e){if(e.T1==null||e.t<DA+.3)for(const q of e.G){const u=(e.t-q.t)/VUELA;if(u<=0||u>=1||e.x==null)continue;const P=this.pos(e,u,q.h);cubo(P.x+q.dx*u,P.y+q.dy*u,q.s,q.r+q.v*u,1,q.i)}if(e.T1==null)return;const d=T-e.T1,a=e.ro?0:1;for(const q of e.C){const k=suave((d-q.t)/.14);if(k>0&&a)cubo(e.x+q.x,e.y+q.y+4,q.s*k*(1+.05*Math.sin(d*40)*(d>.85?1:0)),q.r,a,q.i)}if(a){const n=9;for(let i=0;i<n;i++){const v=i/(n-1)*2-1,s=(17-9*Math.abs(v))*suave(d/.16);cubo(e.x+v*46,e.y+7-s*.3+Math.cos(v*2)*4,s,v*.4,1,i)}for(let i=0;i<4;i++){const z=Math.sin(clamp01((d-.15-i*.18)/.3)*PI);if(z>0)estrella4(e.x+[-24,20,-8,30][i],e.y+[-44,-30,-14,-52][i],24*z,'#fff',z,.3)}}}
 };
+// Los cristales que lleva pegados mientras dure (decoración)
+CUSTOM['_salmuera']={mv:{},fallback:()=>null,start(){},run(){return true},
+ eup(e,dt){const o=e.o,v=o.vol&&o.vol.sal;e.t+=dt;if(o.dead||!v){e.life=0;return}e.life=9;if(v.t<e.vt&&e.t>1){e.br=T;for(let i=0;i<5;i++)pt({x:o.x+R(-20,20),y:o.y-R(4,50),vx:R(-50,50),vy:-R(20,70),gy:260,l:.45,c:i%2?'#fff':'#fbd5dc',s:R(2.5,4),sh:'d',r:R(0,7)})}e.vt=v.t},
+ pinta(e,del){const o=e.o,v=o.vol&&o.vol.sal;if(!v||o.hide||o.inv)return;const a=clamp01((e.t-.9)/.4)*clamp01(v.l/.5);if(a<=0)return;const z=o.z||0,b=e.br!=null?clamp01(1-(T-e.br)/.3):0;for(const [X,Y,s,i,d] of [[-22,2,8,0,1],[-13,7,6,1,1],[21,3,7.5,2,1],[12,8,5.5,3,1],[-17,-4,6,4,0],[17,-4,6.5,5,0]])if(!!d===del)cubo(o.x+X,o.y+Y-z,s*(1+b*.35),X*.012,a,i)},
+ esuelo(e){this.pinta(e,false)},edraw(e){this.pinta(e,true)}};
 })();
