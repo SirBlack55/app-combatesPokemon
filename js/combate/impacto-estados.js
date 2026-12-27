@@ -8,7 +8,7 @@ const EST_DA={'tail-whip':.6,'sand-attack':.55,'scary-face':.8,screech:.4,flash:
 const EST_ENTERO=new Set(['pain-split','trick','switcheroo','roar','whirlwind','parting-shot','strength-sap','curse']);   // todo su efecto depende de los dos: espera entero
 const estEntero=(m,p)=>EST_ENTERO.has(p.key)&&(p.key!=='curse'||m.types.includes('ghost'));   // Maldición: solo la de un Fantasma va contra el rival
 // Ataques sobre uno mismo cuyo efecto también espera (irse del campo antes de tiempo cortaría la animación). No dependen del rival: no fallan por él.
-const EST_PROPIO=new Set(['teleport','shed-tail','chilly-reception','revival-blessing']);
+const EST_PROPIO=new Set(['teleport','shed-tail','chilly-reception','revival-blessing','court-change']);
 let estPend=[],estCola=null;
 const estTarda=p=>p&&p.cat==='sta'&&p.cu&&CUSTOM[p.cu]&&CUSTOM[p.cu].visual?(CUSTOM[p.cu].da!=null?CUSTOM[p.cu].da:EST_DA[p.cu]):null;
 const escondido=x=>!!(x.inv||x.hide||(x.z||0)>70);
@@ -32,7 +32,7 @@ function estFalla(tg){
  for(const x of q){x.p=p;x.e=e;x.t=e?t:0;x.kam=!!(p.ef&&p.ef.kam);x.campo=campo;estPend.push(x)}
  return r}}
 function estDa(x){const{m,tg,p}=x;if(tg.dead||(m.dead&&!x.kam))return;if(!x.propio&&estFalla(tg))return;
- const l0=m.last,p0=m.plan,c0=estCola;m.last=p;m.plan=p;estCola=null;try{conAtq(m,x.f)}finally{if(m.last===p)m.last=l0;m.plan=p0;estCola=c0}}
+ const l0=m.last,p0=m.plan,c0=estCola;m.last=p;m.plan=p;estCola=null;try{conAtq(m,x.f);const C=CUSTOM[p.cu];if(C&&C.alDar)C.alDar(m,tg,p)}finally{if(m.last===p)m.last=l0;m.plan=p0;estCola=c0}}
 {const s0=step;step=function(dt){s0(dt);if(hs>0||!estPend.length)return;const L=estPend;estPend=[];
  for(const x of L){if(x.campo!==campo)continue;const viva=x.e&&ents.includes(x.e);
   if(viva&&x.e.t<x.t){estPend.push(x);continue}                      // aún va de camino
