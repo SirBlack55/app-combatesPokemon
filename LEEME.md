@@ -39,7 +39,7 @@ Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
 
 ## Campos de batalla
 20 campos en `js/nucleo/campos.js` (imágenes en `img/campos/`, la Pradera en `img/campo.jpg`). Son solo visuales. Cómo añadir otro: arriba en ese archivo.
-Se elige en `js/ui/campos-selector.js`; `js/datos/campos-decorado.js` dice qué parte de cada imagen no se rompe.
+Se elige en `js/ui/campos-selector.js`; `js/datos/campos-decorado.js` dice qué objetos se rompen y `<id>-roto.webp` es la imagen sin ellos.
 
 ## Añadir un modo de juego (torneo, campaña, retos…)
 Un modo es un archivo nuevo en `js/modos/`. Piezas que ya existen para apoyarse en ellas:

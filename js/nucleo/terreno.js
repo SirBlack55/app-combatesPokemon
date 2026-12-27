@@ -7,8 +7,8 @@
 //  · Ataques en área: destrozan el suelo alrededor del que los lanza.
 //  · Grietas que unen cráteres y, cuando el combate ya ha pegado mucho, fisuras que parten el campo entero.
 //  · Los escombros que saltan se quedan en el suelo.
-//  · Bordes: los árboles, arbustos y rocas de la Pradera se rompen o se queman si les cae cerca (BORDES dice dónde está cada uno en
-//    img/campo.jpg). En los demás campos el decorado no se rompe: campos-decorado.js dice dónde está, y los destrozos no lo pisan.
+//  · Bordes: árboles, plantas, rocas, vallas, faroles, máquinas… se rompen o se queman si les cae cerca. Dónde está cada uno: BORDES (Pradera) y
+//    campos-decorado.js (los demás). Muros, agua y cielo no se rompen, y los destrozos no los pisan.
 //  · Cada campo se rompe con los colores de su suelo (SUELOS, en campos.js). Al cambiar de campo se empieza de nuevo.
 // Desde un ataque custom se puede llamar a mano:  Terreno.impacto(x,y,tipo,k)  ·  Terreno.surco(x0,y0,x1,y1,tipo,ancho,hondo)
 //   ·  Terreno.charco(x,y,radio,tipo)  ·  Terreno.grieta(x,y,angulo,largo)      (coordenadas de suelo, como m.x/m.y; k = 1 normal)
@@ -33,20 +33,25 @@ function marca(x0,y0,x1,y1){x0=Math.max(0,x0-2|0);y0=Math.max(0,y0-2|0);x1=Math.
 // ---- Bordes: qué píxeles son de cada árbol, arbusto o roca ----
 {let i=0;if(GW===400&&GH===225)for(const q of BORDES.mapa.matchAll(/(.)(\d+)/g)){const id=' abcdefghijklmnopqrstuvwxyzABCDEF'.indexOf(q[1]),n=+q[2];if(id>0)E.fill(id,i,i+n);i+=n}
  [...BORDES.clase].forEach((c,j)=>OB.push({c,id:j+1,x0:GW,y0:GH,x1:0,y1:0,v:1}));for(let k=0;k<NT;k++)if(E[k]){const o=OB[E[k]-1],x=k%GW,y=k/GW|0;o.x0=Math.min(o.x0,x);o.x1=Math.max(o.x1,x);o.y0=Math.min(o.y0,y);o.y1=Math.max(o.y1,y)}}
-const VIDA={a:2.2,m:.8,r:1.3},repara=()=>{for(const o of OB){o.v=VIDA[o.c];o.roto=false}fuegos=[]};
+const VIDA={a:2.2,m:.8,r:1.3,v:.9,l:1.2,c:1,t:1.6},repara=()=>{for(const o of OB){o.v=VIDA[o.c];o.roto=false}fuegos=[];if(mask){mask.data.fill(0);capa=null}};
 const vivo=i=>{const o=E[i]&&OB[E[i]-1];return!!o&&(o.fijo||TERR_CFG.bordes&&!o.roto)};
-function dana(o,f,m){if(o.fijo||o.roto||!TERR_CFG.bordes)return;o.v-=f;if(m)o.m=m;if(o.v<=0)rompe(o)}
+function dana(o,f,m){if(o.fijo||o.roto||ROTO&&!ROTO.naturalWidth||!TERR_CFG.bordes)return;o.v-=f;if(m)o.m=m;if(o.v<=0)rompe(o)}
 function cerca(X,Y,al,f,m){for(const o of OB){if(o.roto)continue;const dx=Math.max(o.x0-X,0,X-o.x1),dy=Math.max(o.y0-Y,0,Y-o.y1)*1.5,d=Math.hypot(dx,dy);if(d<al)dana(o,f*(1-d/al*.8),m)}}
 // Decorado y suelo del campo que toca (campos.js)
-const E0=E.slice(),OB0=OB;
+const E0=E.slice(),OB0=OB;let ROTO=null,mask=null,capa=null,lc=null;   // ROTO = imagen del campo sin sus objetos: se ve por donde estaban los rotos (mask)
 function viste(c){suelo(SUELOS[c.s]);if(c.id==='pradera'){E.set(E0);OB=OB0}else{E.fill(0);OB=[];const d=typeof CAMPOS_DECORADO!=='undefined'&&CAMPOS_DECORADO[c.id];
-  if(d&&GW===400&&GH===225){let i=0,s=1;for(const n of d.split(',')){const k=parseInt(n,36);if(s)E.fill(1,i,i+k);i+=k;s=1-s}OB=[{c:'f',fijo:1,id:1,x0:0,y0:0,x1:GW-1,y1:GH-1,v:1}]}}limpia()}
+  if(d&&GW===400&&GH===225){OB=[...d.clase].map((q,j)=>({c:q,id:j+1,x0:GW,y0:GH,x1:0,y1:0,v:1,pal:[0,6,12].map(z=>'#'+d.pal.substr(j*18+z,6))}));const F=OB.length+1;OB.push({c:'f',fijo:1,id:F,x0:0,y0:0,x1:GW-1,y1:GH-1,v:1});
+   let i=0;for(const q of d.mapa.matchAll(/(\D)(\d+)/g)){const n=+q[2],id=q[1]==='.'?0:q[1]==='#'?F:ABC_DECORADO.indexOf(q[1])+1;if(id){E.fill(id,i,i+n);if(id<F){const o=OB[id-1],x=i%GW,y=i/GW|0,z=i+n-1,x2=z%GW,y2=z/GW|0;o.y0=Math.min(o.y0,y);o.y1=Math.max(o.y1,y2);o.x0=Math.min(o.x0,y2>y?0:x);o.x1=Math.max(o.x1,y2>y?GW-1:x2)}}i+=n}}}
+ ROTO=c.id==='pradera'?null:Campos.sinObjetos(c);if(ROTO&&!mask)mask=new ImageData(GW,GH);limpia()}
+// Junta en una capa los trozos de ROTO que se ven (sin leer píxeles de la imagen: abriendo el juego con doble clic el navegador no deja)
+function pintaRoto(){if(capa)return;if(!lc){lc=document.createElement('canvas');lc.width=GW;lc.height=GH}const g=lc.getContext('2d');g.globalCompositeOperation='source-over';g.putImageData(mask,0,0);g.globalCompositeOperation='source-in';g.drawImage(ROTO,0,0,GW,GH);capa=lc}
+const LLAMA=['#dc2626','#f97316','#fde047'];
 const HIER=['#72cc52','#5ac654','#6ccc4e','#4fb556'].map(u32);
 function P(x,y,c){x|=0;y|=0;if(x<0||y<0||x>=GW||y>=GH)return;const i=x+y*GW;S[i]=u32(c);D[i]=0;A[i]=0;O[i]=0}
 function palo(x0,y0,x1,y1,w,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1)*1.4;for(let i=0;i<=n;i++){const u=i/n,x=lerp(x0,x1,u),y=lerp(y0,y1,u),q=w*(1-u*.45);for(let j=-q/2;j<=q/2;j+=.7)for(let k=-q/2;k<=q/2;k+=.7)P(x+j,y+k,j+k<-q*.35?c[2]:j+k>q*.35?c[0]:c[1])}}
 function mata(x,y,r,cs){for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const q=Math.hypot(a,b*1.35)/r+R(-.12,.12);if(q<1)P(x+a,y+b,q>.82?cs[0]:a+b<-r*.35?cs[2]:cs[1])}}
 const MADERA=['#3b2114','#8a5230','#b97a48'],QUEMA=['#0f0b09','#2a211c','#4a3d35'],VERDE=['#0d5b4a','#1f8a52','#4fc05c'];
-function rompe(o){o.roto=true;const fu=o.m===1||o.m===6||o.m===7,cxo=(o.x0+o.x1)/2,ce=cxo<GW/2?1:-1;
+function rompe(o){if(o.pal)return rompeNuevo(o);o.roto=true;const fu=o.m===1||o.m===6||o.m===7,cxo=(o.x0+o.x1)/2,ce=cxo<GW/2?1:-1;
  // donde estaba queda hierba, y encima lo que ha quedado de él
  for(let y=o.y0;y<=o.y1;y++)for(let x=o.x0;x<=o.x1;x++){const i=x+y*GW;if(E[i]!==o.id)continue;const r=N[i];S[i]=HIER[r>.6?0:r>.42?2:r>.3?1:3];if(fu){const ox=o.c==='a'?(cxo<GW/2?17:GW-18):cxo,oy=o.y1-(o.c==='a'?9:7),w=1-Math.hypot((x-ox)/(o.c==='a'?27:15),(y-oy)/(o.c==='a'?17:10))+(r-.5)*.9;if(w>.12){M[i]=1;A[i]=Math.max(A[i],Math.min(1,.35+w*.8))}}}
  const bx=o.c==='a'?(cxo<GW/2?17:GW-18):cxo,by=o.y1-(o.c==='a'?3:2);
@@ -57,6 +62,20 @@ function rompe(o){o.roto=true;const fu=o.m===1||o.m===6||o.m===7,cxo=(o.x0+o.x1)
  marca(o.x0-22,o.y0-4,o.x1+38,o.y1+4);if(ce<0)marca(o.x0-38,o.y0-4,o.x1+4,o.y1+4);
  const wx=cxo*C,wy=o.y1*C-12;shk=Math.max(shk,o.c==='a'?9:4);humo(wx,wy,fu?'#44403c':'#a8a29e',o.c==='a'?9:4,o.c==='a'?24:15);const cs=o.c==='r'?['#878b94','#c3c6cb','#5b5f69']:fu?['#fb923c','#fde047','#44403c']:['#1f8a52','#4fc05c','#8a5230'];for(let i=0;i<(o.c==='a'?34:14);i++){const a=R(-PI,0);pt({x:wx+R(-22,22),y:wy-R(0,o.c==='a'?60:14),vx:Math.cos(a)*R(40,190),vy:Math.sin(a)*R(40,200),gy:320,l:R(.6,1.3),c:cs[i%3],s:R(3,6),sh:o.c==='r'?'r':'l',r:a,vr:R(-8,8)})}
  if(fu)for(let i=0;i<(o.c==='a'?9:4);i++)fuegos.push({x:bx+R(-1,1)*(o.c==='a'?10:(o.x1-o.x0)*.35),y:by-(o.c==='a'?R(0,24):R(0,5)),l:R(5,14),f:R(0,7),h:R(5,9)})}
+// Objetos de los campos nuevos: debajo se ve ROTO y encima quedan sus restos, con sus colores
+function rompeNuevo(o){o.roto=true;const c=o.c,p=o.pal,W=o.x1-o.x0+1,H=o.y1-o.y0+1,X=(o.x0+o.x1)/2,Y=o.y1-Math.min(4,H*.15),fu=c==='t'||(o.m===1||o.m===6||o.m===7)&&c!=='r'&&c!=='c',ce=X<GW/2?1:-1,z=Math.min(1,W/42),w=W*.42;
+ const e=fu?6:0;for(let y=Math.max(0,o.y0-e);y<=Math.min(GH-1,o.y1+e);y++)for(let x=Math.max(0,o.x0-e);x<=Math.min(GW-1,o.x1+e);x++){const i=x+y*GW;if(E[i]===o.id)mask.data[i*4+3]=255;if(fu&&!vivo(i)){const q=1-Math.hypot((x-X)/(W*.5+2),(y-Y+H*.1)/(Math.min(H,30)*.3+3))+(N[i]-.5)*.9;if(q>.12){M[i]=1;A[i]=Math.max(A[i],Math.min(1,.3+q*.75))}}}capa=null;
+ const S1=fu?QUEMA:p,cas=(n,a,b)=>{for(let i=0;i<n;i++){const r=Math.max(1,Math.round(Math.min(W,34)*R(a,b)));mata(X+R(-w,w),Y-R(0,Math.min(6,H*.2))-r*.5,r,p)}},polvo=(n,cs)=>{for(let i=0;i<n;i++)P(X+R(-w,w)*1.35,Y-R(-2,Math.min(10,H*.3)),cs[i%3])};
+ if(c==='a'){const g=Math.max(3,8*z);if(fu){palo(X,Y,X+R(-2,2),Y-26*z,7*z,QUEMA);for(const q of [-1,1]){palo(X,Y-15*z,X+q*R(9,14)*z,Y-R(24,30)*z,3*z,QUEMA);palo(X+q*6*z,Y-20*z,X+q*R(3,9)*z,Y-R(30,36)*z,2*z,QUEMA)}polvo(50*z,QUEMA)}
+  else{palo(X,Y,X,Y-9*z,g,MADERA);for(let j=-g/2;j<=g/2;j++){const q=R(1,5)|0;for(let k=0;k<q;k++)P(X+j,Y-9*z-g*.4-k,k===q-1?'#f0c890':'#d9a366')}const lx=X+ce*8*z,ly=Y-2;palo(lx,ly,lx+ce*20*z,ly-3,g,MADERA);mata(lx+ce*25*z,ly-5*z,Math.round(9*z),p);mata(lx+ce*18*z,ly-9*z,Math.round(6*z),p);polvo(50*z,p)}}
+ else if(c==='m'){const n=Math.max(2,Math.min(8,W/5|0));for(let i=0;i<n;i++){const x=X+R(-w,w),y=Y-R(0,Math.min(6,H*.25));palo(x,y,x+R(-3,3),y-R(.12,.28)*Math.min(H,30),1.5,S1);if(!fu&&i%2)mata(x+R(-3,3),y-R(1,4),Math.max(1,Math.min(4,W*.09))|0,p)}polvo(W*.9,S1)}
+ else if(c==='v'){const n=Math.max(3,Math.min(16,Math.max(W,H)/7|0));for(let i=0;i<n;i++){const x=R(o.x0+3,o.x1-3),y=H>W*1.4&&W<20?R(o.y0+4,o.y1):Y-R(0,Math.min(8,H*.5)),a=R(-.7,.7)+(i%3?0:1.2),L=R(3,7);palo(x-Math.cos(a)*L,y-Math.sin(a)*L*.6,x+Math.cos(a)*L,y+Math.sin(a)*L*.6,2.2,S1);P(x+R(-6,6),y+R(-2,3),S1[2])}}
+ else if(c==='c'){for(let i=0;i<Math.max(4,W/4);i++){const x=X+R(-w,w),y=Y-R(0,5);palo(x,y,x+R(-4,4),y-R(3,8),2.4,p);P(x+R(-5,5),y+R(0,3),'#ffffff')}polvo(W*.6,p)}
+ else{cas(Math.max(2,Math.min(7,W/6|0)),.14,.27);polvo(W*.7,p);if(c==='t')for(let i=0;i<5;i++){const x=X+R(-w,w);palo(x,Y,x+R(-7,7),Y-R(3,9),1.3,['#111827','#475569','#94a3b8']);brasa(X+R(-w,w),Y-R(0,6),i%2?'#67e8f9':'#fde047')}}
+ marca(o.x0-30,o.y0-4,o.x1+30,o.y1+5);
+ const wx=X*C,wy=o.y1*C-10,g=c==='a'&&z>.6||c==='t',n=g?28:Math.max(8,Math.min(18,W*.7));shk=Math.max(shk,g?8:3.5);humo(wx,wy,fu?'#44403c':POLVO,g?8:3,g?22:14);
+ for(let i=0;i<n;i++){const a=R(-PI,0);pt({x:X*C+R(-w,w)*C,y:wy-R(0,H*1.2),vx:Math.cos(a)*R(40,190),vy:Math.sin(a)*R(40,200),gy:320,l:R(.6,1.2),c:c==='t'&&i%4===0?'#fde047':fu&&i%3===0?'#fb923c':p[i%3],s:R(2.5,5.5),sh:'rlct'.includes(c)?'r':'l',r:a,vr:R(-8,8)})}
+ if(fu||c==='l'){const L=c==='l'?Campos.act.fuego:null,q=c==='l'?3:Math.max(2,Math.min(9,W/5|0));for(let i=0;i<q;i++)fuegos.push({x:X+R(-1,1)*w*.7,y:Y-(c==='a'?R(0,22*z):R(0,4)),l:R(5,14),f:R(0,7),h:R(4,8),c:L})}}
 // ---- Color de cada píxel según lo hondo que esté y lo que le haya caído encima ----
 function nivel(i){const d=D[i];if(d<=.05)return d<-.06?-1:0;const v=d+(N[i]-.5)*.34*Math.min(1,d*2.2);return v<.13?0:v<.3?1:v<.62?2:v<1.02?3:v<1.5?4:v<2.05?5:6}
 function pinta(){if(!sucio)return;if(!cv2){cv2=document.createElement('canvas');cv2.width=GW;cv2.height=GH;g2=cv2.getContext('2d');img=g2.createImageData(GW,GH);px=new Uint32Array(img.data.buffer)}
@@ -143,10 +162,10 @@ function paso(dt){if(campo!==ref){ref=campo;limpia()}if(!TERR_CFG.activo)return;
  if(piedras<200)for(const q of FXK.esc)if(!q._t&&q.l<.09){q._t=1;if(Math.random()>.28)continue;piedras++;const X=q.x/C,Y=(q.y-q.z)/C;q.s>4.6?piedra(X,Y,q.s*.3):mota(X,Y,q.c)}
  for(const f of fuegos){f.l-=dt;if(Math.random()<.02)humo(f.x*C,f.y*C-12,'#44403c',1,12)}fuegos=fuegos.filter(f=>f.l>0);
  for(let i=brasas.length-1;i>=0;i--)if((brasas[i].l-=dt)<=0)brasas.splice(i,1)}
-function dibuja(){if(!TERR_CFG.activo)return;pinta();if(!cv2)return;cx.save();cx.imageSmoothingEnabled=false;if(dim>0)cx.filter=`brightness(${1-Math.min(.5,dim)})`;cx.drawImage(cv2,0,0,GW*C,GH*C);cx.restore();
+function dibuja(){if(!TERR_CFG.activo)return;pinta();if(!cv2)return;cx.save();cx.imageSmoothingEnabled=false;if(dim>0)cx.filter=`brightness(${1-Math.min(.5,dim)})`;if(ROTO&&OB.some(o=>o.roto)){pintaRoto();cx.drawImage(capa,0,0,GW*C,GH*C)}cx.drawImage(cv2,0,0,GW*C,GH*C);cx.restore();
  for(const b of brasas){const a=clamp01(b.l/4)*(.55+.45*Math.sin(T*6+b.f));if(a<.15)continue;cx.globalAlpha=a;cx.fillStyle=b.c;cx.fillRect(b.x*C,b.y*C,C,C)}cx.globalAlpha=1;
  // árboles y arbustos ardiendo (llamas en pixel art)
- for(const f of fuegos){const h=f.h*clamp01(f.l/2)*(1+.25*Math.sin(T*11+f.f)),q=Math.floor(T*9+f.f*3);for(const [k,c] of [[1,'#dc2626'],[.72,'#f97316'],[.42,'#fde047']]){cx.fillStyle=c;const H=Math.round(h*k);for(let y=0;y<H;y++){const w=Math.max(1,Math.round((1-y/H)*h*.42*k+((y+q)%3===0?1:0))),s=Math.round(Math.sin(y*.8+q)*y/H*1.5);cx.fillRect((Math.round(f.x)+s-w)*C,(Math.round(f.y)-y)*C,(w*2)*C,C)}}}}
+ for(const f of fuegos){const h=f.h*clamp01(f.l/2)*(1+.25*Math.sin(T*11+f.f)),q=Math.floor(T*9+f.f*3);const L=f.c||LLAMA;for(const [k,c] of [[1,L[0]],[.72,L[1]],[.42,L[2]]]){cx.fillStyle=c;const H=Math.round(h*k);for(let y=0;y<H;y++){const w=Math.max(1,Math.round((1-y/H)*h*.42*k+((y+q)%3===0?1:0))),s=Math.round(Math.sin(y*.8+q)*y/H*1.5);cx.fillRect((Math.round(f.x)+s-w)*C,(Math.round(f.y)-y)*C,(w*2)*C,C)}}}}
 Campos.alCambiar(viste);if(Campos.act.id!=='pradera')viste(Campos.act);
 return{bordes:()=>OB.map(o=>o.c+(o.roto?'x':'')).join(' '),rompe:(j,m)=>{OB[j].m=m;rompe(OB[j])},impacto,surco,charco,area,limpia,paso,dibuja,grieta:(x,y,a,L)=>grieta(x/C,y/C,a,L/C,1.7,1.2),fisura:(x,y)=>{fase++;fisura(x/C,y/C)},info:()=>({total,fase,cola:cola.length,piedras})}})();
 // Las marcas de los golpes fuertes (espectaculo.js) y las que pongan los ataques a mano pasan a ser para siempre
