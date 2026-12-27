@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.32';
-(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/ataques/llama-azul.js','js/ataques/salazon.js','js/ataques/tajo-metralla.js','js/ataques/relampago-subito.js','js/combate/choques.js','js/combate/choques-cruzados.js','js/combate/modo-ligero.js'],K='arena-version';
+const VERSION_JUEGO='1.0.33';
+(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/ataques/golpe-bajo.js','js/combate/choques.js','js/combate/efectos-ataques.js','js/combate/habilidades-dano.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.32';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/furia-candente.js"></script>
+<script src="js/ataques/azote-torrencial.js"></script>
+<script src="js/ataques/golpe-oscuro.js"></script>
+<script src="js/ataques/vasta-fuerza.js"></script>
+<script src="js/ataques/cautivapor.js"></script>
+<script src="js/ataques/acido-malico.js"></script>
+<script src="js/ataques/tajo-supremo.js"></script>
+<script src="js/ataques/estruendo-escama.js"></script>
+<script src="js/ataques/bastion-final.js"></script>
+<script src="js/ataques/electropunzada.js"></script>
+<script src="js/ataques/pico-canon.js"></script>
+<script src="js/ataques/chuleria.js"></script>
+<script src="js/ataques/puntada-sombria.js"></script>
+<script src="js/ataques/recogearena.js"></script>
+<script src="js/ataques/chorro-de-vapor.js"></script>
 <script src="js/ataques/_fx.js"></script>
 <script src="js/ataques/danza-espada.js"></script>
 <script src="js/ataques/terremoto.js"></script>

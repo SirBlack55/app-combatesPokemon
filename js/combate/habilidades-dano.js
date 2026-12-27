@@ -2,7 +2,7 @@
 // Se registran en HAB (habilidades.js). Para añadir una: un bloque más en el Object.assign de abajo.
 // Convenciones: el ataque en curso es o.last (ver ganchos.js); "contacto" = ataque cuerpo a cuerpo (tk:1 o est 'contacto');
 // los tipos usan los códigos del juego (elec, leaf...); "al límite de PS" = PS ≤ 1/3 del máximo.
-const L_PUNO=['mach-punch','bullet-punch','comet-punch','dizzy-punch','drain-punch','dynamic-punch','fire-punch','focus-punch','hammer-arm','ice-hammer','ice-punch','mega-punch','meteor-mash','plasma-fists','power-up-punch','shadow-punch','sky-uppercut','thunder-punch','sucker-punch','jet-punch','rage-fist'];
+const L_PUNO=['mach-punch','bullet-punch','comet-punch','dizzy-punch','drain-punch','dynamic-punch','fire-punch','focus-punch','hammer-arm','ice-hammer','ice-punch','mega-punch','meteor-mash','plasma-fists','power-up-punch','shadow-punch','sky-uppercut','thunder-punch','sucker-punch','jet-punch','rage-fist','wicked-blow','surging-strikes'];
 const L_MORD=['bite','crunch','fire-fang','ice-fang','thunder-fang','poison-fang','psychic-fangs','hyper-fang','jaw-lock','fishious-rend'];
 const L_PULSO=['aura-sphere','dark-pulse','dragon-pulse','heal-pulse','origin-pulse','water-pulse','terrain-pulse'];
 const L_CORTE=['air-cutter','air-slash','aerial-ace','aqua-cutter','behemoth-blade','bitter-blade','ceaseless-edge','cross-poison','cut','fury-cutter','kowtow-cleave','leaf-blade','night-slash','population-bomb','psyblade','psycho-cut','razor-leaf','razor-shell','sacred-sword','secret-sword','slash','solar-blade','stone-axe','tachyon-cutter','x-scissor','mighty-cleave'];

@@ -39,7 +39,7 @@ const planEmb=m=>embisteCu(m)?(m._chP||{p:80,t:'normal'}):(m.plan||{p:40,t:'norm
  if(p&&p.cu&&CUSTOM[p.cu]){m._chP={p:p.p,t:p.t};for(let i=n;i<ents.length;i++){const e=ents[i];if(e&&e.k==='u'&&e.o===m){if(e.pw==null)e.pw=p.p;if(e.ty==null)e.ty=p.t}}}return r}}
 const colT=t=>(typeof TCOL!=='undefined'&&TCOL[t])||'#fff';
 // ---- Proyectil contra proyectil ----
-function anula(e){e.life=0;e.anulado=1;e.bola=null;e.rayo=false}
+function anula(e){e.life=0;e.anulado=1;e.bola=null;e.rayo=false;if(e.alAnular)e.alAnular()}   // alAnular: lo que haya que deshacer si un choque corta el ataque
 function choqueProy(a,b){const pa=fzE(a,b)*azarChoque(),pb=fzE(b,a)*azarChoque(),A=posProy(a),B=posProy(b),x=(A.x+B.x)/2,y=(A.y+B.y)/2-17*((a.k==='u')+(b.k==='u')),mx=Math.max(pa,pb);
  if(Math.abs(pa-pb)/mx<CHOQUE_CFG.empate){anula(a);anula(b);fxChoque(x,y,colT(tipoE(a)),colT(tipoE(b)),mx/60);return}
  const[g,p,pg,pp]=pa>pb?[a,b,pa,pb]:[b,a,pb,pa];anula(p);const k=Math.max(.25,1-pp/pg);g.dm*=k;if(g.pw!=null)g.pw*=k;if(g.k==='u'&&g.p&&g.p.p)g.p={...g.p,p:g.p.p*k};fxChoque(x,y,colT(tipoE(g)),colT(tipoE(p)),pp/60,'¡Choque! Gana '+(g.o&&TY[g.o.t]?TY[g.o.t].n:''))}

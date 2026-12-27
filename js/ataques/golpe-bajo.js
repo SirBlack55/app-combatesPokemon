@@ -1,6 +1,6 @@
 // Golpe Bajo (sucker-punch) — como en los juegos: el Pokémon se funde con su sombra y en un parpadeo aparece delante del
 // rival (rastro oscuro por el suelo), y le suelta un golpe por sorpresa desde abajo que estalla en energía siniestra.
-// Tiene prioridad (lo pone el motor). Choca como embestida.
+// Tiene prioridad (lo pone el motor) y falla si el rival no iba a atacar (efectos-ataques.js). Choca como embestida.
 (()=>{
 const CARGA=.1,VIAJE=.08,DUR=1.1;
 CUSTOM['sucker-punch']={

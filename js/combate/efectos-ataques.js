@@ -1,7 +1,9 @@
 // EFECTOS PROPIOS DE ALGUNOS ATAQUES. Va DESPUÉS de impacto-estados.js (envuelve atk, wt, secundarios y dotDano).
 //  · Salazón (salt-cure): el rival queda en salmuera y pierde PS cada segundo; el doble si es de Agua o Acero.
 //  · Tajo Metralla (ceaseless-edge): deja una capa de púas en el lado del rival (hasta tres, como Púas).
-//  · Relámpago Súbito (thunderclap): falla si el rival no va a atacar. La IA solo lo elige cuando puede servirle.
+//  · Relámpago Súbito (thunderclap) y Golpe Bajo (sucker-punch): fallan si el rival no va a atacar. La IA solo los elige cuando pueden servirle.
+//  · Bastión Final (no-retreat): sube todo +1 y ya no puede retirarse (ni repetirlo). · Estruendo Escama (clangorous-soul): sube todo +1 y gasta 1/3 de los PS.
+//  · Recogearena (shore-up): cura 2/3 con tormenta de arena. · Pico Cañón (beak-blast): quema a quien lo toque mientras calienta el pico.
 const EFEC_CFG={salazon:.02,salazonX:2,dura:15,maxPuas:3,antesDe:.35};   // salazonX = cuánto se multiplica contra Agua y Acero · antesDe = s antes de poder atacar en los que ya cuenta
 VOL.sal={n:'En salmuera',c:'#e2e8f0',tag:'SAL',l:EFEC_CFG.dura,dot:EFEC_CFG.salazon};
 SEC_X['salt-cure']='sal';SEC_X['ceaseless-edge']='puas';
@@ -15,6 +17,21 @@ function vaAtacar(x){if(!x||x.dead||(x.ail&&(x.ail.k==='slp'||x.ail.k==='frz')))
  if(x.plan)return x.plan.cat!=='sta';
  if(x.lw>0||x.lunge>0)return true;if(x.sc)return!!(x.last&&x.last.cat!=='sta');
  return x.cd<=EFEC_CFG.antesDe&&(x.mv||[]).some((v,i)=>v&&v.cat!=='sta'&&!(x.mc&&x.mc[i]>0))}
-const SI_ATACA=new Set(['thunderclap']);
+const SI_ATACA=new Set(['thunderclap','sucker-punch']);
 {const a0=atk;atk=function(m){const p=m.plan;if(p&&SI_ATACA.has(p.key)&&p.cat!=='sta'&&!m.lab&&!vaAtacar(m.tg)){m.plan={...p,cat:'sta',ef:{nada:1},cu:null,dt:null,rep:null};txt.push({x:m.x,y:m.y-60,s:'¡El rival no iba a atacar!',c:'#cbd5e1',l:1.2,sm:1})}return a0.apply(this,arguments)}}
 {const w0=wt;wt=function(m,v,i){return SI_ATACA.has(v.key)&&v.cat!=='sta'&&!vaAtacar(m.tg)?0:w0(m,v,i)}}
+
+// ---- Bastión Final, Estruendo Escama, Recogearena y Pico Cañón ----
+const TODO_1={atk:1,def:1,spa:1,spd:1,spe:1};
+X('no-retreat','+1 a todo; ya no puede retirarse',{s:TODO_1,bastion:1});
+X('clangorous-soul','Gasta 1/3 de PS: +1 a todo',{s:TODO_1,cost:1/3});
+VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
+{const a0=applySt;applySt=function(m,tg,p){const ef=p&&p.ef;
+ if(ef&&ef.bastion){if(m.vol&&m.vol.bastion){fallo(m);return}const r=a0.apply(this,arguments);(m.vol=m.vol||{}).bastion={l:9999,t:0};return r}
+ if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
+ return a0.apply(this,arguments)}}
+{const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
+for(const k of ['shore-up','no-retreat','clangorous-soul'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+{const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
+{const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
+ if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
