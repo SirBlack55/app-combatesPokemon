@@ -33,18 +33,24 @@ function marca(x0,y0,x1,y1){x0=Math.max(0,x0-2|0);y0=Math.max(0,y0-2|0);x1=Math.
 // ---- Bordes: qué píxeles son de cada árbol, arbusto o roca ----
 {let i=0;if(GW===400&&GH===225)for(const q of BORDES.mapa.matchAll(/(.)(\d+)/g)){const id=' abcdefghijklmnopqrstuvwxyzABCDEF'.indexOf(q[1]),n=+q[2];if(id>0)E.fill(id,i,i+n);i+=n}
  [...BORDES.clase].forEach((c,j)=>OB.push({c,id:j+1,x0:GW,y0:GH,x1:0,y1:0,v:1}));for(let k=0;k<NT;k++)if(E[k]){const o=OB[E[k]-1],x=k%GW,y=k/GW|0;o.x0=Math.min(o.x0,x);o.x1=Math.max(o.x1,x);o.y0=Math.min(o.y0,y);o.y1=Math.max(o.y1,y)}}
-const VIDA={a:2.2,m:.8,r:1.3,v:.9,l:1.2,c:1,t:1.6},repara=()=>{for(const o of OB){o.v=VIDA[o.c];o.roto=false}fuegos=[];if(mask){mask.data.fill(0);capa=null}};
+const VIDA={a:2.2,m:.8,r:1.3,v:.9,l:1.2,c:1,t:1.6},repara=()=>{for(const o of OB){o.v=VIDA[o.c];o.roto=false}fuegos=[];if(mask){for(const m of mask)m.data.fill(0);capa=null;if(E1)E.set(E1)}};
 const vivo=i=>{const o=E[i]&&OB[E[i]-1];return!!o&&(o.fijo||TERR_CFG.bordes&&!o.roto)};
 function dana(o,f,m){if(o.fijo||o.roto||ROTO&&!ROTO.naturalWidth||!TERR_CFG.bordes)return;o.v-=f;if(m)o.m=m;if(o.v<=0)rompe(o)}
 function cerca(X,Y,al,f,m){for(const o of OB){if(o.roto)continue;const dx=Math.max(o.x0-X,0,X-o.x1),dy=Math.max(o.y0-Y,0,Y-o.y1)*1.5,d=Math.hypot(dx,dy);if(d<al)dana(o,f*(1-d/al*.8),m)}}
 // Decorado y suelo del campo que toca (campos.js)
-const E0=E.slice(),OB0=OB;let ROTO=null,mask=null,capa=null,lc=null;   // ROTO = imagen del campo sin sus objetos: se ve por donde estaban los rotos (mask)
+const E0=E.slice(),OB0=OB;let ROTO=null,mask=null,capa=null,lc=null,E1=null,TRAS=null;
+// ROTO = imagen de lo que hay debajo de los objetos: arriba, el campo sin ninguno; debajo, los trozos de objeto que tapaba otro (TRAS dice de cuál son).
+// mask = qué píxeles de cada mitad se ven ya · E1 = de quién es cada píxel con todo entero
 function viste(c){suelo(SUELOS[c.s]);if(c.id==='pradera'){E.set(E0);OB=OB0}else{E.fill(0);OB=[];const d=typeof CAMPOS_DECORADO!=='undefined'&&CAMPOS_DECORADO[c.id];
   if(d&&GW===400&&GH===225){OB=[...d.clase].map((q,j)=>({c:q,id:j+1,x0:GW,y0:GH,x1:0,y1:0,v:1,pal:[0,6,12].map(z=>'#'+d.pal.substr(j*18+z,6))}));const F=OB.length+1;OB.push({c:'f',fijo:1,id:F,x0:0,y0:0,x1:GW-1,y1:GH-1,v:1});
-   let i=0;for(const q of d.mapa.matchAll(/(\D)(\d+)/g)){const n=+q[2],id=q[1]==='.'?0:q[1]==='#'?F:ABC_DECORADO.indexOf(q[1])+1;if(id){E.fill(id,i,i+n);if(id<F){const o=OB[id-1],x=i%GW,y=i/GW|0,z=i+n-1,x2=z%GW,y2=z/GW|0;o.y0=Math.min(o.y0,y);o.y1=Math.max(o.y1,y2);o.x0=Math.min(o.x0,y2>y?0:x);o.x1=Math.max(o.x1,y2>y?GW-1:x2)}}i+=n}}}
- ROTO=c.id==='pradera'?null:Campos.sinObjetos(c);if(ROTO&&!mask)mask=new ImageData(GW,GH);limpia()}
+   let i=0;for(const q of d.mapa.matchAll(/(\D)(\d+)/g)){const n=+q[2],id=q[1]==='.'?0:q[1]==='#'?F:ABC_DECORADO.indexOf(q[1])+1;if(id){E.fill(id,i,i+n);if(id<F){const x=i%GW,o=OB[id-1],y=i/GW|0,z=i+n-1,x2=z%GW,y2=z/GW|0;o.y0=Math.min(o.y0,y);o.y1=Math.max(o.y1,y2);o.x0=Math.min(o.x0,y2>y?0:x);o.x1=Math.max(o.x1,y2>y?GW-1:x2)}}i+=n}
+   TRAS=new Uint8Array(NT);i=0;for(const q of (d.tras||'').matchAll(/(\D)(\d+)/g)){const n=+q[2];if(q[1]!=='.')TRAS.fill(ABC_DECORADO.indexOf(q[1])+1,i,i+n);i+=n}
+   for(const o of OB){o.a0=o.x0;o.a1=o.x1;o.b0=o.y0;o.b1=o.y1}   // a, b = zona contando lo que tiene tapado
+   for(i=0;i<NT;i++)if(TRAS[i]){const o=OB[TRAS[i]-1],x=i%GW,y=i/GW|0;o.a0=Math.min(o.a0,x);o.a1=Math.max(o.a1,x);o.b0=Math.min(o.b0,y);o.b1=Math.max(o.b1,y)}}}
+ E1=E.slice();ROTO=c.id==='pradera'?null:Campos.sinObjetos(c);if(ROTO&&!mask)mask=[new ImageData(GW,GH),new ImageData(GW,GH)];limpia()}
 // Junta en una capa los trozos de ROTO que se ven (sin leer píxeles de la imagen: abriendo el juego con doble clic el navegador no deja)
-function pintaRoto(){if(capa)return;if(!lc){lc=document.createElement('canvas');lc.width=GW;lc.height=GH}const g=lc.getContext('2d');g.globalCompositeOperation='source-over';g.putImageData(mask,0,0);g.globalCompositeOperation='source-in';g.drawImage(ROTO,0,0,GW,GH);capa=lc}
+function pintaRoto(){if(capa)return;if(!lc)lc=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=GW;c.height=GH;return c});const f=lc[2].getContext('2d');f.clearRect(0,0,GW,GH);
+ for(const j of[0,1]){const g=lc[j].getContext('2d');g.globalCompositeOperation='source-over';g.putImageData(mask[j],0,0);g.globalCompositeOperation='source-in';g.drawImage(ROTO,0,j*GH,GW,GH,0,0,GW,GH);f.drawImage(lc[j],0,0)}capa=lc[2]}
 const LLAMA=['#dc2626','#f97316','#fde047'];
 const HIER=['#72cc52','#5ac654','#6ccc4e','#4fb556'].map(u32);
 function P(x,y,c){x|=0;y|=0;if(x<0||y<0||x>=GW||y>=GH)return;const i=x+y*GW;S[i]=u32(c);D[i]=0;A[i]=0;O[i]=0}
@@ -64,7 +70,9 @@ function rompe(o){if(o.pal)return rompeNuevo(o);o.roto=true;const fu=o.m===1||o.
  if(fu)for(let i=0;i<(o.c==='a'?9:4);i++)fuegos.push({x:bx+R(-1,1)*(o.c==='a'?10:(o.x1-o.x0)*.35),y:by-(o.c==='a'?R(0,24):R(0,5)),l:R(5,14),f:R(0,7),h:R(5,9)})}
 // Objetos de los campos nuevos: debajo se ve ROTO y encima quedan sus restos, con sus colores
 function rompeNuevo(o){o.roto=true;const c=o.c,p=o.pal,W=o.x1-o.x0+1,H=o.y1-o.y0+1,X=(o.x0+o.x1)/2,Y=o.y1-Math.min(4,H*.15),fu=c==='t'||(o.m===1||o.m===6||o.m===7)&&c!=='r'&&c!=='c',ce=X<GW/2?1:-1,z=Math.min(1,W/42),w=W*.42;
- const e=fu?6:0;for(let y=Math.max(0,o.y0-e);y<=Math.min(GH-1,o.y1+e);y++)for(let x=Math.max(0,o.x0-e);x<=Math.min(GW-1,o.x1+e);x++){const i=x+y*GW;if(E[i]===o.id)mask.data[i*4+3]=255;if(fu&&!vivo(i)){const q=1-Math.hypot((x-X)/(W*.5+2),(y-Y+H*.1)/(Math.min(H,30)*.3+3))+(N[i]-.5)*.9;if(q>.12){M[i]=1;A[i]=Math.max(A[i],Math.min(1,.3+q*.75))}}}capa=null;
+ const e=fu?6:0;for(let y=Math.max(0,o.b0-e);y<=Math.min(GH-1,o.b1+e);y++)for(let x=Math.max(0,o.a0-e);x<=Math.min(GW-1,o.a1+e);x++){const i=x+y*GW;
+  if(E[i]===o.id){const t=TRAS[i],q=t&&t!==o.id&&!OB[t-1].roto?1:0;mask[q].data[i*4+3]=255;mask[1-q].data[i*4+3]=0;if(q)E[i]=t}   // detrás sigue otro objeto entero: ahora ese píxel es suyo
+  if(fu&&!vivo(i)){const q=1-Math.hypot((x-X)/(W*.5+2),(y-Y+H*.1)/(Math.min(H,30)*.3+3))+(N[i]-.5)*.9;if(q>.12){M[i]=1;A[i]=Math.max(A[i],Math.min(1,.3+q*.75))}}}capa=null;
  const S1=fu?QUEMA:p,cas=(n,a,b)=>{for(let i=0;i<n;i++){const r=Math.max(1,Math.round(Math.min(W,34)*R(a,b)));mata(X+R(-w,w),Y-R(0,Math.min(6,H*.2))-r*.5,r,p)}},polvo=(n,cs)=>{for(let i=0;i<n;i++)P(X+R(-w,w)*1.35,Y-R(-2,Math.min(10,H*.3)),cs[i%3])};
  if(c==='a'){const g=Math.max(3,8*z);if(fu){palo(X,Y,X+R(-2,2),Y-26*z,7*z,QUEMA);for(const q of [-1,1]){palo(X,Y-15*z,X+q*R(9,14)*z,Y-R(24,30)*z,3*z,QUEMA);palo(X+q*6*z,Y-20*z,X+q*R(3,9)*z,Y-R(30,36)*z,2*z,QUEMA)}polvo(50*z,QUEMA)}
   else{palo(X,Y,X,Y-9*z,g,MADERA);for(let j=-g/2;j<=g/2;j++){const q=R(1,5)|0;for(let k=0;k<q;k++)P(X+j,Y-9*z-g*.4-k,k===q-1?'#f0c890':'#d9a366')}const lx=X+ce*8*z,ly=Y-2;palo(lx,ly,lx+ce*20*z,ly-3,g,MADERA);mata(lx+ce*25*z,ly-5*z,Math.round(9*z),p);mata(lx+ce*18*z,ly-9*z,Math.round(6*z),p);polvo(50*z,p)}}
@@ -72,7 +80,7 @@ function rompeNuevo(o){o.roto=true;const c=o.c,p=o.pal,W=o.x1-o.x0+1,H=o.y1-o.y0
  else if(c==='v'){const n=Math.max(3,Math.min(16,Math.max(W,H)/7|0));for(let i=0;i<n;i++){const x=R(o.x0+3,o.x1-3),y=H>W*1.4&&W<20?R(o.y0+4,o.y1):Y-R(0,Math.min(8,H*.5)),a=R(-.7,.7)+(i%3?0:1.2),L=R(3,7);palo(x-Math.cos(a)*L,y-Math.sin(a)*L*.6,x+Math.cos(a)*L,y+Math.sin(a)*L*.6,2.2,S1);P(x+R(-6,6),y+R(-2,3),S1[2])}}
  else if(c==='c'){for(let i=0;i<Math.max(4,W/4);i++){const x=X+R(-w,w),y=Y-R(0,5);palo(x,y,x+R(-4,4),y-R(3,8),2.4,p);P(x+R(-5,5),y+R(0,3),'#ffffff')}polvo(W*.6,p)}
  else{cas(Math.max(2,Math.min(7,W/6|0)),.14,.27);polvo(W*.7,p);if(c==='t')for(let i=0;i<5;i++){const x=X+R(-w,w);palo(x,Y,x+R(-7,7),Y-R(3,9),1.3,['#111827','#475569','#94a3b8']);brasa(X+R(-w,w),Y-R(0,6),i%2?'#67e8f9':'#fde047')}}
- marca(o.x0-30,o.y0-4,o.x1+30,o.y1+5);
+ marca(Math.min(o.a0,o.x0-30),Math.min(o.b0,o.y0-4),Math.max(o.a1,o.x1+30),Math.max(o.b1,o.y1+5));
  const wx=X*C,wy=o.y1*C-10,g=c==='a'&&z>.6||c==='t',n=g?28:Math.max(8,Math.min(18,W*.7));shk=Math.max(shk,g?8:3.5);humo(wx,wy,fu?'#44403c':POLVO,g?8:3,g?22:14);
  for(let i=0;i<n;i++){const a=R(-PI,0);pt({x:X*C+R(-w,w)*C,y:wy-R(0,H*1.2),vx:Math.cos(a)*R(40,190),vy:Math.sin(a)*R(40,200),gy:320,l:R(.6,1.2),c:c==='t'&&i%4===0?'#fde047':fu&&i%3===0?'#fb923c':p[i%3],s:R(2.5,5.5),sh:'rlct'.includes(c)?'r':'l',r:a,vr:R(-8,8)})}
  if(fu||c==='l'){const L=c==='l'?Campos.act.fuego:null,q=c==='l'?3:Math.max(2,Math.min(9,W/5|0));for(let i=0;i<q;i++)fuegos.push({x:X+R(-1,1)*w*.7,y:Y-(c==='a'?R(0,22*z):R(0,4)),l:R(5,14),f:R(0,7),h:R(4,8),c:L})}}
