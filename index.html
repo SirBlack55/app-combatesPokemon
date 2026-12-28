@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.72';
+const VERSION_JUEGO='1.0.73';
 (()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js','js/mazmorra/animaciones/_base.js','js/mazmorra/golpes-md.js','js/mazmorra/animaciones/chispazo.js','js/mazmorra/mundo-pruebas.js','js/mazmorra/panel-pruebas.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -1111,6 +1111,14 @@ const VERSION_JUEGO='1.0.72';
 <script src="js/mazmorra/animaciones/bola-voltio.js"></script>
 <script src="js/mazmorra/animaciones/chispazo.js"></script>
 <script src="js/mazmorra/animaciones/onda-trueno.js"></script>
+<script src="js/mazmorra/animaciones/voltio-cruel.js"></script>
+<script src="js/mazmorra/animaciones/placaje-electrico.js"></script>
+<script src="js/mazmorra/animaciones/electrocanon.js"></script>
+<script src="js/mazmorra/animaciones/onda-voltio.js"></script>
+<script src="js/mazmorra/animaciones/rayo-carga.js"></script>
+<script src="js/mazmorra/animaciones/electrotela.js"></script>
+<script src="js/mazmorra/animaciones/voltiocambio.js"></script>
+<script src="js/mazmorra/animaciones/moflete-estatico.js"></script>
 <script src="js/mazmorra/golpes-md.js"></script>
 <script src="js/mazmorra/panel-pruebas.js"></script>
 <script src="js/mazmorra/guardado-mazmorra.js"></script>

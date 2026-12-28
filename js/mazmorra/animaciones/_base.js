@@ -37,6 +37,16 @@ const AnimMD={
     return c;
   },
   bola(g,x,y,r,col){g.fillStyle=col;x=Math.round(x);y=Math.round(y);for(let j=-Math.floor(r);j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j)+.45);g.fillRect(x-w,y+j,w*2+1,j+1<=r?1.5:1)}},   // (las filas se pisan un poco para que no se vean rayas) círculo relleno de píxeles
+  luz(g,x,y,r,col,a,pl=1){   // resplandor que suma luz, en tres escalones para que se apague hacia fuera; pl < 1 lo aplasta como si estuviera en el suelo
+    if(r<1||a<=0)return;g.save();g.globalCompositeOperation='screen';g.fillStyle=col;x=Math.round(x);y=Math.round(y);
+    for(const[k,q]of[[1,.28],[.78,.42],[.54,.6]]){const R=r*k;g.globalAlpha=Math.min(1,a*q);for(let j=-Math.floor(R*pl);j<=R*pl;j++){const w=Math.round(Math.sqrt(Math.max(0,R*R-j*j/pl/pl)));g.fillRect(x-w,y+j,w*2+1,1)}}
+    g.restore();
+  },
+  anillo(g,x,y,r,pl,capas,sem=0,amp=0){   // aro (o elipse si pl < 1); con amp > 0 el borde es dentado
+    const n=2*Math.max(7,Math.round(r/3)),P=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,q=r+(amp?(i%2?1:-1)*(amp*.3+AnimMD.azar(sem*31+i%n)*amp):0);P.push([x+Math.cos(a)*q,y+Math.sin(a)*q*pl])}
+    AnimMD.linea(g,P,capas);
+  },
+  restos(g,x,y,F,n,capas,R=10){for(let j=0;j<n;j++){const a=(j/n+AnimMD.azar(F*3+j)*.3)*Math.PI*2;AnimMD.chispa(g,x+Math.cos(a)*R,y+Math.sin(a)*R*.9,F*5+j+30,capas,4)}},   // chispas que quedan recorriendo el cuerpo
   zigzag(ax,ay,bx,by,sem,amp=5,paso=9){   // puntos de un rayo de a hasta b; cada semilla da una forma distinta
     const L=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/L,uy=(by-ay)/L,n=Math.max(2,Math.round(L/paso)),P=[];
     for(let i=0;i<=n;i++){const o=i===0||i===n?0:(i%2?1:-1)*(sem%2?1:-1)*(amp*.4+AnimMD.azar(sem*37+i)*amp),k=i/n;P.push([ax+ux*L*k-uy*o,ay+uy*L*k+ux*o])}
