@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.47';
-(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/datos/choques-tiempos.js'],K='arena-version';
+const VERSION_JUEGO='1.0.48';
+(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/ataques/deseo-cura.js','js/datos/choques-tiempos.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.47';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/pirotecnia.js"></script>
+<script src="js/ataques/zona-magica.js"></script>
+<script src="js/ataques/telequinesis.js"></script>
+<script src="js/ataques/polvo-ira.js"></script>
+<script src="js/ataques/zona-extrana.js"></script>
+<script src="js/ataques/isofuerza.js"></script>
+<script src="js/ataques/isoguardia.js"></script>
+<script src="js/ataques/vasta-guardia.js"></script>
+<script src="js/ataques/brecha-negra.js"></script>
+<script src="js/ataques/agarron.js"></script>
+<script src="js/ataques/danza-lunar.js"></script>
+<script src="js/ataques/doble-golpe.js"></script>
+<script src="js/ataques/auxilio.js"></script>
+<script src="js/ataques/a-defender.js"></script>
+<script src="js/ataques/rayo-carga.js"></script>
 <script src="js/ataques/chachara.js"></script>
 <script src="js/ataques/seduccion.js"></script>
 <script src="js/ataques/bomba-iman.js"></script>
