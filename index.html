@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.39';
+const VERSION_JUEGO='1.0.40';
 (()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.39';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/cuchillada.js"></script>
+<script src="js/ataques/conversion.js"></script>
+<script src="js/ataques/hipercolmillo.js"></script>
+<script src="js/ataques/huesomerang.js"></script>
+<script src="js/ataques/golpes-furia.js"></script>
+<script src="js/ataques/armadura-acida.js"></script>
+<script src="js/ataques/salpicadura.js"></script>
+<script src="js/ataques/psicoonda.js"></script>
+<script src="js/ataques/puno-mareo.js"></script>
+<script src="js/ataques/burbuja.js"></script>
+<script src="js/ataques/beso-amoroso.js"></script>
+<script src="js/ataques/bombardeo.js"></script>
+<script src="js/ataques/gas-venenoso.js"></script>
+<script src="js/ataques/kinetico.js"></script>
+<script src="js/ataques/amnesia.js"></script>
 <script src="js/ataques/restriccion.js"></script>
 <script src="js/ataques/clavo-canon.js"></script>
 <script src="js/ataques/tenaza.js"></script>

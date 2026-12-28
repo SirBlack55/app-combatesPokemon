@@ -1,0 +1,15 @@
+// Salpicadura (splash) — como en los juegos y el anime (Magikarp): el Pokémon se tira al suelo de lado y da tres coletazos cada vez más altos, ¡plof, plof, PLOF!, con agua por todas partes… y no pasa absolutamente nada:
+// se queda tan pancho y al rival le cae una gotita de vergüenza ajena.
+(()=>{
+const S=[.1,.44,.8],D=[.3,.32,.42],H=[24,38,72],FIN=1.22,DUR=1.95;
+CUSTOM['splash']={
+mv:{cu:'splash'},
+ fallback:()=>({n:'Salpicadura',key:'splash',p:0,cd:12.6,c:1,r:999,u:0,t:'normal',cat:'sta',ef:{nada:1,d:'Pero no pasa nada'},acc:0,cu:'splash'}),
+ visual(m,tg){m.sc={id:'splash',t:0};nuevaFx('splash',m,m.tg||tg,{life:DUR,x:m.x,y:m.y,s:Math.cos(m.a)<0?-1:1})},
+ start(){},
+ run(m,dt,s){const t=s.t,sg=Math.cos(m.a)<0?-1:1;let z=0,b=0,q=0;for(let i=0;i<3;i++){const u=(t-S[i])/D[i];if(u>0&&u<1){z=H[i]*Math.sin(u*PI);b=u}else if(u>=1&&t<S[i]+D[i]+.05)q=.42}m.z=z;m.sqz=q||(z?-.12*Math.sin(b*PI*2):0);const base=suave(t/.1)*clamp01((FIN+.12-t)/.12);m.tilt=sg*base*(1.15+.45*Math.sin(t*34)*(z?1:.3));const f=t>=FIN+.14||m.dead;if(f)m.z=m.sqz=m.tilt=0;return f},
+ eup(e,dt){const o=e.o;e.t+=dt;e.life=DUR-e.t;if(o.dead){e.life=0;return}e.x=o.x;e.y=o.y;for(let i=0;i<3;i++)if(e.t>=S[i]+D[i]&&(e.n||0)<=i){e.n=i+1;e.tp=e.t;shk=Math.max(shk,4+i*4);onda(e.x,e.y,'#7dd3fc',50+i*26);txt.push({x:e.x+(i%2?28:-28),y:e.y-70-i*6,s:i<2?'¡plof!':'¡PLOF!',c:'#bae6fd',l:.5,sm:i<2?1:0});for(let j=0;j<12+i*8;j++){const a=R(-PI*.92,-PI*.08);pt({x:e.x+R(-18,18),y:e.y+4,vx:Math.cos(a)*R(60,150+i*60),vy:Math.sin(a)*R(110,240+i*70),gy:620,l:R(.4,.75),c:j%3?'#7dd3fc':'#fff',s:R(3,5.6)})}}},
+ esuelo(e){const a=clamp01((DUR-e.t)/.4),k=[0,.55,.78,1][e.n||0];if(k){cx.save();for(const [z,c] of [[1.12,'#0c4a6e'],[1,'#38bdf8'],[.6,'#bae6fd']]){cx.globalAlpha=.7*a;cx.fillStyle=c;cx.beginPath();for(let i=0;i<=30;i++){const b=i/30*PI*2,r=56*k*z*(1+.09*Math.sin(b*5+T*3));cx.lineTo(e.x+Math.cos(b)*r,e.y+8+Math.sin(b)*r*.36)}cx.fill()}cx.restore();const u=(e.t-e.tp)/.4;if(u<1)elipse(e.x,e.y+8,20+suave(u)*70,'#fff',1-u,6*(1-u)+1,.38)}},
+ edraw(e){const u=e.n?(e.t-e.tp)/.3:1;if(u<1){const h=[0,30,44,68][e.n];cx.save();cx.lineCap='round';for(let i=-3;i<=3;i++)for(const [w,c] of [[8,'#0284c7'],[4,'#e0f2fe']]){cx.globalAlpha=1-u;cx.strokeStyle=c;cx.lineWidth=w*(1-u*.6);const x=e.x+i*13,l=h*(1-Math.abs(i)*.17)*Math.sin(Math.min(1,u*1.6)*PI*.6);cx.beginPath();cx.moveTo(x,e.y+6);cx.quadraticCurveTo(x+i*3,e.y+6-l*.6,x+i*9,e.y+4-l);cx.stroke()}cx.restore()}const t=e.tg,d=e.t-FIN;if(d>0&&t&&!t.dead&&t!==e.o){const a=clamp01(d/.12)*clamp01((DUR-e.t)/.25),X=t.x+20,Y=t.y-74+d*18;cx.save();cx.globalAlpha=a;cx.fillStyle='#7dd3fc';cx.strokeStyle='#0c4a6e';cx.lineWidth=2.4;cx.beginPath();cx.moveTo(X,Y-13);cx.quadraticCurveTo(X+10,Y+2,X,Y+7);cx.quadraticCurveTo(X-10,Y+2,X,Y-13);cx.fill();cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.ellipse(X-3,Y,1.7,3,0,0,7);cx.fill();for(let i=0;i<3;i++){cx.fillStyle='#fff';cx.beginPath();cx.arc(t.x-18+i*9,t.y-98,2.8*clamp01(d*7-i),0,7);cx.fill();cx.stroke()}cx.restore()}}
+};
+})();
