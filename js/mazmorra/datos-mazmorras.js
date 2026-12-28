@@ -13,15 +13,12 @@ const MAZMORRAS=[
 const INICIALES_MD=[1,4,7,25,133,152,155,158,252,255,258,387,390,393,495,498,501,650,653,656,722,725,728,810,813,816,906,909,912];
 
 const DatosMD=(()=>{
-  const K='md-datos-v2';   // v2: ataques con estados alterados
-  try{localStorage.removeItem('md-datos-v1')}catch(e){}
+  const K='md-datos-v'+AtaquesMD.VERSION;   // al cambiar lo que hace un ataque, sube VERSION en ataques-md.js
+  try{for(let i=1;i<AtaquesMD.VERSION;i++)localStorage.removeItem('md-datos-v'+i)}catch(e){}
   let C={esp:{},mov:{}};try{C=JSON.parse(localStorage.getItem(K))||C}catch(e){}
   let pend=null;const guardaCache=()=>{clearTimeout(pend);pend=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}},400)};
   // Orden de preferencia para la lista de ataques por nivel (el primer juego que tenga datos de ese Pokémon)
   const VG=['scarlet-violet','sword-shield','ultra-sun-ultra-moon','sun-moon','omega-ruby-alpha-sapphire','x-y','black-2-white-2','black-white','heartgold-soulsilver','platinum','diamond-pearl'];
-  const YO=['user','users-field','user-or-ally','user-and-allies','ally','all-allies'],
-        SALA=['all-opponents','all-other-pokemon','opponents-field','entire-field','all-pokemon'];
-  const MELEE=['slash','bite','punch','kick','whip','hit'];
 
   async function nombreEs(id){   // misma caché de nombres que el gacha y la aventura
     let N={};try{N=JSON.parse(localStorage.getItem('nombres-es-v1')||'{}')}catch(e){}
@@ -41,28 +38,14 @@ const DatosMD=(()=>{
     const aprende=(porVG[vg]||[]).sort((a,b)=>a[0]-b[0]);
     C.esp[id]={id,nombre:await nombreEs(id).catch(()=>p.name),tipos:p.types.map(x=>TN[x.type.name]||'normal'),
       base:{hp:sm.hp,atk:sm.attack,def:sm.defense,spa:sm['special-attack'],spd:sm['special-defense'],spe:sm.speed},
-      baseExp:p.base_experience||60,grupo:(typeof GRUPO_EXP!=='undefined'&&GRUPO_EXP[id])||'m',aprende};
+      baseExp:p.base_experience||60,peso:(p.weight||500)/10,grupo:(typeof GRUPO_EXP!=='undefined'&&GRUPO_EXP[id])||'m',aprende};
     guardaCache();return C.esp[id];
   }
-  // Ataque de la PokéAPI → ataque de mazmorra. usable=false si su efecto aún no funciona en este modo.
+  // Ataque de la PokéAPI → ataque de mazmorra (ataques-md.js). usable=false si depende de algo que aquí no existe.
   async function movimiento(key){
     if(C.mov[key])return C.mov[key];
     const d=await jf(API+'move/'+key);let mv=null;try{mv=conv(d)}catch(e){}
-    const tgt=(d.target||{}).name||'',m={key,n:(d.names.find(x=>x.language.name==='es')||{name:key}).name,pp:d.pp||10,usable:false};
-    if(mv){
-      Object.assign(m,{t:mv.t,cat:mv.cat,p:d.power||mv.p||0,acc:d.accuracy||0});   // potencia real de los juegos (el conversor la retoca para la arena)
-      if(mv.cat!=='sta'){
-        m.usable=m.p>0&&(!mv.fx||!mv.fx.k||mv.fx.k==='pot');
-        m.alc=SALA.includes(tgt)?'sala':mv.cat==='phy'&&MELEE.includes(mv.sty)?'frente':mv.sty==='beam'?'rayo':'proyectil';
-        if(mv.sec)m.sec=mv.sec;if(mv.hits)m.hits=mv.hits;
-      }else{
-        const ef=mv.ef||{};
-        const a=ef.a&&typeof ESTADOS_MD!=='undefined'&&ESTADOS_MD[ef.a.k]?{k:ef.a.k,yo:ef.a.yo}:null;   // estados que ya funcionan aquí
-        m.usable=!(typeof EFX!=='undefined'&&EFX[key])&&!!(ef.h||ef.s||ef.o||a);
-        m.alc=YO.includes(tgt)?'yo':SALA.includes(tgt)?'sala':'frente';
-        m.ef={h:ef.h,s:ef.s,o:ef.o,a,d:ef.d};
-      }
-    }
+    const m=AtaquesMD.convertir(d,mv);
     C.mov[key]=m;guardaCache();return m;
   }
   // Carga todo lo que necesita una expedición: especies del equipo y de la mazmorra y sus ataques hasta cierto nivel.

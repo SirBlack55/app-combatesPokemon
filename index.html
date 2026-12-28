@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.73';
-(()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js','js/mazmorra/animaciones/_base.js','js/mazmorra/golpes-md.js','js/mazmorra/animaciones/chispazo.js','js/mazmorra/mundo-pruebas.js','js/mazmorra/panel-pruebas.js'],K='arena-version';
+const VERSION_JUEGO='1.0.74';
+(()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js','js/mazmorra/animaciones/_base.js','js/mazmorra/golpes-md.js','js/mazmorra/animaciones/chispazo.js','js/mazmorra/mundo-pruebas.js','js/mazmorra/panel-pruebas.js','js/mazmorra/datos-mazmorras.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -1090,8 +1090,10 @@ const VERSION_JUEGO='1.0.73';
 <script src="js/mazmorra/tiles.js"></script>
 <script src="js/mazmorra/generador.js"></script>
 <script src="js/mazmorra/sprites-md.js"></script>
+<script src="js/mazmorra/ataques-md.js"></script>
 <script src="js/mazmorra/datos-mazmorras.js"></script>
 <script src="js/mazmorra/objetos-md.js"></script>
+<script src="js/mazmorra/efectos-md.js"></script>
 <script src="js/mazmorra/motor-md.js"></script>
 <script src="js/mazmorra/mundo-pruebas.js"></script>
 <script src="js/mazmorra/nombres-ataques.js"></script>

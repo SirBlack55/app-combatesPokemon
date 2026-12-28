@@ -61,7 +61,7 @@ const PanelPruebas=(()=>{
       ks[hueco]=k;const lista=[...new Set(ks.filter(Boolean))];
       M.ponAtaques(E,lista,cfg.nv);cfg.movs=L.movs.map(x=>x.key);guarda();
       hueco=(hueco+1)%4;pinta();
-      aviso(m.usable?`✅ ${m.n} puesto.`:`⚠️ ${m.n} puesto, pero su efecto especial aún no funciona en las mazmorras.`);
+      aviso(`${m.usable?'✅':'⚠️'} ${m.n}: ${m.d}`);
     }
     async function poke(id,nivel){
       aviso('Cargando Pokémon…');

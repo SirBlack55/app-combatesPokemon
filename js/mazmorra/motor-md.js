@@ -2,6 +2,7 @@
 // Cada acción del jugador gasta un turno; después actúan los compañeros (IA) y luego los enemigos (IA).
 // Todo lo que pasa se apunta en E.ev (eventos) y la pantalla lo va reproduciendo con animaciones.
 // Daño: fórmula de los juegos principales (nivel, potencia, Ataque/Defensa, STAB x1.5, tabla de tipos de tipos.js, crítico 1/16 x1.5).
+// Los efectos de los ataques (protecciones, clima, púas, dos turnos...) están en efectos-md.js y los datos en ataques-md.js.
 // Alcance de los ataques: frente (casilla de delante) · proyectil (4 casillas en línea) · rayo (10 en línea) · sala (toda la sala) · yo.
 const MotorMD=(()=>{
   const DIRS=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]];   // S SE E NE N NO O SO (= filas de los sprites)
@@ -46,7 +47,7 @@ const MotorMD=(()=>{
     const e=E.D.esp[p.id],st=calcStats(e.base,p.nivel);
     const ks=(p.movs&&p.movs.length?p.movs:movsIniciales(E.D,p.id,p.nivel)).filter(k=>E.D.mov[k]&&E.D.mov[k].usable);
     return{uid:E.sig++,guid:p.uid??null,id:p.id,nombre:e.nombre,nivel:p.nivel,xp:p.xp??xpTotal(e.grupo,p.nivel),grupo:e.grupo,
-      tipos:e.tipos,base:e.base,baseExp:e.baseExp,st,hp:st.hp,x:0,y:0,dir:0,bando,lider:false,vivo:true,
+      peso:e.peso||50,tipos:e.tipos,tipos0:e.tipos,vol:{},base:e.base,baseExp:e.baseExp,st,hp:st.hp,x:0,y:0,dir:0,bando,lider:false,vivo:true,
       movs:ks.map(k=>nuevoMov(E,k,(p.usos||{})[k])),usosG:{...(p.usos||{})},et:{},regen:0,mem:null,destino:null};
   }
   function nuevoMov(E,k,usos){const pp=E.D.mov[k].pp+2*(nivelMov(usos)-1);return{key:k,pp,ppMax:pp,usos:usos||0}}
@@ -55,6 +56,7 @@ const MotorMD=(()=>{
   function nuevaExpedicion({maz,equipo,D,semilla,mochila,misiones}){
     const E={maz,D,piso:0,s:(semilla??Math.random()*4294967296)>>>0,sig:1,turno:0,unidades:[],ev:[],fin:null,reclutados:[],enEscalera:false,
       mochila:(mochila||[]).filter(k=>OBJ[k]&&!OBJ[k].dinero).slice(0,MOCHILA_MAX),dinero:0,barriga:BARRIGA_MAX,objetos:[]};
+    E.campo=X.nuevoCampo();E.puas=[];E.retraso=[];E.usos={};
     E.pr=maz.mundo?maz.mundo.ops:null;   // Mundo de Pruebas (mundo-pruebas.js): opciones del panel; null en las mazmorras de verdad
     E.misiones=(misiones||[]).map(m=>({...m,hecho:false,prog:0}));
     E.equipo=equipo.map((p,i)=>{const u=crearUnidad(E,p,'eq');u.lider=i===0;return u});
@@ -73,13 +75,13 @@ const MotorMD=(()=>{
     return{ancho:W,alto:H,c,sala,salas:[r],inicio:{x:13,y:14,sala:0},escalera:{x:-5,y:-5,sala:-1}};
   }
   function nuevoPiso(E){
-    E.piso++;E.jefeSala=!!(E.maz.jefe&&E.piso===E.maz.pisos);
+    E.piso++;E.campo=X.nuevoCampo();E.puas=[];E.retraso=[];X.avisaCampo(E);X.avisaPuas(E);E.jefeSala=!!(E.maz.jefe&&E.piso===E.maz.pisos);
     E.mapa=E.maz.mundo?E.maz.mundo.mapa():E.jefeSala?salaJefe():GeneradorMD.generar({semilla:ri(E,0,2147483646),agua:E.maz.agua});
     E.vistos=new Uint8Array(E.mapa.ancho*E.mapa.alto);E.enEscalera=false;E.spawn=0;
     E.unidades=E.equipo.filter(u=>u.vivo);
     const L=lider(E);E.unidades=[L,...E.unidades.filter(u=>u!==L)];
     for(const u of E.unidades){u.x=-9;u.y=-9}
-    for(const u of E.unidades){[u.x,u.y]=libreCerca(E,E.mapa.inicio.x,E.mapa.inicio.y,u);u.et={};u.dir=0;u.mem=null}
+    for(const u of E.unidades){[u.x,u.y]=libreCerca(E,E.mapa.inicio.x,E.mapa.inicio.y,u);u.et={};u.dir=0;u.mem=null;u.vol={};X.pinta(E,u);X.restaura(E,u);u.reserva=0;u.en=0}
     // Clientes de las misiones de este piso (rescate / entrega)
     for(const m of E.misiones)if(!m.hecho&&(m.tipo==='rescate'||m.tipo==='entrega')&&m.piso===E.piso&&E.D.esp[m.cliente]){
       const s=E.mapa.salas.filter((r,i)=>i!==E.mapa.inicio.sala),r=elige(E,s.length?s:E.mapa.salas);
@@ -134,7 +136,10 @@ const MotorMD=(()=>{
   function accion(E,a){
     if(E.fin)return false;
     const L=lider(E);let gasto=false;
-    if(['mover','atacar','mov','esperar','objeto'].includes(a.tipo)&&!puedeActuar(E,L)){finTurno(E);return true}   // dormido, paralizado...
+    if(['mover','atacar','mov','esperar','objeto'].includes(a.tipo)){
+      X.empieza(E,L);
+      if(!puedeActuar(E,L,a.tipo==='mov'&&L.movs[a.i]&&E.D.mov[L.movs[a.i].key])||X.forzado(E,L,true)){finTurno(E);return true}   // dormido, paralizado, descansando, soltando un ataque cargado...
+    }
     if(a.tipo==='mover')gasto=mover(E,L,a.dir,true);
     else if(a.tipo==='girar'){if(L.dir!==a.dir){L.dir=a.dir;E.ev.push({k:'gira',u:L.uid,dir:a.dir})}return false}
     else if(a.tipo==='atacar')gasto=usar(E,L,-1,true);
@@ -149,20 +154,34 @@ const MotorMD=(()=>{
     if(confuso(E,u))dir=ri(E,0,7);
     const[dx,dy]=DIRS[dir],nx=u.x+dx,ny=u.y+dy;u.dir=dir;
     const gira=()=>{E.ev.push({k:'gira',u:u.uid,dir});return false};
+    if(X.atado(u)){if(jugador)E.ev.push({k:'msg',s:`¡${u.nombre} no puede moverse de aquí!`});return gira()}
     if(!diagOk(E,u.x,u.y,dir)||!pisable(u,E,nx,ny))return gira();
     const o=ocupante(E,nx,ny);
     if(o&&o.bando==='cliente'){if(jugador)hablaCliente(E,u,o);return gira()}
     if(o){if(!(jugador&&o.bando===u.bando&&pisable(o,E,u.x,u.y)))return gira();
       o.x=u.x;o.y=u.y;o.dir=(dir+4)%8;E.ev.push({k:'mov',u:o.uid,a:[o.x,o.y],dir:o.dir})}   // intercambio con un compañero
     u.x=nx;u.y=ny;E.ev.push({k:'mov',u:u.uid,a:[nx,ny],dir});
-    if(u.lider){const es=nx===E.mapa.escalera.x&&ny===E.mapa.escalera.y;if(es&&!E.enEscalera)E.ev.push({k:'escalera'});E.enEscalera=es;recoger(E,u)}
-    if(u.bando==='eq')pisaTrampa(E,u);
+    u.tMovio=E.turno;llega(E,u);if(o&&o.vivo)X.pisa(E,o);
     return true;
   }
+  function llega(E,u){   // acaba de llegar a una casilla (andando o lanzado): escalera, objetos, trampas y púas
+    if(u.lider){const es=u.x===E.mapa.escalera.x&&u.y===E.mapa.escalera.y;if(es&&!E.enEscalera)E.ev.push({k:'escalera'});E.enEscalera=es;recoger(E,u);ver(E)}
+    if(u.bando==='eq')pisaTrampa(E,u);
+    if(u.vivo&&!E.fin)X.pisa(E,u);
+  }
   function finTurno(E){
-    for(const u of vivos(E,'eq'))if(!u.lider&&!E.fin)ia(E,u);
-    for(const u of vivos(E,'enem'))if(!E.fin)ia(E,u);   // los clientes se quedan quietos
+    // El tiempo que pasa depende de la Velocidad del líder: rápido = los demás actúan menos veces; lento = más (X.ritmo: 1 = normal)
     if(E.fin)return;
+    const L0=lider(E),dt=1/X.ritmo(E,L0);let alguien=dt>=1;
+    for(const b of['eq','enem'])for(const u of vivos(E,b)){   // los clientes se quedan quietos
+      if(u.lider)continue;
+      for(u.en=(u.en||0)+X.ritmo(E,u)*dt;u.en>=.999&&u.vivo&&!E.fin;u.en--){alguien=true;ia(E,u)}}
+    if(E.fin)return;
+    if(!alguien&&X.rivales(E,L0).length)E.ev.push({k:'texto',u:L0.uid,s:'⏩ ¡Otra vez!',c:'#93c5fd'});
+    for(E.tt=(E.tt||0)+dt;E.tt>=.999&&!E.fin;E.tt--)ronda(E);
+    if(!E.fin)ver(E);
+  }
+  function ronda(E){   // lo que pasa al acabar cada turno
     E.turno++;
     // Barriga del líder: baja 1 cada 10 turnos; vacía = no se recuperan PS y se pierde 1 PS por turno
     const L=lider(E);
@@ -171,16 +190,16 @@ const MotorMD=(()=>{
       if(E.barriga===0)E.ev.push({k:'msg',s:'¡Te mueres de hambre! Vas perdiendo PS.'})}
     if(E.barriga<=0){L.hp=Math.max(0,L.hp-1);E.ev.push({k:'ps',u:L.uid,hp:L.hp});if(L.hp<=0){E.ev.push({k:'msg',s:`${L.nombre} se ha desmayado de hambre...`});debilitar(E,L,null);if(E.fin)return}}
     for(const u of vivos(E)){tickEstado(E,u);if(E.fin)return}
-    for(const u of vivos(E))if(u.hp<u.st.hp&&!(u.lider&&E.barriga<=0)){u.regen+=u.st.hp/80;if(u.regen>=1){const n=Math.floor(u.regen);u.regen-=n;u.hp=Math.min(u.st.hp,u.hp+n);E.ev.push({k:'ps',u:u.uid,hp:u.hp})}}
+    X.tic(E);if(E.fin)return;
+    for(const u of vivos(E))if(u.hp<u.st.hp&&!X.v(u,'hblock')&&!(u.lider&&E.barriga<=0)){u.regen+=u.st.hp/80;if(u.regen>=1){const n=Math.floor(u.regen);u.regen-=n;u.hp=Math.min(u.st.hp,u.hp+n);E.ev.push({k:'ps',u:u.uid,hp:u.hp})}}
     if(E.maz.mundo)E.maz.mundo.turno(E,API);
     else if(!E.jefeSala&&++E.spawn>=30){E.spawn=0;if(vivos(E,'enem').length<MAX_ENEMIGOS){const n=aparece(E,-1);if(n)E.ev.push({k:'nuevo',u:n.uid})}}
-    ver(E);
   }
 
   // ---- ataques ----
   // Recorrido de un ataque en línea: casillas que cruza, rival al que da (o null) y si lo corta una pared
   function trayecto(E,u,m,dir){
-    const[dx,dy]=DIRS[dir],max=m.alc==='frente'?1:ALCANCE[m.alc]||1,casillas=[];
+    const[dx,dy]=DIRS[dir],max=m.rng?m.rng:m.alc==='frente'?1:ALCANCE[m.alc]||1,casillas=[];
     let x=u.x,y=u.y;
     for(let k=1;k<=max;k++){
       if(!diagOk(E,x,y,dir)||celda(E,x+dx,y+dy)===0)return{casillas,obj:null,pared:true};
@@ -207,83 +226,121 @@ const MotorMD=(()=>{
     if(!m||m.cat==='sta'||m.alc==='yo')return[];
     let bs=objetivosDir(E,u,m,u.dir);
     if(!bs.length&&m.alc!=='sala'){let dist=99;for(let d=0;d<8;d++){const o=objetivosDir(E,u,m,d)[0];if(o&&cheb(u,o)<dist){dist=cheb(u,o);bs=[o]}}}
-    return[...new Set(bs.map(b=>efic(m.t,b.tipos)))].sort((a,b)=>b-a);
+    const m2={...m,t:X.tipo(E,u,m)};return[...new Set(bs.map(b=>X.eficacia(E,u,b,m2)))].sort((a,b)=>b-a);
   }
   // Mejor eficacia de los ataques de u contra b, que está en la dirección dir (null si ninguno le llega)
   function mejorEficacia(E,u,b,dir){
     let r=null;
-    for(const x of u.movs){const m=E.D.mov[x.key];if(x.pp<=0||!m||m.cat==='sta'||!objetivosDir(E,u,m,dir).includes(b))continue;const e=efic(m.t,b.tipos);if(r===null||e>r)r=e}
+    for(const x of u.movs){const m=E.D.mov[x.key];if(x.pp<=0||!m||m.cat==='sta'||!objetivosDir(E,u,m,dir).includes(b))continue;const e=X.eficacia(E,u,b,{...m,t:X.tipo(E,u,m)});if(r===null||e>r)r=e}
     if(cheb(u,b)<=1&&objetivosDir(E,u,NORMAL,dir).includes(b))r=Math.max(r??0,1);   // el ataque normal no tiene tipo
     return r;
   }
   function usar(E,u,i,jugador){
     let m=i<0?NORMAL:u.movs[i]&&E.D.mov[u.movs[i].key];if(!m)return false;
-    const nv=i<0?1:nivelMov(u.movs[i].usos);if(nv>1&&m.p)m={...m,p:Math.round(m.p*(1+.1*(nv-1)))};   // potencia según el nivel del ataque
+    const nv=i<0?1:nivelMov(u.movs[i].usos);if(nv>1&&m.p)m={...m,p0:m.p,p:Math.round(m.p*(1+.1*(nv-1)))};   // potencia según el nivel del ataque
     if(i>=0&&u.movs[i].pp<=0){if(jugador)E.ev.push({k:'msg',s:`¡No quedan PP de ${m.n}!`});return false}
+    if(i>=0){const no=X.impide(E,u,u.movs[i],m,i);if(no){if(jugador)E.ev.push({k:'msg',s:no});return false}}
     if(confuso(E,u)){u.dir=ri(E,0,7);E.ev.push({k:'gira',u:u.uid,dir:u.dir})}
     else if(jugador)apuntar(E,u,m);
     if(i>=0){const x=u.movs[i];if(!(E.pr&&E.pr.ppInf))x.pp--;E.ev.push({k:'msg',s:`${u.nombre} usó ${m.n}${nv>1?' Nv '+nv:''}.`});
       if(u.bando==='eq'){x.usos++;const n2=nivelMov(x.usos);
         if(n2>nv){x.ppMax+=2;x.pp+=2;E.ev.push({k:'texto',u:u.uid,s:`${m.n} Nv ${n2}!`,c:'#fde047',g:1});E.ev.push({k:'msg',s:`✨ ¡${m.n} de ${u.nombre} sube a Nv ${n2}! (+10 % de potencia, +2 PP)`})}}}
-    let linea={};   // hasta dónde llega el dibujo: última casilla, rival y si choca con una pared
-    if(m.alc!=='yo'&&m.alc!=='sala'){const r=trayecto(E,u,m,u.dir);linea={fin:r.casillas[r.casillas.length-1]||[u.x,u.y],obj:r.obj?r.obj.uid:null,pared:r.pared}}
-    E.ev.push({k:'ataque',u:u.uid,dir:u.dir,key:m.key,nv,n:m.n,t:m.t,cat:m.cat,alc:m.alc,normal:i<0,...linea});
-    const objs=objetivosDir(E,u,m,u.dir);
-    if(m.cat==='sta')estado(E,u,m,objs);else for(const b of objs)golpear(E,u,b,m);
+    const d=m.dt;   // ataques de dos turnos: este turno se prepara y en el siguiente ataca (X.forzado)
+    if(d&&!(d.sun&&E.campo.cl&&E.campo.cl.k==='sun')&&!(d.rain&&E.campo.cl&&E.campo.cl.k==='rain')){
+      X.pon(E,u,'carga',{m,nv,i,v:d.k==='inv'?d.v:null,foco:d.foco,quema:d.quema,trampa:d.trampa});
+      E.ev.push({k:'texto',u:u.uid,s:d.k==='inv'?'💨':'⏳ Se prepara',c:'#fde68a'});
+      E.ev.push({k:'msg',s:d.k==='inv'?`¡${u.nombre} ${{dig:'se mete bajo tierra',dive:'se sumerge',sky:'sube al cielo',ghost:'desaparece'}[d.v]}!`:`¡${u.nombre} se prepara para ${m.n}!`});
+      if(d.s)etapas(E,u,d.s,u);return true}
+    ejecuta(E,u,m,{nv,i,jugador});
     return true;
   }
-  const falla=(E,m)=>m.acc&&!(E.pr&&E.pr.aciertan)&&rnd(E)*100>=m.acc;
-  function golpear(E,a,b,m){
-    if(!b.vivo||!a.vivo)return;
-    if(falla(E,m)){E.ev.push({k:'texto',u:b.uid,s:'Falló',c:'#cbd5e1'});E.ev.push({k:'msg',s:`¡El ataque de ${a.nombre} falló!`});return}
-    const e=efic(m.t,b.tipos);
-    if(e===0){E.ev.push({k:'texto',u:b.uid,s:'No afecta',c:'#e2e8f0',inm:true});E.ev.push({k:'msg',s:`No afecta a ${b.nombre}...`});return}
-    const n=m.hits?ri(E,m.hits[0],m.hits[1]):1;let total=0,g=0;
-    for(;g<n&&b.vivo;g++){
-      const cr=!!(E.pr&&E.pr.criticos)||rnd(E)<1/16,A=stat(a,m.cat==='phy'?'atk':'spa'),Df=stat(b,m.cat==='phy'?'def':'spd');
-      const base=Math.floor(Math.floor((2*a.nivel/5+2)*m.p*A/Df)/50)+2;
-      const q=a.est&&a.est.k==='brn'&&m.cat==='phy'?.5:1;   // quemado: la mitad de daño físico
-      const d=Math.max(1,Math.floor(base*(m.t&&a.tipos.includes(m.t)?1.5:1)*e*(cr?1.5:1)*q*(.85+rnd(E)*.15)));
-      b.hp=Math.max(0,b.hp-d);total+=d;
-      E.ev.push({k:'dano',u:b.uid,d,hp:b.hp,ef:e,cr,atq:true,de:a.uid,dx:Math.sign(b.x-a.x),dy:Math.sign(b.y-a.y)});
+  // Lanza el ataque ya elegido (también lo llaman los de dos turnos, los que se repiten, Metrónomo, Espejo...)
+  function ejecuta(E,u,m0,op){
+    const m={...m0,t:X.tipo(E,u,m0)},no=X.condicion(E,u,m);op.antes=E.ultimo;op.antesFallo=!!(u.ult&&u.ult.fallo);
+    if(op.i>=0||m.key!=='_normal'){op.racha=u.racha&&u.racha.key===m.key&&u.racha.turno>=E.turno-1?u.racha.n+1:1;u.racha={key:m.key,n:op.racha,turno:E.turno}}
+    u.ult={key:m.key,cat:m.cat,turno:E.turno,fallo:false,pr:m.pr>0};if(m.key!=='_normal'){E.ultimo=m.key;(u.usados=u.usados||[]).includes(m.key)||u.usados.push(m.key)}
+    if(no){u.ult.fallo=true;if(u.vivo)E.ev.push({k:'texto',u:u.uid,s:'Falló',c:'#cbd5e1'});E.ev.push({k:'msg',s:no});return}
+    let linea={};   // hasta dónde llega el dibujo: última casilla, rival y si choca con una pared
+    if(m.alc!=='yo'&&m.alc!=='sala'){const r=trayecto(E,u,m,u.dir);linea={fin:r.casillas[r.casillas.length-1]||[u.x,u.y],obj:r.obj?r.obj.uid:null,pared:r.pared}}
+    E.ev.push({k:'ataque',u:u.uid,dir:u.dir,key:m.key,nv:op.nv,n:m.n,t:m.t,cat:m.cat,alc:m.alc,normal:m===NORMAL||m.key==='_normal',...linea});
+    const objs=objetivosDir(E,u,m,u.dir),x=m.x||{};
+    if(m.cat==='sta'){estado(E,u,m,objs,op);if(op.fallo&&u.ult)u.ult.fallo=true;return}
+    if(x.tarda){if(!objs.length)E.ev.push({k:'msg',s:'¡Pero no había nadie!'});for(const b of objs){E.retraso.push({t:x.tarda+1,a:u.uid,b:b.uid,m:m0});E.ev.push({k:'texto',u:b.uid,s:'🔮 En 2 turnos',c:'#f0abfc'})}return}
+    if(x.curaAliado&&!objs.length){const c=X.compas(E,u).find(o=>o.hp<o.st.hp);if(c){curar(E,c,Math.floor(c.st.hp*x.curaAliado));return}}
+    // Lo que gasta el ataque: ayuda de un compañero, carga eléctrica, reservas...
+    op.mano=!!X.v(u,'mano');op.cargado=m.t==='elec'&&!!X.v(u,'cargado');op.stk=u.reserva||0;op.pp=op.i>=0&&u.movs[op.i]?u.movs[op.i].pp:9;op.doble=x.doble?rnd(E)*100<x.doble:false;
+    let dio=0;for(const b of objs)dio+=golpear(E,u,b,m,op)||0;
+    if(op.mano)X.quita(E,u,'mano');if(op.cargado)X.quita(E,u,'cargado');X.quita(E,u,'lf');X.quita(E,u,'elect');if(m.fx&&m.fx.f==='stk')u.reserva=0;
+    E.usos[m.key]=[u.uid,E.turno];if(!dio)u.ult&&(u.ult.fallo=true);
+    if(!dio&&objs.length&&u.vivo&&!E.fin)X.alFallar(E,u,m);
+    X.trasAtaque(E,u,m,!!dio,op);
+  }
+  function golpear(E,a,b,m,op){   // devuelve el daño hecho (0 = ha fallado, no le afecta o se ha protegido)
+    if(!b.vivo||!a.vivo||E.fin)return 0;
+    const x=m.x||{};op.sub=false;op.quema=0;
+    const no=X.noLeSirve(E,a,b,m);if(no){E.ev.push({k:'texto',u:b.uid,s:'Falló',c:'#cbd5e1'});E.ev.push({k:'msg',s:no});return 0}
+    if(X.protegido(E,a,b,m))return 0;
+    if(X.falla(E,a,b,m)){E.ev.push({k:'texto',u:b.uid,s:'Falló',c:'#cbd5e1'});E.ev.push({k:'msg',s:`¡El ataque de ${a.nombre} falló!`});return 0}
+    const e=op.e=X.eficacia(E,a,b,m);
+    if(e===0){E.ev.push({k:'texto',u:b.uid,s:'No afecta',c:'#e2e8f0',inm:true});E.ev.push({k:'msg',s:`No afecta a ${b.nombre}...`});return 0}
+    if(x.robaStats){const g={};for(const[k,n]of Object.entries(b.et))if(n>0){g[k]=n;b.et[k]=0}if(Object.keys(g).length){E.ev.push({k:'msg',s:`¡${a.nombre} le roba las subidas a ${b.nombre}!`});etapas(E,a,g,a)}}
+    if(m.fx&&m.fx.f==='presente'&&rnd(E)<.2){curar(E,b,Math.floor(b.st.hp/4));E.ev.push({k:'msg',s:`¡El regalo ha curado a ${b.nombre}!`});return 0}
+    const fijo=X.danoFijo(E,a,b,m);
+    const n=fijo!=null?1:x.equipo?Math.max(1,vivos(E,a.bando).length):m.hits?ri(E,m.hits[0],m.hits[1]):1;let total=0,g=0;
+    for(;g<n&&b.vivo&&b.hp>0;g++){
+      op.g=g;let d,cr=false;
+      if(fijo!=null)d=Math.max(1,fijo);
+      else{
+        cr=X.critico(E,a,b,m);const[A,Df]=X.atqDef(E,a,b,m,cr);
+        const base=Math.floor(Math.floor((2*a.nivel/5+2)*X.potencia(E,a,b,m,op)*A/Df)/50)+2;
+        const q=a.est&&a.est.k==='brn'&&m.cat==='phy'&&m.key!=='facade'?.5:1;   // quemado: la mitad de daño físico
+        d=Math.max(1,Math.floor(base*(m.t&&a.tipos.includes(m.t)?1.5:1)*e*(cr?1.5:1)*q*X.mult(E,a,b,m,cr,op)*(.85+rnd(E)*.15)));
+      }
+      total+=X.aplica(E,a,b,d,m,e,cr,op);
       if(cr)E.ev.push({k:'msg',s:'¡Golpe crítico!'});
     }
     if(n>1)E.ev.push({k:'msg',s:`¡Le ha dado ${g} veces!`});
     if(e>1)E.ev.push({k:'msg',s:'¡Es súper eficaz!'});else if(e<1)E.ev.push({k:'msg',s:'No es muy eficaz...'});
     E.ev.push({k:'msg',s:`${b.nombre} recibe ${total} de daño.`});
     if(b.hp<=0)debilitar(E,b,a);
-    const s=m.sec;if(!s||!total)return;
-    if(s.dr>0&&a.vivo)curar(E,a,Math.max(1,Math.floor(total*s.dr/100)));
-    if(s.dr<0&&a.vivo){const r=Math.max(1,Math.floor(total*-s.dr/100));a.hp=Math.max(0,a.hp-r);
-      E.ev.push({k:'dano',u:a.uid,d:r,hp:a.hp,ef:1});E.ev.push({k:'msg',s:`${a.nombre} se hace daño con el golpe.`});if(a.hp<=0)debilitar(E,a,null)}
-    if(s.so&&b.vivo&&rnd(E)*100<(s.ps||100))etapas(E,b,s.so);
-    if(s.ss&&a.vivo&&rnd(E)*100<(s.ps||100))etapas(E,a,s.ss);
-    if(s.a&&EST[s.a]&&b.vivo&&rnd(E)*100<(s.pa||100))ponEstado(E,b,s.a,false);
-    if(s.f&&b.vivo&&rnd(E)*100<s.f){b.amedr=true;E.ev.push({k:'texto',u:b.uid,s:'¡Retrocede!',c:'#e2e8f0'})}
-  }
-  function estado(E,u,m,objs){
-    const ef=m.ef||{};
-    if(m.alc==='yo'){if(ef.h)curar(E,u,Math.max(1,Math.floor(u.st.hp*ef.h)));if(ef.s)etapas(E,u,ef.s);if(ef.a&&ef.a.yo){u.est=null;ponEstado(E,u,ef.a.k,true)}return}
-    if(!objs.length){E.ev.push({k:'msg',s:'¡Pero no había nadie!'});return}
-    for(const b of objs){
-      if(falla(E,m)){E.ev.push({k:'texto',u:b.uid,s:'Falló',c:'#cbd5e1'});continue}
-      if(ef.o)etapas(E,b,ef.o);
-      if(ef.a&&!ef.a.yo)ponEstado(E,b,ef.a.k,true);
+    const s=m.sec,sub=op.sub;
+    if(s&&total&&!E.fin){
+      if(s.dr>0&&a.vivo)curar(E,a,Math.max(1,Math.floor(total*s.dr/100)));
+      if(s.dr<0&&a.vivo){const r=Math.max(1,Math.floor(total*-s.dr/100));a.hp=Math.max(0,a.hp-r);
+        E.ev.push({k:'dano',u:a.uid,d:r,hp:a.hp,ef:1});E.ev.push({k:'msg',s:`${a.nombre} se hace daño con el golpe.`});if(a.hp<=0)debilitar(E,a,null)}
+      if(s.so&&b.vivo&&!sub&&rnd(E)*100<(s.ps||100))etapas(E,b,s.so,a);
+      if(s.ss&&a.vivo&&!op.subio&&rnd(E)*100<(s.ps||100)){op.subio=1;etapas(E,a,s.ss,a)}   // una vez por ataque, aunque dé a varios
+      if(s.a&&EST[s.a]&&b.vivo&&!sub&&rnd(E)*100<(s.pa||100))ponEstado(E,b,s.a,false);
+      if(s.f&&b.vivo&&!sub&&rnd(E)*100<s.f){b.amedr=true;E.ev.push({k:'texto',u:b.uid,s:'¡Retrocede!',c:'#e2e8f0'})}
     }
-    if(ef.s)etapas(E,u,ef.s);
+    if(!E.fin)X.trasGolpe(E,a,b,m,total,op);
+    return total;
   }
-  function etapas(E,u,o){
+  function golpeFijo(E,a,b,d){   // devolver un golpe (Contraataque, Venganza...)
+    if(!b.vivo||E.fin)return;d=Math.max(1,Math.floor(d));b.hp=Math.max(0,b.hp-d);b.tDano=E.turno;b.tDanoDe=a.uid;
+    E.ev.push({k:'dano',u:b.uid,d,hp:b.hp,ef:1,atq:true,de:a.uid,dx:Math.sign(b.x-a.x),dy:Math.sign(b.y-a.y)});E.ev.push({k:'msg',s:`${b.nombre} recibe ${d} de daño.`});if(b.hp<=0)debilitar(E,b,a);
+  }
+  const estado=(E,u,m,objs,op)=>X.estado(E,u,m,objs,op);
+  function etapas(E,u,o,de){   // de = quién lo provoca (null = el entorno)
     for(const[k,v]of Object.entries(o)){
+      if(!v)continue;
+      if(v<0&&de!==u&&X.v(u,'mist')){E.ev.push({k:'msg',s:`¡La neblina protege a ${u.nombre}!`});continue}
       const a=u.et[k]||0,n=Math.max(-6,Math.min(6,a+v));
       if(n===a){E.ev.push({k:'msg',s:`${ETQ[k]||k} de ${u.nombre} no puede ${v>0?'subir':'bajar'} más.`});continue}
-      u.et[k]=n;
+      u.et[k]=n;if(v>0)u.tSube=E.turno;else u.tBaja=E.turno;
       E.ev.push({k:'texto',u:u.uid,s:(v>0?'▲ ':'▼ ')+(ETQ[k]||k).replace(/^(el|la) /,''),c:v>0?'#fca5a5':'#93c5fd'});
       E.ev.push({k:'msg',s:`¡${v>0?'Sube':'Baja'} ${ETQ[k]||k} de ${u.nombre}${Math.abs(v)>1?' mucho':''}!`});
     }
   }
-  function curar(E,u,n){const a=u.hp;u.hp=Math.min(u.st.hp,u.hp+n);if(u.hp>a)E.ev.push({k:'cura',u:u.uid,d:u.hp-a,hp:u.hp})}
+  function curar(E,u,n){if(!u.vivo)return;if(X.v(u,'hblock')){E.ev.push({k:'msg',s:`¡${u.nombre} no puede recuperar PS!`});return}
+    const a=u.hp;u.hp=Math.min(u.st.hp,u.hp+n);if(u.hp>a)E.ev.push({k:'cura',u:u.uid,d:u.hp-a,hp:u.hp})}
   function debilitar(E,b,a){
     if(!b.vivo)return;
+    const tras=X.alCaer(E,b,a);cae(E,b,a);if(tras&&!E.fin)tras();   // Mismo Destino, Rabia...
+  }
+  const sinEfectos=(E,b)=>{for(const k of Object.keys(b.vol))X.quita(E,b,k)};
+  function cae(E,b,a){
+    sinEfectos(E,b);
     const sr=b.bando==='eq'?E.mochila.indexOf('revivir'):-1;
     if(sr>=0){E.mochila.splice(sr,1);b.hp=b.st.hp;b.et={};   // Semilla Revivir: se usa sola
       E.ev.push({k:'msg',s:`¡${b.nombre} se ha debilitado... pero la Semilla Revivir lo levanta!`});E.ev.push({k:'cura',u:b.uid,d:b.hp,hp:b.hp});E.ev.push({k:'mochila'});return}
@@ -298,7 +355,7 @@ const MotorMD=(()=>{
       E.ev.push({k:'msg',s:`¡El equipo gana ${xp} puntos de experiencia!`});
       for(const u of vivos(E,'eq'))ganarXp(E,u,xp);
       if(b.jefe){   // jefe derrotado: puede unirse y se supera la mazmorra
-        if(rnd(E)<(E.maz.jefe.recluta||0)){b.st={...calcStats(b.base,b.nivel)};reclutar(E,b)}
+        if(rnd(E)<(E.maz.jefe.recluta||0)){X.restaura(E,b);b.st={...calcStats(b.base,b.nivel)};reclutar(E,b)}
         else E.ev.push({k:'msg',s:`${b.nombre} se marcha volando...`});
         E.fin='victoria';E.ev.push({k:'fin',gana:true});return;
       }
@@ -312,16 +369,16 @@ const MotorMD=(()=>{
       u.nivel++;const st=calcStats(u.base,u.nivel);u.hp+=st.hp-u.st.hp;u.st=st;
       E.ev.push({k:'nivel',u:u.uid,nivel:u.nivel,hp:u.hp});E.ev.push({k:'msg',s:`¡${u.nombre} sube al nivel ${u.nivel}!`});
       for(const[lv,k]of E.D.esp[u.id].aprende){
-        const m=E.D.mov[k];if(lv!==u.nivel||!m||!m.usable||u.movs.some(x=>x.key===k))continue;
-        if(u.movs.length<4){u.movs.push(nuevoMov(E,k,u.usosG[k]));E.ev.push({k:'msg',s:`¡${u.nombre} aprende ${m.n}!`})}
+        const m=E.D.mov[k];if(lv!==u.nivel||!m||!m.usable||(u.orig||u).movs.some(x=>x.key===k))continue;
+        if((u.orig||u).movs.length<4){(u.orig||u).movs.push(nuevoMov(E,k,u.usosG[k]));E.ev.push({k:'msg',s:`¡${u.nombre} aprende ${m.n}!`})}
         else E.ev.push({k:'msg',s:`${u.nombre} puede aprender ${m.n}: cámbialo en la base (Ataques).`});
       }
     }
   }
   function reclutar(E,b){
-    b.reclutado=true;E.reclutados.push(b);
+    b.reclutado=true;X.restaura(E,b);E.reclutados.push(b);
     if(vivos(E,'eq').length<MAX_EQUIPO){
-      Object.assign(b,{vivo:true,bando:'eq',hp:b.st.hp,et:{},mem:null,destino:null});E.equipo.push(b);
+      Object.assign(b,{vivo:true,bando:'eq',hp:b.st.hp,et:{},vol:{},est:null,en:0,mem:null,destino:null});E.ev.push({k:'estado',u:b.uid,e:null});E.equipo.push(b);
       E.ev.push({k:'recluta',u:b.uid,hp:b.hp});E.ev.push({k:'msg',s:`¡${b.nombre} se une a tu equipo!`});
     }else E.ev.push({k:'msg',s:`¡${b.nombre} quiere unirse! Como el equipo está lleno, te espera en la base.`});
   }
@@ -356,31 +413,36 @@ const MotorMD=(()=>{
     }
     if(ef.barriga){const a=E.barriga;E.barriga=ef.barriga==='max'?BARRIGA_MAX:Math.min(BARRIGA_MAX,E.barriga+ef.barriga);
       E.ev.push({k:'barriga',v:E.barriga});E.ev.push({k:'texto',u:u.uid,s:'🍎 +'+(E.barriga-a),c:'#fca5a5'});E.ev.push({k:'msg',s:E.barriga>=BARRIGA_MAX?'¡La barriga está llena!':'¡Qué rica! La barriga se llena un poco.'})}
-    if(ef.curaPct){const a=u.hp;curar(E,u,Math.max(1,Math.ceil(u.st.hp*ef.curaPct/100)));if(u.hp===a)E.ev.push({k:'msg',s:'Pero ya tenía todos los PS.'})}
-    if(ef.curaEstado){if(u.est)curaEstado(E,u);else E.ev.push({k:'msg',s:'Pero no tenía ningún estado alterado.'})}
+    if(ef.curaPct){E.baya=true;const a=u.hp;curar(E,u,Math.max(1,Math.ceil(u.st.hp*ef.curaPct/100)));if(u.hp===a)E.ev.push({k:'msg',s:'Pero ya tenía todos los PS.'})}
+    if(ef.curaEstado){if(u.est||X.v(u,'cnf'))X.limpia(E,u);else E.ev.push({k:'msg',s:'Pero no tenía ningún estado alterado.'})}
     if(ef.pp){for(const m of u.movs)m.pp=m.ppMax;E.ev.push({k:'texto',u:u.uid,s:'PP al máximo',c:'#93c5fd'});E.ev.push({k:'msg',s:'¡Los PP de sus ataques están al máximo!'})}
     return true;
   }
 
   // ---- estados alterados ----
-  function ponEstado(E,b,k,avisa){
-    const d=EST[k];if(!d)return false;
+  function ponEstado(E,b,k,avisa,fuerza){
+    const d=EST[k];if(!d||!b.vivo||(!fuerza&&X.sinEstado(E,b,k)))return false;
+    if(k==='cnf'){   // la confusión va aparte: se puede estar quemado y confuso a la vez
+      if(X.v(b,'cnf')){if(avisa)E.ev.push({k:'msg',s:`${b.nombre} ya está confuso.`});return false}
+      X.pon(E,b,'cnf',{t:ri(E,d.dur[0],d.dur[1])});E.ev.push({k:'texto',u:b.uid,s:d.ic+' '+d.n,c:d.c});E.ev.push({k:'msg',s:`¡${b.nombre} está confuso!`});return true}
     if(b.est){if(avisa)E.ev.push({k:'msg',s:`${b.nombre} ya está ${EST[b.est.k].n.toLowerCase()}.`});return false}
     if((INMUNE[k]||[]).some(t=>b.tipos.includes(t))){if(avisa)E.ev.push({k:'msg',s:`No afecta a ${b.nombre}...`});return false}
-    b.est={k,t:ri(E,d.dur[0],d.dur[1]),n:0};
+    b.est={k,t:ri(E,d.dur[0],d.dur[1]),n:0};if(k==='slp'||k==='frz'){X.quita(E,b,'carga');X.quita(E,b,'furia')}
     E.ev.push({k:'estado',u:b.uid,e:k});E.ev.push({k:'texto',u:b.uid,s:d.ic+' '+d.n,c:d.c});E.ev.push({k:'msg',s:`¡${b.nombre} está ${d.n.toLowerCase()}!`});
     return true;
   }
   function curaEstado(E,u){const d=EST[u.est.k];u.est=null;E.ev.push({k:'estado',u:u.uid,e:null});E.ev.push({k:'msg',s:`¡${u.nombre} ya no está ${d.n.toLowerCase()}!`})}
-  const confuso=(E,u)=>u.est&&u.est.k==='cnf'&&rnd(E)<.4;
-  function puedeActuar(E,u){   // al empezar su turno
+  const confuso=(E,u)=>X.v(u,'cnf')&&rnd(E)<.4;
+  function puedeActuar(E,u,m){   // al empezar su turno (m = ataque que quiere usar, si lo hay)
     if(u.amedr){u.amedr=false;E.ev.push({k:'msg',s:`${u.nombre} retrocede y no puede moverse.`});return false}
-    const e=u.est;if(!e)return true;
+    const e=u.est;if(e&&e.k==='frz'&&m&&m.x&&m.x.deshiela)curaEstado(E,u);
+    if(!u.est)return!X.noActua(E,u);
     if(e.k==='slp'||e.k==='frz'){
       if(--e.t<=0){curaEstado(E,u);return false}
+      if(e.k==='slp'&&m&&(m.x&&m.x.dormido||m.ef&&m.ef.st))return true;   // Ronquido y Sonámbulo
       E.ev.push({k:'texto',u:u.uid,s:EST[e.k].ic,c:EST[e.k].c});return false}
     if(e.k==='par'&&rnd(E)<.25){E.ev.push({k:'texto',u:u.uid,s:'⚡',c:'#fde047'});E.ev.push({k:'msg',s:`${u.nombre} está paralizado y no se puede mover.`});return false}
-    return true;
+    return!X.noActua(E,u);
   }
   function tickEstado(E,u){   // al acabar cada turno: daño de veneno/quemadura y cuenta atrás
     const e=u.est;if(!e||e.k==='slp'||e.k==='frz')return;
@@ -406,10 +468,13 @@ const MotorMD=(()=>{
       for(const b of vivos(E).filter(o=>o.bando!=='cliente'&&cheb(o,u)<=1)){const n=Math.max(1,Math.floor(b.st.hp/5));b.hp=Math.max(0,b.hp-n);
         E.ev.push({k:'dano',u:b.uid,d:n,hp:b.hp,ef:1});if(b.hp<=0)debilitar(E,b,b.bando==='enem'?u:null)}
     }else if(t.k==='tele'){
-      const s=elige(E,E.mapa.salas),[x,y]=libreCerca(E,ri(E,s.x,s.x+s.w-1),ri(E,s.y,s.y+s.h-1),u);
-      u.x=x;u.y=y;E.ev.push({k:'tele',u:u.uid,a:[x,y]});
-      if(u.lider){const es=x===E.mapa.escalera.x&&y===E.mapa.escalera.y;E.enEscalera=es;if(es)E.ev.push({k:'escalera'});ver(E)}
+      teletransporta(E,u);
     }
+  }
+  function teletransporta(E,u){
+    const s=elige(E,E.mapa.salas),[x,y]=libreCerca(E,ri(E,s.x,s.x+s.w-1),ri(E,s.y,s.y+s.h-1),u);
+    u.x=x;u.y=y;E.ev.push({k:'tele',u:u.uid,a:[x,y]});
+    if(u.lider){const es=x===E.mapa.escalera.x&&y===E.mapa.escalera.y;E.enEscalera=es;if(es)E.ev.push({k:'escalera'});ver(E)}
   }
 
   // ---- misiones ----
@@ -428,7 +493,11 @@ const MotorMD=(()=>{
 
   // ---- IA (compañeros y enemigos) ----
   function ia(E,u){
-    if(!puedeActuar(E,u))return;
+    X.empieza(E,u);
+    const ron=u.est&&u.est.k==='slp'&&!u.quieto?u.movs.findIndex(x=>{const m=E.D.mov[x.key];return x.pp>0&&(m.x&&m.x.dormido||m.ef&&m.ef.st)}):-1;
+    if(!puedeActuar(E,u,ron>=0?E.D.mov[u.movs[ron].key]:null))return;
+    if(X.forzado(E,u))return;
+    if(ron>=0&&u.est&&X.rivales(E,u).length){usar(E,u,ron,true);return}
     if(u.quieto&&!E.pr.responden)return;   // muñecos del Mundo de Pruebas
     if(u.casa!=null&&u.bando==='enem'&&salaDe(E,lider(E).x,lider(E).y)!==u.casa)return;   // espera en su sala
     const riv=vivos(E).filter(o=>rival(u,o)),L=lider(E);
@@ -444,16 +513,23 @@ const MotorMD=(()=>{
     if(u.bando==='enem')deambula(E,u);
   }
   function atacaIA(E,u,riv){
-    const ops=u.movs.map((x,i)=>({i,m:E.D.mov[x.key],pp:x.pp})).filter(o=>o.m&&o.pp>0);
-    const valor=(m,b)=>m.cat==='sta'?0:m.p*(m.t&&u.tipos.includes(m.t)?1.5:1)*efic(m.t,b.tipos);
+    const ops=u.movs.map((x,i)=>({i,m:E.D.mov[x.key],pp:x.pp})).filter(o=>o.m&&o.pp>0&&!X.impide(E,u,null,o.m));
+    const valor=(m,b)=>{if(m.cat==='sta')return 0;const f=X.valorFijo(E,u,b,m);return f!=null?f:m.p*(m.dt?.6:1)*(m.t&&u.tipos.includes(m.t)?1.5:1)*X.eficacia(E,u,b,{...m,t:X.tipo(E,u,m)})};
+    // Ataques sobre sí mismo o su grupo (curarse, subir estadísticas, clima...): de vez en cuando, si hay un rival a la vista
+    if(X.rivales(E,u).length){
+      const yo=ops.filter(o=>o.m.alc==='yo').map(o=>({o,w:X.util(E,u,o.m)})).filter(q=>q.w>0).sort((a,b)=>b.w-a.w);
+      if(yo.length&&rnd(E)<(yo[0].w>=8?.7:yo[0].w>=4?.5:.2)&&usar(E,u,(yo[0].w>=4?yo[0]:elige(E,yo)).o.i,false))return true;
+    }
     // ¿Qué se puede hacer desde aquí? (para cada dirección y cada ataque, a quién le daría)
     const cands=[];
     for(let d=0;d<8;d++)for(const o of [{i:-1,m:NORMAL},...ops]){
       if(o.m.alc==='yo'||o.m.alc==='sala')continue;
       const b=objetivosDir(E,u,o.m,d)[0];if(b&&o.m.cat==='sta'&&o.m.ef&&o.m.ef.a&&!o.m.ef.o&&b.est)continue;   // no repite un estado que ya tiene
+      if(b&&X.mala(E,u,o.m,b))continue;
       if(b)cands.push({d,i:o.i,m:o.m,b,v:o.m.cat==='sta'?8:valor(o.m,b)});
     }
-    for(const o of ops)if(o.m.alc==='sala'){const bs=objetivosDir(E,u,o.m,u.dir);if(bs.length)cands.push({d:u.dir,i:o.i,m:o.m,b:bs[0],v:o.m.cat==='sta'?6:bs.reduce((s,b)=>s+valor(o.m,b),0)})}
+    for(const o of ops)if(o.m.alc==='sala'){const bs=objetivosDir(E,u,o.m,u.dir);if(bs.length&&!X.mala(E,u,o.m,bs[0]))cands.push({d:u.dir,i:o.i,m:o.m,b:bs[0],v:o.m.cat==='sta'?6:bs.reduce((s,b)=>s+valor(o.m,b),0)})}
+    const foco=cands.filter(c=>X.v(c.b,'foco'));if(foco.length)cands.splice(0,cands.length,...foco);   // Señuelo
     if(!cands.length)return false;
     let c;
     if(u.bando==='eq')c=cands.sort((a,b)=>b.v-a.v||a.b.hp-b.b.hp)[0];   // compañero: el ataque que más daño hace
@@ -484,7 +560,10 @@ const MotorMD=(()=>{
     if(!paso(E,u,u.destino.x,u.destino.y))u.destino=null;
   }
 
-  const API={rival,nivelMov,USOS_NIVEL,DIRS,NORMAL,ALCANCE,MAX_EQUIPO,nuevaExpedicion,accion,lider,vivos,movsIniciales,calcStats,objetivosDir,trayecto,prevision,mejorEficacia,xpTotal,nivelPorXp,celda,crearUnidad,nuevoMov,libreCerca,ponEstado};
+  const X=EfectosMD({DIRS,rnd,ri,elige,cheb,visible,rival,vivos,efic,ocupante,pisable,diagOk,celda,salaDe,lider,stat,mul,calcStats,nuevoMov,libreCerca,
+    objetivosDir,etapas,curar,debilitar,ponEstado,curaEstado,golpear,golpeFijo,ejecuta,llega,teletransporta,ia});
+
+  const API={X,restaura:X.restaura,rival,nivelMov,USOS_NIVEL,DIRS,NORMAL,ALCANCE,MAX_EQUIPO,nuevaExpedicion,accion,lider,vivos,movsIniciales,calcStats,objetivosDir,trayecto,prevision,mejorEficacia,xpTotal,nivelPorXp,celda,crearUnidad,nuevoMov,libreCerca,ponEstado};
   return API;
 })();
 if(typeof module!=='undefined')module.exports=MotorMD;

@@ -88,12 +88,12 @@ const MundoPruebas=(()=>{
   function ponAtaques(E,claves,nv){const u=lider(E);u.movs=claves.filter(k=>E.D.mov[k]&&E.D.mov[k].alc).slice(0,4).map(k=>MotorMD.nuevoMov(E,k,usosDe(nv)))}
   function cambiaLider(E,id,nivel){   // otra especie u otro nivel, en el mismo sitio y con los mismos ataques
     const u=lider(E),n=MotorMD.crearUnidad(E,{id,nivel},'eq');
-    for(const k of['id','nombre','nivel','xp','grupo','tipos','base','baseExp','st'])u[k]=n[k];
+    for(const k of['id','nombre','nivel','xp','grupo','tipos','tipos0','peso','base','baseExp','st'])u[k]=n[k];u.orig=u.forma=null;for(const k in u.vol)MotorMD.X.quita(E,u,k);
     u.hp=u.st.hp;u.et={};u.est=null;
     const[x,y]=MotorMD.celda(E,u.x,u.y)===2?(u.x=-9,MotorMD.libreCerca(E,33,25,u)):[u.x,u.y];u.x=x;u.y=y;   // si estaba en el agua y ya no nada, a la orilla
   }
   function irA(E,k){const u=lider(E),[a,b]=ZONAS[k].a;u.x=-9;[u.x,u.y]=MotorMD.libreCerca(E,a,b,u);u.dir=k==='alcance'?2:u.dir;E.enEscalera=false}
-  function curar(E){for(const u of E.unidades)if(u.vivo){u.hp=u.st.hp;u.et={};u.est=null;u.amedr=false;for(const m of u.movs)m.pp=m.ppMax}E.barriga=BARRIGA_MAX}
+  function curar(E){for(const u of E.unidades)if(u.vivo){u.hp=u.st.hp;u.et={};u.est=null;u.amedr=u.sinTurno=false;for(const k in u.vol)MotorMD.X.quita(E,u,k);for(const m of u.movs)m.pp=m.ppMax}E.barriga=BARRIGA_MAX}
   function companero(E,A,id=COMPANERO){   // lo pone o, si ya está, lo quita
     const c=E.equipo.filter(u=>!u.lider);
     if(c.length){E.equipo=E.equipo.filter(u=>u.lider);E.unidades=E.unidades.filter(u=>!c.includes(u));return false}

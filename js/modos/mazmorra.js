@@ -165,11 +165,11 @@ const ModoMazmorra=(()=>{
       movs=(await Promise.all(keys.map(k=>DatosMD.movimiento(k).catch(()=>null)))).filter(m=>m&&m.usable);
     }catch(err){st.textContent=ERR;return}
     let sel=p.movs.filter(k=>movs.some(m=>m.key===k));
-    st.innerHTML='Elige hasta 4 (los que ha aprendido subiendo de nivel). Los ataques con efectos que aún no funcionan en las mazmorras no salen.';
+    st.innerHTML='Elige hasta 4 (los que ha aprendido subiendo de nivel). Los que dependen de habilidades u objetos equipados no salen.';
     const lista=h('div','max-width:640px');
     const pinta=()=>{lista.innerHTML='';
       for(const m of movs){const on=sel.includes(m.key),b=h('button',`border-left:6px solid ${TC[m.t]||'#64748b'}${on?';border-color:#fbbf24;background:#3b2f0b':''}`,
-        `${on?'✅':'⬜'} ${esc(m.n)} ${nivelTxt(p,m.key)}<br><small>${TIPO_ES[m.t]||''} · ${m.cat==='sta'?'Estado':(m.cat==='phy'?'Físico':'Especial')+' '+m.p} · ${ALC[m.alc]||''} · PP ${m.pp}${m.ef&&m.ef.d?' · '+esc(m.ef.d):''}</small>`);
+        `${on?'✅':'⬜'} ${esc(m.n)} ${nivelTxt(p,m.key)}<br><small>${TIPO_ES[m.t]||''} · ${m.cat==='sta'?'Estado':(m.cat==='phy'?'Físico':'Especial')+' '+m.p} · ${ALC[m.alc]||''} · PP ${m.pp}</small><br><small style="opacity:.95">${esc(m.d||'')}</small>`);
         b.className='md-op';
         b.onclick=()=>{if(on){if(sel.length>1)sel=sel.filter(k=>k!==m.key)}else if(sel.length<4)sel.push(m.key);else return alert('Ya tiene 4 ataques: quita uno primero.');
           p.movs=[...sel];guardar();pinta()};
@@ -327,7 +327,7 @@ const ModoMazmorra=(()=>{
     const{E}=J;
     PanelPruebas.abre({E,raiz:J.log.parentElement,cierra:()=>{if(J){J.panel=false;botones()}},listo:otro=>{
       if(!J)return;J.panel=false;if(otro){salirJuego();J=null;pruebas();return}
-      for(const u of E.unidades){faltaSprite(u.id);const v=vis(u);Object.assign(v,{x:u.x,y:u.y,hp:u.hp,dir:u.dir,est:u.est?u.est.k:null})}
+      for(const u of E.unidades){faltaSprite(u.id);const v=vis(u);Object.assign(v,{x:u.x,y:u.y,hp:u.hp,dir:u.dir,est:u.est?u.est.k:null,vol:u._vi||'',forma:u.forma||null})}
       J.cam=null;J.barriga=E.barriga;J.cola.push(...E.ev.splice(0));hudPinta();botones()}});
   }
 
@@ -371,7 +371,7 @@ const ModoMazmorra=(()=>{
     btn('👊 Ataque normal<small>Delante · sin PP</small>',()=>intenta({tipo:'atacar'}));
     btn(`🔄 Girar${J.girar?' (activo)':''}<small>Ver casillas y apuntar</small>`,()=>{J.girar=!J.girar;botones()},J.girar?'border-color:#fbbf24;background:#3b2f0b':'');
     L.movs.forEach((m,i)=>{const d=E.D.mov[m.key];
-      const nv=MotorMD.nivelMov(m.usos);btn(`${i+1}. ${esc(d.n)}${nv>1?` <span style="color:#fde047">Nv${nv}</span>`:''}<small>${ALC[d.alc]||''} · PP ${m.pp}/${m.ppMax}</small>`,()=>intenta({tipo:'mov',i}),`border-left:6px solid ${TC[d.t]||'#64748b'}`,m.pp<=0);
+      const nv=MotorMD.nivelMov(m.usos);btn(`${i+1}. ${esc(d.n)}${nv>1?` <span style="color:#fde047">Nv${nv}</span>`:''}<small>${ALC[d.alc]||''} · PP ${m.pp}/${m.ppMax}</small>`,()=>intenta({tipo:'mov',i}),`border-left:6px solid ${TC[d.t]||'#64748b'}`,m.pp<=0).title=d.d||'';
       const pv=MotorMD.prevision(E,L,d);   // etiqueta con la eficacia contra el rival al que le daría ahora
       if(pv.length){const s=h('span','',pv.length>1?pv.map(e=>GolpesMD.marca(e).split(' ')[0]).join(' '):GolpesMD.marca(pv[0]));s.className='md-ef '+(pv.length>1?'varios':GolpesMD.clase(pv[0]));acc.lastChild.append(s)}});
     if(E.enEscalera)btn('🪜 Bajar<small>Siguiente piso</small>',()=>intenta({tipo:'bajar'}),'border-color:#fbbf24');
@@ -382,6 +382,9 @@ const ModoMazmorra=(()=>{
   const ocupado=()=>!!(J.actual||J.cola.length);
   function intenta(a){
     if(!J||!J.activo||J.E.fin||J.panel)return;
+    if(a.tipo==='mov'&&!J.E.maz.mundo){   // el líder se debilita al usarlo: es perder la expedición
+      const L=MotorMD.lider(J.E),m=L.movs[a.i]&&J.E.D.mov[L.movs[a.i].key];
+      if(m&&(m.fx&&/^(kamik|gambito)$/.test(m.fx.k)||m.ef&&m.ef.kam)&&!J.E.mochila.includes('revivir')&&!confirm(`Con ${m.n}, ${L.nombre} se debilita. Como es el líder, perderás la expedición. ¿Usarlo?`))return}
     if(J.preg.style.display==='block'&&a.tipo!=='bajar')cierraPregunta();
     if(a.tipo!=='objeto')cierraMochila();
     if(ocupado()){J.pend=a;return}
@@ -451,7 +454,7 @@ const ModoMazmorra=(()=>{
   function sueltaTodo(){pulsadas.clear();if(J)J.shift=false}   // al cambiar de ventana no se queda nada pulsado
 
   // ---------- Reproducción de eventos ----------
-  function vis(u){return J.vis[u.uid]||(J.vis[u.uid]={x:u.x,y:u.y,hp:u.hp,dir:u.dir,anim:'Idle',at:0,alfa:1,muerto:false,flash:0,ox:0,oy:0,est:u.est?u.est.k:null})}
+  function vis(u){return J.vis[u.uid]||(J.vis[u.uid]={x:u.x,y:u.y,hp:u.hp,dir:u.dir,anim:'Idle',at:0,alfa:1,muerto:false,flash:0,ox:0,oy:0,est:u.est?u.est.k:null,vol:u._vi||'',forma:u.forma||null})}
   const uDe=uid=>J.E.unidades.find(u=>u.uid===uid)||J.E.equipo.find(u=>u.uid===uid)||J.E.reclutados.find(u=>u.uid===uid);
   function anim(v,a){if(v.anim!==a){v.anim=a;v.at=0}}
   function msg(s){J.msgs.push(s);if(J.msgs.length>4)J.msgs.shift();J.log.innerHTML=J.msgs.map(m=>`<div>${esc(m)}</div>`).join('')}
@@ -473,6 +476,18 @@ const ModoMazmorra=(()=>{
         return{dur:.13,paso:p=>{for(const o of vs){o.w.x=o.x0+(o.x1-o.x0)*p;o.w.y=o.y0+(o.y1-o.y0)*p}},
           fin:()=>{for(const o of vs){o.w.x=o.x1;o.w.y=o.y1}}};
       }
+      case 'desliza':{   // lanzado o cambiado de sitio: todos los seguidos se mueven a la vez
+        const grupo=[e];while(J.cola.length&&J.cola[0].k==='desliza')grupo.push(J.cola.shift());
+        const vs=grupo.map(m=>{const w=vis(uDe(m.u));return{w,x0:w.x,y0:w.y,x1:m.a[0],y1:m.a[1]}});
+        return{dur:.22,paso:p=>{const q=1-(1-p)*(1-p);for(const o of vs){o.w.x=o.x0+(o.x1-o.x0)*q;o.w.y=o.y0+(o.y1-o.y0)*q;o.w.oy=-Math.sin(p*Math.PI)*.35}},
+          fin:()=>{for(const o of vs){o.w.x=o.x1;o.w.y=o.y1;o.w.oy=0}}};
+      }
+      case 'vol':if(v)v.vol=e.s;return null;
+      case 'inv':if(v)v.alfa=e.on?.22:1;return e.on?{dur:.2}:null;   // escondido (Excavar, Vuelo...)
+      case 'forma':if(v){faltaSprite(e.id);v.forma=e.id===u.id?null:e.id;J.efectos.push({k:'yo',x0:v.x,y0:v.y,c:'#f0abfc',t:0,dur:.45})}return{dur:.3};
+      case 'campo':J.campo={l:e.l,cl:e.cl,te:e.te};hudPinta();return null;
+      case 'puas':J.puas=e.l;return null;
+      case 'vuelve':if(v){Object.assign(v,{muerto:false,alfa:1,hp:e.hp,x:e.a[0],y:e.a[1],flash:.6,est:null,vol:''})}hudPinta();return{dur:.3};
       case 'gira':if(v)v.dir=e.dir;return null;
       case 'msg':msg(e.s);return null;
       case 'ps':if(v)v.hp=e.hp;hudPinta();return null;
@@ -504,18 +519,19 @@ const ModoMazmorra=(()=>{
         const lejos=e.alc==='proyectil'||e.alc==='rayo',A=typeof ANIM_MD!=='undefined'&&ANIM_MD[e.key];
         // Punto final: el rival, la última casilla libre o el borde de la pared que lo corta
         const borde=e.pared?(dx&&dy?.5:.62):0,x1=vb?vb.x:recto?e.fin[0]+dx*borde:v.x+dx,y1=vb?vb.y:recto?e.fin[1]+dy*borde:v.y+dy;
+        const lanzada=e.alc==='frente'?Math.max(Math.abs(x1-v.x),Math.abs(y1-v.y)):1;   // ataques con prioridad: se lanza hasta el rival (2 casillas)
         if(e.pared)J.efectos.push({k:'muro',x0:x1,y0:y1,dx,dy,t:-(A?A.llega??A.golpe:lejos?.3:.12),dur:.4});
         if(A){   // animación propia del ataque (js/mazmorra/animaciones/)
           const objs=[],dado=new Set();   // ataques de sala: todos a los que alcanza (una vez cada uno)
           if(!recto)for(const x of J.cola){if(x.k==='ataque')break;if((x.k==='dano'||x.k==='texto'||x.k==='estado')&&x.u!==e.u&&!dado.has(x.u)){dado.add(x.u);const w=uDe(x.u);if(w)objs.push([vis(w).x,vis(w).y])}}
           J.efectos.push({k:'anim',a:A,objs,x0:v.x,y0:v.y,x1,y1,dx,dy,nv:e.nv||1,hay:!!vb,pared:!!e.pared,t:0,dur:A.dur});
-          const salto=Math.min(A.salto??.38,e.pared?.38:1);   // cuánto se lanza el cuerpo hacia delante (en casillas)
+          const salto=lanzada>1&&vb?lanzada-.62:Math.min(A.salto??.38,e.pared?.38:1);   // cuánto se lanza el cuerpo hacia delante (en casillas)
           return corta({dur:A.golpe,paso:p=>{if(e.alc==='frente'){const s=Math.sin(p*Math.PI)*salto;v.ox=dx*s;v.oy=dy*s}},fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}},A.llega??A.golpe);
         }
         if(lejos)J.efectos.push({k:e.alc,x0:v.x,y0:v.y,x1,y1,c:col,t:0,dur:.32});
         else if(e.alc==='sala')J.efectos.push({k:'sala',x0:v.x,y0:v.y,c:col,t:0,dur:.4});
         else if(e.alc==='yo')J.efectos.push({k:'yo',x0:v.x,y0:v.y,c:col,t:0,dur:.45});
-        return corta({dur:lejos?.34:e.alc==='sala'?.4:.26,paso:p=>{if(!lejos&&e.alc!=='yo'&&e.alc!=='sala'){const s=Math.sin(p*Math.PI)*.38;v.ox=dx*s;v.oy=dy*s}},
+        return corta({dur:lejos?.34:e.alc==='sala'?.4:.26,paso:p=>{if(!lejos&&e.alc!=='yo'&&e.alc!=='sala'){const s=Math.sin(p*Math.PI)*(lanzada>1&&vb?lanzada-.62:.38);v.ox=dx*s;v.oy=dy*s}},
           fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}},lejos?.3:.13);
       }
       case 'dano':{
@@ -549,6 +565,7 @@ const ModoMazmorra=(()=>{
     const barra=(u,w)=>`<span class="b" style="width:${w}px"><i style="width:${pct(u)}%;background:${pct(u)<25?'#ef4444':pct(u)<50?'#fbbf24':'#4ade80'}"></i></span>`;
     const bar=J.barriga??E.barriga;
     J.hud.innerHTML=`<span>${E.maz.mundo?'🧪':`🏔️ P${E.piso}`}</span><span style="color:${bar<=0?'#ef4444':bar<=20?'#fbbf24':'inherit'}">🍎 ${bar}/${BARRIGA_MAX}</span><span>💰 ${J.dinero??E.dinero}</span><span>${esc(L.nombre)}${vl.est?' '+ESTADOS_MD[vl.est].ic:''} Nv ${L.nivel} · PS ${Math.max(0,Math.round(vl.hp))}/${L.st.hp}${barra(L,90)}</span>`+
+      (J.campo&&J.campo.l.length?`<span style="color:#bae6fd">${J.campo.l.map(esc).join(' · ')}</span>`:'')+
       MotorMD.vivos(E,'eq').filter(u=>!u.lider).map(u=>`<span class="p">${esc(u.nombre)} Nv ${u.nivel}${barra(u,50)}</span>`).join('')+
       (()=>{const j=J.jefe&&E.unidades.find(u=>u.uid===J.jefe);return j&&J.vis[j.uid]&&!J.vis[j.uid].muerto&&j.bando==='enem'?`<span style="width:100%;color:#fca5a5">👑 ${esc(j.nombre)} Nv ${j.nivel}${barra(j,160)}</span>`:''})();
   }
@@ -584,6 +601,7 @@ const ModoMazmorra=(()=>{
     // Objetos del suelo (el emoji se dibuja a tamaño de pantalla para que salga nítido)
     const m=g.getTransform(),tr=E.trampas.filter(t=>J.trampas.has(t.x+','+t.y));
     for(const t of tr){g.fillStyle='rgba(76,29,149,.55)';g.fillRect(t.x*T+3,t.y*T+3,18,18);g.strokeStyle='#c084fc';g.lineWidth=1;g.strokeRect(t.x*T+3.5,t.y*T+3.5,17,17)}
+    for(const[x,y,k,n]of J.puas||[])puas(g,x*T,y*T,k,n);
     for(const o of E.objetos){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(o.x*T+12,o.y*T+18,6,2.5,0,0,7);g.fill()}
     g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(13*m.a)}px system-ui,sans-serif`;
     for(const o of E.objetos)g.fillText(OBJETOS_MD[o.k].icono,m.a*(o.x*T+12)+m.e,m.d*(o.y*T+12)+m.f);
@@ -597,9 +615,10 @@ const ModoMazmorra=(()=>{
       for(const u of dos)pokemon(g,u,J.vis[u.uid],dt);
     }else for(const u of lista)pokemon(g,u,J.vis[u.uid],dt);
     g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(9*m.a)}px system-ui,sans-serif`;   // estados encima de la cabeza
-    for(const u of lista){const v=J.vis[u.uid];if(u.bando==='cliente')g.fillText('🆘',m.a*((v.x+v.ox+.5)*T)+m.e,m.d*((v.y+v.oy+.5)*T-20+Math.sin(v.at*4)*2)+m.f);if(v.est&&ESTADOS_MD[v.est])g.fillText(ESTADOS_MD[v.est].ic,m.a*((v.x+v.ox+.5)*T+8)+m.e,m.d*((v.y+v.oy+.5)*T-14+Math.sin(v.at*4)*1.5)+m.f)}
+    for(const u of lista){const v=J.vis[u.uid];if(u.bando==='cliente')g.fillText('🆘',m.a*((v.x+v.ox+.5)*T)+m.e,m.d*((v.y+v.oy+.5)*T-20+Math.sin(v.at*4)*2)+m.f);if(v.vol)g.fillText(v.vol,m.a*((v.x+v.ox+.5)*T-(v.est?5:0))+m.e,m.d*((v.y+v.oy+.5)*T-(J.E.maz.mundo&&u.bando==='enem'?25:17))+m.f);if(v.est&&ESTADOS_MD[v.est])g.fillText(ESTADOS_MD[v.est].ic,m.a*((v.x+v.ox+.5)*T+8)+m.e,m.d*((v.y+v.oy+.5)*T-14+Math.sin(v.at*4)*1.5)+m.f)}
     g.restore();
     if(J.shift||J.girar||J.rejilla)for(const[x,y,ef]of J.flechas||[])for(let i=0;i<(ef>=4||ef<=.25?2:1);i++)GolpesMD.flecha(g,x,y+i*5,ef>1,GolpesMD.color(ef));
+    tiempo(g,mx,my);
     // Efectos y textos
     for(const f of J.efectos)efecto(g,f,dt);J.efectos=J.efectos.filter(f=>f.t<f.dur);
     g.textAlign='center';g.lineJoin='round';
@@ -629,6 +648,27 @@ const ModoMazmorra=(()=>{
       if(ef!==null&&ef!==1&&ef!==0)J.flechas.push([X+T-1,Y-3,ef]);   // se pintan después, encima de los Pokémon
       g.globalAlpha=1});
   }
+  // Púas, rocas y redes del suelo, a píxeles (n = capas: más capas, más púas)
+  function puas(g,X,Y,k,n){
+    const p=(c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(X+x,Y+y,w,h)};
+    if(k==='red'){g.globalAlpha=.6;for(let i=0;i<9;i++){p('#e2e8f0',4+i*2,4+i*2);p('#e2e8f0',20-i*2,4+i*2)}for(const[x,y,w,h]of[[8,8,9,1],[8,16,9,1],[8,8,1,9],[16,8,1,9]])p('#cbd5e1',x,y,w,h);g.globalAlpha=1;return}
+    const[l,c,o]={puas:['#e2e8f0','#94a3b8','#334155'],toxicas:['#e9d5ff','#a855f7','#4c1d95'],rocas:['#d6c3a5','#8b7355','#44382a']}[k],G=k==='rocas'?1:0;
+    const S=k==='rocas'?[[4,10],[14,7],[12,16]]:[[5,8],[15,10],[9,16],[17,17],[11,5],[4,14],[19,5]].slice(0,1+n*2);
+    for(const[x,y]of S){p('rgba(0,0,0,.3)',x-2-G,y+2,5+G*2);p(o,x-2-G,y+1,5+G*2);p(c,x-1-G,y,3+G*2);p(c,x-1,y-1,2+G);p(l,x-1,y-1-G,1,2+G);p(l,x,y-3-G,1,2+G)}
+  }
+  // Clima y campo: un tinte suave y unas pocas partículas de píxel por encima del suelo
+  function tiempo(g,mx,my){
+    const c=J.campo;if(!c||!c.cl&&!c.te)return;const x0=Math.floor(J.cam.x-mx)-8,y0=Math.floor(J.cam.y-my)-8,w=mx*2+16,h=my*2+16;
+    const tinte=(col)=>{g.fillStyle=col;g.fillRect(x0,y0,w,h)};
+    if(c.te)tinte({elec:'rgba(253,224,71,.09)',leaf:'rgba(74,222,128,.1)',mist:'rgba(249,168,212,.12)',psy:'rgba(192,132,252,.12)'}[c.te]);
+    if(!c.cl)return;tinte({sun:'rgba(251,191,36,.13)',rain:'rgba(30,58,138,.2)',sand:'rgba(202,138,4,.16)',hail:'rgba(186,230,253,.12)',snow:'rgba(186,230,253,.12)'}[c.cl]);
+    if(c.cl==='sun')return;
+    const[vx,vy,n]={rain:[-40,260,70],sand:[-150,24,60],hail:[-30,110,45],snow:[-12,32,50]}[c.cl],t=performance.now()/1000,mod=(a,b)=>((a%b)+b)%b;
+    for(let i=0;i<n;i++){const a=(i*7919)%997/997,b=(i*104729)%991/991,k=.7+a*.6,x=Math.round(x0+mod(a*w*3+vx*k*t-x0,w)),y=Math.round(y0+mod(b*h*3+vy*k*t-y0,h));
+      if(c.cl==='rain'){g.fillStyle=i%3?'#93c5fd':'#dbeafe';g.fillRect(x,y,1,4)}
+      else if(c.cl==='sand'){g.fillStyle=i%3?'#fcd34d':'#d6a550';g.fillRect(x,y,i%4?2:3,1)}
+      else{g.fillStyle='#fff';g.fillRect(x,y,c.cl==='hail'&&i%2?2:1,c.cl==='hail'&&i%2?2:1)}}
+  }
   function letreros(g){   // Mundo de Pruebas: nombre de cada zona, casillas marcadas y distancia o tipo de cada muñeco
     const{E}=J;g.strokeStyle='#fde047';g.lineWidth=1;
     for(const[x,y]of E.mapa.marcas)g.strokeRect(x*T+2.5,y*T+2.5,19,19);
@@ -647,7 +687,7 @@ const ModoMazmorra=(()=>{
     g.globalAlpha=v.alfa;
     g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+5,7,3,0,0,Math.PI*2);g.fill();
     if(u.bando==='eq'){g.strokeStyle=u.lider?'#fbbf24':'#38bdf8';g.lineWidth=1;g.beginPath();g.ellipse(x,y+5,9,4,0,0,Math.PI*2);g.stroke()}
-    const sp=J.sp[u.id],bucle=v.anim==='Idle'||v.anim==='Walk';
+    const sp=J.sp[v.forma||u.id],bucle=v.anim==='Idle'||v.anim==='Walk';
     let f=sp&&SpritesMD.fotograma(sp,v.anim,v.dir,v.at,bucle);
     if(f&&f.fin&&!bucle)f=SpritesMD.fotograma(sp,'Idle',v.dir,v.at,true);
     if(f&&R&&R.blanco)f=GolpesMD.silueta(f);
@@ -658,7 +698,7 @@ const ModoMazmorra=(()=>{
     else if(f){g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw/2),Math.round(y-f.fh/2),f.fw,f.fh);
       if(v.flash>0){g.globalAlpha=v.alfa*Math.min(1,v.flash*4)*.6;g.globalCompositeOperation='lighter';g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw/2),Math.round(y-f.fh/2),f.fw,f.fh);g.globalCompositeOperation='source-over'}}
     else{   // sin sprite de PMDCollab: el de la PokéAPI
-      let im=J.fallback[u.id];if(!im){im=J.fallback[u.id]=new Image();im.src=SPR+u.id+'.png'}
+      const id=v.forma||u.id;let im=J.fallback[id];if(!im){im=J.fallback[id]=new Image();im.src=SPR+id+'.png'}
       if(im.complete&&im.naturalWidth)g.drawImage(im,x-16,y-22,32,32);else{g.fillStyle=TCOL[u.tipos[0]]||'#fff';g.beginPath();g.arc(x,y-2,7,0,Math.PI*2);g.fill()}}
     if(J.E.maz.mundo&&u.bando==='enem'){const p=Math.max(0,Math.min(1,v.hp/u.st.hp)),y0=Math.round(y-20);g.fillStyle='#0f172a';g.fillRect(x-9,y0,18,3);g.fillStyle=p<.25?'#ef4444':p<.5?'#fbbf24':'#4ade80';g.fillRect(x-8,y0+1,Math.round(16*p),1)}
     // flecha de dirección del líder
@@ -706,6 +746,7 @@ const ModoMazmorra=(()=>{
     if(!J||J.fin)return;J.fin=true;salirJuego();
     if(E.maz.mundo){J=null;pantallaBase();return}   // en el Mundo de Pruebas no se guarda nada
     const antes={};for(const p of partida.pokes)antes[p.uid]=p.nivel;
+    for(const u of[...E.equipo,...E.reclutados])if(u.orig)MotorMD.restaura(E,u);   // deshace Transformación y Mimético
     for(const u of E.equipo)if(u.guid!=null){const p=pokeDe(u.guid);if(p){p.nivel=u.nivel;p.xp=u.xp;p.movs=u.movs.map(m=>m.key);p.usos={...(p.usos||{}),...Object.fromEntries(u.movs.map(m=>[m.key,m.usos]))}}}
     const nuevos=[];
     for(const u of E.reclutados){const p={uid:partida.sigUid++,id:u.id,nivel:u.nivel,xp:u.xp,movs:u.movs.map(m=>m.key),usos:Object.fromEntries(u.movs.filter(m=>m.usos).map(m=>[m.key,m.usos]))};partida.pokes.push(p);nuevos.push(p)}
