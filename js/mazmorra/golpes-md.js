@@ -1,13 +1,15 @@
 // MUNDO MISTERIOSO · Cómo se ve cada golpe según su eficacia: número, reacción, pausa y temblor. Todo se ajusta en GOLPES.
 // Va después de animaciones/_base.js (usa AnimMD) y antes de modos/mazmorra.js.
 //   super = súper eficaz (x4 usa además los valores de x4) · normal · poco = poco eficaz · nada = no afecta
-//   empuje = píxeles que sale despedido (una casilla son 24) · espera = lo que tarda en salir el destello del crítico
+//   empuje = píxeles que sale despedido (una casilla son 24)
+//   critico: tajo y onda = segundos que duran · aplasta = segundos aplastado y vuelve = lo que tarda en recuperarse · ancho/alto = cuánto se deforma
+//            sacude = píxeles que se mueve la cámara y dura = segundos
 const GOLPES={
   super:{enem:'#ff9f2e',eq:'#ff4d4d',tam:16,pausa:.07,temblor:.3,empuje:6},
   x4:{tam:20,pausa:.11,temblor:.4,empuje:10},
   normal:{enem:'#ffffff',eq:'#fca5a5',tam:12,pausa:0,temblor:.14},   // enem = cuando pegas tú; eq = cuando te pegan
   poco:{enem:'#a9bbdc',eq:'#d3a3b8',tam:11,pausa:0,temblor:0},
-  critico:{color:'#fde047',espera:.1},
+  critico:{color:'#fde047',tajo:.14,onda:.15,aplasta:.07,vuelve:.13,ancho:.25,alto:.25,sacude:3,dura:.06},
 };
 const GolpesMD=(()=>{
   const LETRA='"Jersey 10",system-ui,sans-serif',NEGRO='#1a1420';
@@ -20,7 +22,7 @@ const GolpesMD=(()=>{
 
   // Todo lo que provoca un golpe de ataque: número, reacción del que lo recibe, pausa y temblor. Devuelve lo que dura (segundos).
   //   súper eficaz = no dibuja nada encima: el Pokémon se queda en silueta blanca, parpadea y sale empujado (reaccion)
-  //   crítico = destello amarillo pequeño, igual para todos los ataques (critico)
+  //   crítico = tajo diagonal y anillo (critico), el Pokémon se aplasta (aplasta) y un micro-temblor (sacudida); se suma al empujón
   function golpe(J,v,eq,e){
     const k=clase(e.ef),x4=e.ef>=4,c={...GOLPES[k],...(x4?GOLPES.x4:{})},cr=!!e.cr;
     J.textos.push({x:v.x,y:v.y,s:'-'+e.d,c:c[eq?'eq':'enem'],t:0,k,tam:c.tam+(cr?2:0),cr,fl:k==='super'?(x4?2:1):k==='poco'?(e.ef<=.25?-2:-1):0,dur:k==='super'||cr?1.15:1,golpe:true});
@@ -30,8 +32,9 @@ const GolpesMD=(()=>{
     else if(k==='poco')J.efectos.push({k:'impacto',tipo:'poco',x0:v.x,y0:v.y,t:0,dur:.35});
     else J.efectos.push({k:'golpe',x0:v.x,y0:v.y,c:'#fff',t:0,dur:.22});
     if(!cr)return k==='super'?.3:.2;
-    J.efectos.push({k:'critico',x0:v.x,y0:v.y,t:-GOLPES.critico.espera,dur:.25});
-    return k==='super'?.3:.25;
+    J.efectos.push({k:'critico',x0:v.x,y0:v.y,t:0,dur:Math.max(GOLPES.critico.tajo,GOLPES.critico.onda),lado:Math.random()<.5?1:-1});
+    v.apla={t:0};J.sacude=GOLPES.critico.dura;
+    return k==='super'?.3:.22;
   }
 
   // Reacción a un súper eficaz: {x,y} = empujón en píxeles, blanco = toca silueta. Avanza v.reac y lo borra al acabar.
@@ -48,14 +51,28 @@ const GolpesMD=(()=>{
     return{...f,im:c,sx:0,sy:0};
   }
 
-  // Destello del crítico: una estrella amarilla pequeña de cuatro puntas y cuatro chispas cortas. Discreto a propósito.
+  // Crítico: tajo diagonal que se estira y se afina + anillo fino que se abre y se apaga. Tiempos en GOLPES.critico.
   function critico(g,f,x,y){
-    const t=f.t,p=Math.min(1,t/f.dur);x=Math.round(x);y=Math.round(y)-4;
-    g.save();g.globalAlpha=1;
-    const R=t<.04?6:t<.12?10:t<.17?6:0;
-    if(R){const k='cr'+R,s=cache[k]||(cache[k]=AnimMD.estrella(R,4,0,['#8a4a00','#ffd21e','#fff7b0']));g.drawImage(s,x-(s.width>>1),y-(s.height>>1))}
-    if(t>.05)for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])AnimMD.punto(g,x+a*(5+7*p),y+b*(5+7*p),p<.6?'#fff7b0':'#ffd21e',p<.6?2:1);
+    const t=f.t,C=GOLPES.critico;x=Math.round(x);y=Math.round(y)-4;
+    g.save();
+    const o=t/C.onda;   // anillo
+    if(o<1){const r=5+17*(1-(1-o)*(1-o)),w=o<.45?2:1,n=Math.ceil(r*7);g.globalAlpha=1-o;g.fillStyle='#fff3b0';
+      const ya=new Set();for(let i=0;i<n;i++){const a=i/n*Math.PI*2,X=Math.round(x+Math.cos(a)*r),Y=Math.round(y+Math.sin(a)*r),k=X+','+Y;if(ya.has(k))continue;ya.add(k);g.fillRect(X,Y,w,w)}}
+    const p=t/C.tajo;   // tajo: 45 grados hacia un lado u otro
+    if(p<1){const L=11+9*(1-(1-p)*(1-p)),s=f.lado,q=k=>[[x-L*k*s,y+L*k],[x+L*k*s,y-L*k]],w=p<.35?3:p<.7?2:1;
+      g.globalAlpha=.45;AnimMD.linea(g,q(.8),[['#ffc400',w+2]]);   // brillo dorado
+      g.globalAlpha=1;AnimMD.linea(g,q(1),[['#ffd21e',1]]);AnimMD.linea(g,q(.75),[['#ffd21e',w]]);AnimMD.linea(g,q(.6),[['#ffffff',Math.max(1,w-1)]])}
     g.restore();
+  }
+  // Aplastamiento del que recibe el crítico: {sx,sy}, anclado a los pies. Avanza v.apla y lo borra al acabar.
+  function aplasta(v,dt){
+    const a=v.apla;if(!a)return null;a.t+=dt;const C=GOLPES.critico,k=(a.t-C.aplasta)/C.vuelve;if(k>=1){v.apla=null;return null}
+    const e=k<=0?1:1-k*k*(3-2*k);return{sx:1+C.ancho*e,sy:1-C.alto*e};
+  }
+  // Micro-temblor de la cámara, en píxeles de pantalla. dt = tiempo real (no se frena con la pausa)
+  function sacudida(J,dt){
+    if(!(J.sacude>0))return[0,0];J.sacude-=dt;const a=conTemblor(GOLPES.critico.sacude)*(window.devicePixelRatio||1);
+    return[(Math.random()*2-1)*a,(Math.random()*2-1)*a];
   }
   const noAfecta=(J,v)=>J.efectos.push({k:'impacto',tipo:'nada',x0:v.x,y0:v.y,t:0,dur:.6});
 
@@ -97,5 +114,5 @@ const GolpesMD=(()=>{
       g.globalAlpha=.9;g.drawImage(s,x-(s.width>>1),y-(s.height>>1)-Math.round(Math.sin(p*Math.PI)*2))}
     g.restore();
   }
-  return{golpe,noAfecta,numero,impacto,critico,reaccion,silueta,marca,color,clase,flecha};
+  return{golpe,noAfecta,numero,impacto,critico,aplasta,sacudida,reaccion,silueta,marca,color,clase,flecha};
 })();

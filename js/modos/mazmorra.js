@@ -545,10 +545,10 @@ const ModoMazmorra=(()=>{
     if(document.body.dataset.modo!=='mazmorra'){salirJuego();return}
     const dt=Math.min(.05,(ahora-(J.tAnt||ahora))/1000);J.tAnt=ahora;
     let d=dt;if(J.pausa>0){J.pausa-=dt;d=dt*.05}   // pausa muy corta al dar un golpe fuerte
-    avanzar(d);if(J&&J.activo)dibujar(d);
+    avanzar(d);if(J&&J.activo)dibujar(d,dt);
     requestAnimationFrame(bucle);
   }
-  function dibujar(dt){
+  function dibujar(dt,real=dt){
     const{cv,g,E}=J,dpr=window.devicePixelRatio||1,w=cv.parentElement.clientWidth||600;
     const cssH=Math.round(Math.min(window.innerHeight*.56,w*.8));
     if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(cssH*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(cssH*dpr);cv.style.height=cssH+'px'}
@@ -559,7 +559,8 @@ const ModoMazmorra=(()=>{
     const mx=cv.width/z/2,my=cv.height/z/2,MW=E.mapa.ancho*T,MH=E.mapa.alto*T;   // la cámara no se sale del mapa
     J.cam.x=MW>mx*2?Math.max(mx,Math.min(MW-mx,J.cam.x)):MW/2;J.cam.y=MH>my*2?Math.max(my,Math.min(MH-my,J.cam.y)):MH/2;
     J.temblor=Math.max(0,(J.temblor||0)-dt);const tb=J.temblor>0?J.temblor*10:0,sx=(Math.random()-.5)*tb,sy=(Math.random()-.5)*tb;   // temblor al golpear
-    g.setTransform(z,0,0,z,Math.round(cv.width/2-(J.cam.x+sx)*z),Math.round(cv.height/2-(J.cam.y+sy)*z));g.imageSmoothingEnabled=false;
+    const[qx,qy]=GolpesMD.sacudida(J,real);
+    g.setTransform(z,0,0,z,Math.round(cv.width/2-(J.cam.x+sx)*z+qx),Math.round(cv.height/2-(J.cam.y+sy)*z+qy));g.imageSmoothingEnabled=false;
     if(J.pisoC)g.drawImage(J.pisoC,0,0);
     if(J.shift||J.girar||J.rejilla)cuadricula(g,mx,my);
     if(E.mapa.letreros)letreros(g);
@@ -631,6 +632,7 @@ const ModoMazmorra=(()=>{
     let f=sp&&SpritesMD.fotograma(sp,v.anim,v.dir,v.at,bucle);
     if(f&&f.fin&&!bucle)f=SpritesMD.fotograma(sp,'Idle',v.dir,v.at,true);
     if(f&&R&&R.blanco)f=GolpesMD.silueta(f);
+    const A=GolpesMD.aplasta(v,dt);if(A){g.save();g.translate(x,y+6);g.scale(A.sx,A.sy);g.translate(-x,-y-6)}   // crítico: aplastado contra el suelo
     if(f&&u.jefe&&u.bando==='enem'){   // el jefe se ve más grande y con aura
       const k=1.5,a=.35+Math.sin(v.at*3)*.15;g.save();g.globalAlpha=v.alfa*a;g.fillStyle='#86efac';g.beginPath();g.ellipse(x,y+5,14,6,0,0,7);g.fill();g.restore();
       g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw*k/2),Math.round(y+4-f.fh*k/2-f.fh*(k-1)/3),f.fw*k,f.fh*k);
@@ -641,6 +643,7 @@ const ModoMazmorra=(()=>{
       let im=J.fallback[u.id];if(!im){im=J.fallback[u.id]=new Image();im.src=SPR+u.id+'.png'}
       if(im.complete&&im.naturalWidth)g.drawImage(im,x-16,y-22,32,32);else{g.fillStyle=TCOL[u.tipos[0]]||'#fff';g.beginPath();g.arc(x,y-2,7,0,Math.PI*2);g.fill()}}
     if(J.E.maz.mundo&&u.bando==='enem'){const p=Math.max(0,Math.min(1,v.hp/u.st.hp)),y0=Math.round(y-20);g.fillStyle='#0f172a';g.fillRect(x-9,y0,18,3);g.fillStyle=p<.25?'#ef4444':p<.5?'#fbbf24':'#4ade80';g.fillRect(x-8,y0+1,Math.round(16*p),1)}
+    if(A)g.restore();
     // flecha de dirección del líder
     if(u.lider&&!v.muerto){const[dx,dy]=MotorMD.DIRS[v.dir],ax=x+dx*11,ay=y+4+dy*7,an=Math.atan2(dy,dx);
       g.fillStyle='#fbbf24';g.beginPath();g.moveTo(ax+Math.cos(an)*3,ay+Math.sin(an)*3);g.lineTo(ax+Math.cos(an+2.4)*3,ay+Math.sin(an+2.4)*3);g.lineTo(ax+Math.cos(an-2.4)*3,ay+Math.sin(an-2.4)*3);g.fill()}
