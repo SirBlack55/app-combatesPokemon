@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -84,3 +84,14 @@ function curaEquipo(m){const L=malosEquipo(m);for(const u of L)u.vida.ail=null;
 
 // ---- Frío Polar: no afecta a los de tipo Hielo ----
 {const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o!==tg&&o.last&&o.last.key==='sheer-cold'&&e&&e.cat&&tg.types.includes('ice')){if(e.f!==false)fallo(tg,'No afecta');return}return h0.apply(this,arguments)}}
+
+// ---- Psicocambio: pasar el estado espera a que llegue la burbuja ----
+EST_ENTERO.add('psycho-shift');
+
+// ---- Laboratorio: Don Natural sin baya sale con un tipo al azar (en combate, sin baya falla) ----
+{const f0=OB_PRE['natural-gift'];OB_PRE['natural-gift']=function(m,p){if(m.lab&&!DON_NATURAL[m.obj]){const L=Object.values(DON_NATURAL),D=L[Math.floor(Math.random()*L.length)];return{...p,t:D[0],p:D[1],fx:undefined}}return f0(m,p)}}
+
+// ---- Amago (y Golpe Umbrío, Golpe Fantasma, Paso y Cerco Dimensión): atraviesan la protección del rival y la rompen ----
+const ROMPE_PROT=new Set(['feint','phantom-force','shadow-force','hyperspace-hole','hyperspace-fury']);
+{const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o.side!==tg.side&&tg.prot&&tg.prot.k!=='endure'&&tg.prot.k!=='maxguard'&&!(tg.z>30)&&o.last&&ROMPE_PROT.has(o.last.key)&&e&&e.cat){
+ tg.prot=null;tg._roT=T;txt.push({x:tg.x,y:tg.y-78,s:'¡Protección rota!',c:'#bfdbfe',l:1.2,sm:1})}return h0.apply(this,arguments)}}

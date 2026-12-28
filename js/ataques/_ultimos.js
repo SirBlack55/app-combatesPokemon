@@ -1,6 +1,8 @@
 // Ataques con animación propia añadidos en la ÚLTIMA tanda: el laboratorio los enseña aparte (pestaña "🆕 Últimos").
 // Las tandas nuevas se añaden ARRIBA y NO se quitan las anteriores hasta que el jugador lo pida (aún no ha podido probarlas).
 const ULTIMOS_ATAQUES=[
+ // tanda 643-657 (v1.0.46)
+ 'doom-desire','gravity','miracle-eye','natural-gift','feint','pluck','acupressure','metal-burst','assurance','embargo','psycho-shift','heal-block','power-trick','gastro-acid','lucky-chant',
  // tanda 628-642 (v1.0.45)
  'aromatherapy','fake-tears','odor-sleuth','metal-sound','grass-whistle','tickle','shadow-punch','sky-uppercut','sheer-cold','block','frenzy-plant','covet','magical-leaf','water-sport','shock-wave',
  // tanda 613-627 (v1.0.44)
