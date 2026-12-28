@@ -6,10 +6,13 @@
 //           llega (opcional): segundos en que el dibujo toca al objetivo o la pared (ahí saltan los trocitos de piedra)
 //           salto (opcional, solo ataques de contacto): casillas que se lanza el cuerpo hacia delante y vuelve (0.38 si no se pone)
 //   f = {x0,y0,x1,y1 (centro del atacante y del objetivo, en px), dx,dy (dirección), nv (nivel del ataque), hay (true si hay objetivo), pared (true si choca con un muro: x1,y1 es el borde del muro)}
+//       objs: en los ataques de sala, lista de [x,y] de todos los alcanzados
 //   t = segundos desde que empezó
 // Los ataques sin archivo usan el efecto sencillo de siempre.
 const ANIM_MD={};
 const AnimMD={
+  ELEC:{r:'#a85000',a:'#ffd018',c:'#fff490',b:'#ffffff'},   // colores de los ataques eléctricos: contorno, amarillo, claro, blanco
+  cuerpo:(f,t,golpe,salto)=>{const k=t<golpe?Math.sin(t/golpe*Math.PI)*Math.min(salto,f.pared?.38:1)*24:0;return[f.x0+f.dx*k,f.y0+f.dy*k]},   // dónde está el atacante durante su salto
   azar:i=>{let h=Math.imul(i^0x9e3779b9,2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246822507)>>>0;return(h^h>>>13)/4294967296},   // azar fijo (siempre igual)
   brillo(g,x,y,r,col,a){   // halo redondo que se suma a lo de debajo (modo "lighter")
     const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');

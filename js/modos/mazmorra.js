@@ -506,7 +506,9 @@ const ModoMazmorra=(()=>{
         const borde=e.pared?(dx&&dy?.5:.62):0,x1=vb?vb.x:recto?e.fin[0]+dx*borde:v.x+dx,y1=vb?vb.y:recto?e.fin[1]+dy*borde:v.y+dy;
         if(e.pared)J.efectos.push({k:'muro',x0:x1,y0:y1,dx,dy,t:-(A?A.llega??A.golpe:lejos?.3:.12),dur:.4});
         if(A){   // animación propia del ataque (js/mazmorra/animaciones/)
-          J.efectos.push({k:'anim',a:A,x0:v.x,y0:v.y,x1,y1,dx,dy,nv:e.nv||1,hay:!!vb,pared:!!e.pared,t:0,dur:A.dur});
+          const objs=[],dado=new Set();   // ataques de sala: todos a los que alcanza (una vez cada uno)
+          if(!recto)for(const x of J.cola){if(x.k==='ataque')break;if((x.k==='dano'||x.k==='texto'||x.k==='estado')&&x.u!==e.u&&!dado.has(x.u)){dado.add(x.u);const w=uDe(x.u);if(w)objs.push([vis(w).x,vis(w).y])}}
+          J.efectos.push({k:'anim',a:A,objs,x0:v.x,y0:v.y,x1,y1,dx,dy,nv:e.nv||1,hay:!!vb,pared:!!e.pared,t:0,dur:A.dur});
           const salto=Math.min(A.salto??.38,e.pared?.38:1);   // cuánto se lanza el cuerpo hacia delante (en casillas)
           return corta({dur:A.golpe,paso:p=>{if(e.alc==='frente'){const s=Math.sin(p*Math.PI)*salto;v.ox=dx*s;v.oy=dy*s}},fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}},A.llega??A.golpe);
         }
@@ -675,7 +677,7 @@ const ModoMazmorra=(()=>{
     else if(f.k==='yo'){g.globalAlpha=1-p;g.fillStyle=f.c;for(let i=0;i<6;i++){const an=i/6*Math.PI*2+p*3,r=10;g.fillRect(c(f.x0)+Math.cos(an)*r-1.5,c(f.y0)-p*14+Math.sin(an)*r*.5-1.5,3,3)}}
     else if(f.k==='lanza'){const x=c(f.x0)+(c(f.x1)-c(f.x0))*p,y=c(f.y0)+(c(f.y1)-c(f.y0))*p-6-Math.sin(p*Math.PI)*10;
       const m=g.getTransform();g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.font=`${Math.round(11*m.a)}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(f.ic,m.a*x+m.e,m.d*y+m.f)}
-    else if(f.k==='anim'){const c2=x=>(x+.5)*T;f.a.dibuja(g,{...f,x0:c2(f.x0),y0:c2(f.y0),x1:c2(f.x1),y1:c2(f.y1)},f.t)}
+    else if(f.k==='anim'){const c2=x=>(x+.5)*T;f.a.dibuja(g,{...f,x0:c2(f.x0),y0:c2(f.y0),x1:c2(f.x1),y1:c2(f.y1),objs:f.objs.map(([x,y])=>[c2(x),c2(y)])},f.t)}
     else if(f.k==='muro'){   // trocitos de piedra que saltan al chocar con la pared
       for(let i=0;i<8;i++){const r=k=>{const s=Math.sin((i+1)*k)*43758.5;return s-Math.floor(s)},lx=(r(12.9)-.5)*26,ly=(r(78.2)-.5)*14,v=8+r(37.7)*10;
         const x=Math.round(c(f.x0)+lx*(.3+p)-f.dx*v*p),y=Math.round(c(f.y0)-4+ly*(.3+p)-f.dy*v*p-10*p+22*p*p),n=p<.6?2:1;
