@@ -46,6 +46,9 @@ const ModoMazmorra=(()=>{
       .md-acc button{padding:7px 8px;text-align:left;font-size:13px;line-height:1.2;touch-action:manipulation}
       .md-acc button small{display:block;font-weight:500;opacity:.8;font-size:11px}
       .md-acc button:disabled{opacity:.4}
+      .md-acc button{position:relative}
+      .md-ef{position:absolute;top:-7px;right:-3px;padding:1px 6px;border-radius:7px;border:2px solid #1a1420;font:800 11px/1.2 system-ui,sans-serif;pointer-events:none;background:#475569;color:#f1f5f9}
+      .md-ef.super{background:#ff9f2e;color:#1a1420}.md-ef.poco{background:#64748b;color:#e2e8f0}.md-ef.nada{background:#1e293b;color:#94a3b8}.md-ef.varios{background:#7c3aed;color:#fff}
       .md-acc .on{border-color:#fbbf24;background:#3b2f0b}
       .md-panel{position:fixed;inset:0;z-index:9995;overflow:auto;overscroll-behavior:contain;background:#0b1220;color:#e2e8f0;padding:calc(10px + env(safe-area-inset-top)) max(12px,calc(50vw - 360px)) calc(24px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text}
       .md-pcab{display:flex;justify-content:space-between;align-items:center;font-size:17px;position:sticky;top:0;background:#0b1220;padding:4px 0;z-index:1}
@@ -368,7 +371,9 @@ const ModoMazmorra=(()=>{
     btn('👊 Ataque normal<small>Delante · sin PP</small>',()=>intenta({tipo:'atacar'}));
     btn(`🔄 Girar${J.girar?' (activo)':''}<small>Ver casillas y apuntar</small>`,()=>{J.girar=!J.girar;botones()},J.girar?'border-color:#fbbf24;background:#3b2f0b':'');
     L.movs.forEach((m,i)=>{const d=E.D.mov[m.key];
-      const nv=MotorMD.nivelMov(m.usos);btn(`${i+1}. ${esc(d.n)}${nv>1?` <span style="color:#fde047">Nv${nv}</span>`:''}<small>${ALC[d.alc]||''} · PP ${m.pp}/${m.ppMax}</small>`,()=>intenta({tipo:'mov',i}),`border-left:6px solid ${TC[d.t]||'#64748b'}`,m.pp<=0)});
+      const nv=MotorMD.nivelMov(m.usos);btn(`${i+1}. ${esc(d.n)}${nv>1?` <span style="color:#fde047">Nv${nv}</span>`:''}<small>${ALC[d.alc]||''} · PP ${m.pp}/${m.ppMax}</small>`,()=>intenta({tipo:'mov',i}),`border-left:6px solid ${TC[d.t]||'#64748b'}`,m.pp<=0);
+      const pv=MotorMD.prevision(E,L,d);   // etiqueta con la eficacia contra el rival al que le daría ahora
+      if(pv.length){const s=h('span','',pv.length>1?pv.map(e=>GolpesMD.marca(e).split(' ')[0]).join(' '):GolpesMD.marca(pv[0]));s.className='md-ef '+(pv.length>1?'varios':GolpesMD.clase(pv[0]));acc.lastChild.append(s)}});
     if(E.enEscalera)btn('🪜 Bajar<small>Siguiente piso</small>',()=>intenta({tipo:'bajar'}),'border-color:#fbbf24');
     btn(`🎒 Mochila (${E.mochila.length})<small>Usar o lanzar objetos</small>`,abreMochila);
     if(E.maz.mundo)btn('🧪 Pruebas<small>Pokémon, ataques, zonas…</small>',abrePruebas,'border-color:#22c55e');
@@ -471,7 +476,7 @@ const ModoMazmorra=(()=>{
       case 'gira':if(v)v.dir=e.dir;return null;
       case 'msg':msg(e.s);return null;
       case 'ps':if(v)v.hp=e.hp;hudPinta();return null;
-      case 'texto':if(v)flota(v.x,v.y,e.s,e.c,e.g);return null;
+      case 'texto':if(v){flota(v.x,v.y,e.s,e.c,e.g);if(e.inm)GolpesMD.noAfecta(J,v)}return null;
       case 'cura':if(v){v.hp=e.hp;flota(v.x,v.y,'+'+e.d,'#4ade80')}hudPinta();return null;
       case 'nivel':if(v){v.hp=e.hp;flota(v.x,v.y,'¡Nivel '+e.nivel+'!','#fde047',1)}hudPinta();return null;
       case 'nuevo':if(u)vis(u);return null;
@@ -508,9 +513,9 @@ const ModoMazmorra=(()=>{
           fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}};
       }
       case 'dano':{
-        if(!v)return null;v.hp=e.hp;v.flash=.25;anim(v,'Hurt');hudPinta();J.temblor=Math.max(J.temblor||0,e.ef>1||e.cr?.25:.14);
-        flota(v.x,v.y,'-'+e.d,u.bando==='eq'?'#fca5a5':e.ef>1?'#fde047':e.ef<1?'#cbd5e1':'#fff',e.ef>1||e.cr);
-        J.efectos.push({k:'golpe',x0:v.x,y0:v.y,c:'#fff',t:0,dur:.22});
+        if(!v)return null;v.hp=e.hp;v.flash=.25;anim(v,'Hurt');hudPinta();
+        if(e.atq)GolpesMD.golpe(J,v,u.bando==='eq',e,TCOL[e.t]);   // golpe de un ataque: se ve según su eficacia (mazmorra/golpes-md.js)
+        else{J.temblor=Math.max(J.temblor||0,.14);flota(v.x,v.y,'-'+e.d,u.bando==='eq'?'#fca5a5':'#fff');J.efectos.push({k:'golpe',x0:v.x,y0:v.y,c:'#fff',t:0,dur:.22})}   // veneno, trampas, hambre...
         return{dur:.2,fin:()=>anim(v,'Idle')};
       }
       case 'cae':if(!v)return null;anim(v,'Hurt');return{dur:.45,paso:p=>{v.alfa=1-p},fin:()=>{v.muerto=true}};
@@ -539,7 +544,8 @@ const ModoMazmorra=(()=>{
     if(!J||!J.activo)return;
     if(document.body.dataset.modo!=='mazmorra'){salirJuego();return}
     const dt=Math.min(.05,(ahora-(J.tAnt||ahora))/1000);J.tAnt=ahora;
-    avanzar(dt);dibujar(dt);
+    let d=dt;if(J.pausa>0){J.pausa-=dt;d=dt*.05}   // pausa muy corta al dar un golpe fuerte
+    avanzar(d);if(J&&J.activo)dibujar(d);
     requestAnimationFrame(bucle);
   }
   function dibujar(dt){
@@ -573,12 +579,13 @@ const ModoMazmorra=(()=>{
     g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(9*m.a)}px system-ui,sans-serif`;   // estados encima de la cabeza
     for(const u of lista){const v=J.vis[u.uid];if(u.bando==='cliente')g.fillText('🆘',m.a*((v.x+v.ox+.5)*T)+m.e,m.d*((v.y+v.oy+.5)*T-20+Math.sin(v.at*4)*2)+m.f);if(v.est&&ESTADOS_MD[v.est])g.fillText(ESTADOS_MD[v.est].ic,m.a*((v.x+v.ox+.5)*T+8)+m.e,m.d*((v.y+v.oy+.5)*T-14+Math.sin(v.at*4)*1.5)+m.f)}
     g.restore();
+    if(J.shift||J.girar||J.rejilla)for(const[x,y,ef]of J.flechas||[])for(let i=0;i<(ef>=4||ef<=.25?2:1);i++)GolpesMD.flecha(g,x,y+i*5,ef>1,GolpesMD.color(ef));
     // Efectos y textos
     for(const f of J.efectos)efecto(g,f,dt);J.efectos=J.efectos.filter(f=>f.t<f.dur);
     g.textAlign='center';g.lineJoin='round';
-    for(const t of J.textos){t.t+=dt;const a=Math.max(0,1-Math.max(0,t.t-.6)/.4);g.globalAlpha=a;g.font=`800 ${t.g?10:8.5}px system-ui,sans-serif`;
+    for(const t of J.textos){t.t+=dt;if(t.golpe){GolpesMD.numero(g,t,(t.x+.5)*T,(t.y+.5)*T);continue}const a=Math.max(0,1-Math.max(0,t.t-.6)/.4);g.globalAlpha=a;g.font=`800 ${t.g?10:8.5}px system-ui,sans-serif`;
       const x=(t.x+.5)*T,y=(t.y+.5)*T-14-t.t*14;g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(t.s,x,y);g.fillStyle=t.c;g.fillText(t.s,x,y)}
-    g.globalAlpha=1;J.textos=J.textos.filter(t=>t.t<1);
+    g.globalAlpha=1;J.textos=J.textos.filter(t=>t.t<(t.dur||1));
     g.setTransform(1,0,0,1,0,0);
     minimapa(g,cv,dpr);
     if(J.ban){const p=J.ban.t,a=p<.15?1:p>.75?Math.max(0,1-(p-.75)/.25):1;g.globalAlpha=a;g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);
@@ -587,9 +594,9 @@ const ModoMazmorra=(()=>{
     else if(!J.pisoC){g.fillStyle='#fff';g.textAlign='center';g.font=`600 ${14*dpr}px system-ui`;g.fillText('Cargando…',cv.width/2,cv.height/2)}
   }
   // Cuadrícula para apuntar: casillas del suelo, las 8 líneas de tiro y, en amarillo, hacia donde miras.
-  // Amarillo fuerte = 4 casillas (proyectil), suave = hasta 10 (rayo); se corta en las paredes. Esquinas rojas = rival a tiro.
+  // Amarillo fuerte = 4 casillas (proyectil), suave = hasta 10 (rayo); se corta en las paredes. Esquinas = rival en línea, con el color de tu mejor ataque: naranja súper eficaz, blanco normal, azulado poco eficaz, gris apagado si no le llegas.
   function cuadricula(g,mx,my){
-    const{E}=J,L=MotorMD.lider(E),libre=(x,y)=>MotorMD.celda(E,x,y)!==0;
+    J.flechas=[];const{E}=J,L=MotorMD.lider(E),libre=(x,y)=>MotorMD.celda(E,x,y)!==0;
     const xa=Math.floor((J.cam.x-mx)/T)-1,xb=Math.ceil((J.cam.x+mx)/T)+1,ya=Math.floor((J.cam.y-my)/T)-1,yb=Math.ceil((J.cam.y+my)/T)+1;
     const tiros=MotorMD.DIRS.map((_,d)=>MotorMD.trayecto(E,L,{alc:'rayo'},d));
     tiros.forEach((r,d)=>r.casillas.forEach(([x,y],i)=>{const mia=d===L.dir;if(!mia&&i>3)return;
@@ -597,8 +604,10 @@ const ModoMazmorra=(()=>{
     g.fillStyle='rgba(255,255,255,.38)';
     for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){if(!libre(x,y))continue;const X=x*T,Y=y*T;
       g.fillRect(X,Y,T,1);g.fillRect(X,Y+1,1,T-1);if(!libre(x+1,y))g.fillRect(X+T,Y,1,T);if(!libre(x,y+1))g.fillRect(X,Y+T,T,1)}
-    tiros.forEach((r,d)=>{if(!r.obj)return;const X=r.obj.x*T,Y=r.obj.y*T,n=d===L.dir?2:1;g.fillStyle='#ef4444';
-      for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){g.fillRect(X+(a?T-7:1),Y+(b?T-n:1),7,n);g.fillRect(X+(a?T-n:1),Y+(b?T-7:1),n,7)}});
+    tiros.forEach((r,d)=>{if(!r.obj)return;const X=r.obj.x*T,Y=r.obj.y*T,n=d===L.dir?2:1,ef=MotorMD.mejorEficacia(E,L,r.obj,d);g.globalAlpha=ef===null?.45:1;g.fillStyle=ef===null?'#94a3b8':GolpesMD.color(ef);
+      for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){g.fillRect(X+(a?T-7:1),Y+(b?T-n:1),7,n);g.fillRect(X+(a?T-n:1),Y+(b?T-7:1),n,7)}
+      if(ef!==null&&ef!==1&&ef!==0)J.flechas.push([X+T-1,Y-3,ef]);   // se pintan después, encima de los Pokémon
+      g.globalAlpha=1});
   }
   function letreros(g){   // Mundo de Pruebas: nombre de cada zona, casillas marcadas y distancia o tipo de cada muñeco
     const{E}=J;g.strokeStyle='#fde047';g.lineWidth=1;
@@ -652,6 +661,7 @@ const ModoMazmorra=(()=>{
       for(let i=0;i<8;i++){const r=k=>{const s=Math.sin((i+1)*k)*43758.5;return s-Math.floor(s)},lx=(r(12.9)-.5)*26,ly=(r(78.2)-.5)*14,v=8+r(37.7)*10;
         const x=Math.round(c(f.x0)+lx*(.3+p)-f.dx*v*p),y=Math.round(c(f.y0)-4+ly*(.3+p)-f.dy*v*p-10*p+22*p*p),n=p<.6?2:1;
         g.fillStyle='#2b2724';g.fillRect(x-1,y-1,n+2,n+2);g.fillStyle=i%3?'#a8a29e':'#e7e5e4';g.fillRect(x,y,n,n)}}
+    else if(f.k==='impacto')GolpesMD.impacto(g,f,c(f.x0),c(f.y0));
     else if(f.k==='golpe'){g.globalAlpha=1-p;g.strokeStyle=f.c;g.lineWidth=2;g.beginPath();g.arc(c(f.x0),c(f.y0)-2,4+p*10,0,7);g.stroke()}
     g.restore();
   }

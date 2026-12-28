@@ -201,6 +201,21 @@ const MotorMD=(()=>{
     for(let d=0;d<8;d++){const o=objetivosDir(E,u,m,d)[0];if(o&&cheb(u,o)<dist){dist=cheb(u,o);mejor=d}}
     if(mejor>=0){u.dir=mejor;E.ev.push({k:'gira',u:u.uid,dir:mejor})}
   }
+  // Eficacia de un ataque ANTES de usarlo: lista (sin repetir, de más a menos) de lo que haría a quien le daría ahora mismo,
+  // contando el apuntado automático. Vacía si no le daría a nadie o no es un ataque de daño.
+  function prevision(E,u,m){
+    if(!m||m.cat==='sta'||m.alc==='yo')return[];
+    let bs=objetivosDir(E,u,m,u.dir);
+    if(!bs.length&&m.alc!=='sala'){let dist=99;for(let d=0;d<8;d++){const o=objetivosDir(E,u,m,d)[0];if(o&&cheb(u,o)<dist){dist=cheb(u,o);bs=[o]}}}
+    return[...new Set(bs.map(b=>efic(m.t,b.tipos)))].sort((a,b)=>b-a);
+  }
+  // Mejor eficacia de los ataques de u contra b, que está en la dirección dir (null si ninguno le llega)
+  function mejorEficacia(E,u,b,dir){
+    let r=null;
+    for(const x of u.movs){const m=E.D.mov[x.key];if(x.pp<=0||!m||m.cat==='sta'||!objetivosDir(E,u,m,dir).includes(b))continue;const e=efic(m.t,b.tipos);if(r===null||e>r)r=e}
+    if(cheb(u,b)<=1&&objetivosDir(E,u,NORMAL,dir).includes(b))r=Math.max(r??0,1);   // el ataque normal no tiene tipo
+    return r;
+  }
   function usar(E,u,i,jugador){
     let m=i<0?NORMAL:u.movs[i]&&E.D.mov[u.movs[i].key];if(!m)return false;
     const nv=i<0?1:nivelMov(u.movs[i].usos);if(nv>1&&m.p)m={...m,p:Math.round(m.p*(1+.1*(nv-1)))};   // potencia según el nivel del ataque
@@ -222,7 +237,7 @@ const MotorMD=(()=>{
     if(!b.vivo||!a.vivo)return;
     if(falla(E,m)){E.ev.push({k:'texto',u:b.uid,s:'Falló',c:'#cbd5e1'});E.ev.push({k:'msg',s:`¡El ataque de ${a.nombre} falló!`});return}
     const e=efic(m.t,b.tipos);
-    if(e===0){E.ev.push({k:'texto',u:b.uid,s:'No afecta',c:'#e2e8f0'});E.ev.push({k:'msg',s:`No afecta a ${b.nombre}...`});return}
+    if(e===0){E.ev.push({k:'texto',u:b.uid,s:'No afecta',c:'#e2e8f0',inm:true});E.ev.push({k:'msg',s:`No afecta a ${b.nombre}...`});return}
     const n=m.hits?ri(E,m.hits[0],m.hits[1]):1;let total=0,g=0;
     for(;g<n&&b.vivo;g++){
       const cr=rnd(E)<1/16,A=stat(a,m.cat==='phy'?'atk':'spa'),Df=stat(b,m.cat==='phy'?'def':'spd');
@@ -230,7 +245,7 @@ const MotorMD=(()=>{
       const q=a.est&&a.est.k==='brn'&&m.cat==='phy'?.5:1;   // quemado: la mitad de daño físico
       const d=Math.max(1,Math.floor(base*(m.t&&a.tipos.includes(m.t)?1.5:1)*e*(cr?1.5:1)*q*(.85+rnd(E)*.15)));
       b.hp=Math.max(0,b.hp-d);total+=d;
-      E.ev.push({k:'dano',u:b.uid,d,hp:b.hp,ef:e,cr});
+      E.ev.push({k:'dano',u:b.uid,d,hp:b.hp,ef:e,cr,atq:true,t:m.t});
       if(cr)E.ev.push({k:'msg',s:'¡Golpe crítico!'});
     }
     if(n>1)E.ev.push({k:'msg',s:`¡Le ha dado ${g} veces!`});
@@ -469,7 +484,7 @@ const MotorMD=(()=>{
     if(!paso(E,u,u.destino.x,u.destino.y))u.destino=null;
   }
 
-  const API={rival,nivelMov,USOS_NIVEL,DIRS,NORMAL,ALCANCE,MAX_EQUIPO,nuevaExpedicion,accion,lider,vivos,movsIniciales,calcStats,objetivosDir,trayecto,xpTotal,nivelPorXp,celda,crearUnidad,nuevoMov,libreCerca,ponEstado};
+  const API={rival,nivelMov,USOS_NIVEL,DIRS,NORMAL,ALCANCE,MAX_EQUIPO,nuevaExpedicion,accion,lider,vivos,movsIniciales,calcStats,objetivosDir,trayecto,prevision,mejorEficacia,xpTotal,nivelPorXp,celda,crearUnidad,nuevoMov,libreCerca,ponEstado};
   return API;
 })();
 if(typeof module!=='undefined')module.exports=MotorMD;
