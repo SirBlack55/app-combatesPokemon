@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant','aqua-ring','defend-order','heal-order','wide-guard','wonder-room','rage-powder','magic-room','after-you','quick-guard','ally-switch','heal-pulse','reflect-type','cotton-guard','rototiller','flower-shield','ion-deluge','crafty-shield','grassy-terrain','misty-terrain','fairy-lock','aromatic-mist','magnetic-flux','happy-hour','electric-terrain','celebrate','hold-hands','floral-healing','spotlight','laser-focus','gear-up','psychic-terrain','purify','instruct'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant','aqua-ring','defend-order','heal-order','wide-guard','wonder-room','rage-powder','magic-room','after-you','quick-guard','ally-switch','heal-pulse','reflect-type','cotton-guard','rototiller','flower-shield','ion-deluge','crafty-shield','grassy-terrain','misty-terrain','fairy-lock','aromatic-mist','magnetic-flux','happy-hour','electric-terrain','celebrate','hold-hands','floral-healing','spotlight','laser-focus','gear-up','psychic-terrain','purify','instruct','stuff-cheeks','teatime'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -197,3 +197,27 @@ const COSTE_MITAD=new Set(['mind-blown','steel-beam']);
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);if(o&&o!==tg&&!o.dead&&o.last&&COSTE_MITAD.has(o.last.key)&&e&&e.cat&&!(o._cosT>T-1.2)){o._cosT=T;
  if(!o.lab){const d=Math.ceil(o.max/2);o.hp-=d;o.flash=.12;txt.push({x:o.x,y:o.y-30,s:'-'+d,c:'#f87171',l:1});if(o.hp<=0)debilitar(o,null)}}return r}}
 {const w0=wt;wt=function(m,v,i){const w=w0(m,v,i);return w&&COSTE_MITAD.has(v.key)?(m.hp>m.max*.55?w*.7:w*.12):w}}
+
+// ---- Ataques del compañero de Let's Go: al dar, dejan además su efecto ----
+//  Espeaura: Pantalla de Luz · Umbreozona: Reflejo · Leafitobombas: Drenadoras · Glaceoprisma: los cambios de estadísticas a cero · Sylveotornado: cura los estados del equipo
+const REGALO_COMP={
+ 'glitzy-glow':(o)=>ponDefensa(o,'lscreen'),
+ 'baddy-bad':(o)=>ponDefensa(o,'reflect'),
+ 'sappy-seed':(o,tg)=>{if(!tg.dead)aplicarEst(tg,'seed',o)},
+ 'freezy-frost':(o,tg)=>{for(const x of [o,tg])for(const k in x.stg)x.stg[k]=0;txt.push({x:tg.x,y:tg.y-78,s:'¡Estadísticas reiniciadas!',c:'#e0f2fe',l:1.3,sm:1})},
+ 'sparkly-swirl':(o)=>{if(o.ail){o.ail=null;txt.push({x:o.x,y:o.y-62,s:'¡Curado!',c:'#bbf7d0',l:1.2,sm:1})}curaEquipo(o);if(o.lab&&!o.ail)txt.push({x:o.x,y:o.y-78,s:'¡Equipo curado!',c:'#bbf7d0',l:1.4,sm:1})},
+};
+function ponDefensa(o,k){aplicarEst(o,k,o);if(dob()){const al=aliadoDe(o);if(al)aplicarEst(al,k,o)}}
+{const h0=hit;hit=function(tg,dm,t,o,e){const hp=tg&&tg.hp,sb=tg&&tg.vol&&tg.vol.sub,r=h0.apply(this,arguments);
+ if(tg&&o&&o!==tg&&!o.dead&&!sb&&o.last&&REGALO_COMP[o.last.key]&&e&&e.cat&&(e.f===undefined||e.f)&&tg.hp<hp)REGALO_COMP[o.last.key](o,tg);return r}}
+
+// ---- Alquitranazo: baja la Velocidad y, mientras lo lleve encima, los ataques de Fuego le hacen el doble ----
+VOL.brea={n:'Alquitrán',c:'#a8a29e',tag:'ALQ',l:30};
+X('tar-shot','Rival: −1 Velocidad y, durante 30 s, los ataques de Fuego le hacen el doble',{o:{spe:-1},v:'brea',of:1});
+{const e0=efTipo;efTipo=function(t,tg){const q=e0(t,tg);return t==='fire'&&tg&&tg.vol&&tg.vol.brea?q*2:q}}
+
+// ---- Laboratorio: Atiborramiento funciona aunque no lleve baya ----
+{const a0=applySt;applySt=function(m,tg,p){if(p&&p.key==='stuff-cheeks'&&m&&m.lab&&!esBaya(m.obj))p={...p,ef:{s:{def:2}}};return a0.call(this,m,tg,p)}}
+
+// ---- Disparo Certero: no lo desvían Señuelo, Polvo Ira ni Foco ----
+{const i0=ignoraCentro;ignoraCentro=function(m,c){return !!(m.plan&&m.plan.key==='snipe-shot')||i0(m,c)}}

@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.54';
+const VERSION_JUEGO='1.0.55';
 (()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/ataques/deseo-cura.js','js/ataques/escudo-tatami.js','js/datos/choques-tiempos.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -90,6 +90,22 @@ const VERSION_JUEGO='1.0.54';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/hora-del-te.js"></script>
+<script src="js/ataques/polvo-magico.js"></script>
+<script src="js/ataques/alquitranazo.js"></script>
+<script src="js/ataques/atiborramiento.js"></script>
+<script src="js/ataques/disparo-certero.js"></script>
+<script src="js/ataques/ferropuno-doble.js"></script>
+<script src="js/ataques/eevimpacto.js"></script>
+<script src="js/ataques/sylveotornado.js"></script>
+<script src="js/ataques/glaceoprisma.js"></script>
+<script src="js/ataques/leafitobombas.js"></script>
+<script src="js/ataques/umbreozona.js"></script>
+<script src="js/ataques/espeaura.js"></script>
+<script src="js/ataques/flarembestida.js"></script>
+<script src="js/ataques/joltioparalisis.js"></script>
+<script src="js/ataques/vapodrenaje.js"></script>
+<script src="js/ataques/pikatormenta.js"></script>
 <script src="js/ataques/pikapicado.js"></script>
 <script src="js/ataques/salpikasurf.js"></script>
 <script src="js/ataques/pikaturbo.js"></script>
