@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.56';
+const VERSION_JUEGO='1.0.57';
 (()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/ataques/deseo-cura.js','js/ataques/escudo-tatami.js','js/datos/choques-tiempos.js','js/datos/conversor.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.56';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/electormenta.js"></script>
+<script src="js/ataques/marcha-espectral.js"></script>
+<script src="js/ataques/retraccion.js"></script>
+<script src="js/ataques/mil-puas-toxicas.js"></script>
+<script src="js/ataques/viento-carambano.js"></script>
+<script src="js/ataques/clorofilaser.js"></script>
+<script src="js/ataques/poder-mistico.js"></script>
+<script src="js/ataques/ciclon-primavera.js"></script>
+<script src="js/ataques/asalto-barrera.js"></script>
+<script src="js/ataques/conjuro-funesto.js"></script>
+<script src="js/ataques/patada-relampago.js"></script>
+<script src="js/ataques/mirada-heladora.js"></script>
+<script src="js/ataques/electrojaula.js"></script>
+<script src="js/ataques/cura-selvatica.js"></script>
+<script src="js/ataques/motivacion.js"></script>
 <script src="js/ataques/gas-corrosivo.js"></script>
 <script src="js/ataques/golpe-rastrero.js"></script>
 <script src="js/ataques/pulso-de-campo.js"></script>
