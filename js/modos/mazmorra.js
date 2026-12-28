@@ -662,7 +662,7 @@ const ModoMazmorra=(()=>{
       for(let i=0;i<8;i++){const r=k=>{const s=Math.sin((i+1)*k)*43758.5;return s-Math.floor(s)},lx=(r(12.9)-.5)*26,ly=(r(78.2)-.5)*14,v=8+r(37.7)*10;
         const x=Math.round(c(f.x0)+lx*(.3+p)-f.dx*v*p),y=Math.round(c(f.y0)-4+ly*(.3+p)-f.dy*v*p-10*p+22*p*p),n=p<.6?2:1;
         g.fillStyle='#2b2724';g.fillRect(x-1,y-1,n+2,n+2);g.fillStyle=i%3?'#a8a29e':'#e7e5e4';g.fillRect(x,y,n,n)}}
-    else if(f.k==='critico'){if(!f.ya){f.ya=1;GolpesMD.empiezaCritico(J)}GolpesMD.critico(g,f,c(f.x0),c(f.y0))}
+    else if(f.k==='critico')GolpesMD.critico(g,f,c(f.x0),c(f.y0));
     else if(f.k==='impacto')GolpesMD.impacto(g,f,c(f.x0),c(f.y0));
     else if(f.k==='golpe'){g.globalAlpha=1-p;g.strokeStyle=f.c;g.lineWidth=2;g.beginPath();g.arc(c(f.x0),c(f.y0)-2,4+p*10,0,7);g.stroke()}
     g.restore();

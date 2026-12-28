@@ -1,13 +1,13 @@
 // MUNDO MISTERIOSO · Cómo se ve cada golpe según su eficacia: número, reacción, pausa y temblor. Todo se ajusta en GOLPES.
 // Va después de animaciones/_base.js (usa AnimMD) y antes de modos/mazmorra.js.
 //   super = súper eficaz (x4 usa además los valores de x4) · normal · poco = poco eficaz · nada = no afecta
-//   empuje = píxeles que sale despedido (una casilla son 24) · espera = lo máximo que tarda en salir la explosión del crítico
+//   empuje = píxeles que sale despedido (una casilla son 24) · espera = lo que tarda en salir el destello del crítico
 const GOLPES={
   super:{enem:'#ff9f2e',eq:'#ff4d4d',tam:16,pausa:.07,temblor:.3,empuje:6},
   x4:{tam:20,pausa:.11,temblor:.4,empuje:10},
   normal:{enem:'#ffffff',eq:'#fca5a5',tam:12,pausa:0,temblor:.14},   // enem = cuando pegas tú; eq = cuando te pegan
   poco:{enem:'#a9bbdc',eq:'#d3a3b8',tam:11,pausa:0,temblor:0},
-  critico:{color:'#fde047',pausa:.06,temblor:.35,espera:.35},
+  critico:{color:'#fde047',espera:.1},
 };
 const GolpesMD=(()=>{
   const LETRA='"Jersey 10",system-ui,sans-serif',NEGRO='#1a1420';
@@ -20,7 +20,7 @@ const GolpesMD=(()=>{
 
   // Todo lo que provoca un golpe de ataque: número, reacción del que lo recibe, pausa y temblor. Devuelve lo que dura (segundos).
   //   súper eficaz = no dibuja nada encima: el Pokémon se queda en silueta blanca, parpadea y sale empujado (reaccion)
-  //   crítico = explosión amarilla, igual para todos los ataques, cuando la animación del ataque ya se está acabando (critico)
+  //   crítico = destello amarillo pequeño, igual para todos los ataques (critico)
   function golpe(J,v,eq,e){
     const k=clase(e.ef),x4=e.ef>=4,c={...GOLPES[k],...(x4?GOLPES.x4:{})},cr=!!e.cr;
     J.textos.push({x:v.x,y:v.y,s:'-'+e.d,c:c[eq?'eq':'enem'],t:0,k,tam:c.tam+(cr?2:0),cr,fl:k==='super'?(x4?2:1):k==='poco'?(e.ef<=.25?-2:-1):0,dur:k==='super'||cr?1.15:1,golpe:true});
@@ -30,13 +30,9 @@ const GolpesMD=(()=>{
     else if(k==='poco')J.efectos.push({k:'impacto',tipo:'poco',x0:v.x,y0:v.y,t:0,dur:.35});
     else J.efectos.push({k:'golpe',x0:v.x,y0:v.y,c:'#fff',t:0,dur:.22});
     if(!cr)return k==='super'?.3:.2;
-    const sigue=J.cola[0]&&J.cola[0].k==='dano'&&J.cola[0].atq;   // ataques de varios golpes: sin esperas
-    const resto=Math.max(0,...J.efectos.filter(f=>f.k==='anim').map(f=>f.dur-f.t)),espera=sigue?.04:Math.max(.12,Math.min(GOLPES.critico.espera,resto));
-    J.efectos.push({k:'critico',x0:v.x,y0:v.y,t:-espera,dur:.42});
-    return sigue?.2:espera+.3;
+    J.efectos.push({k:'critico',x0:v.x,y0:v.y,t:-GOLPES.critico.espera,dur:.25});
+    return k==='super'?.3:.25;
   }
-  // La explosión del crítico empieza: su pausa y su temblor van aquí, no en el golpe
-  function empiezaCritico(J){const c=GOLPES.critico;if(J.cola.length<=24)J.pausa=Math.max(J.pausa||0,c.pausa);J.temblor=Math.max(J.temblor||0,conTemblor(c.temblor))}
 
   // Reacción a un súper eficaz: {x,y} = empujón en píxeles, blanco = toca silueta. Avanza v.reac y lo borra al acabar.
   function reaccion(v,dt){
@@ -52,22 +48,13 @@ const GolpesMD=(()=>{
     return{...f,im:c,sx:0,sy:0};
   }
 
-  // Explosión de energía amarilla del crítico: fogonazo con puntas, rayos rectos desiguales y una onda que se abre
-  function disco(g,x,y,r,hueco,col){g.fillStyle=col;const R=Math.ceil(r);
-    for(let j=-R;j<=R;j++){const w=Math.floor(Math.sqrt(Math.max(-1,r*r-j*j))+.3);if(!(w>=0))continue;const h=Math.abs(j)<hueco?Math.floor(Math.sqrt(hueco*hueco-j*j)+.3):-1;
-      if(h<0)g.fillRect(x-w,y+j,w*2+1,1);else if(w>h){g.fillRect(x-w,y+j,w-h,1);g.fillRect(x+h+1,y+j,w-h,1)}}}
+  // Destello del crítico: una estrella amarilla pequeña de cuatro puntas y cuatro chispas cortas. Discreto a propósito.
   function critico(g,f,x,y){
-    const t=Math.floor(f.t*30)/30,[B,A,C]=['#8a4a00','#ffd21e','#fff7b0'];x=Math.round(x);y=Math.round(y)-3;
+    const t=f.t,p=Math.min(1,t/f.dur);x=Math.round(x);y=Math.round(y)-4;
     g.save();g.globalAlpha=1;
-    // onda fina que se abre por detrás
-    if(t>=.1){const p=(t-.1)/(f.dur-.1),r=12+18*Math.sqrt(p),w=3.5*(1-p);if(w>.5){disco(g,x,y,r+1,r-w-1,B);disco(g,x,y,r,r-w,p<.4?C:A)}}
-    // rayos: unos largos y otros cortos; la punta sale disparada y la base la alcanza
-    if(t>=.04&&t<.34)for(let i=0;i<12;i++){const largo=i%3===0?1:i%3===1?.62:.8,an=i*Math.PI/6+.13,b=(12+30*Math.min(1,(t-.04)/.12))*largo,a=Math.max(9,(t-.1)*170*largo);
-      if(b-a<2)continue;const p=k=>[x+Math.cos(an)*(a+(b-a)*k),y+Math.sin(an)*(a+(b-a)*k)];
-      AnimMD.linea(g,[p(0),p(.5)],[[B,5]]);AnimMD.linea(g,[p(.5),p(1)],[[B,3]]);AnimMD.linea(g,[p(0),p(.5)],[[A,3],[C,1]]);AnimMD.linea(g,[p(.5),p(1)],[[A,1]])}
-    // fogonazo con puntas
-    const e=t<.035?0:t<.1?1:t<.14?2:t<.18?3:-1;
-    if(e>=0){const R=[12,21,17,10][e],k=R+'|'+e,s=cache[k]||(cache[k]=AnimMD.estrella(R,e%2?10:8,e*.31,[B,A,e<2?'#ffffff':C]));g.drawImage(s,x-(s.width>>1),y-(s.height>>1))}
+    const R=t<.04?6:t<.12?10:t<.17?6:0;
+    if(R){const k='cr'+R,s=cache[k]||(cache[k]=AnimMD.estrella(R,4,0,['#8a4a00','#ffd21e','#fff7b0']));g.drawImage(s,x-(s.width>>1),y-(s.height>>1))}
+    if(t>.05)for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])AnimMD.punto(g,x+a*(5+7*p),y+b*(5+7*p),p<.6?'#fff7b0':'#ffd21e',p<.6?2:1);
     g.restore();
   }
   const noAfecta=(J,v)=>J.efectos.push({k:'impacto',tipo:'nada',x0:v.x,y0:v.y,t:0,dur:.6});
@@ -110,5 +97,5 @@ const GolpesMD=(()=>{
       g.globalAlpha=.9;g.drawImage(s,x-(s.width>>1),y-(s.height>>1)-Math.round(Math.sin(p*Math.PI)*2))}
     g.restore();
   }
-  return{golpe,noAfecta,numero,impacto,critico,empiezaCritico,reaccion,silueta,marca,color,clase,flecha};
+  return{golpe,noAfecta,numero,impacto,critico,reaccion,silueta,marca,color,clase,flecha};
 })();
