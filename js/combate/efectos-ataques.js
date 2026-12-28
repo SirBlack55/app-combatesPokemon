@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant','aqua-ring','defend-order','heal-order','wide-guard','wonder-room','rage-powder','magic-room'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant','aqua-ring','defend-order','heal-order','wide-guard','wonder-room','rage-powder','magic-room','after-you','quick-guard','ally-switch','heal-pulse','reflect-type'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -88,7 +88,7 @@ function curaEquipo(m){const L=malosEquipo(m);for(const u of L)u.vida.ail=null;
 {const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o!==tg&&o.last&&o.last.key==='sheer-cold'&&e&&e.cat&&tg.types.includes('ice')){if(e.f!==false)fallo(tg,'No afecta');return}return h0.apply(this,arguments)}}
 
 // ---- Psicocambio: pasar el estado espera a que llegue la burbuja ----
-for(const k of ['psycho-shift','power-swap','guard-swap','heart-swap','guard-split','power-split'])EST_ENTERO.add(k);   // y los intercambios de estadísticas, a que se crucen
+for(const k of ['psycho-shift','power-swap','guard-swap','heart-swap','guard-split','power-split','quash'])EST_ENTERO.add(k);   // y los intercambios de estadísticas, a que se crucen
 
 // ---- Laboratorio: Don Natural sin baya sale con un tipo al azar (en combate, sin baya falla) ----
 {const f0=OB_PRE['natural-gift'];OB_PRE['natural-gift']=function(m,p){if(m.lab&&!DON_NATURAL[m.obj]){const L=Object.values(DON_NATURAL),D=L[Math.floor(Math.random()*L.length)];return{...p,t:D[0],p:D[1],fx:undefined}}return f0(m,p)}}
@@ -106,3 +106,18 @@ X('aqua-ring','Recupera 3% de PS por segundo',{v:'acuaro',yo:1});
 {const h0=hit;hit=function(tg,dm,t,o,e){const hp=tg&&tg.hp,r=h0.apply(this,arguments);
  if(tg&&o&&o!==tg&&o.last&&o.last.key==='flame-burst'&&e&&e.cat&&tg.hp<hp&&dob()){const al=aliadoDe(tg);
   if(al&&!al.prot){const d=Math.max(1,Math.round(al.max/16));al.hp-=d;al.flash=.08;txt.push({x:al.x,y:al.y-44,s:'-'+d,c:'#fdba74',l:.9});if(al.hp<=0)debilitar(al,o)}}return r}}
+
+// ---- Pulso Cura: en 2 contra 2 cura al compañero (si está entero y uno mismo no, a uno mismo) ----
+const pulsoA=m=>{const al=dob()&&aliadoDe(m);return al&&!(al.enter>0)&&(al.hp<al.max||m.hp>=m.max)?al:m};
+{const a0=applySt;applySt=function(m,tg,p){const al=p&&p.key==='heal-pulse'&&m&&!m.lab?pulsoA(m):m;if(al===m)return a0.apply(this,arguments);
+ const f=()=>{const x=al.dead?m:al;a0(x,tg,p)};
+ if(estCola)estCola.push({m,tg:m,propio:1,f});else f()}}
+{const w0=wt;wt=function(m,v,i){if(v&&v.key==='heal-pulse'&&dob()&&!m.lab&&!(m.mc[i]>0)&&!(m.vol&&(m.vol.taunt||m.vol.hblock))){const al=pulsoA(m),q=al.hp/al.max;return q<.45?1.3:q<.65?.7:0}return w0(m,v,i)}}
+
+// ---- Guardia Baja, Espada Santa y Lariat Oscuro: no hacen caso de los cambios de Defensa y Def. Esp. del rival ----
+const IGNORA_DEF=new Set(['chip-away','sacred-sword','darkest-lariat']);
+{const h0=hit;hit=function(tg,dm,t,o,e){const g=tg&&tg.stg;if(!g||tg===o||!o||!o.last||!IGNORA_DEF.has(o.last.key)||!(g.def||g.spd))return h0.apply(this,arguments);
+ const d=g.def,s=g.spd,l=v=>Math.max(-6,Math.min(6,v));g.def=g.spd=0;try{return h0.apply(this,arguments)}finally{g.def=l(g.def+d);g.spd=l(g.spd+s)}}}
+
+// ---- Caída Libre: a los de tipo Volador los sube, pero no les hace daño ----
+{const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o!==tg&&o.last&&o.last.key==='sky-drop'&&tg.types.includes('flying')){if(!e||e.f!==false)fallo(tg,'No afecta');return}return h0.apply(this,arguments)}}
