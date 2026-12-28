@@ -1,25 +1,27 @@
-// CHISPAZO (discharge) en pixel art: el Pokémon descarga electricidad en todas direcciones; a cada rival de la sala le llega su propio rayo.
-// Con el nivel del ataque salen más rayos y llegan más lejos.
+// CHISPAZO (discharge) en pixel art: el Pokémon se carga y suelta un anillo de electricidad que barre la sala.
+// Cada rival chispea cuando el anillo le pasa por encima. No se dibujan rayos hasta cada uno, para que se entienda con muchos rivales.
+// Con el nivel del ataque salen más anillos: dos en Nv 3 y tres en Nv 5.
 (()=>{
-  const C=AnimMD.ELEC,FINO=[[C.r,4],[C.a,2]],CARGA=.2,FIN=.62;
+  const C=AnimMD.ELEC,FINO=[[C.r,4],[C.a,2]],CARGA=.2,BARRE=.3,PLANO=.8;   // PLANO = el anillo es algo más ancho que alto
   ANIM_MD.discharge={
-    golpe:.44,llega:.3,dur:.95,
+    golpe:.44,llega:.3,dur:1,
     dibuja(g,f,t){
-      const F=Math.floor(t*15),x=f.x0,y=f.y0-3,mas=f.nv>=5?2:f.nv>=3?1:0;
+      const F=Math.floor(t*15),x=f.x0,y=f.y0-3,O=f.objs||[],dist=([a,b])=>Math.hypot(a-x,(b-3-y)/PLANO);
+      const RM=Math.min(260,Math.max(64,...O.map(dist))+14),n=f.nv>=5?3:f.nv>=3?2:1,radio=e=>10+(RM-10)*(1-(1-e)*(1-e));
       g.save();
-      if(t<CARGA){const k=t/CARGA;for(let i=0;i<6;i++){const a=(i/6+AnimMD.azar(F*7+i)*.15)*Math.PI*2,R=22-12*k;AnimMD.chispa(g,x+Math.cos(a)*R,y+Math.sin(a)*R*.85,F*9+i,FINO,4)}}
-      const e=t-CARGA;
-      if(e>=0&&t<FIN){const q=Math.min(1,e/.09),fin=t>FIN-.1;
-        // dos ondas redondas por el suelo
-        for(const d of[0,.14]){const k=(e-d)/.32;if(k<=0||k>=1)continue;const R=12+(62+mas*14)*Math.sqrt(k),n=Math.ceil(R*1.6);for(let j=0;j<n;j++){const a=j/n*Math.PI*2;AnimMD.punto(g,x+Math.cos(a)*R,y+6+Math.sin(a)*R*.75,j%2?C.a:C.b,k<.6?2:1)}}
-        // rayos sueltos alrededor, que cambian de sitio
-        const n=7+mas*2;for(let i=0;i<n;i++){const a=(i+AnimMD.azar(F*3+i)*.7)/n*Math.PI*2,L=(24+AnimMD.azar(F*5+i)*(22+mas*8))*q;AnimMD.linea(g,AnimMD.zigzag(x+Math.cos(a)*9,y+Math.sin(a)*8,x+Math.cos(a)*(9+L),y+Math.sin(a)*(8+L*.85),F+i,5,7),i%3||fin?FINO:[[C.r,5],[C.a,3],[C.b,1]])}
-        // un rayo grueso a cada rival alcanzado
-        (f.objs||[]).forEach(([ox,oy],i)=>{const ex=x+(ox-x)*q,ey=y+(oy-3-y)*q;AnimMD.linea(g,AnimMD.zigzag(x,y,ex,ey,F+i*3,6,10),fin?FINO:[[C.r,7],[C.a,5],[C.c,3],[C.b,1]]);
-          if(q>=1){const r=5+F%2;AnimMD.bola(g,ox,oy-3,r+1,C.r);AnimMD.bola(g,ox,oy-3,r,C.a);AnimMD.bola(g,ox,oy-3,r-2,C.b);for(let j=0;j<4;j++){const a=(j+(F%2)*.5)*Math.PI/2;AnimMD.linea(g,AnimMD.zigzag(ox+Math.cos(a)*8,oy-3+Math.sin(a)*8,ox+Math.cos(a)*15,oy-3+Math.sin(a)*15,F+j,3,4),FINO)}}});
-        if(!fin){const r=8+F%2;for(let i=0;i<5;i++){const a=(i+F*.4)/5*Math.PI*2,b=a+1.2;AnimMD.linea(g,AnimMD.zigzag(x+Math.cos(a)*(r+4),y+Math.sin(a)*(r+3),x+Math.cos(b)*(r+4),y+Math.sin(b)*(r+3),F*3+i,3,5),FINO)}}
-      }
-      if(t>=FIN&&t<.9)for(const[ox,oy]of f.objs||[]){const n=t<.76?3:2;for(let j=0;j<n;j++){const a=(j/n+AnimMD.azar(F*3+j)*.3)*Math.PI*2;AnimMD.chispa(g,ox+Math.cos(a)*10,oy-3+Math.sin(a)*9,F*5+j+30,FINO,4)}}
+      if(t<CARGA){const k=t/CARGA;for(let i=0;i<4;i++){const a=(i/4+AnimMD.azar(F*7+i)*.2)*Math.PI*2,R=20-10*k;AnimMD.chispa(g,x+Math.cos(a)*R,y+Math.sin(a)*R*.85,F*9+i,FINO,4)}}
+      else if(t<CARGA+.1){const r=t<CARGA+.05?11:7;AnimMD.bola(g,x,y,r+1,C.r);AnimMD.bola(g,x,y,r,C.a);AnimMD.bola(g,x,y,r-3,C.b)}   // fogonazo al soltarla
+      // anillos: el primero es el grueso; los demás, ecos más finos
+      for(let i=0;i<n;i++){const e=(t-CARGA-i*.11)/BARRE;if(e<=0||e>=1)continue;
+        const R=radio(e),m=2*Math.max(9,Math.round(R/3.6)),P=[];
+        for(let j=0;j<=m;j++){const a=j/m*Math.PI*2,r=R+(j%2?1:-1)*(1.5+AnimMD.azar(F*31+(j%m))*4.5)*Math.min(1,.45+R/60);P.push([x+Math.cos(a)*r,y+Math.sin(a)*r*PLANO])}
+        g.globalAlpha=e>.75?1-(e-.75)/.25*.8:1;AnimMD.linea(g,P,i?[[C.r,3],[C.c,1]]:e<.6?[[C.r,5],[C.a,3],[C.b,1]]:FINO)}
+      g.globalAlpha=1;
+      // cada rival: un chasquido corto al pasarle el anillo y un par de chispas
+      for(let i=0;i<O.length;i++){const[ox,oy]=O[i],q=Math.min(1,(dist(O[i])-10)/(RM-10)),pasa=CARGA+BARRE*(1-Math.sqrt(Math.max(0,1-q))),e=t-pasa;
+        if(e<0||e>.36)continue;const X=ox,Y=oy-3;
+        if(e<.08){AnimMD.bola(g,X,Y,5,C.r);AnimMD.bola(g,X,Y,4,C.a);AnimMD.bola(g,X,Y,2,C.b)}
+        const c=e<.2?3:2;for(let j=0;j<c;j++){const a=(j/c+AnimMD.azar(F*3+j+i*7)*.25)*Math.PI*2;AnimMD.chispa(g,X+Math.cos(a)*10,Y+Math.sin(a)*9,F*5+j+i*3,FINO,4)}}
       g.restore();
     }
   };
