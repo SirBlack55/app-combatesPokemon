@@ -1,6 +1,8 @@
 // Ataques con animación propia añadidos en la ÚLTIMA tanda: el laboratorio los enseña aparte (pestaña "🆕 Últimos").
 // Las tandas nuevas se añaden ARRIBA y NO se quitan las anteriores hasta que el jugador lo pida (aún no ha podido probarlas).
 const ULTIMOS_ATAQUES=[
+ // tanda 748-763 (v1.0.53)
+ 'hold-back','power-up-punch','thousand-waves','lands-wrath','light-of-ruin','floral-healing','leafage','spotlight','toxic-thread','laser-focus','gear-up','anchor-shot','psychic-terrain','burn-up','speed-swap',
  // tanda 733-747 (v1.0.52)
  'kings-shield','play-nice','confide','hyperspace-hole','water-shuriken','spiky-shield','aromatic-mist','venom-drench','powder','magnetic-flux','happy-hour','electric-terrain','celebrate','hold-hands','baby-doll-eyes',
  // tanda 718-732 (v1.0.51)
