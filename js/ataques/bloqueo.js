@@ -1,0 +1,18 @@
+// Bloqueo (block) — como en los juegos y el anime (Snorlax, Sudowoodo, Munchlax): el Pokémon abre los brazos, «¡NO PASAS!», y alrededor del rival caen a plomo, ¡PUM!, ¡PUM!, ¡PUM!, cuatro bloques de piedra con una X roja que lo dejan
+// encerrado; intenta salir, se da contra uno y rebota (no puede escapar: lo pone el motor al caer el último).
+(()=>{
+const DA=0.8,DUR=1.95;
+const CA=[.34,.48,.62,.78],PO=[[-54,-6],[54,-6],[-34,26],[34,26]];
+CUSTOM['block']={
+da:DA,mv:{cu:'block',r:320},
+ fallback:()=>({n:'Bloqueo',key:'block',p:0,cd:12.6,c:1,r:320,u:0,t:'normal',cat:'sta',ef:EFX['block'],acc:0,cu:'block'}),
+ visual(m,tg){m.sc={id:'block',t:0};nuevaFx('block',m,tg,{life:DUR,x0:m.x,y0:m.y,x:tg.x,y:tg.y,s:tg.x<m.x?-1:1})},
+ start(){},
+ run(m,dt,s){const t=s.t,sg=Math.cos(m.a)<0?-1:1;if(m.tg)m.a=turn(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x),dt*10);m.sqz=t<.2?.2*Math.sin(t/.2*PI):0;m.escFx=t<.9?1+.16*suave(t/.2)*clamp01((.9-t)/.12):1;const f=t>=.92||m.dead;if(f){m.sqz=0;m.escFx=1}return f},
+ eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;e.life=DUR-e.t;if(!t||(t.dead&&!e.ok)||(o.dead&&e.t<0.3)){if(t&&e.ti){t.tilt=0;t.z=0}e.life=0;return}if(!o.dead){e.x0=o.x;e.y0=o.y}if(!t.dead){e.x=t.x;e.y=t.y}if(e.t>.08&&!e.a1){e.a1=1;txt.push({x:e.x0,y:e.y0-112,s:'¡NO PASAS!',c:'#fecaca',l:.8})}for(let i=0;i<4;i++)if(e.t>=CA[i]&&(e.n||0)<=i){e.n=i+1;if(i===0){e.fx=e.x;e.fy=e.y}const X=e.fx+PO[i][0],Y=e.fy+PO[i][1];shk=Math.max(shk,8+i*3);onda(X,Y+4,'#a8a29e',70);humo(X,Y+6,'#d6d3d1',3,13);escombros(X,Y+4,'#78716c',5,180);txt.push({x:X,y:Y-62,s:'¡PUM!',c:'#e7e5e4',l:.4,sm:1})}if(e.t>=DA&&!e.ok){e.ok=1;shk=Math.max(shk,15);onda(e.fx,e.fy+4,'#ef4444',160)}const q=e.t-DA-.16;if(q>0&&q<.42&&!t.sc&&!t.lunge&&!t.dead){e.ti=1;t.tilt=e.s*(q<.14?.3*q/.14:.3*(1-(q-.14)/.28)*Math.cos((q-.14)*22));if(q>.14&&!e.dn){e.dn=1;shk=Math.max(shk,6);destello(t.x+e.s*26,t.y-34,'#fff',30);txt.push({x:t.x+e.s*20,y:t.y-94,s:'¡ay!',c:'#fff',l:.5,sm:1})}}else if(e.ti){e.ti=0;t.tilt=0}},
+ bloque(x,y,a,i){cx.save();cx.translate(x,y);cx.globalAlpha=clamp01(a);cx.lineJoin='round';cx.strokeStyle='#1c1917';cx.lineWidth=3;cx.fillStyle='#78716c';cx.beginPath();cx.roundRect(-23,-44,46,52,5);cx.fill();cx.stroke();cx.fillStyle='#a8a29e';cx.beginPath();cx.moveTo(-23,-42);cx.lineTo(-15,-53);cx.lineTo(31,-53);cx.lineTo(23,-42);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#57534e';cx.beginPath();cx.moveTo(23,-42);cx.lineTo(31,-53);cx.lineTo(31,-2);cx.lineTo(23,8);cx.closePath();cx.fill();cx.stroke();cx.lineCap='round';for(const [w,c] of [[11,'#450a0a'],[6.4,'#ef4444']]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(-12,-30);cx.lineTo(12,-6);cx.moveTo(12,-30);cx.lineTo(-12,-6);cx.stroke()}cx.restore()},
+ cae(e,del){const a=clamp01((DUR-e.t)/.35);for(let i=0;i<4;i++){if((i>1)!==!!del)continue;const u=clamp01((e.t-CA[i]+.16)/.16);if(u<=0)continue;const x=(e.fx==null?e.x:e.fx)+PO[i][0],y=(e.fy==null?e.y:e.fy)+PO[i][1]+6,d=e.t-CA[i],b=d>0&&d<.12?-5*Math.sin(d/.12*PI):0;this.bloque(x,y-300*(1-u*u)+b,a,i)}},
+ esuelo(e){const k=clamp01(e.t/.2)*clamp01((DUR-e.t)/.4);aura(e.x0,e.y0+6,66*k,29*k,'#7f1d1d',.75);const X=e.fx==null?e.x:e.fx,Y=e.fy==null?e.y:e.fy;for(let i=0;i<4;i++)if(e.t>CA[i]-.2)sombra(X+PO[i][0],Y+PO[i][1]+12,26*clamp01((e.t-CA[i]+.2)/.2),.4*k);if(e.ok)aura(X,Y+8,92*k,40*k,'#450a0a',.6);this.cae(e,0)},
+ edraw(e){const o=e.o;if(!o.dead&&e.t<.95){const k=suave(e.t/.16)*clamp01((.95-e.t)/.15),C=cen(o);cx.save();cx.lineCap='round';for(const q of [-1,1])for(let i=0;i<2;i++){cx.globalAlpha=.85*k;cx.strokeStyle=i?'#fff':'#ef4444';cx.lineWidth=5-i*2;cx.beginPath();cx.arc(C.x,C.y,56+i*9,q>0?-.55:PI-.55,q>0?.55:PI+.55);cx.stroke()}cx.restore()}this.cae(e,1)}
+};
+})();

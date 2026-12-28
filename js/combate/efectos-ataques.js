@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -71,3 +71,16 @@ const DESPIERTA={'smelling-salts':'par','wake-up-slap':'slp'};
 const CAMUFLA={elec:'elec',leaf:'leaf',mist:'fairy',psy:'psychic'};
 {const a0=applySt;applySt=function(m,tg,p){const t=p&&p.key==='camouflage'&&p.ef&&p.ef.tys&&campo.te&&CAMUFLA[campo.te.k];
  return t?a0.call(this,m,tg,{...p,ef:{...p.ef,tys:t}}):a0.apply(this,arguments)}}
+
+// ---- Aromaterapia y Cascabel Cura: curan los estados de TODO el equipo (también los que esperan y, en 2v2, el aliado) ----
+const CURA_EQUIPO=new Set(['aromatherapy','heal-bell']);
+const malosEquipo=m=>(team[m.side]||[]).filter(u=>!u.dead&&u.vida&&u.vida.ail);
+function curaEquipo(m){const L=malosEquipo(m);for(const u of L)u.vida.ail=null;
+ for(const x of mons)if(x!==m&&x.side===m.side&&!x.dead&&!x.lab&&x.ail){x.ail=null;L.push(x)}
+ if(L.length)txt.push({x:m.x,y:m.y-78,s:'¡Equipo curado!',c:'#bbf7d0',l:1.4,sm:1})}
+{const a0=applySt;applySt=function(m,tg,p){const r=a0.apply(this,arguments);if(p&&CURA_EQUIPO.has(p.key)&&m&&!m.lab){
+ if(estCola&&EST_PROPIO.has(p.key))estCola.push({m,tg:m,propio:1,f:()=>curaEquipo(m)});else curaEquipo(m)}return r}}
+{const w0=wt;wt=function(m,v,i){const r=w0(m,v,i);return v&&CURA_EQUIPO.has(v.key)&&!r&&!(m.mc[i]>0)&&!(m.vol&&m.vol.taunt)&&malosEquipo(m).length?.8:r}}
+
+// ---- Frío Polar: no afecta a los de tipo Hielo ----
+{const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o!==tg&&o.last&&o.last.key==='sheer-cold'&&e&&e.cat&&tg.types.includes('ice')){if(e.f!==false)fallo(tg,'No afecta');return}return h0.apply(this,arguments)}}
