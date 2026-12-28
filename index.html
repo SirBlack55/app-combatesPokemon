@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.74';
+const VERSION_JUEGO='1.0.75';
 (()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js','js/mazmorra/animaciones/_base.js','js/mazmorra/golpes-md.js','js/mazmorra/animaciones/chispazo.js','js/mazmorra/mundo-pruebas.js','js/mazmorra/panel-pruebas.js','js/mazmorra/datos-mazmorras.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -1121,6 +1121,36 @@ const VERSION_JUEGO='1.0.74';
 <script src="js/mazmorra/animaciones/electrotela.js"></script>
 <script src="js/mazmorra/animaciones/voltiocambio.js"></script>
 <script src="js/mazmorra/animaciones/moflete-estatico.js"></script>
+<script src="js/mazmorra/animaciones/carga.js"></script>
+<script src="js/mazmorra/animaciones/leviton.js"></script>
+<script src="js/mazmorra/animaciones/ataque-fulgor.js"></script>
+<script src="js/mazmorra/animaciones/rayo-fusion.js"></script>
+<script src="js/mazmorra/animaciones/cortina-plasma.js"></script>
+<script src="js/mazmorra/animaciones/carga-parabola.js"></script>
+<script src="js/mazmorra/animaciones/electrificacion.js"></script>
+<script src="js/mazmorra/animaciones/onda-anomala.js"></script>
+<script src="js/mazmorra/animaciones/aura-magnetica.js"></script>
+<script src="js/mazmorra/animaciones/campo-electrico.js"></script>
+<script src="js/mazmorra/animaciones/electropunzada.js"></script>
+<script src="js/mazmorra/animaciones/punos-plasma.js"></script>
+<script src="js/mazmorra/animaciones/pikaturbo.js"></script>
+<script src="js/mazmorra/animaciones/pikatormenta.js"></script>
+<script src="js/mazmorra/animaciones/joltioparalisis.js"></script>
+<script src="js/mazmorra/animaciones/electropico.js"></script>
+<script src="js/mazmorra/animaciones/rueda-aural.js"></script>
+<script src="js/mazmorra/animaciones/amplificador.js"></script>
+<script src="js/mazmorra/animaciones/alto-voltaje.js"></script>
+<script src="js/mazmorra/animaciones/electrojaula.js"></script>
+<script src="js/mazmorra/animaciones/electormenta.js"></script>
+<script src="js/mazmorra/animaciones/electroderrape.js"></script>
+<script src="js/mazmorra/animaciones/electropalmas.js"></script>
+<script src="js/mazmorra/animaciones/electrorrayo.js"></script>
+<script src="js/mazmorra/animaciones/relampago-subito.js"></script>
+<script src="js/mazmorra/animaciones/plancha-voltaica.js"></script>
+<script src="js/mazmorra/animaciones/pikavoltio-letal.js"></script>
+<script src="js/mazmorra/animaciones/surfeo-galvanico.js"></script>
+<script src="js/mazmorra/animaciones/gigarrayo-fulminante.js"></script>
+<script src="js/mazmorra/animaciones/maxitormenta.js"></script>
 <script src="js/mazmorra/golpes-md.js"></script>
 <script src="js/mazmorra/panel-pruebas.js"></script>
 <script src="js/mazmorra/guardado-mazmorra.js"></script>

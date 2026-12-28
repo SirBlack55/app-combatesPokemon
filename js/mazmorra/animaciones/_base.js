@@ -52,6 +52,13 @@ const AnimMD={
     for(let i=0;i<=n;i++){const o=i===0||i===n?0:(i%2?1:-1)*(sem%2?1:-1)*(amp*.4+AnimMD.azar(sem*37+i)*amp),k=i/n;P.push([ax+ux*L*k-uy*o,ay+uy*L*k+ux*o])}
     return P;
   },
+  AZUL:{r:'#123c86',a:'#38a0ff',c:'#a0e4ff',b:'#ffffff'},VIOLA:{r:'#3c1470',a:'#b050ff',c:'#e8b8ff',b:'#ffffff'},   // otras paletas (mismas letras que ELEC)
+  capas:(C,n)=>n===1?[[C.r,3],[C.c,1]]:n===2?[[C.r,4],[C.a,2]]:n===3?[[C.r,5],[C.a,3],[C.b,1]]:[[C.r,n+2],[C.a,n],[C.c,n-2],[C.b,Math.max(1,n-4)]],   // trazo de rayo de grosor n
+  hacia(f){const m=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1;return[(f.x1-f.x0)/m,(f.y1-f.y0)/m,m]},   // dirección (unidad) y distancia al objetivo
+  noche(g,f,t,dur,a=.32){const o=Math.max(0,Math.min(1,t/.12,(dur-t)/.25));if(!o)return;g.globalAlpha=a*o;g.fillStyle='#0a0c20';g.fillRect(f.x0-700,f.y0-700,1400,1400);g.globalAlpha=1},   // oscurece el mapa hasta dur
+  pum(g,x,y,R,C){AnimMD.bola(g,x,y,R+1,C.r);AnimMD.bola(g,x,y,R,C.a);if(R>3)AnimMD.bola(g,x,y,R*.72,C.c);if(R>2)AnimMD.bola(g,x,y,R*.45,C.b)},   // bola de energía con su contorno
+  trozos(g,x,y,k,n,R,C,sem=0,cae=20){if(k<=0||k>=.95)return;for(let j=0;j<n;j++){const a=-Math.PI*(.03+.94*AnimMD.azar(sem*13+j*7)),r=R*(.6+.6*AnimMD.azar(sem+j*11)),X=x+Math.cos(a)*r*Math.sqrt(k),Y=y+Math.sin(a)*r*Math.sqrt(k)+cae*k*k,z=k<.6?2:1;AnimMD.punto(g,X-1,Y-1,C.r,z+2);AnimMD.punto(g,X,Y,j%2?C.a:C.c,z)}},   // chispas que saltan y caen (k de 0 a 1)
+  poli(g,P,col){let a=1e9,b=-1e9;for(const p of P){a=Math.min(a,p[1]);b=Math.max(b,p[1])}g.fillStyle=col;for(let y=Math.round(a);y<=b;y++){const X=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length];if((p[1]<=y)!==(q[1]<=y))X.push(p[0]+(y-p[1])/(q[1]-p[1])*(q[0]-p[0]))});X.sort((m,n)=>m-n);for(let i=0;i+1<X.length;i+=2)g.fillRect(Math.round(X[i]),y,Math.max(1,Math.round(X[i+1])-Math.round(X[i])),1)}},   // polígono relleno de píxeles
   chispa(g,x,y,sem,capas,tam=5){   // chispa eléctrica suelta, centrada en x,y
     const m=AnimMD.azar(sem*7+1)<.5?-1:1,k=tam/5,p=AnimMD.azar(sem*7+2)<.5?[[-1,-5],[2,-1],[-2,1],[1,5]]:[[-5,1],[-1,-2],[1,2],[5,-1]];
     AnimMD.linea(g,p.map(([a,b])=>[x+a*m*k,y+b*k]),capas);
