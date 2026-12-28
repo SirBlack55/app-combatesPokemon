@@ -1,6 +1,8 @@
 // Ataques con animación propia añadidos en la ÚLTIMA tanda: el laboratorio los enseña aparte (pestaña "🆕 Últimos").
 // Las tandas nuevas se añaden ARRIBA y NO se quitan las anteriores hasta que el jugador lo pida (aún no ha podido probarlas).
 const ULTIMOS_ATAQUES=[
+ // tanda 568-582 (v1.0.41)
+ 'sketch','triple-kick','spider-web','mind-reader','nightmare','flail','conversion-2','spite','powder-snow','sweet-kiss','octazooka','zap-cannon','foresight','perish-song','detect',
  // tanda 553-567 (v1.0.40)
  'amnesia','kinesis','poison-gas','barrage','lovely-kiss','bubble','dizzy-punch','psywave','splash','acid-armor','fury-swipes','bonemerang','hyper-fang','conversion','slash',
  // tanda 538-552 (v1.0.39)

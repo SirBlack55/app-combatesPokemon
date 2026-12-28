@@ -1,0 +1,15 @@
+// Detección (detect) — como en los juegos y el anime (Lucario, Blaziken, el Sceptile de Ash): un brillo afilado cruza los ojos del Pokémon y el tiempo parece ir más lento; se queda en postura, con un círculo fino que late a sus pies y
+// dos sombras de sí mismo a los lados; cada golpe que llega lo esquiva por un pelo dejando la silueta (bloquear lo hace el motor: campo.js).
+(()=>{
+const IN=.3;
+CUSTOM['detect']={
+mv:{cu:'detect'},
+ fallback:()=>({n:'Detección',key:'detect',p:0,cd:12.6,c:1,r:999,u:0,t:'fighting',cat:'sta',ef:EFX['detect'],acc:0,cu:'detect'}),
+ visual(m,tg,p,antes){if(!m.prot||m.prot===antes)return;m.prot.vis=1;nuevaFx('detect',m,tg,{life:1,pr:m.prot,x:m.x,y:m.y,s:Math.cos(m.a)<0?-1:1,H:[]});shk=Math.max(shk,4);const C=cen(m);destello(C.x,C.y-14,'#fff',40);onda(C.x,C.y,'#fb923c',86);txt.push({x:m.x,y:m.y-104,s:'¡Shing!',c:'#fed7aa',l:.5,sm:1})},
+ start(){},run(){return true},
+ eup(e,dt){const o=e.o;e.t+=dt;const vivo=!o.dead&&o.prot&&o.prot===e.pr;if(vivo)e.life=1;else{if(e.fin==null)e.fin=.25;e.fin-=dt;e.life=o.dead?0:Math.max(0,e.fin)}e.x=o.x;e.y=o.y;if(vivo&&o.pbT!=null&&o.pbT!==e.pb&&T-o.pbT<.2){e.pb=o.pbT;const l=(e.l=-(e.l||1));e.H.push({t:T,l,a:o.pbA||0});shk=Math.max(shk,7);const C=cen(o);txt.push({x:o.x+l*30,y:o.y-88,s:'¡Fiu!',c:'#fed7aa',l:.4,sm:1});for(let i=0;i<10;i++)pt({x:C.x,y:C.y+R(-26,30),vx:-l*R(120,320),vy:R(-20,20),l:.28,c:i%2?'#fff':'#fdba74',s:R(3,5),sh:'v',r:0})}},
+ a(e){return e.fin!=null?clamp01(e.fin/.25):clamp01(e.t/.12)},
+ esuelo(e){const o=e.o,a=this.a(e),u=(e.t*1.7)%1;aura(e.x,e.y+6,58*a,26*a,'#7c2d12',.6);cx.save();cx.translate(e.x,e.y+7);cx.scale(1,.42);cx.lineCap='round';for(const [w,c] of [[6,'#431407'],[3,'#fdba74']]){cx.globalAlpha=a;cx.strokeStyle=c;cx.lineWidth=w;for(let i=0;i<3;i++){const b=e.t*1.6+i*PI*2/3;cx.beginPath();cx.arc(0,0,46,b,b+1.5);cx.stroke()}}cx.restore();elipse(e.x,e.y+7,16+u*42,'#fed7aa',(1-u)*a,3,.42);if(!o.dead)for(const s of [-1,1])copiaSprite(o,o.x+s*(21+5*Math.sin(T*3))*suave(e.t/.2),o.y,.55*a,'brightness(1.3) sepia(1) saturate(5) hue-rotate(-15deg)')},
+ edraw(e){const o=e.o;if(o.dead)return;const a=this.a(e),z=o.z||0,Y=o.y-53-z,k=suave(e.t/.2);for(const h of e.H){const u=(T-h.t)/.35;if(u<1){for(let i=1;i<4;i++)copiaSprite(o,o.x+h.l*i*17*Math.sin(Math.min(1,u*2)*PI/2),o.y,(1-u)*(.62-i*.14),'brightness(1.5)');const C=cen(o);cx.save();cx.translate(C.x,C.y);cx.rotate(h.a);cx.globalAlpha=1-u;cx.strokeStyle='#fff';cx.lineCap='round';cx.lineWidth=4;for(let i=-1;i<=1;i++){cx.beginPath();cx.moveTo(-60,i*15);cx.lineTo(60-Math.abs(i)*16,i*15);cx.stroke()}cx.restore()}}if(e.t<IN){const u=e.t/IN;cx.save();cx.globalAlpha=Math.sin(u*PI);for(const [w,c] of [[7,'#fb923c'],[3.4,'#fff']]){cx.fillStyle=c;cx.beginPath();cx.moveTo(o.x-86,Y);cx.lineTo(o.x+e.s*8,Y-w);cx.lineTo(o.x+86,Y);cx.lineTo(o.x+e.s*8,Y+w);cx.closePath();cx.fill()}cx.restore();estrella4(lerp(o.x-24,o.x+24,u),Y,50*Math.sin(u*PI),'#fff',1,u*2)}for(const s of [-1,1])estrella4(o.x+e.s*5+s*7,Y,(9+3*Math.sin(T*16+s))*a,'#fdba74',a,T*2)}
+};
+})();
