@@ -1,0 +1,26 @@
+// Electrificación (electrify) — como en los juegos y el anime (Heliolisk, Rotom, Helioptile): el Pokémon saca un cable larguísimo con enchufe que serpentea por el suelo hasta el rival, lo olisquea como una culebra y… «¡CLAC!», se le enchufa; al rival se le ponen los pelos
+// de punta, se le enciende una bombilla encima y le corre la corriente. Mientras dure le saltan chispas (su próximo ataque será Eléctrico: lo pone el motor al enchufarlo).
+(()=>{
+const DA=0.86,DUR=2.05;
+const SALE=.14,LLEGA=.72;
+function bombilla(x,y,s,on,a){if(a<=0||s<.05)return;if(on)aura(x,y-5*s,46*s,46*s,'#fde047',.95*a);cx.save();cx.translate(x,y);cx.scale(s,s);cx.globalAlpha=clamp01(a);cx.lineJoin='round';cx.strokeStyle='#1c1917';cx.lineWidth=2.6;cx.fillStyle=on?'#fef08a':'#94a3b8';cx.beginPath();cx.arc(0,-6,14,2.3,.84);cx.lineTo(6,14);cx.lineTo(-6,14);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#78716c';cx.beginPath();cx.roundRect(-7,12,14,10,2);cx.fill();cx.stroke();cx.strokeStyle=on?'#ea580c':'#475569';cx.lineWidth=2;cx.beginPath();cx.moveTo(-5,12);cx.lineTo(-5,-3);cx.lineTo(0,3);cx.lineTo(5,-3);cx.lineTo(5,12);cx.stroke();cx.restore();if(on)for(let i=0;i<8;i++){cx.save();cx.translate(x,y-6*s);cx.rotate(i*PI/4+T*.8);cx.globalAlpha=.8*a;cx.fillStyle='#fef9c3';cx.fillRect(21*s,-1.8,11*s,3.6);cx.restore()}}
+CUSTOM['electrify']={
+da:DA,mv:{cu:'electrify',r:320},
+ fallback:()=>({n:'Electrificación',key:'electrify',p:0,cd:12.6,c:1,r:320,u:0,t:'elec',cat:'sta',ef:EFX['electrify'],acc:0,cu:'electrify'}),
+ visual(m,tg){m.sc={id:'electrify',t:0};nuevaFx('electrify',m,tg,{life:DUR,x0:m.x,y0:m.y,x:tg.x,y:tg.y,s:tg.x<m.x?-1:1})},
+ start(){},
+ run(m,dt,s){const t=s.t,sg=Math.cos(m.a)<0?-1:1;if(m.tg)m.a=turn(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x),dt*10);m.sqz=t<SALE?-.1:t<DA?.06*Math.sin(t*40):0;const f=t>=DA+.12||m.dead;if(f)m.sqz=0;return f},
+ eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;e.life=DUR-e.t;if(!t||(t.dead&&!e.ok)||(o.dead&&e.t<SALE)){if(t&&e.ti){t.tilt=0;t.z=0}e.life=0;return}if(!o.dead){e.x0=o.x;e.y0=o.y}if(!t.dead){e.x=t.x;e.y=t.y}if(e.t>=LLEGA-.08&&!e.a1){e.a1=1;txt.push({x:e.x-e.s*30,y:e.y-70,s:'snif…',c:'#fef9c3',l:.22,sm:1})}if(e.t>=DA&&!e.ok){e.ok=1;shk=Math.max(shk,10);destello(e.x,e.y-30,'#fff',56);onda(e.x,e.y-34,'#facc15',150);luz(e.x,e.y,'#fde047',190,.6);txt.push({x:e.x,y:e.y-134,s:'¡CLAC!',c:'#fef08a',l:.6});for(let i=0;i<18;i++){const a=R(0,7);pt({x:e.x,y:e.y-24,vx:Math.cos(a)*R(70,240),vy:Math.sin(a)*R(60,210),l:R(.3,.55),c:i%2?'#fde047':'#fff',s:R(3,5),sh:'v',r:a})}if(!ents.some(q=>q.cu==='_electrif'&&q.o===t&&q.life>0))nuevaFx('_electrif',t,null,{deco:true,life:9})}const dd=e.t-DA;if(dd>0&&dd<.75&&!t.sc&&!t.lunge&&!t.dead){e.ti=1;t.tilt=.09*Math.sin(dd*62)*clamp01((.75-dd)/.2)}else if(e.ti){e.ti=0;t.tilt=0}},
+ // cable: u 0-1 desde el Pokémon hasta el enchufe
+ K(e,u,v){const an=Math.atan2(e.y-e.y0,e.x-e.x0),L=Math.hypot(e.x-e.x0,e.y-e.y0)-24,q=u*v,z=Math.sin(q*16-T*(e.ok?0:9))*17*Math.sin(Math.min(1,u*1.2)*PI)*(e.ok?.5:1);return[e.x0+Math.cos(an)*(16+q*(L-16))-Math.sin(an)*z,e.y0+7+Math.sin(an)*(16+q*(L-16))+Math.cos(an)*z*.55]},
+ V(e){return e.ok?1-suave((e.t-1.55)/.3):e.t<LLEGA?.9*suave((e.t-SALE)/(LLEGA-SALE)):lerp(.9,1,Math.pow(clamp01((e.t-LLEGA)/(DA-LLEGA)),3))},
+ esuelo(e){const k=clamp01(e.t/.2)*clamp01((DUR-e.t)/.4);aura(e.x0,e.y0+6,60*k,27*k,'#a16207',.7);if(e.ok)aura(e.x,e.y+6,66*k,29*k,'#a16207',.8);const v=this.V(e);if(e.t<SALE||v<=.02)return;const n=34;cx.save();cx.lineCap=cx.lineJoin='round';for(const [w,c] of [[11,'#0f172a'],[6.4,'#475569'],[2,'#94a3b8']]){cx.globalAlpha=1;cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();for(let i=0;i<=n;i++)cx.lineTo(...this.K(e,i/n,v));cx.stroke()}const P=this.K(e,1,v),Q=this.K(e,.95,v),b=Math.atan2(P[1]-Q[1],P[0]-Q[0]);cx.translate(...P);cx.rotate(b);cx.fillStyle='#e2e8f0';cx.strokeStyle='#0f172a';cx.lineWidth=2.6;cx.beginPath();cx.roundRect(-6,-10,20,20,4);cx.fill();cx.stroke();cx.fillStyle='#fbbf24';for(const q of [-5,5]){cx.beginPath();cx.rect(14,q-2,11,4);cx.fill();cx.stroke()}cx.restore();if(e.ok)for(let i=0;i<4;i++){const u=(e.t*2.2+i/4)%1,p=this.K(e,u,v);aura(p[0],p[1],18,18,'#fde047',.9);estrella4(p[0],p[1],14,'#fff',1,T*8)}},
+ edraw(e){const t=e.tg;if(!e.ok||t.dead)return;const d=e.t-DA,a=clamp01((DUR-e.t)/.3),Z=t.y-(t.z||0),on=d>.12&&!(d<.34&&Math.sin(d*70)>0);copiaSprite(t,t.x,t.y,Math.sin(T*46)>0?.55*a:.2*a,'brightness(1.6) sepia(1) saturate(4)');bombilla(t.x,Z-96,1.15*suave(d/.12),on,a);if(on)for(let i=0;i<2;i++){const b=R(0,7),c=b+R(1.2,2.6);relampago(t.x+Math.cos(b)*32,Z-34+Math.sin(b)*36,t.x+Math.cos(c)*32,Z-34+Math.sin(c)*36,{w:2.6,c:'#facc15',amp:11,n:5,a})}if(d<.3)estrella4(e.x,e.y-34,78*(1-d),'#fff',1-d/.3,.3)}
+};
+// Las chispas que le siguen saltando mientras dure (decoración)
+CUSTOM['_electrif']={mv:{},fallback:()=>null,start(){},run(){return true},
+ eup(e,dt){const o=e.o;e.t+=dt;if(o.dead||(e.t>.3&&!(o.vol&&o.vol.electrif)))e.life=0;else e.life=9},
+ esuelo(e){const o=e.o;if(e.t<1||o.hide||!(o.vol&&o.vol.electrif))return;const u=(T*1.3)%1;elipse(o.x,o.y+7,18+u*28,'#facc15',(1-u)*.8,3.6,.42)},
+ edraw(e){const o=e.o;if(e.t<1||o.hide||!(o.vol&&o.vol.electrif)||Math.sin(T*9)<.1)return;const b=Math.floor(T*12)*2.4,Y=o.y-34-(o.z||0);relampago(o.x+Math.cos(b)*30,Y+Math.sin(b)*32,o.x+Math.cos(b+1.6)*30,Y+Math.sin(b+1.6)*32,{w:2.2,c:'#facc15',amp:9,n:4,a:.9})}
+};
+})();

@@ -1,0 +1,22 @@
+// Cortina Plasma (ion-deluge) — como en los juegos y el anime (Electivire, Xurkitree, Ampharos): el Pokémon levanta los brazos y del cielo baja, como el telón de un teatro, una cortina de plasma amarilla y violeta que ondula por todo el campo; detrás van cayendo iones
+// con su «+» dentro que se quedan flotando y chisporroteando alrededor de cada Pokémon. Mientras dura siguen cayendo unos cuantos (los ataques Normal pasan a ser Eléctricos: lo pone el motor al tocar el suelo).
+(()=>{
+const FIN=.95,DUR=1.85,N=22;
+function ion(x,y,r,a,s){if(a<=0||r<1)return;aura(x,y,r*2.3,r*2.3,s?'#facc15':'#a855f7',.7*a);cx.save();cx.translate(x,y);cx.globalAlpha=clamp01(a);for(const [q,c] of [[1.2,'#1e1b4b'],[1,s?'#facc15':'#c084fc']]){cx.fillStyle=c;cx.beginPath();cx.arc(0,0,r*q,0,7);cx.fill()}cx.strokeStyle='#1e1b4b';cx.lineWidth=r*.34;cx.lineCap='round';cx.beginPath();cx.moveTo(-r*.5,0);cx.lineTo(r*.5,0);if(s){cx.moveTo(0,-r*.5);cx.lineTo(0,r*.5)}cx.stroke();cx.restore()}
+CUSTOM['ion-deluge']={
+da:FIN,mv:{cu:'ion-deluge'},
+ fallback:()=>({n:'Cortina Plasma',key:'ion-deluge',p:0,cd:12.6,c:1,r:999,u:0,t:'elec',cat:'sta',ef:EFX['ion-deluge'],acc:0,cu:'ion-deluge'}),
+ visual(m){m.sc={id:'ion-deluge',t:0};nuevaFx('ion-deluge',m,null,{life:DUR,x:m.x,y:m.y,I:Array.from({length:18},(_,i)=>({x:R(LIM.x0-30,LIM.x1+30),y:R(LIM.y0,LIM.y1+10),d:R(.35,.8),h:R(20,70),s:i%2}))})},
+ start(){},
+ run(m,dt,s){const t=s.t;m.z=12*suave(t/.3)*clamp01((FIN+.12-t)/.15);const f=t>=FIN+.14||m.dead;if(f)m.z=0;return f},
+ eup(e,dt){const o=e.o;e.t+=dt;e.life=DUR-e.t;if(o.dead&&e.t<FIN){e.life=Math.min(e.life,.15);return}if(!o.dead){e.x=o.x;e.y=o.y}if(e.t>.12&&!e.a1){e.a1=1;shk=Math.max(shk,4);onda(e.x,e.y-40,'#facc15',150);txt.push({x:e.x,y:e.y-112,s:'fzzzzz…',c:'#fef08a',l:.7,sm:1})}if(e.t>=FIN&&!e.ok){e.ok=1;shk=Math.max(shk,11);for(const m of mons)if(!m.dead){destello(m.x,m.y-34,'#fef9c3',50);onda(m.x,m.y-34,'#facc15',130);onda(m.x,m.y-34,'#a855f7',90)}}if(e.t>=FIN+.05&&!e.q){e.q=1;if(campo.ion>0&&!ents.some(q=>q.cu==='_ion'&&!q.adios))nuevaFx('_ion',o,null,{deco:true,life:9,I:Array.from({length:9},(_,i)=>({x:R(LIM.x0,LIM.x1),y:R(LIM.y0+10,LIM.y1),f:R(0,1),s:i%2}))})}},
+ esuelo(e){const k=clamp01(e.t/.25)*clamp01((DUR-e.t)/.45);cx.save();cx.globalAlpha=.45*k;cx.fillStyle='#160a2e';cx.fillRect(-600,-600,AW+1200,AH+1200);cx.restore();aura(e.x,e.y+6,66*k,29*k,'#a16207',.75);for(const i of e.I){const u=clamp01((e.t-i.d)/.3);sombra(i.x,i.y+6,10*u,.3*k)}if(e.ok){const u=(e.t-FIN)/.5;if(u<1)for(const m of mons)if(!m.dead)elipse(m.x,m.y+6,20+suave(u)*82,'#fde047',1-u,8*(1-u)+1,.42)}},
+ edraw(e){const k=clamp01((DUR-e.t)/.5),u=suave((e.t-.15)/(FIN-.2)),H=lerp(-20,LIM.y1+34,u),f=e.ok?clamp01(1-(e.t-FIN)/.5):1;if(u>0&&f>0){cx.save();const X0=LIM.x0-70,W=(LIM.x1-LIM.x0+140)/N;for(let i=0;i<N;i++){const w0=Math.sin(i*1.3+T*4)*9,w1=Math.sin((i+1)*1.3+T*4)*9,y0=H+Math.sin(i*.9+T*5)*13,y1=H+Math.sin((i+1)*.9+T*5)*13;cx.globalAlpha=(.3+.16*Math.sin(i*1.9+T*6))*f;cx.fillStyle=i%2?'#facc15':'#a855f7';cx.beginPath();cx.moveTo(X0+i*W,-40);cx.lineTo(X0+(i+1)*W+1,-40);cx.lineTo(X0+(i+1)*W+w1+1,y1);cx.lineTo(X0+i*W+w0,y0);cx.closePath();cx.fill()}cx.lineJoin=cx.lineCap='round';for(const [w,c] of [[10,'#7e22ce'],[5,'#fde047'],[2,'#fff']]){cx.globalAlpha=.95*f;cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();for(let i=0;i<=N;i++)cx.lineTo(X0+i*W+Math.sin(i*1.3+T*4)*9,H+Math.sin(i*.9+T*5)*13);cx.stroke()}cx.restore();for(let i=0;i<3;i++){const x=R(X0,X0+W*N);relampago(x,-20,x+R(-40,40),H,{w:2.4,c:i%2?'#facc15':'#a855f7',amp:22,n:9,a:.8*f})}}for(const i of e.I){const v=clamp01((e.t-i.d)/.3);if(v>0)ion(i.x+Math.sin(T*3+i.d*9)*6,lerp(-30,i.y-i.h,v)+Math.sin(T*4+i.d*20)*4,9,k,i.s)}if(!e.o.dead&&e.t<FIN)for(const q of [-1,1])relampago(e.x+q*22,e.y-52-(e.o.z||0),e.x+q*40+R(-8,8),e.y-104-(e.o.z||0),{w:3,c:'#facc15',amp:10,n:5,a:1})}
+};
+// Iones que siguen cayendo mientras dure (decoración). Mira campo.ion.
+CUSTOM['_ion']={mv:{},fallback:()=>null,start(){},run(){return true},
+ eup(e,dt){e.t+=dt;if(!(campo.ion>0)&&!e.adios)e.adios=.4;if(e.adios){e.adios-=dt;e.life=Math.max(0,e.adios)}else e.life=9;for(const i of e.I){i.f+=dt*.55;if(i.f>1){i.f-=1;i.x=R(LIM.x0,LIM.x1);i.y=R(LIM.y0+10,LIM.y1)}}},
+ esuelo(){},
+ edraw(e){const a=(e.adios?clamp01(e.adios/.4):1)*clamp01(e.t/.4);for(const i of e.I){const v=Math.min(1,i.f*2.2);ion(i.x,lerp(-30,i.y-26,v)+Math.sin(T*4+i.x)*3,6.4,a*clamp01((1-i.f)*4)*.85,i.s)}}
+};
+})();

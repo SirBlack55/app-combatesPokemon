@@ -1,6 +1,8 @@
 // Ataques con animación propia añadidos en la ÚLTIMA tanda: el laboratorio los enseña aparte (pestaña "🆕 Últimos").
 // Las tandas nuevas se añaden ARRIBA y NO se quitan las anteriores hasta que el jugador lo pida (aún no ha podido probarlas).
 const ULTIMOS_ATAQUES=[
+ // tanda 718-732 (v1.0.51)
+ 'rototiller','fell-stinger','trick-or-treat','noble-roar','ion-deluge','parabolic-charge','forests-curse','topsy-turvy','crafty-shield','flower-shield','grassy-terrain','misty-terrain','electrify','fairy-wind','fairy-lock',
  // tanda 703-717 (v1.0.50)
  'retaliate','bestow','inferno','frost-breath','dual-chop','heart-stamp','leaf-tornado','cotton-guard','head-charge','techno-blast','glaciate','freeze-shock','ice-burn','flying-press','mat-block',
  // tanda 688-702 (v1.0.49)
