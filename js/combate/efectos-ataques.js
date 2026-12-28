@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant','aqua-ring'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -46,10 +46,12 @@ for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snows
 // ---- Metrónomo, Espejo, Adaptación y Ayuda: primero su animación y, al acabar, el ataque que les toque ----
 // CUSTOM[…].run llama a llamaYa(m,p): entonces se lanza de verdad y el motor elige el ataque (al azar, o el último del rival).
 // Si el Pokémon cae o lo cortan antes, no sale nada. Espejo sin nada que copiar falla al momento, sin animación.
-const LLAMAN=new Set(['metronome','mirror-move','nature-power','assist']);let llamando=false;
-function llamaYa(m,p){m.sc=null;if(!m.tg||m.tg.dead)return;m.plan=p;llamando=true;try{atk(m)}finally{llamando=false}}
+const LLAMAN=new Set(['metronome','mirror-move','nature-power','assist','copycat','me-first']);let llamando=false;
+function llamaYa(m,p){m.sc=null;if(!m.tg||m.tg.dead)return;const q=m._yoP;m._yoP=null;m.plan=q&&p.key==='me-first'?{...q,cd:p.cd}:p;if(m.plan!==p)avisoA(m,p.n+' → '+q.n);llamando=true;try{atk(m)}finally{llamando=false}}
 {const a0=atk;atk=function(m){const p=m.plan,tg=m.tg;if(llamando||!p||!p.cu||!LLAMAN.has(p.key)||!CUSTOM[p.key]||!tg)return a0.apply(this,arguments);
  if(p.ef&&p.ef.cp){const q=sinMax(tg.last);if(!q||(q.ef&&q.ef.cp))return a0.apply(this,arguments)}
+ // Yo Primero: el ataque se elige al empezar (cuando acabe la animación, el rival ya lo habrá lanzado). En el laboratorio, el último del rival
+ if(p.key==='me-first'){let q=eligeLlamada(m,p,'yoprimero');if(!q&&m.lab){const u=sinMax(tg.last)||CUSTOM.tackle.fallback();q=u.cat!=='sta'&&llamable(u)?{...u,p:Math.round(u.p*1.5)}:null}if(!q)return a0.apply(this,arguments);m._yoP=q}
  m.cd=Math.max(m.cd,1);m.mc[m.pi]=p.cd;m.say=1.2;m.sayT=p.n;m.plan=null;CUSTOM[p.key].start(m,tg,p)}}
 
 // ---- Rizo Defensa: después, Rodar y Bola Hielo pegan el doble (mientras no se retire) ----
@@ -86,7 +88,7 @@ function curaEquipo(m){const L=malosEquipo(m);for(const u of L)u.vida.ail=null;
 {const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o!==tg&&o.last&&o.last.key==='sheer-cold'&&e&&e.cat&&tg.types.includes('ice')){if(e.f!==false)fallo(tg,'No afecta');return}return h0.apply(this,arguments)}}
 
 // ---- Psicocambio: pasar el estado espera a que llegue la burbuja ----
-EST_ENTERO.add('psycho-shift');
+for(const k of ['psycho-shift','power-swap','guard-swap','heart-swap'])EST_ENTERO.add(k);   // y los intercambios de estadísticas, a que se crucen
 
 // ---- Laboratorio: Don Natural sin baya sale con un tipo al azar (en combate, sin baya falla) ----
 {const f0=OB_PRE['natural-gift'];OB_PRE['natural-gift']=function(m,p){if(m.lab&&!DON_NATURAL[m.obj]){const L=Object.values(DON_NATURAL),D=L[Math.floor(Math.random()*L.length)];return{...p,t:D[0],p:D[1],fx:undefined}}return f0(m,p)}}
@@ -95,3 +97,7 @@ EST_ENTERO.add('psycho-shift');
 const ROMPE_PROT=new Set(['feint','phantom-force','shadow-force','hyperspace-hole','hyperspace-fury']);
 {const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o.side!==tg.side&&tg.prot&&tg.prot.k!=='endure'&&tg.prot.k!=='maxguard'&&!(tg.z>30)&&o.last&&ROMPE_PROT.has(o.last.key)&&e&&e.cat){
  tg.prot=null;tg._roT=T;txt.push({x:tg.x,y:tg.y-78,s:'¡Protección rota!',c:'#bfdbfe',l:1.2,sm:1})}return h0.apply(this,arguments)}}
+
+// ---- Acua Aro: su propio estado (antes compartía el de Arraigo y salía «¡Raíces!»); se pueden tener los dos a la vez ----
+VOL.acuaro={n:'Acua Aro',c:'#38bdf8',tag:'ACU',l:20,heal:.03};
+X('aqua-ring','Recupera 3% de PS por segundo',{v:'acuaro',yo:1});

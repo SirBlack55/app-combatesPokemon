@@ -8,7 +8,7 @@ function cristal(x,y,s,rot,c,a){cx.save();cx.translate(x,y);cx.rotate(rot);cx.gl
 CUSTOM['luster-purge']={
  mv:{cu:'luster-purge',c:1},
  choque:{fija:CARGA+LLEGA+.01},
- fallback:()=>({n:'Resplandor',key:'luster-purge',p:95,cd:4.4,c:1,r:260,u:0,t:'psychic',cat:'spe',acc:100,sty:'beam',cu:'luster-purge',sec:{pr:50,o:{spd:-1}}}),
+ fallback:()=>({n:'Resplandor',key:'luster-purge',p:95,cd:4.4,c:1,r:260,u:0,t:'psychic',cat:'spe',acc:100,sty:'beam',cu:'luster-purge',sec:{so:{spd:-1},ps:50}}),
  start(m,tg,p){m.sc={id:'luster-purge',t:0};nuevaFx('luster-purge',m,tg,{life:DUR,p})},
  run(m,dt,s){const tg=m.tg,t=s.t;if(tg&&t<CARGA)m.a=turn(m.a,Math.atan2(tg.y-m.y,tg.x-m.x),dt*10);m.z=t<CORTA?9*suave(t/.3):9*clamp01(1-(t-CORTA)/.12);m.sqz=t<CARGA?.14*t/CARGA:0;const f=t>=CORTA+.14||m.dead;if(f)m.z=m.sqz=0;return f},
  eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;e.life=DUR-e.t;if(o.dead||!t){e.life=0;return}if(e.t>=CARGA)fijaRayo(e);const B=boca(e);e.rayo=e.t>CARGA&&e.t<CORTA;if(e.t<CARGA){const a=R(0,7);pt({x:B.x+Math.cos(a)*74,y:B.y+Math.sin(a)*60,vx:-Math.cos(a)*220,vy:-Math.sin(a)*180,l:.32,c:['#fff','#93c5fd','#c4b5fd'][Math.floor(R(0,3))],s:R(3,5),sh:'d',r:a,g:1});return}

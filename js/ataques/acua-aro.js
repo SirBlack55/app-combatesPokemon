@@ -1,0 +1,16 @@
+// Acua Aro (aqua-ring) — como en los juegos y el anime (Milotic, Vaporeon, Alomomola): brota un manantial bajo el Pokémon y de él suben tres aros de agua que giran a su alrededor, cada uno en su sentido, como un giroscopio; se cierran, «¡splash!»,
+// y lo dejan envuelto en un velo de agua con gotitas y cruces de curación (se va curando poco a poco: lo pone el motor al cerrarse).
+(()=>{
+const FIN=1.05,DUR=2.0;
+CUSTOM['aqua-ring']={
+da:FIN,mv:{cu:'aqua-ring'},
+ fallback:()=>({n:'Acua Aro',key:'aqua-ring',p:0,cd:12.6,c:1,r:999,u:0,t:'water',cat:'sta',ef:EFX['aqua-ring'],acc:0,cu:'aqua-ring'}),
+ visual(m){m.sc={id:'aqua-ring',t:0};nuevaFx('aqua-ring',m,null,{life:DUR,x:m.x,y:m.y})},
+ start(){},
+ run(m,dt,s){const t=s.t;m.z=11*suave(t/.35)*clamp01((FIN+.15-t)/.2);const f=t>=FIN+.16||m.dead;if(f)m.z=0;return f},
+ eup(e,dt){const o=e.o;e.t+=dt;e.life=DUR-e.t;if(o.dead){e.life=0;return}e.x=o.x;e.y=o.y;for(let i=0;i<3;i++)if(e.t>.14+i*.18&&(e.n||0)<=i){e.n=i+1;onda(e.x,e.y+4,'#7dd3fc',80);for(let j=0;j<8;j++){const a=R(-PI,0);pt({x:e.x+Math.cos(a)*30,y:e.y+6,vx:Math.cos(a)*R(40,130),vy:Math.sin(a)*R(80,210),gy:520,l:R(.35,.6),c:j%2?'#fff':'#7dd3fc',s:R(3,6)})}}if(e.t>=FIN&&!e.ok){e.ok=1;const C=cen(o);shk=Math.max(shk,6);destello(C.x,C.y,'#fff',74);onda(C.x,C.y,'#38bdf8',160);luz(o.x,o.y,'#38bdf8',190,.6);txt.push({x:e.x,y:e.y-108,s:'¡splash!',c:'#e0f2fe',l:.7,sm:1});for(let i=0;i<28;i++){const a=R(0,7);pt({x:C.x,y:C.y,vx:Math.cos(a)*R(80,260),vy:Math.sin(a)*R(80,230),gy:300,l:R(.4,.75),c:['#7dd3fc','#fff','#86efac'][i%3],s:R(3,6)})}}},
+ aros(e,del){const a=clamp01((DUR-e.t)/.45),q=e.ok?suave((e.t-FIN)/.25):0;cx.save();cx.lineCap='round';for(let j=0;j<3;j++){const v=suave((e.t-.14-j*.18)/.3);if(v<=0)continue;const inc=[.0,1.05,-1.05][j]*(1-q*.4),r=lerp(58,46,q),Y=e.y-34*v+8*(1-v),n=26,g=e.t*(j%2?-5:5)*(1+e.t);for(const [w,c] of [[13,'#0369a1'],[8.4,'#38bdf8'],[3,'#fff']]){cx.strokeStyle=c;cx.lineWidth=w*(e.ok?1-q*.45:1);for(let i=0;i<n;i++){const b0=i/n*PI*2,b1=(i+1)/n*PI*2;if((Math.sin((b0+b1)/2)>=0)!==!!del)continue;const P=b=>{const k=r*(1+.05*Math.sin(b*5+g*2)),x=Math.cos(b)*k,y=Math.sin(b)*k*.36;return[e.x+x*Math.cos(inc)-y*Math.sin(inc),Y+x*Math.sin(inc)*.95+y*Math.cos(inc)]};if(w<4&&Math.sin(b0*3-g)<.2)continue;cx.globalAlpha=a*(del?.95:.7)*(e.ok?.8:1);cx.beginPath();cx.moveTo(...P(b0));cx.lineTo(...P(b1));cx.stroke()}}}cx.restore()},
+ esuelo(e){const k=clamp01(e.t/.2)*clamp01((DUR-e.t)/.45),r=72*k;cx.save();for(const [q,c] of [[1,'#0369a1'],[.88,'#38bdf8'],[.55,'#bae6fd']]){cx.globalAlpha=.75*k;cx.fillStyle=c;cx.beginPath();cx.ellipse(e.x,e.y+8,r*q,r*q*.41,0,0,7);cx.fill()}cx.restore();for(let i=0;i<2;i++){const u=(e.t*1.5+i/2)%1;elipse(e.x,e.y+8,14+u*62,'#fff',(1-u)*k,3.4,.42)}this.aros(e,0)},
+ edraw(e){const o=e.o;if(o.dead)return;this.aros(e,1);if(e.ok){const d=e.t-FIN,a=clamp01((DUR-e.t)/.45),C=cen(o);copiaSprite(o,o.x,o.y,.4*a,'brightness(1.3) sepia(1) saturate(4) hue-rotate(155deg)');if(d<.4)estrella4(C.x,C.y,92*(1-d),'#fff',1-d/.4,.3);cx.save();cx.lineCap='round';for(let i=0;i<5;i++){const u=(d*1.2+i/5)%1,x=o.x+Math.sin(i*2.4)*34,y=o.y-u*84;for(const [w,c] of [[8,'#0c4a6e'],[4.4,'#a7f3d0']]){cx.globalAlpha=a*Math.sin(u*PI);cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(x-5.5,y);cx.lineTo(x+5.5,y);cx.moveTo(x,y-5.5);cx.lineTo(x,y+5.5);cx.stroke()}}cx.restore()}}
+};
+})();

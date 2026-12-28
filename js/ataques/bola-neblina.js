@@ -5,7 +5,7 @@ function pluma(x,y,L,an,P,a){if(a<=0||L<2)return;cx.save();cx.translate(x,y);cx.
 const CARGA=.44,VEL=520,CP=[['#9d174d','#fbcfe8','#fff'],['#1e3a8a','#dbeafe','#fff'],['#9d174d','#f9a8d4','#fdf2f8']];
 CUSTOM['mist-ball']={
 mv:{cu:'mist-ball',r:300,c:1,tk:0,est:'distancia'},
- fallback:()=>({n:'Bola Neblina',key:'mist-ball',p:95,cd:4.4,c:1,r:300,u:0,t:'psychic',cat:'spe',acc:100,sty:'orb',cu:'mist-ball',est:'distancia',sec:{pr:50,o:{spa:-1}}}),
+ fallback:()=>({n:'Bola Neblina',key:'mist-ball',p:95,cd:4.4,c:1,r:300,u:0,t:'psychic',cat:'spe',acc:100,sty:'orb',cu:'mist-ball',est:'distancia',sec:{so:{spa:-1},ps:50}}),
  start(m,tg,p){m.sc={id:'mist-ball',t:0};nuevaFx('mist-ball',m,tg,{life:4,p,dm:p.p,x:m.x,y:m.y-34,a:m.a,H:[]})},
  run(m,dt,s){const t=s.t,sg=Math.cos(m.a)<0?-1:1;if(m.tg)m.a=turn(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x),dt*10);m.z=12*suave(t/.25)*clamp01((CARGA+.24-t)/.12);m.tilt=t<CARGA?-sg*.12*t/CARGA:sg*.2*clamp01(1-(t-CARGA)/.2);const f=t>=CARGA+.24||m.dead;if(f)m.z=m.tilt=0;return f},
  eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;if(e.go){const g=e.go,d=e.t-g.t;e.life=1.15-d;if(t&&!t.dead){g.x=t.x;g.y=t.y}return}
