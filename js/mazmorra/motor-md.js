@@ -240,7 +240,7 @@ const MotorMD=(()=>{
     if(e===0){E.ev.push({k:'texto',u:b.uid,s:'No afecta',c:'#e2e8f0',inm:true});E.ev.push({k:'msg',s:`No afecta a ${b.nombre}...`});return}
     const n=m.hits?ri(E,m.hits[0],m.hits[1]):1;let total=0,g=0;
     for(;g<n&&b.vivo;g++){
-      const cr=rnd(E)<1/16,A=stat(a,m.cat==='phy'?'atk':'spa'),Df=stat(b,m.cat==='phy'?'def':'spd');
+      const cr=!!(E.pr&&E.pr.criticos)||rnd(E)<1/16,A=stat(a,m.cat==='phy'?'atk':'spa'),Df=stat(b,m.cat==='phy'?'def':'spd');
       const base=Math.floor(Math.floor((2*a.nivel/5+2)*m.p*A/Df)/50)+2;
       const q=a.est&&a.est.k==='brn'&&m.cat==='phy'?.5:1;   // quemado: la mitad de daño físico
       const d=Math.max(1,Math.floor(base*(m.t&&a.tipos.includes(m.t)?1.5:1)*e*(cr?1.5:1)*q*(.85+rnd(E)*.15)));

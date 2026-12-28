@@ -16,7 +16,7 @@ const PanelPruebas=(()=>{
   }
   const guarda=()=>{try{localStorage.setItem(K,JSON.stringify({...cfg,ops:MundoPruebas.ops}))}catch(e){}};
 
-  const OPS=[['ppInf','PP infinitos'],['aciertan','Los ataques nunca fallan'],['sinHambre','Sin hambre'],['responden','Los muñecos atacan'],['reclutan','Reclutar siempre']];
+  const OPS=[['ppInf','PP infinitos'],['aciertan','Los ataques nunca fallan'],['criticos','Siempre críticos'],['sinHambre','Sin hambre'],['responden','Los muñecos atacan'],['reclutan','Reclutar siempre']];
   // abre(ctx): ctx={E, raiz, listo(rehacer)} · listo() cierra el panel y vuelve a pintar el mapa con los cambios
   function abre({E,raiz,listo,cierra}){
     const M=MundoPruebas,L=MotorMD.lider(E),p=document.createElement('div');p.className='md-panel';
