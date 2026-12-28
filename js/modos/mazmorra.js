@@ -513,10 +513,10 @@ const ModoMazmorra=(()=>{
           fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}};
       }
       case 'dano':{
-        if(!v)return null;v.hp=e.hp;v.flash=.25;anim(v,'Hurt');hudPinta();
-        if(e.atq)GolpesMD.golpe(J,v,u.bando==='eq',e,TCOL[e.t]);   // golpe de un ataque: se ve según su eficacia (mazmorra/golpes-md.js)
+        if(!v)return null;v.hp=e.hp;hudPinta();let dur=.2;const flojo=e.atq&&e.ef<1&&!e.cr;v.flash=flojo?.1:.25;if(!flojo)anim(v,'Hurt');   // poco eficaz: casi ni se inmuta
+        if(e.atq)dur=GolpesMD.golpe(J,v,u.bando==='eq',e);   // golpe de un ataque: se ve según su eficacia (mazmorra/golpes-md.js)
         else{J.temblor=Math.max(J.temblor||0,.14);flota(v.x,v.y,'-'+e.d,u.bando==='eq'?'#fca5a5':'#fff');J.efectos.push({k:'golpe',x0:v.x,y0:v.y,c:'#fff',t:0,dur:.22})}   // veneno, trampas, hambre...
-        return{dur:.2,fin:()=>anim(v,'Idle')};
+        return{dur,fin:()=>anim(v,'Idle')};
       }
       case 'cae':if(!v)return null;anim(v,'Hurt');return{dur:.45,paso:p=>{v.alfa=1-p},fin:()=>{v.muerto=true}};
       case 'fin':return{dur:1.1,fin:()=>fin(J.E)};
@@ -623,13 +623,14 @@ const ModoMazmorra=(()=>{
   }
   function pokemon(g,u,v,dt){
     v.at+=dt;v.flash=Math.max(0,v.flash-dt);
-    const x=(v.x+v.ox+.5)*T,y=(v.y+v.oy+.5)*T;
+    const R=GolpesMD.reaccion(v,dt),x=(v.x+v.ox+.5)*T+(R?R.x:0),y=(v.y+v.oy+.5)*T+(R?R.y:0);   // R = empujón y parpadeo de un súper eficaz
     g.globalAlpha=v.alfa;
     g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+5,7,3,0,0,Math.PI*2);g.fill();
     if(u.bando==='eq'){g.strokeStyle=u.lider?'#fbbf24':'#38bdf8';g.lineWidth=1;g.beginPath();g.ellipse(x,y+5,9,4,0,0,Math.PI*2);g.stroke()}
     const sp=J.sp[u.id],bucle=v.anim==='Idle'||v.anim==='Walk';
     let f=sp&&SpritesMD.fotograma(sp,v.anim,v.dir,v.at,bucle);
     if(f&&f.fin&&!bucle)f=SpritesMD.fotograma(sp,'Idle',v.dir,v.at,true);
+    if(f&&R&&R.blanco)f=GolpesMD.silueta(f);
     if(f&&u.jefe&&u.bando==='enem'){   // el jefe se ve más grande y con aura
       const k=1.5,a=.35+Math.sin(v.at*3)*.15;g.save();g.globalAlpha=v.alfa*a;g.fillStyle='#86efac';g.beginPath();g.ellipse(x,y+5,14,6,0,0,7);g.fill();g.restore();
       g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw*k/2),Math.round(y+4-f.fh*k/2-f.fh*(k-1)/3),f.fw*k,f.fh*k);
@@ -661,6 +662,7 @@ const ModoMazmorra=(()=>{
       for(let i=0;i<8;i++){const r=k=>{const s=Math.sin((i+1)*k)*43758.5;return s-Math.floor(s)},lx=(r(12.9)-.5)*26,ly=(r(78.2)-.5)*14,v=8+r(37.7)*10;
         const x=Math.round(c(f.x0)+lx*(.3+p)-f.dx*v*p),y=Math.round(c(f.y0)-4+ly*(.3+p)-f.dy*v*p-10*p+22*p*p),n=p<.6?2:1;
         g.fillStyle='#2b2724';g.fillRect(x-1,y-1,n+2,n+2);g.fillStyle=i%3?'#a8a29e':'#e7e5e4';g.fillRect(x,y,n,n)}}
+    else if(f.k==='critico'){if(!f.ya){f.ya=1;GolpesMD.empiezaCritico(J)}GolpesMD.critico(g,f,c(f.x0),c(f.y0))}
     else if(f.k==='impacto')GolpesMD.impacto(g,f,c(f.x0),c(f.y0));
     else if(f.k==='golpe'){g.globalAlpha=1-p;g.strokeStyle=f.c;g.lineWidth=2;g.beginPath();g.arc(c(f.x0),c(f.y0)-2,4+p*10,0,7);g.stroke()}
     g.restore();

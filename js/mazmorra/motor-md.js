@@ -245,7 +245,7 @@ const MotorMD=(()=>{
       const q=a.est&&a.est.k==='brn'&&m.cat==='phy'?.5:1;   // quemado: la mitad de daño físico
       const d=Math.max(1,Math.floor(base*(m.t&&a.tipos.includes(m.t)?1.5:1)*e*(cr?1.5:1)*q*(.85+rnd(E)*.15)));
       b.hp=Math.max(0,b.hp-d);total+=d;
-      E.ev.push({k:'dano',u:b.uid,d,hp:b.hp,ef:e,cr,atq:true,t:m.t});
+      E.ev.push({k:'dano',u:b.uid,d,hp:b.hp,ef:e,cr,atq:true,dx:Math.sign(b.x-a.x),dy:Math.sign(b.y-a.y)});
       if(cr)E.ev.push({k:'msg',s:'¡Golpe crítico!'});
     }
     if(n>1)E.ev.push({k:'msg',s:`¡Le ha dado ${g} veces!`});
