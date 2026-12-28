@@ -498,7 +498,8 @@ const ModoMazmorra=(()=>{
         if(e.pared)J.efectos.push({k:'muro',x0:x1,y0:y1,dx,dy,t:-(A?A.llega??A.golpe:lejos?.3:.12),dur:.4});
         if(A){   // animación propia del ataque (js/mazmorra/animaciones/)
           J.efectos.push({k:'anim',a:A,x0:v.x,y0:v.y,x1,y1,dx,dy,nv:e.nv||1,hay:!!vb,pared:!!e.pared,t:0,dur:A.dur});
-          return{dur:A.golpe,paso:p=>{if(e.alc==='frente'){const s=Math.sin(p*Math.PI)*.38;v.ox=dx*s;v.oy=dy*s}},fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}};
+          const salto=Math.min(A.salto??.38,e.pared?.38:1);   // cuánto se lanza el cuerpo hacia delante (en casillas)
+          return{dur:A.golpe,paso:p=>{if(e.alc==='frente'){const s=Math.sin(p*Math.PI)*salto;v.ox=dx*s;v.oy=dy*s}},fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}};
         }
         if(lejos)J.efectos.push({k:e.alc,x0:v.x,y0:v.y,x1,y1,c:col,t:0,dur:.32});
         else if(e.alc==='sala')J.efectos.push({k:'sala',x0:v.x,y0:v.y,c:col,t:0,dur:.4});

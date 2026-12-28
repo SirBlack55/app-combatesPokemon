@@ -4,6 +4,7 @@
 //                           dur: segundos que dura todo el efecto, dibuja(g, f, t)}
 //   g = contexto del canvas (coordenadas del mapa en píxeles, 24 px por casilla)
 //           llega (opcional): segundos en que el dibujo toca al objetivo o la pared (ahí saltan los trocitos de piedra)
+//           salto (opcional, solo ataques de contacto): casillas que se lanza el cuerpo hacia delante y vuelve (0.38 si no se pone)
 //   f = {x0,y0,x1,y1 (centro del atacante y del objetivo, en px), dx,dy (dirección), nv (nivel del ataque), hay (true si hay objetivo), pared (true si choca con un muro: x1,y1 es el borde del muro)}
 //   t = segundos desde que empezó
 // Los ataques sin archivo usan el efecto sencillo de siempre.
@@ -24,6 +25,14 @@ const AnimMD={
     if(espejo){g.save();g.translate(x+s.width,y);g.scale(-1,1);g.drawImage(s,0,0);g.restore()}else g.drawImage(s,x,y);
   },
   punto(g,x,y,col,n=1){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),n,n)},   // chispa de n×n píxeles
+  estrella(R,puntas,giro,cols){   // sprite de golpe en forma de estrella; cols = [contorno, borde, centro]
+    const c=document.createElement('canvas'),g=c.getContext('2d'),n=R+1;c.width=c.height=n*2+1;
+    const dentro=(x,y,k)=>{const a=(Math.atan2(y,x)+giro)*puntas/Math.PI/2,d=Math.abs(a-Math.round(a))*2;return Math.hypot(x,y)<=R*k*(1-.58*d)};   // d: 0 en la punta, 1 en el valle
+    for(let y=-n;y<=n;y++)for(let x=-n;x<=n;x++){
+      const q=dentro(x,y,.55)?2:dentro(x,y,.9)?1:[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>dentro(x+a,y+b,.9))?0:-1;
+      if(q>=0){g.fillStyle=cols[q];g.fillRect(x+n,y+n,1,1)}}
+    return c;
+  },
   linea(g,pts,capas){   // línea quebrada de píxeles; capas = [[color,grosor],...] de fuera (contorno) a dentro (núcleo)
     const P=[];for(let i=1;i<pts.length;i++){const[ax,ay]=pts[i-1],[bx,by]=pts[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))));
       for(let k=0;k<=n;k++)P.push([Math.round(ax+(bx-ax)*k/n),Math.round(ay+(by-ay)*k/n)])}
