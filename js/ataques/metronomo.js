@@ -1,0 +1,18 @@
+// Metrónomo (metronome) — como en los juegos y el anime (Togepi, Clefairy): el Pokémon levanta el dedito y lo menea a un lado y a otro, «tic, tac, tic, tac», mientras una ruleta de símbolos de todos los tipos gira a su
+// alrededor cada vez más deprisa; con un último «¡ding!» sale el que sea, y el Pokémon lanza ese ataque (lo elige el motor en ese momento: ver efectos-ataques.js).
+(()=>{
+const TIC=.21,FIN=.92,DUR=FIN+.5,CO=['#500724','#fbcfe8','#f472b6'],TT=['fire','water','leaf','elec','ice','psychic','dragon','fairy','fighting','ghost'];
+function dedo(x,y,s,an,a){cx.save();cx.translate(x,y);cx.rotate(an);cx.scale(s,s);cx.globalAlpha=clamp01(a);cx.lineJoin=cx.lineCap='round';for(const [w,c] of [[5,CO[0]],[0,CO[1]]]){cx.strokeStyle=cx.fillStyle=c;cx.beginPath();cx.roundRect(-15-w/2,-14-w/2,30+w,27+w,10);cx.fill();cx.lineWidth=11+w;cx.beginPath();cx.moveTo(-6,-10);cx.lineTo(-6,-40);cx.stroke();cx.lineWidth=9+w;cx.beginPath();cx.moveTo(-14,4);cx.lineTo(-20,-6);cx.stroke()}cx.strokeStyle=CO[2];cx.lineWidth=2.4;for(let i=0;i<3;i++){cx.beginPath();cx.arc(4+i*0,-6+i*7,5.4,-1.3,1.3);cx.stroke()}cx.fillStyle='#fff';cx.beginPath();cx.ellipse(-8,-37,2.4,4,0,0,7);cx.fill();cx.restore()}
+CUSTOM['metronome']={
+ fin:FIN,mv:{cu:'metronome'},
+ fallback:()=>({n:'Metrónomo',key:'metronome',p:0,cd:12.6,c:1,r:260,u:0,t:'normal',cat:'sta',ef:EFX['metronome'],acc:0,cu:'metronome'}),
+ start(m,tg,p){m.sc={id:'metronome',t:0,p};nuevaFx('metronome',m,null,{life:DUR,x:m.x,y:m.y,sc:m.sc})},
+ vai(t){return Math.sin(t/TIC*PI)*clamp01((FIN-t)/.06+.0)},
+ run(m,dt,s){const t=s.t;m.tilt=.1*this.vai(t);m.z=5*Math.abs(Math.sin(t/TIC*PI));if(m.dead||t>=FIN){m.tilt=m.z=0;if(!m.dead)llamaYa(m,s.p);return m.sc===s}return false},
+ eup(e,dt){const o=e.o;e.t+=dt;e.life=DUR-e.t;if(e.t<FIN&&(o.dead||o.sc!==e.sc)){e.life=Math.min(e.life,.1);e.t=Math.max(e.t,DUR-.1);return}if(e.t<FIN){e.x=o.x;e.y=o.y}const n=Math.floor(e.t/TIC+.5);if(e.t<FIN&&n!==e.n){e.n=n;if(n>0){const s=n%2?1:-1;txt.push({x:e.x+s*38,y:e.y-104,s:n%2?'¡tic!':'¡tac!',c:'#fbcfe8',l:.38,sm:1})}}
+  if(e.t>=FIN&&!e.ok){e.ok=1;shk=Math.max(shk,7);destello(e.x,e.y-92,'#fff',70);onda(e.x,e.y-60,'#f472b6',128);luz(e.x,e.y,'#f9a8d4',170,.6);txt.push({x:e.x,y:e.y-122,s:'¡Ding!',c:'#fef08a',l:.6,sm:1});for(let i=0;i<24;i++){const a=R(0,7);pt({x:e.x,y:e.y-70,vx:Math.cos(a)*R(80,250),vy:Math.sin(a)*R(80,230),l:R(.35,.65),c:TCOL[TT[i%10]],s:R(3,6),sh:'s',r:a,g:1})}}},
+ rueda(e,del){const k=suave(e.t/.2),q=e.t/FIN,ex=e.ok?1+suave((e.t-FIN)/.35)*1.3:1,a=e.ok?1-(e.t-FIN)/.35:k;if(a<=0)return;const g=e.t*2+q*q*q*13;for(let i=0;i<10;i++){const b=g+i*PI/5,z=Math.sin(b);if((z>=0)!==del)continue;const X=e.x+Math.cos(b)*62*k*ex,Y=e.y-34+z*20*ex,s=(9+3*z)*k,c=TCOL[TT[i]]||'#fff';aura(X,Y,s*2.2,s*2.2,c,.6*a);cx.save();cx.globalAlpha=a;for(const [p,f] of [[1.28,'#1e1b4b'],[1,c],[.45,'#fff']]){cx.fillStyle=f;cx.beginPath();cx.arc(X-(p<1?s*.25:0),Y-(p<1?s*.3:0),s*p,0,7);cx.fill()}cx.restore()}},
+ esuelo(e){const k=clamp01(e.t/.2)*clamp01((DUR-e.t)/.35);aura(e.x,e.y+6,72*k,32*k,'#831843',.6);if(e.t<FIN){const u=(e.t/TIC+.5)%1;elipse(e.x,e.y+6,18+u*56,'#fbcfe8',(1-u)*k,4,.42)}this.rueda(e,false)},
+ edraw(e){const o=e.o;this.rueda(e,true);if(e.ok){const u=(e.t-FIN)/.4;if(u<1)estrella4(e.x,e.y-92,92*(1-u*.4),'#fff',1-u,.3);if(u<.5)dedo(e.x,e.y-98,1.25+u,0,1-u*2);return}if(o.dead)return;const k=suave(e.t/.12),v=this.vai(e.t);cx.save();cx.lineCap='round';for(const s of [-1,1]){cx.globalAlpha=.8*clamp01(s*v)*k;cx.strokeStyle='#fff';cx.lineWidth=3;for(const r of [58,68]){cx.beginPath();cx.arc(e.x,e.y-82,r,-PI/2+s*.55-.16,-PI/2+s*.55+.16);cx.stroke()}}cx.restore();dedo(e.x,e.y-88-(o.z||0),1.05*k,v*.62,1)}
+};
+})();

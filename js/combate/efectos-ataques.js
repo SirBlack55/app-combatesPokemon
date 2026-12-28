@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -42,3 +42,16 @@ for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snows
 // ---- Furia (rage): si le pegan mientras su último ataque fue Furia, le sube el Ataque ----
 {const h0=hit;hit=function(tg,dm,t,o,e){const v=tg&&tg.hp,r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!tg.dead&&o.side!==tg.side&&tg.hp<v&&tg.last&&tg.last.key==='rage'&&T-(tg._furia||-9)>.8&&(tg.stg&&tg.stg.atk||0)<6){tg._furia=T;stg(tg,{atk:1})}return r}}
+
+// ---- Metrónomo y Espejo: primero su animación y, al acabar, el ataque que les toque ----
+// CUSTOM[…].run llama a llamaYa(m,p): entonces se lanza de verdad y el motor elige el ataque (al azar, o el último del rival).
+// Si el Pokémon cae o lo cortan antes, no sale nada. Espejo sin nada que copiar falla al momento, sin animación.
+const LLAMAN=new Set(['metronome','mirror-move']);let llamando=false;
+function llamaYa(m,p){m.sc=null;if(!m.tg||m.tg.dead)return;m.plan=p;llamando=true;try{atk(m)}finally{llamando=false}}
+{const a0=atk;atk=function(m){const p=m.plan,tg=m.tg;if(llamando||!p||!p.cu||!LLAMAN.has(p.key)||!CUSTOM[p.key]||!tg)return a0.apply(this,arguments);
+ if(p.ef&&p.ef.cp){const q=sinMax(tg.last);if(!q||(q.ef&&q.ef.cp))return a0.apply(this,arguments)}
+ m.cd=Math.max(m.cd,1);m.mc[m.pi]=p.cd;m.say=1.2;m.sayT=p.n;m.plan=null;CUSTOM[p.key].start(m,tg,p)}}
+
+// ---- Rizo Defensa: después, Rodar y Bola Hielo pegan el doble (mientras no se retire) ----
+{const a0=applySt;applySt=function(m,tg,p){const r=a0.apply(this,arguments);if(p&&p.key==='defense-curl'&&m&&!m.dead)m._rizo=1;return r}}
+{const p0=potEsp;potEsp=function(f,o,t,fx){const v=p0.apply(this,arguments);return f==='rollout'&&o&&o._rizo?v*2:v}}
