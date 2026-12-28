@@ -1,0 +1,18 @@
+// Polvo Veneno (poison-powder) — como en los juegos y el anime (Oddish, Butterfree, Vileplume): el Pokémon se sacude y suelta una nubecita morada que cruza el campo dando saltitos, se coloca encima del rival y le
+// llueve un polvo brillante con calaveritas de humo (envenena cuando el polvo le cae: lo pone el motor).
+(()=>{
+const SUELTA=.28,VUELO=.42,LLEGA=.98,DUR=LLEGA+1.05;
+CUSTOM['poison-powder']={
+ da:LLEGA,mv:{cu:'poison-powder',r:320},
+ fallback:()=>({n:'Polvo Veneno',key:'poison-powder',p:0,cd:12.6,c:1,r:320,u:0,t:'poison',cat:'sta',ef:{a:{k:'psn',yo:0},d:'Envenena'},acc:75,cu:'poison-powder'}),
+ visual(m,tg){m.sc={id:'poison-powder',t:0};nuevaFx('poison-powder',m,tg,{life:DUR,x0:m.x,y0:m.y,x:tg.x,y:tg.y,N:Array.from({length:13},(_,i)=>({b:i*2.4,q:Math.sqrt((i+.5)/13),r:R(11,17)})),G:Array.from({length:44},()=>({x:R(-44,44),d:R(0,.75),v:R(110,170),f:R(0,7),s:R(2.4,4.2)}))})},
+ start(){},
+ run(m,dt,s){const t=s.t;if(m.tg)m.a=turn(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x),dt*10);m.tilt=t<SUELTA+.1?.2*Math.sin(t*46)*clamp01((SUELTA+.1-t)/.12):0;const f=t>=SUELTA+.3||m.dead;if(f)m.tilt=0;return f},
+ nube(e){const u=clamp01((e.t-SUELTA*.6)/VUELO),v=suave(u);return{u,x:lerp(e.x0,e.x,v),y:lerp(e.y0-62,e.y-112,v)-Math.abs(Math.sin(u*PI*2))*18,k:suave((e.t-.08)/.25)*clamp01((DUR-.15-e.t)/.4)}},
+ eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;e.life=DUR-e.t;if(!t||t.dead||(o.dead&&e.t<SUELTA)){e.life=0;return}if(!o.dead&&e.t<SUELTA*.6){e.x0=o.x;e.y0=o.y}e.x=t.x;e.y=t.y;const Q=this.nube(e);if(Math.random()<.6&&Q.k>.2)pt({x:Q.x+R(-26,26),y:Q.y+R(-8,14),vx:R(-14,14),vy:R(14,60),l:R(.4,.7),c:['#c084fc','#f0abfc','#7e22ce'][Math.floor(R(0,3))],s:R(3,4.6),sh:Math.random()<.3?'s':'c'});if(e.t>=LLEGA&&!e.ok){e.ok=1;shk=Math.max(shk,4);onda(e.x,e.y-30,'#a855f7',90);luz(e.x,e.y,'#a855f7',140,.5)}},
+ esuelo(e){const Q=this.nube(e);aura(Q.x,lerp(e.y0,e.y,Q.u)+6,44*Q.k,18*Q.k,'#3b0764',.5);if(e.t>LLEGA-.2){const k=clamp01((e.t-LLEGA+.2)/.3)*clamp01((DUR-e.t)/.35);aura(e.x,e.y+7,66*k,29*k,'#7e22ce',.7);const u=(e.t-LLEGA)/.45;if(u>0&&u<1)elipse(e.x,e.y+6,18+suave(u)*70,'#e9d5ff',1-u,7*(1-u)+1,.42)}},
+ edraw(e){const Q=this.nube(e),a=Q.k;if(a>0){cx.save();for(const [z,dy,c] of [[1.16,2,'#3b0764'],[1,0,'#a855f7'],[.62,-4,'#e9d5ff']]){cx.globalAlpha=.95*a;cx.fillStyle=c;cx.beginPath();for(const n of e.N){const x=Q.x+Math.cos(n.b+T*.7)*34*n.q*a,y=Q.y+Math.sin(n.b+T*.7)*13*n.q*a+dy,r=n.r*z*a;cx.moveTo(x+r,y);cx.arc(x,y,r,0,7)}cx.fill()}cx.restore()}
+  const d=e.t-SUELTA*.6-VUELO+.05;if(d>0)for(const q of e.G){const t=d-q.d*.9;if(t<0)continue;const y=Q.y+8+t*q.v;if(y>e.y+10)continue;const x=e.x+q.x+Math.sin(t*6+q.f)*7,al=clamp01((DUR-e.t)/.3)*(.6+.4*Math.sin(T*12+q.f));cx.save();cx.globalAlpha=al;cx.fillStyle='#581c87';cx.beginPath();cx.arc(x,y,q.s+1.3,0,7);cx.fill();cx.fillStyle=q.f>4?'#f5d0fe':'#c084fc';cx.beginPath();cx.arc(x,y,q.s,0,7);cx.fill();cx.restore()}
+  if(e.ok){const t=e.tg,v=e.t-LLEGA,al=clamp01((DUR-e.t)/.3);if(t&&!t.dead)copiaSprite(t,t.x,t.y,.4*al*Math.abs(Math.sin(v*6)),'sepia(1) saturate(6) hue-rotate(230deg)');for(let i=0;i<3;i++){const u=clamp01(v*1.1-i*.2);if(u<=0||u>=1)continue;const X=e.x+(i-1)*24,Y=e.y-52-u*44,s=8+4*u;cx.save();cx.globalAlpha=Math.sin(u*PI)*.95;cx.fillStyle='#3b0764';cx.beginPath();cx.arc(X,Y,s+2,0,7);cx.rect(X-s*.6-1,Y+s*.4,s*1.2+2,s*.9);cx.fill();cx.fillStyle='#e9d5ff';cx.beginPath();cx.arc(X,Y,s,0,7);cx.rect(X-s*.6,Y+s*.4,s*1.2,s*.72);cx.fill();cx.fillStyle='#3b0764';for(const q of [-1,1]){cx.beginPath();cx.arc(X+q*s*.38,Y+s*.05,s*.25,0,7);cx.fill()}cx.fillRect(X-s*.3,Y+s*.72,1.6,s*.36);cx.fillRect(X+s*.16,Y+s*.72,1.6,s*.36);cx.restore()}}}
+};
+})();

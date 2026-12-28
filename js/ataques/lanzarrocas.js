@@ -1,0 +1,16 @@
+// Lanzarrocas (rock-throw) — como en los juegos y el anime (Geodude, Onix): el Pokémon arranca un pedrusco del suelo de un tirón, lo sostiene en alto y se lo tira al rival por elevación; al dar se parte en cascotes que
+// ruedan. La roca es proyectil.
+(()=>{
+const CARGA=.44,VUELO=.4,FIN=.95;
+CUSTOM['rock-throw']={
+ mv:{cu:'rock-throw',r:300,c:1,tk:0,est:'distancia'},
+ fallback:()=>({n:'Lanzarrocas',key:'rock-throw',p:50,cd:3,c:1,r:300,u:0,t:'rock',cat:'phy',acc:90,sty:'orb',cu:'rock-throw',est:'distancia'}),
+ start(m,tg,p){m.sc={id:'rock-throw',t:0};nuevaFx('rock-throw',m,tg,{life:4,p,dm:p.p,x:m.x,y:m.y,x0:m.x,y0:m.y,h:0,K:[]})},
+ run(m,dt,s){const t=s.t,sg=Math.cos(m.a)<0?-1:1;if(m.tg)m.a=turn(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x),dt*10);m.sqz=t<.14?.26*suave(t/.14):t<CARGA?-.08+.03*Math.sin(t*60):0;m.tilt=t<CARGA?-sg*.16*suave((t-.14)/.2):sg*.34*clamp01(1-(t-CARGA)/.2);const f=t>=CARGA+.2||m.dead;if(f)m.tilt=m.sqz=0;return f},
+ eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;if(e.g!=null){e.g+=dt;e.life=FIN-e.g;return}if(e.t<CARGA){if(o.dead||!t){e.life=0;return}const k=suave((e.t-.12)/.16);e.x0=o.x;e.y0=o.y;e.x=o.x;e.y=lerp(o.y+4,o.y-88,k);if(e.t>.12&&!e.ar){e.ar=1;shk=Math.max(shk,7);escombros(o.x,o.y+4,'#78716c',12,240);humo(o.x,o.y+6,'#a8a29e',4,14)}if(e.ar&&Math.random()<.4)pt({x:e.x+R(-18,18),y:e.y+16,vx:0,vy:R(10,50),gy:380,l:.35,c:'#a8a29e',s:R(3,4.5)});return}
+  if(!t){e.life=0;return}if(!t.dead){e.x1=t.x;e.y1=t.y}else if(e.x1==null){e.life=0;return}const u=clamp01((e.t-CARGA)/VUELO);e.x=lerp(e.x0,e.x1,u);const y=lerp(e.y0-88,e.y1-34,u*u*.4+u*.6);e.h=Math.sin(u*PI)*34;e.y=y-e.h;e.bola={x:e.x,y:e.y+34};
+  if(u>=1){e.bola=null;e.g=0;e.gx=e.x1;e.gy=e.y1;if(!t.dead){golpe(t,o,e.p,e.dm);t.flash=.11}hs=Math.max(hs,.06);shk=Math.max(shk,15);destello(e.x,e.y,'#fafaf9',68);onda(e.x,e.y,'#a8a29e',124);humo(e.gx,e.gy,'#a8a29e',8,20);txt.push({x:e.x,y:e.gy-88,s:'¡Croc!',c:'#e7e5e4',l:.6,sm:1});for(let i=0;i<9;i++){const b=i/9*PI*2+R(-.2,.2),r=R(40,96);e.K.push({x:e.gx+Math.cos(b)*r,y:e.gy+6+Math.sin(b)*r*.42,h:R(26,80),d:R(.3,.5),s:R(6,13),v:R(-11,11),i})}for(let i=0;i<14;i++){const a=R(0,7);pt({x:e.x,y:e.y,vx:Math.cos(a)*R(80,280),vy:Math.sin(a)*R(70,240),gy:560,l:R(.3,.65),c:i%2?'#a8a29e':'#57534e',s:R(3,6),sh:'v',r:a})}}},
+ esuelo(e){const o=e.o;if(e.g==null){if(e.t<CARGA&&!o.dead){aura(o.x,o.y+6,54*clamp01(e.t/.2),24*clamp01(e.t/.2),'#44403c',.7);if(e.ar){cx.save();cx.globalAlpha=.85;cx.fillStyle='#1c1917';cx.beginPath();cx.ellipse(o.x,o.y+9,27,10,0,0,7);cx.fill();cx.restore()}}else if(e.x1!=null)sombra(e.x,lerp(e.y0,e.y1,clamp01((e.t-CARGA)/VUELO))+6,18,.4);return}const u=e.g/.45;if(u<1)elipse(e.gx,e.gy+6,20+suave(u)*98,'#e7e5e4',1-u,8*(1-u)+1,.42);const a=clamp01((FIN-e.g)/.35);for(const k of e.K){const v=clamp01(e.g/k.d);if(v<1){sombra(lerp(e.gx,k.x,v),lerp(e.gy,k.y,v)+3,k.s*.7,.3)}else roca(k.x,k.y-k.s*.4,k.s,k.v*k.d,k.i,a)}},
+ edraw(e){if(e.g==null){if(e.t>.1){const k=suave((e.t-.1)/.1);roca(e.x+(e.t<CARGA?Math.sin(T*70)*1.2:0),e.y,31*k,e.t<CARGA?0:(e.t-CARGA)*12*(e.x1<e.x0?-1:1),3,1)}return}for(const k of e.K){const v=e.g/k.d;if(v<1)roca(lerp(e.gx,k.x,v),lerp(e.gy-34,k.y-k.s*.4,v)-Math.sin(v*PI)*k.h,k.s*1.1,k.v*e.g,k.i,1)}const u=e.g/.3;if(u<1)estrella4(e.gx,e.gy-36,78*(1-u*.4),'#fff',1-u,.3)}
+};
+})();

@@ -1,0 +1,15 @@
+// Absorber (absorb) — como en los juegos y el anime (Oddish, Paras, Zubat): el Pokémon aspira y del rival se desprenden unas pocas gotas de luz verde, que flotan un instante, dudan… y se van en fila hasta él, que se las
+// traga una a una (recupera la mitad del daño: lo pone el motor).
+(()=>{
+const GOLPE=.3,CORTA=1.12,DUR=1.75,N=7,CL=90;
+CUSTOM['absorb']={
+ mv:{cu:'absorb',r:300,c:1,est:'distancia',sec:{dr:50}},
+ fallback:()=>({n:'Absorber',key:'absorb',p:20,cd:2.1,c:1,r:300,u:0,t:'leaf',cat:'spe',acc:100,sty:'orb',cu:'absorb',est:'distancia',sec:{dr:50}}),
+ start(m,tg,p){m.sc={id:'absorb',t:0};nuevaFx('absorb',m,tg,{life:DUR,p,K:Array.from({length:N},(_,i)=>({b:i*2.4,r:R(28,46),d:i*.055,s:R(6,9.5)}))})},
+ run(m,dt,s){const t=s.t;if(m.tg)m.a=turn(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x),dt*10);m.sqz=t<GOLPE?-.08*t/GOLPE:.05*Math.sin(t*16)*clamp01((CORTA-t)/.2);const f=t>=CORTA||m.dead;if(f)m.sqz=0;return f},
+ eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;e.life=DUR-e.t;if(!t||o.dead||(!e.ok&&t.dead)){e.life=0;return}if(!t.dead){const C=cen(t);e.x=C.x;e.y=C.y}if(e.t>=GOLPE&&!e.ok){e.ok=1;golpe(t,o,e.p);t.flash=.06;shk=Math.max(shk,5);destello(e.x,e.y,'#dcfce7',44);onda(e.x,e.y,'#4ade80',80)}for(const k of e.K)if(!k.ok&&e.t>=GOLPE+.62+k.d){k.ok=1;const B=cen(o);destello(B.x,B.y,'#bbf7d0',22);pt({x:B.x,y:B.y,vx:R(-30,30),vy:-R(40,90),l:.4,c:'#86efac',s:4,sh:'s',g:1})}const n=e.t>=CORTA&&!e.cu2;if(n){e.cu2=1;const B=cen(o);luz(o.x,o.y,'#4ade80',CL,.55);destello(B.x,B.y,'#f0fdf4',CL*.4);for(let i=0;i<CL/8;i++)pt({x:o.x+R(-28,28),y:o.y-R(0,50),vy:-R(60,140),vx:R(-15,15),l:R(.5,.9),c:i%2?'#bbf7d0':'#4ade80',s:R(3,5),sh:i%3?'s':'l',r:R(0,6),g:1})}},
+ P(e,k){const B=cen(e.o),a=suave((e.t-GOLPE-k.d*.4)/.22),u=clamp01((e.t-GOLPE-.26-k.d)/.36),b=k.b+e.t*1.4,x=e.x+Math.cos(b)*k.r*a,y=e.y+Math.sin(b)*k.r*.8*a-6*a,z=u*u*(3-2*u);return{x:lerp(x,B.x,z),y:lerp(y,B.y,z)-Math.sin(u*PI)*22,a,u}},
+ esuelo(e){const a=Math.sin(clamp01(e.t/(CORTA+.3))*PI);if(e.tg)aura(e.tg.x,e.tg.y+6,54*a,24*a,'#14532d',.6);aura(e.o.x,e.o.y+6,50*a,22*a,'#166534',.5)},
+ edraw(e){const o=e.o,t=e.tg;if(e.x==null)return;if(e.t<GOLPE){const B=cen(o),s=t.x<o.x?-1:1;for(let i=0;i<3;i++){const u=1-((e.t*3+i/3)%1);cx.save();cx.globalAlpha=.8*(1-u);cx.strokeStyle='#bbf7d0';cx.lineWidth=3;cx.beginPath();cx.ellipse(B.x+s*(18+30*u),B.y,4+7*u,8+15*u,0,0,7);cx.stroke();cx.restore()}return}if(!t.dead&&e.t<CORTA)copiaSprite(t,t.x,t.y,.45*Math.sin(clamp01((e.t-GOLPE)/(CORTA-GOLPE))*PI),'sepia(1) saturate(5) hue-rotate(75deg)');for(const k of e.K){if(k.ok)continue;const P=this.P(e,k),Q=k.u!=null?k:P;if(P.a<=0)continue;aura(P.x,P.y,k.s*2.6*P.a,k.s*2.6*P.a,'#16a34a',.7);cx.save();cx.translate(P.x,P.y);if(P.u>0){const B=cen(o);cx.rotate(Math.atan2(B.y-e.y,B.x-e.x)+PI/2)}for(const [q,c] of [[1.3,'#14532d'],[1,'#4ade80'],[.5,'#f0fdf4']]){const r=k.s*q*P.a;cx.fillStyle=c;cx.beginPath();cx.moveTo(0,-r*.95);cx.bezierCurveTo(r*.9,-r*.6,r,r*.5,0,r*(P.u>0?2.1:1.25));cx.bezierCurveTo(-r,r*.5,-r*.9,-r*.6,0,-r*.95);cx.fill()}cx.restore()}}
+};
+})();
