@@ -1,6 +1,8 @@
 // Ataques con animación propia añadidos en la ÚLTIMA tanda: el laboratorio los enseña aparte (pestaña "🆕 Últimos").
 // Las tandas nuevas se añaden ARRIBA y NO se quitan las anteriores hasta que el jugador lo pida (aún no ha podido probarlas).
 const ULTIMOS_ATAQUES=[
+ // tanda 825-839 (v1.0.58)
+ 'sandsear-storm','lunar-blessing','silk-trap','last-respects','order-up','spicy-extract','triple-dive','doodle','hyper-drill','twin-beam','comeuppance','syrup-bomb','electro-shot','burning-bulwark','dragon-cheer',
  // tanda 810-824 (v1.0.57)
  'coaching','jungle-healing','thunder-cage','freezing-glare','thunderous-kick','eerie-spell','psyshield-bash','springtide-storm','mystical-power','chloroblast','mountain-gale','barb-barrage','shelter','infernal-parade','wildbolt-storm',
  // tanda 795-809 (v1.0.56)

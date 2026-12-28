@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.57';
+const VERSION_JUEGO='1.0.58';
 (()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/ataques/deseo-cura.js','js/ataques/escudo-tatami.js','js/datos/choques-tiempos.js','js/datos/conversor.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.57';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/bramido-dragon.js"></script>
+<script src="js/ataques/llama-protectora.js"></script>
+<script src="js/ataques/electrorrayo.js"></script>
+<script src="js/ataques/bomba-caramelo.js"></script>
+<script src="js/ataques/resarcimiento.js"></script>
+<script src="js/ataques/laser-doble.js"></script>
+<script src="js/ataques/hipertaladro.js"></script>
+<script src="js/ataques/decalcomania.js"></script>
+<script src="js/ataques/triple-inmersion.js"></script>
+<script src="js/ataques/extracto-picante.js"></script>
+<script src="js/ataques/oido-cocina.js"></script>
+<script src="js/ataques/homenaje-postumo.js"></script>
+<script src="js/ataques/telatrampa.js"></script>
+<script src="js/ataques/plegaria-lunar.js"></script>
+<script src="js/ataques/simun-de-arena.js"></script>
 <script src="js/ataques/electormenta.js"></script>
 <script src="js/ataques/marcha-espectral.js"></script>
 <script src="js/ataques/retraccion.js"></script>

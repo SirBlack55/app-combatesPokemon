@@ -1,0 +1,18 @@
+// Llama Protectora (burning-bulwark) — como en los juegos y el anime (Flamariete): al Pokémon se le prende la melena, «¡FUOSH!», y del suelo sube a su alrededor un muro de llamas en forma de baluarte, con sus almenas de fuego; cada golpe hace rugir las llamas de ese lado, y si lo han
+// tocado, una lengua de fuego salta y le chamusca, «¡QUEMA!» (el que lo toca se quema: lo pone el motor en campo.js).
+(()=>{
+function llama(x,y,w,h,f,a,an,C){if(h<3||a<=0)return;cx.save();cx.translate(x,y);if(an)cx.rotate(an);cx.globalAlpha=clamp01(a);C=C||['#7f1d1d','#ea580c','#fbbf24','#fffbeb'];[1.16,1,.68,.36].forEach((k,i)=>{const W=w*k,H=h*k,q=Math.sin(T*16+f)*W*.32;cx.fillStyle=C[i];cx.beginPath();cx.moveTo(-W*.5,0);cx.bezierCurveTo(-W*.9,-H*.42,-W*.05+q,-H*.55,q,-H);cx.bezierCurveTo(W*.35+q,-H*.55,W*.9,-H*.38,W*.5,0);cx.quadraticCurveTo(0,W*.35,-W*.5,0);cx.fill()});cx.restore()}
+const CF=['#7f1d1d','#ea580c','#fbbf24','#fffbeb'],NF=14;
+CUSTOM['burning-bulwark']={
+mv:{cu:'burning-bulwark'},
+ fallback:()=>({n:'Llama Protectora',key:'burning-bulwark',p:0,cd:12.6,c:1,r:999,u:0,t:'fire',cat:'sta',ef:EFX['burning-bulwark'],acc:0,cu:'burning-bulwark'}),
+ visual(m,tg,p,antes){if(!m.prot||m.prot===antes)return;m.prot.vis=1;m.sc={id:'burning-bulwark',t:0};nuevaFx('burning-bulwark',m,tg,{life:3,pr:m.prot,x:m.x,y:m.y,s:tg&&tg.x<m.x?-1:1})},
+ start(){},
+ run(m,dt,s){const t=s.t;m.sqz=t<.12?-.14*t/.12:t<.34?.2*clamp01((.34-t)/.2):0;const f=t>=.36||m.dead;if(f)m.sqz=0;return f},
+ a(e){return Math.min(1,e.life/.3)},
+ eup(e,dt){const o=e.o;e.t+=dt;const on=!o.dead&&o.prot&&o.prot===e.pr;if(!on&&e.fin==null)e.fin=e.t;if(e.fin!=null)e.life=o.dead?0:Math.max(0,.3-(e.t-e.fin));else e.life=3;if(!o.dead){e.x=o.x;e.y=o.y}const h=o.pbT,gol=h!=null&&h!==e.hv&&T-h<.2;if(gol){e.hv=h;e.gT=e.t;e.gA=o.pbA||0;e.n=(e.n||0)+1;e.co=o.pxT===h;shk=Math.max(shk,7)}if(!e.a1&&e.t>.04){e.a1=1;shk=Math.max(shk,9);destello(e.x,e.y-30,'#fff7ed',56);onda(e.x,e.y+4,'#fb923c',150);luz(e.x,e.y,'#fb923c',200,.6);txt.push({x:e.x,y:e.y-116,s:'¡FUOSH!',c:'#fed7aa',l:.5})}if(Math.random()<.6&&e.fin==null){const b=R(0,7);pt({x:e.x+Math.cos(b)*54,y:e.y+8+Math.sin(b)*24,vx:R(-14,14),vy:-R(90,230),l:R(.3,.6),c:Math.random()<.5?'#fb923c':'#fde047',s:R(3,6),g:1})}if(gol){const X=e.x+Math.cos(e.gA)*52,Y=e.y-28+Math.sin(e.gA)*26;destello(X,Y,'#fff',58);onda(X,Y,'#fb923c',140);if(e.co){const r=o.tg;txt.push({x:X,y:e.y-108,s:'¡QUEMA!',c:'#fecaca',l:.6});if(r&&!r.dead){e.R=r;e.RT=e.t}}for(let i=0;i<18;i++){const a=e.gA+R(-.9,.9);pt({x:X,y:Y,vx:Math.cos(a)*R(90,300),vy:Math.sin(a)*R(80,240)-60,l:R(.3,.6),c:['#fb923c','#fff','#fde047'][i%3],s:R(4,8),g:1})}}},
+ muro(e,del){const a=this.a(e),d=e.gT==null?9:e.t-e.gT;for(let i=0;i<NF;i++){const b=i/NF*PI*2+.2,z=Math.sin(b);if((z>0)!==!!del)continue;const v=suave((e.t-.02-(i%4)*.02)/.14);let df=Math.abs(((b-(e.gA||0)+PI*3)%(PI*2))-PI),g=Math.exp(-d*5)*clamp01(1.2-df);const h=(del?46:86)*(i%2?1.18:.86)*(1+g*1.1)+7*Math.sin(T*13+i*2);llama(e.x+Math.cos(b)*56*(1+g*.2),e.y+12+z*24,(34+g*12)*v,h*v,i*1.9,a*(del?.86:.95),0,CF)}},
+ esuelo(e){const a=this.a(e)*clamp01(e.t/.15);aura(e.x,e.y+8,94*a,42*a,'#7f1d1d',.85);aura(e.x,e.y+8,64*a,29*a,'#fb923c',.7);cx.save();cx.globalAlpha=.9*a;cx.strokeStyle='#fde68a';cx.lineWidth=4;cx.beginPath();cx.ellipse(e.x,e.y+10,62,27,0,0,7);cx.stroke();cx.restore();this.muro(e,0)},
+ edraw(e){const o=e.o,a=this.a(e);if(!o.dead)copiaSprite(o,o.x,o.y,.36*a*(.7+.3*Math.sin(T*15)),'brightness(1.3) sepia(1) saturate(5) hue-rotate(-20deg)');this.muro(e,1);const r=e.R;if(r&&!r.dead){const q=e.t-e.RT,b=clamp01((.8-q)/.3)*Math.min(1,a*2);if(b>0){for(let i=0;i<3;i++)llama(r.x-16+i*16,r.y+6-(r.z||0),22*b,(48+12*Math.sin(T*15+i*2))*b,i*2,.85*b,0,CF)}}}
+};
+})();
