@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant','aqua-ring','defend-order','heal-order','wide-guard','wonder-room','rage-powder','magic-room','after-you','quick-guard','ally-switch','heal-pulse','reflect-type'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant','aqua-ring','defend-order','heal-order','wide-guard','wonder-room','rage-powder','magic-room','after-you','quick-guard','ally-switch','heal-pulse','reflect-type','cotton-guard'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -88,7 +88,7 @@ function curaEquipo(m){const L=malosEquipo(m);for(const u of L)u.vida.ail=null;
 {const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o!==tg&&o.last&&o.last.key==='sheer-cold'&&e&&e.cat&&tg.types.includes('ice')){if(e.f!==false)fallo(tg,'No afecta');return}return h0.apply(this,arguments)}}
 
 // ---- Psicocambio: pasar el estado espera a que llegue la burbuja ----
-for(const k of ['psycho-shift','power-swap','guard-swap','heart-swap','guard-split','power-split','quash'])EST_ENTERO.add(k);   // y los intercambios de estadísticas, a que se crucen
+for(const k of ['psycho-shift','power-swap','guard-swap','heart-swap','guard-split','power-split','quash','bestow'])EST_ENTERO.add(k);   // y los intercambios de estadísticas, a que se crucen
 
 // ---- Laboratorio: Don Natural sin baya sale con un tipo al azar (en combate, sin baya falla) ----
 {const f0=OB_PRE['natural-gift'];OB_PRE['natural-gift']=function(m,p){if(m.lab&&!DON_NATURAL[m.obj]){const L=Object.values(DON_NATURAL),D=L[Math.floor(Math.random()*L.length)];return{...p,t:D[0],p:D[1],fx:undefined}}return f0(m,p)}}
@@ -121,3 +121,9 @@ const IGNORA_DEF=new Set(['chip-away','sacred-sword','darkest-lariat']);
 
 // ---- Caída Libre: a los de tipo Volador los sube, pero no les hace daño ----
 {const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o!==tg&&o.last&&o.last.key==='sky-drop'&&tg.types.includes('flying')){if(!e||e.f!==false)fallo(tg,'No afecta');return}return h0.apply(this,arguments)}}
+
+// ---- Plancha Voladora: es de tipo Lucha y Volador a la vez (se multiplican las dos eficacias) ----
+{const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o!==tg&&o.last&&o.last.key==='flying-press'&&t!=='flying'){const q=efTipo('flying',tg);if(q!==1&&q>0){dm*=q;if(efTipo(t,tg)===1&&(!e||e.f!==false))txt.push({x:tg.x,y:tg.y-48,s:q>1?'¡Súper eficaz!':'Poco eficaz',c:q>1?'#fde047':'#e2e8f0',l:1.2,sm:1})}}return h0.call(this,tg,dm,t,o,e)}}
+
+// ---- Laboratorio: Escudo Tatami cuenta siempre como recién entrado ----
+{const a0=applySt;applySt=function(m,tg,p){if(p&&p.key==='mat-block'&&m&&m.lab){m.entT=T;m.pt=null}return a0.apply(this,arguments)}}

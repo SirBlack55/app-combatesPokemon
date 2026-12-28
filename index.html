@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.49';
+const VERSION_JUEGO='1.0.50';
 (()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/ataques/deseo-cura.js','js/datos/choques-tiempos.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.49';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/escudo-tatami.js"></script>
+<script src="js/ataques/plancha-voladora.js"></script>
+<script src="js/ataques/llama-gelida.js"></script>
+<script src="js/ataques/rayo-gelido.js"></script>
+<script src="js/ataques/mundo-gelido.js"></script>
+<script src="js/ataques/tecno-shock.js"></script>
+<script src="js/ataques/ariete.js"></script>
+<script src="js/ataques/rizo-algodon.js"></script>
+<script src="js/ataques/ciclon-de-hojas.js"></script>
+<script src="js/ataques/arrumaco.js"></script>
+<script src="js/ataques/golpe-bis.js"></script>
+<script src="js/ataques/vaho-gelido.js"></script>
+<script src="js/ataques/infierno.js"></script>
+<script src="js/ataques/ofrenda.js"></script>
+<script src="js/ataques/represalia.js"></script>
 <script src="js/ataques/clonatipo.js"></script>
 <script src="js/ataques/ultimo-lugar.js"></script>
 <script src="js/ataques/caida-libre.js"></script>
