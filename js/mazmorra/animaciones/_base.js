@@ -33,6 +33,16 @@ const AnimMD={
       if(q>=0){g.fillStyle=cols[q];g.fillRect(x+n,y+n,1,1)}}
     return c;
   },
+  bola(g,x,y,r,col){g.fillStyle=col;x=Math.round(x);y=Math.round(y);for(let j=-Math.floor(r);j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j)+.45);g.fillRect(x-w,y+j,w*2+1,j+1<=r?1.5:1)}},   // (las filas se pisan un poco para que no se vean rayas) círculo relleno de píxeles
+  zigzag(ax,ay,bx,by,sem,amp=5,paso=9){   // puntos de un rayo de a hasta b; cada semilla da una forma distinta
+    const L=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/L,uy=(by-ay)/L,n=Math.max(2,Math.round(L/paso)),P=[];
+    for(let i=0;i<=n;i++){const o=i===0||i===n?0:(i%2?1:-1)*(sem%2?1:-1)*(amp*.4+AnimMD.azar(sem*37+i)*amp),k=i/n;P.push([ax+ux*L*k-uy*o,ay+uy*L*k+ux*o])}
+    return P;
+  },
+  chispa(g,x,y,sem,capas,tam=5){   // chispa eléctrica suelta, centrada en x,y
+    const m=AnimMD.azar(sem*7+1)<.5?-1:1,k=tam/5,p=AnimMD.azar(sem*7+2)<.5?[[-1,-5],[2,-1],[-2,1],[1,5]]:[[-5,1],[-1,-2],[1,2],[5,-1]];
+    AnimMD.linea(g,p.map(([a,b])=>[x+a*m*k,y+b*k]),capas);
+  },
   linea(g,pts,capas){   // línea quebrada de píxeles; capas = [[color,grosor],...] de fuera (contorno) a dentro (núcleo)
     const P=[];for(let i=1;i<pts.length;i++){const[ax,ay]=pts[i-1],[bx,by]=pts[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))));
       for(let k=0;k<=n;k++)P.push([Math.round(ax+(bx-ax)*k/n),Math.round(ay+(by-ay)*k/n)])}

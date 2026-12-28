@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.68';
+const VERSION_JUEGO='1.0.69';
 (()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js','js/mazmorra/animaciones/_base.js','js/mazmorra/golpes-md.js','js/mazmorra/mundo-pruebas.js','js/mazmorra/panel-pruebas.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -1103,6 +1103,8 @@ const VERSION_JUEGO='1.0.68';
 <script src="js/mazmorra/animaciones/placaje.js"></script>
 <script src="js/mazmorra/animaciones/latigo-cepa.js"></script>
 <script src="js/mazmorra/animaciones/espada-lamento.js"></script>
+<script src="js/mazmorra/animaciones/rayo.js"></script>
+<script src="js/mazmorra/animaciones/trueno.js"></script>
 <script src="js/mazmorra/golpes-md.js"></script>
 <script src="js/mazmorra/panel-pruebas.js"></script>
 <script src="js/mazmorra/guardado-mazmorra.js"></script>
