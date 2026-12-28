@@ -47,6 +47,13 @@ const ModoMazmorra=(()=>{
       .md-acc button small{display:block;font-weight:500;opacity:.8;font-size:11px}
       .md-acc button:disabled{opacity:.4}
       .md-acc .on{border-color:#fbbf24;background:#3b2f0b}
+      .md-panel{position:fixed;inset:0;z-index:9995;overflow:auto;overscroll-behavior:contain;background:#0b1220;color:#e2e8f0;padding:calc(10px + env(safe-area-inset-top)) max(12px,calc(50vw - 360px)) calc(24px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text}
+      .md-pcab{display:flex;justify-content:space-between;align-items:center;font-size:17px;position:sticky;top:0;background:#0b1220;padding:4px 0;z-index:1}
+      .md-aviso{min-height:20px;font-size:13px;font-weight:700;color:#fde047;position:sticky;top:44px;background:#0b1220;z-index:1}
+      .md-panel h4{margin:16px 0 6px;font-size:15px}.md-panel small{opacity:.75}
+      .md-panel input{width:100%;box-sizing:border-box;font-size:16px;padding:9px 10px;margin:6px 0;border-radius:10px;border:2px solid #334155;background:#0f172a;color:#e2e8f0}
+      .md-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:13px}
+      .md-chips button{padding:9px 11px;font-size:13px}.md-chips button.on{border-color:#fbbf24;background:#3b2f0b}
       .md-teclas{font-size:11px;opacity:.6;text-align:center;margin-top:6px}
       @media(hover:none){.md-teclas{display:none}}`));
   }
@@ -82,6 +89,7 @@ const ModoMazmorra=(()=>{
     op(`🛒 Tienda<br><small>💰 ${partida.dinero} Poké · comprar y vender objetos</small>`,()=>pantallaTienda('comprar'));
     op(`🎒 Mochila y 📦 Almacén<br><small>Mochila: ${partida.mochila.length?resumenMochila(partida.mochila):'vacía'} · Almacén: ${partida.almacen.length} objetos</small>`,pantallaAlmacen);
     op(`👥 Equipo y box<br><small>${partida.pokes.length} Pokémon · elige hasta 4 (el primero es el líder)</small>`,pantallaEquipo);
+    op('🧪 Mundo de Pruebas<br><small>Prueba ataques y mecánicas con muñecos · no afecta a tu partida</small>',pruebas,'border-color:#22c55e');
     op('ℹ️ Créditos de los gráficos',pantallaCreditos);
     op('🗑 Borrar partida',async()=>{if(!confirm('¿Borrar la partida de Mundo Misterioso? Se pierde la box entera.'))return;await GuardadoMazmorra.borrar();partida=null;pantallaInicial()},'color:#f87171');
     cont.append(ops);
@@ -115,7 +123,8 @@ const ModoMazmorra=(()=>{
         await guardar();pantallaBase();
       }catch(e){st.textContent=ERR;ok.disabled=false}
     };
-    cont.append(grid,ok);pinta();
+    const pr=h('button','border-color:#22c55e','🧪 Mundo de Pruebas<br><small>Prueba ataques y mecánicas sin empezar partida</small>');pr.className='md-op';pr.style.maxWidth='640px';pr.onclick=pruebas;
+    cont.append(grid,ok,pr);pinta();
   }
 
   function pantallaEquipo(){
@@ -289,6 +298,36 @@ const ModoMazmorra=(()=>{
     e.append(b,v);cont.append(e);
   }
 
+  // ---------- Mundo de Pruebas (mazmorra/mundo-pruebas.js y panel-pruebas.js) ----------
+  async function pruebas(){
+    limpiar();cont.append(cabecera('🧪 Mundo de Pruebas',pantallaBase));
+    const st=h('div','font-size:14px;margin:10px 0','Preparando el mundo…');cont.append(st);
+    const c=PanelPruebas.config(),ids=[...new Set([c.id,...MundoPruebas.ids()])],nivelMax={};
+    for(const id of ids)nivelMax[id]=1;nivelMax[c.id]=c.nivel;for(const id of [74,41,27,133,251])nivelMax[id]=Math.max(nivelMax[id]||0,c.nivel);   // los que pelean necesitan sus ataques
+    let D;
+    try{D=await DatosMD.preparar(ids,nivelMax,n=>{if(st.isConnected)st.textContent=`Preparando el mundo… (${n})`});
+      for(const k of c.movs)try{D.mov[k]=await DatosMD.movimiento(k)}catch(e){}
+    }catch(e){st.textContent=ERR;return}
+    const sp={};sp[c.id]=await SpritesMD.cargar(c.id);
+    await TilesMD.imagen(Object.keys(TilesMD.TILESETS)[0]);
+    if(!st.isConnected)return;   // ha vuelto atrás mientras cargaba
+    const E=MotorMD.nuevaExpedicion({maz:MundoPruebas.maz(c.nivel),D,equipo:[{id:c.id,nivel:c.nivel}],mochila:[]});
+    if(c.movs.length)MundoPruebas.ponAtaques(E,c.movs,c.nv);
+    juego(E,sp);
+    for(const id of ids)faltaSprite(id);   // el resto de sprites van apareciendo
+    msg('Pulsa 🧪 Pruebas para elegir Pokémon, ataques y a qué zona ir.');
+  }
+  function faltaSprite(id){const sp=J&&J.sp;if(sp&&!(id in sp)){sp[id]=null;SpritesMD.cargar(id).then(s=>{sp[id]=s})}}
+  function abrePruebas(){
+    if(!J||!J.activo||J.panel||ocupado())return;
+    cierraPregunta();cierraMochila();pulsadas.clear();J.panel=true;
+    const{E}=J;
+    PanelPruebas.abre({E,raiz:J.log.parentElement,cierra:()=>{if(J){J.panel=false;botones()}},listo:otro=>{
+      if(!J)return;J.panel=false;if(otro){salirJuego();J=null;pruebas();return}
+      for(const u of E.unidades){faltaSprite(u.id);const v=vis(u);Object.assign(v,{x:u.x,y:u.y,hp:u.hp,dir:u.dir,est:u.est?u.est.k:null})}
+      J.cam=null;J.barriga=E.barriga;J.cola.push(...E.ev.splice(0));hudPinta();botones()}});
+  }
+
   // ---------- Juego ----------
   function juego(E,sp){
     limpiar();
@@ -332,11 +371,12 @@ const ModoMazmorra=(()=>{
       const nv=MotorMD.nivelMov(m.usos);btn(`${i+1}. ${esc(d.n)}${nv>1?` <span style="color:#fde047">Nv${nv}</span>`:''}<small>${ALC[d.alc]||''} · PP ${m.pp}/${m.ppMax}</small>`,()=>intenta({tipo:'mov',i}),`border-left:6px solid ${TC[d.t]||'#64748b'}`,m.pp<=0)});
     if(E.enEscalera)btn('🪜 Bajar<small>Siguiente piso</small>',()=>intenta({tipo:'bajar'}),'border-color:#fbbf24');
     btn(`🎒 Mochila (${E.mochila.length})<small>Usar o lanzar objetos</small>`,abreMochila);
-    btn('☰ Abandonar<small>Volver a la base</small>',()=>{if(confirm('¿Abandonar la expedición? Conservas la experiencia y los reclutados.')){E.fin='abandono';fin(E)}},'opacity:.8');
+    if(E.maz.mundo)btn('🧪 Pruebas<small>Pokémon, ataques, zonas…</small>',abrePruebas,'border-color:#22c55e');
+    btn((E.maz.mundo?'🏠 Salir':'☰ Abandonar')+'<small>Volver a la base</small>',()=>{if(E.maz.mundo){fin(E);return}if(confirm('¿Abandonar la expedición? Conservas la experiencia y los reclutados.')){E.fin='abandono';fin(E)}},'opacity:.8');
   }
   const ocupado=()=>!!(J.actual||J.cola.length);
   function intenta(a){
-    if(!J||!J.activo||J.E.fin)return;
+    if(!J||!J.activo||J.E.fin||J.panel)return;
     if(J.preg.style.display==='block'&&a.tipo!=='bajar')cierraPregunta();
     if(a.tipo!=='objeto')cierraMochila();
     if(ocupado()){J.pend=a;return}
@@ -348,8 +388,8 @@ const ModoMazmorra=(()=>{
     botones();
   }
   function pregunta(){
-    const{preg}=J;preg.innerHTML='¿Bajar al siguiente piso?<br>';
-    const s=h('button','background:#7c3aed;color:#fff','🪜 Bajar'),n=h('button','','Quedarse');
+    const{preg}=J;preg.innerHTML=J.E.maz.mundo?'¿Cambiar el decorado?<br>':'¿Bajar al siguiente piso?<br>';
+    const s=h('button','background:#7c3aed;color:#fff',J.E.maz.mundo?'🪜 Cambiar':'🪜 Bajar'),n=h('button','','Quedarse');
     s.onclick=()=>intenta({tipo:'bajar'});n.onclick=cierraPregunta;preg.append(s,n);preg.style.display='block';
   }
   const cierraPregunta=()=>{if(J)J.preg.style.display='none'};
@@ -379,7 +419,9 @@ const ModoMazmorra=(()=>{
   const dirDe=(dx,dy)=>MotorMD.DIRS.findIndex(d=>d[0]===dx&&d[1]===dy);
   function teclaAbajo(ev){
     if(!J||!J.activo||document.body.dataset.modo!=='mazmorra'||/INPUT|TEXTAREA|SELECT/.test((ev.target||{}).tagName||''))return;
+    if(J.panel)return;
     const c=ev.code;
+    if(c==='KeyP'&&J.E.maz.mundo){abrePruebas();return}
     if(c==='ShiftLeft'||c==='ShiftRight'){J.shift=true;return}
     // En Windows, Mayús + teclado numérico llega sin Mayús y como si fuera Inicio, AvPág...: se detecta aparte
     const girar=ev.shiftKey||J.girar||(/^Numpad\d$/.test(c)&&!/\d/.test(ev.key)&&ev.getModifierState('NumLock'));
@@ -413,10 +455,10 @@ const ModoMazmorra=(()=>{
     const u=e.u!=null?uDe(e.u):null,v=u?vis(u):null;
     switch(e.k){
       case 'piso':{
-        J.pisoC=null;J.vis={};J.trampas=new Set();J.efectos=[];J.textos=[];J.cam=null;
+        J.pisoC=null;J.vis={};J.trampas=new Set(J.E.trampas.filter(t=>t.vista).map(t=>t.x+','+t.y));J.efectos=[];J.textos=[];J.cam=null;
         TilesMD.pintarPiso(J.E.mapa,J.E.maz.tileset).then(c=>{J.pisoC=c});
         for(const w of J.E.unidades)vis(w);
-        J.ban={s:J.E.maz.nombre,s2:'P'+e.piso,t:0};msg(`${J.E.maz.nombre} · Piso ${e.piso}`);hudPinta();
+        J.ban={s:J.E.maz.nombre,s2:J.E.maz.mundo?'🧪':'P'+e.piso,t:0};msg(J.E.maz.mundo?J.E.maz.nombre:`${J.E.maz.nombre} · Piso ${e.piso}`);hudPinta();
         return{dur:1.3,paso:p=>{J.ban.t=p},fin:()=>{J.ban=null}};
       }
       case 'mov':{   // todos los movimientos seguidos se animan a la vez
@@ -486,7 +528,7 @@ const ModoMazmorra=(()=>{
     const{E}=J,L=MotorMD.lider(E),vl=vis(L),pct=u=>Math.max(0,Math.min(100,(vis(u).hp/u.st.hp)*100));
     const barra=(u,w)=>`<span class="b" style="width:${w}px"><i style="width:${pct(u)}%;background:${pct(u)<25?'#ef4444':pct(u)<50?'#fbbf24':'#4ade80'}"></i></span>`;
     const bar=J.barriga??E.barriga;
-    J.hud.innerHTML=`<span>🏔️ P${E.piso}</span><span style="color:${bar<=0?'#ef4444':bar<=20?'#fbbf24':'inherit'}">🍎 ${bar}/${BARRIGA_MAX}</span><span>💰 ${J.dinero??E.dinero}</span><span>${esc(L.nombre)}${vl.est?' '+ESTADOS_MD[vl.est].ic:''} Nv ${L.nivel} · PS ${Math.max(0,Math.round(vl.hp))}/${L.st.hp}${barra(L,90)}</span>`+
+    J.hud.innerHTML=`<span>${E.maz.mundo?'🧪':`🏔️ P${E.piso}`}</span><span style="color:${bar<=0?'#ef4444':bar<=20?'#fbbf24':'inherit'}">🍎 ${bar}/${BARRIGA_MAX}</span><span>💰 ${J.dinero??E.dinero}</span><span>${esc(L.nombre)}${vl.est?' '+ESTADOS_MD[vl.est].ic:''} Nv ${L.nivel} · PS ${Math.max(0,Math.round(vl.hp))}/${L.st.hp}${barra(L,90)}</span>`+
       MotorMD.vivos(E,'eq').filter(u=>!u.lider).map(u=>`<span class="p">${esc(u.nombre)} Nv ${u.nivel}${barra(u,50)}</span>`).join('')+
       (()=>{const j=J.jefe&&E.unidades.find(u=>u.uid===J.jefe);return j&&J.vis[j.uid]&&!J.vis[j.uid].muerto&&j.bando==='enem'?`<span style="width:100%;color:#fca5a5">👑 ${esc(j.nombre)} Nv ${j.nivel}${barra(j,160)}</span>`:''})();
   }
@@ -513,6 +555,7 @@ const ModoMazmorra=(()=>{
     g.setTransform(z,0,0,z,Math.round(cv.width/2-(J.cam.x+sx)*z),Math.round(cv.height/2-(J.cam.y+sy)*z));g.imageSmoothingEnabled=false;
     if(J.pisoC)g.drawImage(J.pisoC,0,0);
     if(J.shift||J.girar||J.rejilla)cuadricula(g,mx,my);
+    if(E.mapa.letreros)letreros(g);
     // Escalera
     const es=E.mapa.escalera;escalera(g,es.x*T,es.y*T);
     // Objetos del suelo (el emoji se dibuja a tamaño de pantalla para que salga nítido)
@@ -556,6 +599,13 @@ const ModoMazmorra=(()=>{
     tiros.forEach((r,d)=>{if(!r.obj)return;const X=r.obj.x*T,Y=r.obj.y*T,n=d===L.dir?2:1;g.fillStyle='#ef4444';
       for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){g.fillRect(X+(a?T-7:1),Y+(b?T-n:1),7,n);g.fillRect(X+(a?T-n:1),Y+(b?T-7:1),n,7)}});
   }
+  function letreros(g){   // Mundo de Pruebas: nombre de cada zona, casillas marcadas y distancia o tipo de cada muñeco
+    const{E}=J;g.strokeStyle='#fde047';g.lineWidth=1;
+    for(const[x,y]of E.mapa.marcas)g.strokeRect(x*T+2.5,y*T+2.5,19,19);
+    g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';g.strokeStyle='#000';
+    for(const l of E.mapa.letreros){g.font=`800 ${l.p?6:10}px system-ui,sans-serif`;g.lineWidth=l.p?2:3;
+      const x=(l.x+.5)*T,y=(l.y+.5)*T+3,s=l.tipo?TIPO_ES[l.tipo]:l.s;g.strokeText(s,x,y);g.fillStyle=l.tipo?TCOL[l.tipo]||'#fff':'#fff';g.fillText(s,x,y)}
+  }
   function escalera(g,x,y){   // escalera dibujada (bajando hacia el interior)
     g.fillStyle='#1e1b17';g.fillRect(x+3,y+3,18,18);
     for(let i=0;i<4;i++){g.fillStyle=['#a8a29e','#8a8580','#6b6661','#4b4743'][i];g.fillRect(x+4+i,y+4+i*4,16-i*2,3)}
@@ -579,6 +629,7 @@ const ModoMazmorra=(()=>{
     else{   // sin sprite de PMDCollab: el de la PokéAPI
       let im=J.fallback[u.id];if(!im){im=J.fallback[u.id]=new Image();im.src=SPR+u.id+'.png'}
       if(im.complete&&im.naturalWidth)g.drawImage(im,x-16,y-22,32,32);else{g.fillStyle=TCOL[u.tipos[0]]||'#fff';g.beginPath();g.arc(x,y-2,7,0,Math.PI*2);g.fill()}}
+    if(J.E.maz.mundo&&u.bando==='enem'){const p=Math.max(0,Math.min(1,v.hp/u.st.hp)),y0=Math.round(y-20);g.fillStyle='#0f172a';g.fillRect(x-9,y0,18,3);g.fillStyle=p<.25?'#ef4444':p<.5?'#fbbf24':'#4ade80';g.fillRect(x-8,y0+1,Math.round(16*p),1)}
     // flecha de dirección del líder
     if(u.lider&&!v.muerto){const[dx,dy]=MotorMD.DIRS[v.dir],ax=x+dx*11,ay=y+4+dy*7,an=Math.atan2(dy,dx);
       g.fillStyle='#fbbf24';g.beginPath();g.moveTo(ax+Math.cos(an)*3,ay+Math.sin(an)*3);g.lineTo(ax+Math.cos(an+2.4)*3,ay+Math.sin(an+2.4)*3);g.lineTo(ax+Math.cos(an-2.4)*3,ay+Math.sin(an-2.4)*3);g.fill()}
@@ -620,6 +671,7 @@ const ModoMazmorra=(()=>{
   // ---------- Fin de la expedición ----------
   async function fin(E){
     if(!J||J.fin)return;J.fin=true;salirJuego();
+    if(E.maz.mundo){J=null;pantallaBase();return}   // en el Mundo de Pruebas no se guarda nada
     const antes={};for(const p of partida.pokes)antes[p.uid]=p.nivel;
     for(const u of E.equipo)if(u.guid!=null){const p=pokeDe(u.guid);if(p){p.nivel=u.nivel;p.xp=u.xp;p.movs=u.movs.map(m=>m.key);p.usos={...(p.usos||{}),...Object.fromEntries(u.movs.map(m=>[m.key,m.usos]))}}}
     const nuevos=[];

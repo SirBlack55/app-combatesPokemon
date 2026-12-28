@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.58';
-(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/ataques/deseo-cura.js','js/ataques/escudo-tatami.js','js/datos/choques-tiempos.js','js/datos/conversor.js'],K='arena-version';
+const VERSION_JUEGO='1.0.59';
+(()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -1093,10 +1093,13 @@ const VERSION_JUEGO='1.0.58';
 <script src="js/mazmorra/datos-mazmorras.js"></script>
 <script src="js/mazmorra/objetos-md.js"></script>
 <script src="js/mazmorra/motor-md.js"></script>
+<script src="js/mazmorra/mundo-pruebas.js"></script>
+<script src="js/mazmorra/nombres-ataques.js"></script>
 <script src="js/mazmorra/animaciones/_base.js"></script>
 <script src="js/mazmorra/animaciones/ascuas.js"></script>
 <script src="js/mazmorra/animaciones/impactrueno.js"></script>
 <script src="js/mazmorra/animaciones/aranazo.js"></script>
+<script src="js/mazmorra/panel-pruebas.js"></script>
 <script src="js/mazmorra/guardado-mazmorra.js"></script>
 <script src="js/modos/mazmorra.js"></script>
 <script src="js/idle/kanto-datos.js"></script>

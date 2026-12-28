@@ -55,6 +55,7 @@ const MotorMD=(()=>{
   function nuevaExpedicion({maz,equipo,D,semilla,mochila,misiones}){
     const E={maz,D,piso:0,s:(semilla??Math.random()*4294967296)>>>0,sig:1,turno:0,unidades:[],ev:[],fin:null,reclutados:[],enEscalera:false,
       mochila:(mochila||[]).filter(k=>OBJ[k]&&!OBJ[k].dinero).slice(0,MOCHILA_MAX),dinero:0,barriga:BARRIGA_MAX,objetos:[]};
+    E.pr=maz.mundo?maz.mundo.ops:null;   // Mundo de Pruebas (mundo-pruebas.js): opciones del panel; null en las mazmorras de verdad
     E.misiones=(misiones||[]).map(m=>({...m,hecho:false,prog:0}));
     E.equipo=equipo.map((p,i)=>{const u=crearUnidad(E,p,'eq');u.lider=i===0;return u});
     nuevoPiso(E);return E;
@@ -73,7 +74,7 @@ const MotorMD=(()=>{
   }
   function nuevoPiso(E){
     E.piso++;E.jefeSala=!!(E.maz.jefe&&E.piso===E.maz.pisos);
-    E.mapa=E.jefeSala?salaJefe():GeneradorMD.generar({semilla:ri(E,0,2147483646),agua:E.maz.agua});
+    E.mapa=E.maz.mundo?E.maz.mundo.mapa():E.jefeSala?salaJefe():GeneradorMD.generar({semilla:ri(E,0,2147483646),agua:E.maz.agua});
     E.vistos=new Uint8Array(E.mapa.ancho*E.mapa.alto);E.enEscalera=false;E.spawn=0;
     E.unidades=E.equipo.filter(u=>u.vivo);
     const L=lider(E);E.unidades=[L,...E.unidades.filter(u=>u!==L)];
@@ -86,6 +87,7 @@ const MotorMD=(()=>{
       E.ev.push({k:'msg',s:`📋 Misión: ¡${u.nombre} está en este piso!`});
     }
     E.objetos=[];E.trampas=[];
+    if(E.maz.mundo){E.maz.mundo.puebla(E,API);ver(E);E.ev.push({k:'piso',piso:E.piso});return}
     if(E.jefeSala){   // el jefe espera arriba de la sala
       const j=E.maz.jefe,u=crearUnidad(E,{id:j.id,nivel:j.nivel},'enem');
       u.st={...u.st,hp:Math.round(u.st.hp*(j.vida||3))};u.hp=u.st.hp;u.jefe=true;u.x=13;u.y=5;u.dir=0;E.unidades.push(u);
@@ -139,7 +141,7 @@ const MotorMD=(()=>{
     else if(a.tipo==='mov')gasto=usar(E,L,a.i,true);
     else if(a.tipo==='esperar')gasto=true;
     else if(a.tipo==='objeto')gasto=usarObjeto(E,L,a.i);
-    else if(a.tipo==='bajar'){if(!E.enEscalera)return false;if(E.piso>=E.maz.pisos){E.fin='victoria';E.ev.push({k:'fin',gana:true})}else nuevoPiso(E);return true}
+    else if(a.tipo==='bajar'){if(!E.enEscalera)return false;if(E.maz.mundo)E.maz.mundo.escalera(E);if(E.piso>=E.maz.pisos){E.fin='victoria';E.ev.push({k:'fin',gana:true})}else nuevoPiso(E);return true}
     if(gasto)finTurno(E);
     return gasto;
   }
@@ -164,13 +166,14 @@ const MotorMD=(()=>{
     E.turno++;
     // Barriga del líder: baja 1 cada 10 turnos; vacía = no se recuperan PS y se pierde 1 PS por turno
     const L=lider(E);
-    if(E.turno%10===0&&E.barriga>0){E.barriga--;E.ev.push({k:'barriga',v:E.barriga});
+    if(E.turno%10===0&&E.barriga>0&&!(E.pr&&E.pr.sinHambre)){E.barriga--;E.ev.push({k:'barriga',v:E.barriga});
       if(E.barriga===20)E.ev.push({k:'msg',s:'¡Tienes hambre! Come algo pronto.'});
       if(E.barriga===0)E.ev.push({k:'msg',s:'¡Te mueres de hambre! Vas perdiendo PS.'})}
     if(E.barriga<=0){L.hp=Math.max(0,L.hp-1);E.ev.push({k:'ps',u:L.uid,hp:L.hp});if(L.hp<=0){E.ev.push({k:'msg',s:`${L.nombre} se ha desmayado de hambre...`});debilitar(E,L,null);if(E.fin)return}}
     for(const u of vivos(E)){tickEstado(E,u);if(E.fin)return}
     for(const u of vivos(E))if(u.hp<u.st.hp&&!(u.lider&&E.barriga<=0)){u.regen+=u.st.hp/80;if(u.regen>=1){const n=Math.floor(u.regen);u.regen-=n;u.hp=Math.min(u.st.hp,u.hp+n);E.ev.push({k:'ps',u:u.uid,hp:u.hp})}}
-    if(!E.jefeSala&&++E.spawn>=30){E.spawn=0;if(vivos(E,'enem').length<MAX_ENEMIGOS){const n=aparece(E,-1);if(n)E.ev.push({k:'nuevo',u:n.uid})}}
+    if(E.maz.mundo)E.maz.mundo.turno(E,API);
+    else if(!E.jefeSala&&++E.spawn>=30){E.spawn=0;if(vivos(E,'enem').length<MAX_ENEMIGOS){const n=aparece(E,-1);if(n)E.ev.push({k:'nuevo',u:n.uid})}}
     ver(E);
   }
 
@@ -204,7 +207,7 @@ const MotorMD=(()=>{
     if(i>=0&&u.movs[i].pp<=0){if(jugador)E.ev.push({k:'msg',s:`¡No quedan PP de ${m.n}!`});return false}
     if(confuso(E,u)){u.dir=ri(E,0,7);E.ev.push({k:'gira',u:u.uid,dir:u.dir})}
     else if(jugador)apuntar(E,u,m);
-    if(i>=0){const x=u.movs[i];x.pp--;E.ev.push({k:'msg',s:`${u.nombre} usó ${m.n}${nv>1?' Nv '+nv:''}.`});
+    if(i>=0){const x=u.movs[i];if(!(E.pr&&E.pr.ppInf))x.pp--;E.ev.push({k:'msg',s:`${u.nombre} usó ${m.n}${nv>1?' Nv '+nv:''}.`});
       if(u.bando==='eq'){x.usos++;const n2=nivelMov(x.usos);
         if(n2>nv){x.ppMax+=2;x.pp+=2;E.ev.push({k:'texto',u:u.uid,s:`${m.n} Nv ${n2}!`,c:'#fde047',g:1});E.ev.push({k:'msg',s:`✨ ¡${m.n} de ${u.nombre} sube a Nv ${n2}! (+10 % de potencia, +2 PP)`})}}}
     let linea={};   // hasta dónde llega el dibujo: última casilla, rival y si choca con una pared
@@ -214,9 +217,10 @@ const MotorMD=(()=>{
     if(m.cat==='sta')estado(E,u,m,objs);else for(const b of objs)golpear(E,u,b,m);
     return true;
   }
+  const falla=(E,m)=>m.acc&&!(E.pr&&E.pr.aciertan)&&rnd(E)*100>=m.acc;
   function golpear(E,a,b,m){
     if(!b.vivo||!a.vivo)return;
-    if(m.acc&&rnd(E)*100>=m.acc){E.ev.push({k:'texto',u:b.uid,s:'Falló',c:'#cbd5e1'});E.ev.push({k:'msg',s:`¡El ataque de ${a.nombre} falló!`});return}
+    if(falla(E,m)){E.ev.push({k:'texto',u:b.uid,s:'Falló',c:'#cbd5e1'});E.ev.push({k:'msg',s:`¡El ataque de ${a.nombre} falló!`});return}
     const e=efic(m.t,b.tipos);
     if(e===0){E.ev.push({k:'texto',u:b.uid,s:'No afecta',c:'#e2e8f0'});E.ev.push({k:'msg',s:`No afecta a ${b.nombre}...`});return}
     const n=m.hits?ri(E,m.hits[0],m.hits[1]):1;let total=0,g=0;
@@ -247,7 +251,7 @@ const MotorMD=(()=>{
     if(m.alc==='yo'){if(ef.h)curar(E,u,Math.max(1,Math.floor(u.st.hp*ef.h)));if(ef.s)etapas(E,u,ef.s);if(ef.a&&ef.a.yo){u.est=null;ponEstado(E,u,ef.a.k,true)}return}
     if(!objs.length){E.ev.push({k:'msg',s:'¡Pero no había nadie!'});return}
     for(const b of objs){
-      if(m.acc&&rnd(E)*100>=m.acc){E.ev.push({k:'texto',u:b.uid,s:'Falló',c:'#cbd5e1'});continue}
+      if(falla(E,m)){E.ev.push({k:'texto',u:b.uid,s:'Falló',c:'#cbd5e1'});continue}
       if(ef.o)etapas(E,b,ef.o);
       if(ef.a&&!ef.a.yo)ponEstado(E,b,ef.a.k,true);
     }
@@ -268,6 +272,8 @@ const MotorMD=(()=>{
     const sr=b.bando==='eq'?E.mochila.indexOf('revivir'):-1;
     if(sr>=0){E.mochila.splice(sr,1);b.hp=b.st.hp;b.et={};   // Semilla Revivir: se usa sola
       E.ev.push({k:'msg',s:`¡${b.nombre} se ha debilitado... pero la Semilla Revivir lo levanta!`});E.ev.push({k:'cura',u:b.uid,d:b.hp,hp:b.hp});E.ev.push({k:'mochila'});return}
+    if(E.pr&&(b.bando==='eq'||b.quieto||b.jefe)){b.hp=b.st.hp;b.et={};b.est=null;   // Mundo de Pruebas: tu equipo, los muñecos y el jefe se levantan
+      E.ev.push({k:'estado',u:b.uid,e:null});E.ev.push({k:'cura',u:b.uid,d:b.hp,hp:b.hp});E.ev.push({k:'msg',s:`🧪 ${b.nombre} se queda sin PS y se levanta para seguir probando.`});return}
     b.vivo=false;b.hp=0;E.ev.push({k:'cae',u:b.uid});E.ev.push({k:'msg',s:`¡${b.nombre} se ha debilitado!`});
     if(b.bando==='enem'){
       if(!a||a.bando!=='eq')return;
@@ -281,7 +287,7 @@ const MotorMD=(()=>{
         else E.ev.push({k:'msg',s:`${b.nombre} se marcha volando...`});
         E.fin='victoria';E.ev.push({k:'fin',gana:true});return;
       }
-      if(rnd(E)<Math.max(.04,.15-b.baseExp/1500))reclutar(E,b);
+      if((E.pr&&E.pr.reclutan)||rnd(E)<Math.max(.04,.15-b.baseExp/1500))reclutar(E,b);
     }else if(b.lider){E.fin='derrota';E.ev.push({k:'fin',gana:false})}
     else E.ev.push({k:'msg',s:`${b.nombre} vuelve a la base.`});
   }
@@ -408,8 +414,10 @@ const MotorMD=(()=>{
   // ---- IA (compañeros y enemigos) ----
   function ia(E,u){
     if(!puedeActuar(E,u))return;
+    if(u.quieto&&!E.pr.responden)return;   // muñecos del Mundo de Pruebas
+    if(u.casa!=null&&u.bando==='enem'&&salaDe(E,lider(E).x,lider(E).y)!==u.casa)return;   // espera en su sala
     const riv=vivos(E).filter(o=>rival(u,o)),L=lider(E);
-    if(atacaIA(E,u,riv))return;
+    if(atacaIA(E,u,riv)||u.quieto)return;
     const vis=riv.filter(o=>visible(E,u,o)).sort((a,b)=>cheb(u,a)-cheb(u,b));
     let obj=null;
     if(u.bando==='enem'){
@@ -461,6 +469,7 @@ const MotorMD=(()=>{
     if(!paso(E,u,u.destino.x,u.destino.y))u.destino=null;
   }
 
-  return{rival,nivelMov,USOS_NIVEL,DIRS,NORMAL,ALCANCE,MAX_EQUIPO,nuevaExpedicion,accion,lider,vivos,movsIniciales,calcStats,objetivosDir,trayecto,xpTotal,nivelPorXp,celda};
+  const API={rival,nivelMov,USOS_NIVEL,DIRS,NORMAL,ALCANCE,MAX_EQUIPO,nuevaExpedicion,accion,lider,vivos,movsIniciales,calcStats,objetivosDir,trayecto,xpTotal,nivelPorXp,celda,crearUnidad,nuevoMov,libreCerca,ponEstado};
+  return API;
 })();
 if(typeof module!=='undefined')module.exports=MotorMD;
