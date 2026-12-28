@@ -7,7 +7,8 @@ const L_MORD=['bite','crunch','fire-fang','ice-fang','thunder-fang','poison-fang
 const L_PULSO=['aura-sphere','dark-pulse','dragon-pulse','heal-pulse','origin-pulse','water-pulse','terrain-pulse'];
 const L_CORTE=['air-cutter','air-slash','aerial-ace','aqua-cutter','behemoth-blade','bitter-blade','ceaseless-edge','cross-poison','cut','fury-cutter','kowtow-cleave','leaf-blade','night-slash','population-bomb','psyblade','psycho-cut','razor-leaf','razor-shell','sacred-sword','secret-sword','slash','solar-blade','stone-axe','tachyon-cutter','x-scissor','mighty-cleave'];
 const mvDe=o=>o.last||{};
-const esContacto=mv=>mv.tk===1||mv.est==='contacto';
+const SIN_CONTACTO=new Set(['bone-club','bone-rush']);   // se acercan a pegar, pero con el hueso: no cuentan como contacto (Piel Tosca, etc.)
+const esContacto=mv=>!SIN_CONTACTO.has(mv.key)&&(mv.tk===1||mv.est==='contacto');
 const esSonidoMv=mv=>typeof SONIDO!=='undefined'&&SONIDO.includes(mv.key);
 const secEfecto=s=>!!(s&&(s.a||s.f||s.so||s.ss));
 const climaEs=k=>!!(campo.cl&&campo.cl.k===k);

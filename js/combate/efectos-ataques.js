@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -55,3 +55,9 @@ function llamaYa(m,p){m.sc=null;if(!m.tg||m.tg.dead)return;m.plan=p;llamando=tru
 // ---- Rizo Defensa: después, Rodar y Bola Hielo pegan el doble (mientras no se retire) ----
 {const a0=applySt;applySt=function(m,tg,p){const r=a0.apply(this,arguments);if(p&&p.key==='defense-curl'&&m&&!m.dead)m._rizo=1;return r}}
 {const p0=potEsp;potEsp=function(f,o,t,fx){const v=p0.apply(this,arguments);return f==='rollout'&&o&&o._rizo?v*2:v}}
+
+// ---- Falso Tortazo y Clemencia: nunca debilitan, dejan al rival con 1 PS ----
+// Mientras dura el golpe, el rival aguanta como con Aguante (si ya estaba protegido de verdad, no se toca).
+const PERDONA=new Set(['false-swipe','hold-back']);
+{const h0=hit;hit=function(tg,dm,t,o,e){if(!tg||tg.dead||tg.prot||!o||o===tg||!o.last||!PERDONA.has(o.last.key)||!(e&&e.cat))return h0.apply(this,arguments);
+ const pr=tg.prot={k:'endure',l:9,vis:1};try{return h0.apply(this,arguments)}finally{if(tg.prot===pr)tg.prot=null}}}

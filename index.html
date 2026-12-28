@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.41';
+const VERSION_JUEGO='1.0.42';
 (()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.41';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/tajo-cruzado.js"></script>
+<script src="js/ataques/llave-vital.js"></script>
+<script src="js/ataques/dulce-aroma.js"></script>
+<script src="js/ataques/persecucion.js"></script>
+<script src="js/ataques/relevo.js"></script>
+<script src="js/ataques/velo-sagrado.js"></script>
+<script src="js/ataques/presente.js"></script>
+<script src="js/ataques/atraccion.js"></script>
+<script src="js/ataques/mal-de-ojo.js"></script>
+<script src="js/ataques/corte-furia.js"></script>
+<script src="js/ataques/falso-tortazo.js"></script>
+<script src="js/ataques/aguante.js"></script>
+<script src="js/ataques/tormenta-de-arena.js"></script>
+<script src="js/ataques/fijar-blanco.js"></script>
+<script src="js/ataques/ataque-oseo.js"></script>
 <script src="js/ataques/deteccion.js"></script>
 <script src="js/ataques/canto-mortal.js"></script>
 <script src="js/ataques/profecia.js"></script>

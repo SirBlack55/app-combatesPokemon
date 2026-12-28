@@ -1,0 +1,20 @@
+// Dulce Aroma (sweet-scent) — como en los juegos y el anime (Oddish, Combee, Meganium): al Pokémon se le abre una flor encima y de ella salen cintas rosas de perfume que ondulan por el aire cargadas de pétalos; al rival se le van los
+// ojos detrás, se relaja y baja la guardia (baja mucho la Evasión: lo pone el motor cuando le llega el olor).
+(()=>{
+const SALE=.32,LLEGA=.92,DUR=2.05,CP=['#f9a8d4','#fbcfe8','#fde68a'];
+function petalo(x,y,s,an,c,a){cx.save();cx.translate(x,y);cx.rotate(an);cx.scale(s,s*(.5+.5*Math.abs(Math.cos(an*1.3))));cx.globalAlpha=clamp01(a);cx.fillStyle=c;cx.strokeStyle='#9d174d';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(0,-8);cx.quadraticCurveTo(8,-2,0,8);cx.quadraticCurveTo(-8,-2,0,-8);cx.fill();cx.stroke();cx.restore()}
+CUSTOM['sweet-scent']={
+da:LLEGA,mv:{cu:'sweet-scent',r:320},
+ fallback:()=>({n:'Dulce Aroma',key:'sweet-scent',p:0,cd:12.6,c:1,r:320,u:0,t:'normal',cat:'sta',ef:{o:{eva:-2},d:'Rival: −2 Evasión'},acc:100,cu:'sweet-scent'}),
+ visual(m,tg){m.sc={id:'sweet-scent',t:0};nuevaFx('sweet-scent',m,tg,{life:DUR,x0:m.x,y0:m.y,x:tg.x,y:tg.y,s:tg.x<m.x?-1:1})},
+ start(){},
+ run(m,dt,s){const t=s.t;if(m.tg)m.a=turn(m.a,Math.atan2(m.tg.y-m.y,m.tg.x-m.x),dt*8);m.tilt=.1*Math.sin(t*8)*clamp01((.9-t)/.15);const f=t>=.92||m.dead;if(f)m.tilt=0;return f},
+ // cinta i, punto u
+ C(e,i,u){const d=(i-1.5)*24;return[lerp(e.x0,e.x,u)+Math.sin(u*PI)*Math.sin(i*2)*16,lerp(e.y0-74,e.y-36,u)+d*Math.sin(u*PI)*1.3+Math.sin(u*10-e.t*7+i*1.7)*13*Math.sin(Math.min(1,u*1.6)*PI*.6)]},
+ eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;e.life=DUR-e.t;if(!t||(t.dead&&!e.ok)||(o.dead&&e.t<SALE)){if(t&&e.ti)t.tilt=0;e.life=0;return}if(!o.dead){e.x0=o.x;e.y0=o.y}if(!t.dead){e.x=t.x;e.y=t.y}if(e.t>=SALE&&!e.so){e.so=1;destello(e.x0,e.y0-82,'#fff',34);onda(e.x0,e.y0-82,'#f9a8d4',78)}if(e.t>=LLEGA&&!e.ok){e.ok=1;onda(e.x,e.y-36,'#f9a8d4',112);luz(e.x,e.y,'#f9a8d4',150,.45);txt.push({x:e.x,y:e.y-100,s:'Mmm…',c:'#fce7f3',l:.9,sm:1})}const d=e.t-LLEGA;if(d>0&&d<.9&&!t.sc&&!t.lunge){e.ti=1;t.tilt=.13*Math.sin(d*7)*clamp01((.9-d)/.2)}else if(e.ti){e.ti=0;t.tilt=0}},
+ esuelo(e){const k=clamp01(e.t/.2)*clamp01((DUR-e.t)/.4);aura(e.x0,e.y0+6,56*k,25*k,'#9d174d',.55);if(e.t>SALE)for(let i=0;i<5;i++){const v=suave((e.t-SALE)/(LLEGA-SALE));if(i/5<v)aura(lerp(e.x0,e.x,i/5+.1),lerp(e.y0,e.y,i/5+.1)+8,38,14,'#f472b6',.35*k)}if(e.ok)aura(e.x,e.y+6,62*k,27*k,'#db2777',.6)},
+ edraw(e){const o=e.o,t=e.tg,a=clamp01((DUR-e.t)/.45),v=suave((e.t-SALE)/(LLEGA-SALE));if(!o.dead){const k=suave(e.t/SALE)*a,X=e.x0,Y=e.y0-80;aura(X,Y,46*k,40*k,'#f472b6',.55);cx.save();cx.translate(X,Y);cx.rotate(e.t*.9);cx.lineJoin='round';for(const [n,r,c,g] of [[6,24,'#f472b6',0],[6,16,'#fbcfe8',.5]]){for(let i=0;i<n;i++){cx.save();cx.rotate(i/n*PI*2+g);cx.fillStyle=c;cx.strokeStyle='#831843';cx.lineWidth=2.2;cx.beginPath();cx.moveTo(0,0);cx.quadraticCurveTo(r*.62,-r*.55,r*k,0);cx.quadraticCurveTo(r*.62,r*.55,0,0);cx.fill();cx.stroke();cx.restore()}}cx.fillStyle='#fbbf24';cx.strokeStyle='#713f12';cx.beginPath();cx.arc(0,0,6*k,0,7);cx.fill();cx.stroke();cx.restore()}
+  if(v>0){cx.save();cx.lineCap='round';for(let i=0;i<4;i++)for(const [w,c,q] of [[17,'#f472b6',.3],[8,'#fbcfe8',.55],[2.6,'#fff',.8]]){cx.globalAlpha=q*a;cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();const u0=e.ok?clamp01((e.t-LLEGA)/.7):0;for(let j=0;j<=26;j++)cx.lineTo(...this.C(e,i,lerp(u0*v,v,j/26)));cx.stroke()}cx.restore();for(let i=0;i<16;i++){const u=(i/16+e.t*.75)%1;if(u>v)continue;const P=this.C(e,i%4,u);petalo(P[0],P[1]+Math.sin(T*5+i)*6,1.05,T*4+i,CP[i%3],a*clamp01(u*8))}}
+  if(e.ok&&!t.dead){const d=e.t-LLEGA,k=suave(d/.3)*a;copiaSprite(t,t.x,t.y,.32*k,'sepia(1) saturate(4) hue-rotate(290deg) brightness(1.2)');cx.save();cx.lineCap='round';for(const [w,c] of [[13,'#f472b6'],[5,'#fce7f3']]){cx.globalAlpha=.6*k;cx.strokeStyle=c;cx.lineWidth=w;for(let i=0;i<3;i++){const b=T*3+i*2.1;cx.beginPath();cx.ellipse(t.x,t.y-14-i*22,38-i*3,11,0,b,b+2);cx.stroke()}}cx.restore();for(let i=0;i<6;i++){const u=(d*.7+i/6)%1;petalo(t.x+Math.sin(u*7+i*2)*34,t.y-92+u*92,1.1,T*4+i,CP[i%3],a*Math.sin(u*PI))}}}
+};
+})();
