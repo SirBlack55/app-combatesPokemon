@@ -44,7 +44,7 @@ function conv0(d){const t=TN[d.type.name]||'normal',nm=(d.names.find(x=>x.langua
   if(!ef.h&&!ef.s&&!ef.o&&!ef.a)return null;
   const of=ef.a&&!ef.a.yo;
   return{n:nm,key:d.name,p:0,cd:(mt.healing>0?18:9)*1.4,c:1,r:of?320:999,u:0,t,cat:'sta',ef,acc:of?(d.accuracy||0):0}}
- if(!d.power&&!(F&&F.p))return null;const P=d.power||F.p,phy=cl=='physical',acc=d.accuracy||100;let sty=phy?'hit':'orb';for(const[r,k]of STY)if(r.test(d.name)){sty=k;break}
+ if(!d.power&&!(F&&F.p))return null;const P=d.power||F.p,phy=cl=='physical',acc=d.accuracy==null?0:d.accuracy;let sty=phy?'hit':'orb';for(const[r,k]of STY)if(r.test(d.name)){sty=k;break}
  if(F&&F.sty)sty=F.sty;if(!phy&&MEL.includes(sty))sty='orb';
  if(phy&&MEL.includes(sty))return{n:nm,key:d.name,p:P,cd:(1+P/45)*1.4,c:1,r:55,u:0,tk:1,t,cat:'phy',acc,sty,...fxDe(F),...secX(d,mt),...rasgos(d,mt,1)};
  const u=!phy&&P>=110,K=u?ultK(t):({beam:'s',storm:'z',quake:'q',wave:'w'}[sty]||(t=='elec'?'b':'p')),c=K=='s'?5:K=='z'?(u?6:5):K=='q'||K=='w'||K=='x'?1:K=='m'?10:K=='b'?(u?6:P<=60?1:P<=90?2:3):(P<=50?1:P<=70?3:P<=90?5:6);

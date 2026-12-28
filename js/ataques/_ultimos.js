@@ -1,6 +1,8 @@
 // Ataques con animación propia añadidos en la ÚLTIMA tanda: el laboratorio los enseña aparte (pestaña "🆕 Últimos").
 // Las tandas nuevas se añaden ARRIBA y NO se quitan las anteriores hasta que el jugador lo pida (aún no ha podido probarlas).
 const ULTIMOS_ATAQUES=[
+ // tanda 795-809 (v1.0.56)
+ 'octolock','bolt-beak','fishious-rend','decorate','drum-beating','snap-trap','behemoth-bash','branch-poke','life-dew','obstruct','false-surrender','rising-voltage','terrain-pulse','skitter-smack','corrosive-gas',
  // tanda 779-794 (v1.0.55)
  'pika-papow','bouncy-bubble','buzzy-buzz','sizzly-slide','glitzy-glow','baddy-bad','sappy-seed','freezy-frost','sparkly-swirl','veevee-volley','double-iron-bash','snipe-shot','stuff-cheeks','tar-shot','magic-powder','teatime',
  // tanda 764-778 (v1.0.54)
