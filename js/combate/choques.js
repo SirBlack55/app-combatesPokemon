@@ -26,7 +26,7 @@ const CHOQUE_CUSTOM={'hyper-beam':{rayo:[.55,.78],fija:.69},'hydro-pump':{rayo:[
 const choqueId=id=>CUSTOM[id]?(CUSTOM[id].choque||CHOQUE_CUSTOM[id]||null):null;
 const choqueCu=e=>e.k==='u'?choqueId(e.cu):null;
 const fbCu=e=>e._fb||(e._fb=CUSTOM[e.cu].fallback());
-const tipoE=e=>e.k==='u'?(e.ty||fbCu(e).t||'normal'):e.t;               // en las custom e.t es el tiempo, no el tipo
+const tipoE=e=>e.k==='u'?(e.chT||(typeof e.ty==='string'&&e.ty)||fbCu(e).t||'normal'):e.t;               // en las custom e.t es el tiempo, no el tipo
 const fzE=(e,otro)=>fuerzaChoque(e.k==='u'?(e.pw||fbCu(e).p):e.dm,tipoE(e),tipoE(otro),e.o);
 const rayoActivo=e=>{if(e.k==='s')return true;if(e.rayo)return true;const C=choqueCu(e);return!!(C&&C.rayo&&e.t>=C.rayo[0]&&e.t<=C.rayo[1])};
 const posProy=e=>e.k==='p'?e:e.bola;
@@ -37,7 +37,7 @@ const planEmb=m=>embisteCu(m)?(m._chP||{p:80,t:'normal'}):(m.plan||{p:40,t:'norm
 // Al lanzar un ataque custom se apuntan su poder y tipo reales (en la entidad y en el Pokémon)
 {const a0=atk;atk=function(m){const p=m&&m.plan,n=ents.length,r=a0.apply(this,arguments);
  if(p&&p.cu&&CUSTOM[p.cu]){m._chP={p:p.p,t:p.t};for(let i=n;i<ents.length;i++){const q=ents[i];if(q&&q.o===m&&q.cu===p.cu&&q.p&&q.p.t){m._chP.t=q.p.t;break}}   // el tipo de verdad: algunos cambian al lanzarlos (Garrote Liana, Furia Taurina…)
- for(let i=n;i<ents.length;i++){const e=ents[i];if(e&&e.k==='u'&&e.o===m){if(e.pw==null)e.pw=p.p;if(e.ty==null)e.ty=m._chP.t}}}return r}}
+ for(let i=n;i<ents.length;i++){const e=ents[i];if(e&&e.k==='u'&&e.o===m){if(e.pw==null)e.pw=p.p;e.chT=m._chP.t}}}return r}}
 const colT=t=>(typeof TCOL!=='undefined'&&TCOL[t])||'#fff';
 // ---- Proyectil contra proyectil ----
 function anula(e){e.life=0;e.anulado=1;e.bola=null;e.rayo=false;if(e.alAnular)e.alAnular()}   // alAnular: lo que haya que deshacer si un choque corta el ataque
@@ -93,10 +93,13 @@ function choqueEmbestida(a,b){const A=planEmb(a),B=planEmb(b),ta=A.t||'normal',t
  if(embisteCu(g))g.chDeb=k;else if(g.plan)g.plan={...g.plan,p:g.plan.p*k};
  fxChoque(x,y,colT(g===a?ta:tb),colT(p===a?ta:tb),pp/60)}
 // ---- Detección (cada paso del combate) ----
+// Dos cargas rapidísimas pueden cruzarse entre un paso y otro sin llegar a estar cerca: se mira también el camino recorrido
+const seCruzan=(a,b)=>!!(a._ep&&b._ep)&&cercaProy({_bp:a._ep},{_bp:b._ep},a,b)<CHOQUE_CFG.embestida;
 function revisaEmbestidas(dt){const L=mons.filter(embiste);
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.side===b.side||!embiste(a)||!embiste(b))continue;
   const vel=(embisteCu(a)||embisteCu(b))?2200:1120;   // las custom suelen cargar más rápido
-  if(a.tg===b&&b.tg===a&&Math.hypot(a.x-b.x,a.y-b.y)<CHOQUE_CFG.embestida+vel*dt)choqueEmbestida(a,b)}}   // antes de moverlos: se acercan muy rápido
+  if(a.tg===b&&b.tg===a&&(Math.hypot(a.x-b.x,a.y-b.y)<CHOQUE_CFG.embestida+vel*dt||seCruzan(a,b)))choqueEmbestida(a,b)}   // antes de moverlos: se acercan muy rápido
+ for(const m of mons)m._ep=embiste(m)?{x:m.x,y:m.y}:null}
 const sinChoques=()=>(over&&!(typeof lab!=='undefined'&&lab))||MEGA_ANIM||hs>0;   // el laboratorio marca over=true, pero ahí sí hay choques
 {const s0=step;step=function(dt){if(!sinChoques())revisaEmbestidas(dt);s0(dt);if(sinChoques())return;
  const P=ents.filter(e=>(e.k==='p'||(e.k==='u'&&e.bola))&&!(e.delay>0)&&e.life>0&&e.o);
