@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant','aqua-ring','defend-order','heal-order','wide-guard','wonder-room','rage-powder','magic-room','after-you','quick-guard','ally-switch','heal-pulse','reflect-type','cotton-guard','rototiller','flower-shield','ion-deluge','crafty-shield','grassy-terrain','misty-terrain','fairy-lock','aromatic-mist','magnetic-flux','happy-hour','electric-terrain','celebrate','hold-hands','floral-healing','spotlight','laser-focus','gear-up','psychic-terrain'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle','imprison','refresh','grudge','camouflage','mud-sport','aromatherapy','water-sport','gravity','acupressure','embargo','power-trick','lucky-chant','aqua-ring','defend-order','heal-order','wide-guard','wonder-room','rage-powder','magic-room','after-you','quick-guard','ally-switch','heal-pulse','reflect-type','cotton-guard','rototiller','flower-shield','ion-deluge','crafty-shield','grassy-terrain','misty-terrain','fairy-lock','aromatic-mist','magnetic-flux','happy-hour','electric-terrain','celebrate','hold-hands','floral-healing','spotlight','laser-focus','gear-up','psychic-terrain','purify','instruct'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -170,3 +170,30 @@ const enSuelo_=m=>!(m.types.includes('flying')||gancho('inmune',m,'ground')||(m.
 const frenaPsy=(tg,p)=>!!(campo.te&&campo.te.k==='psy'&&p&&p.pr>0&&p.cat!=='sta'&&tg&&enSuelo_(tg));
 {const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&o&&o.side!==tg.side&&e&&e.cat&&frenaPsy(tg,o.last)){if(!(tg._psyT>T-.4))txt.push({x:tg.x,y:tg.y-62,s:'¡Campo Psíquico!',c:'#f5d0fe',l:1.1,sm:1});tg._psyT=T;o.failT=T;return}return h0.apply(this,arguments)}}
 {const w0=wt;wt=function(m,v,i){return v&&frenaPsy(m.tg,v)?0:w0(m,v,i)}}
+
+// ---- Purificación: quita el estado propio (o el del compañero en 2 contra 2, si él está peor) y, si había algo que curar, recupera la mitad de los PS ----
+const malo_=x=>!!(x&&(x.ail||(x.vol&&(x.vol.cnf||x.vol.inf))));
+const purificaA=m=>{const al=dob()&&aliadoDe(m);return al&&!(al.enter>0)&&malo_(al)&&!(m.ail&&!al.ail)?al:m};
+X('purify','Cura un estado alterado (propio o del compañero) y recupera 50% PS; si no hay nada que curar, falla',{cur:1,cd:18});
+{const a0=applySt;applySt=function(m,tg,p){if(!p||p.key!=='purify')return a0.apply(this,arguments);
+ const f=()=>{const x=purificaA(m);if(!malo_(x)&&!m.lab){fallo(m,'¡No hay nada que purificar!');return}
+  a0(x,tg,{...p,ef:{cur:1}});a0(m,tg,{...p,ef:{h:.5}})};
+ if(estCola)estCola.push({m,tg:m,propio:1,f});else f()}}
+{const w0=wt;wt=function(m,v,i){if(v&&v.key==='purify'&&!(m.mc[i]>0)&&!(m.vol&&m.vol.taunt))return malo_(purificaA(m))?2.6:0;return w0(m,v,i)}}
+
+// ---- Coraza Trampa: mientras espera, si el rival le da un golpe físico, la trampa salta (ver coraza-trampa.js) ----
+{const h0=hit;hit=function(tg,dm,t,o,e){const hp=tg&&tg.hp,r=h0.apply(this,arguments),c=(e&&e.cat)||(o&&o.last&&o.last.cat);
+ if(tg&&o&&tg!==o&&!tg.dead&&o.side!==tg.side&&tg.sc&&tg.sc.id==='shell-trap'&&!tg.sc.fin&&tg.sc.t<CUSTOM['shell-trap'].cali&&c==='phy'&&tg.hp<hp){tg.sc.pum=1;if(!o.dead)tg.tg=o}return r}}
+{const w0=wt;wt=function(m,v,i){const w=w0(m,v,i);return w&&v.key==='shell-trap'?(m.tg&&m.tg.mv&&m.tg.mv.some(x=>x.cat==='phy'&&x.p>0)?w*.6:0):w}}
+
+// ---- Robasombra: antes de pegar se queda con todas las mejoras del rival ----
+{const h0=hit;hit=function(tg,dm,t,o,e){if(tg&&!tg.dead&&!tg.prot&&!(tg.z>30)&&!(tg.vol&&tg.vol.sub)&&o&&o!==tg&&o.last&&o.last.key==='spectral-thief'&&e&&e.cat&&efTipo(t,tg)!==0){
+ const R0={};for(const k in tg.stg)if(tg.stg[k]>0){R0[k]=tg.stg[k];tg.stg[k]=0}
+ if(Object.keys(R0).length){txt.push({x:tg.x,y:tg.y-74,s:'¡Le robó las mejoras!',c:'#ddd6fe',l:1.3,sm:1});stg(o,R0)}}return h0.apply(this,arguments)}}
+{const w0=wt;wt=function(m,v,i){const w=w0(m,v,i);return w&&v.key==='spectral-thief'&&m.tg&&Object.values(m.tg.stg).some(x=>x>0)?w*2:w}}
+
+// ---- Cabeza Sorpresa y Metaláser: al usarlos se pierde la mitad de los PS máximos ----
+const COSTE_MITAD=new Set(['mind-blown','steel-beam']);
+{const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);if(o&&o!==tg&&!o.dead&&o.last&&COSTE_MITAD.has(o.last.key)&&e&&e.cat&&!(o._cosT>T-1.2)){o._cosT=T;
+ if(!o.lab){const d=Math.ceil(o.max/2);o.hp-=d;o.flash=.12;txt.push({x:o.x,y:o.y-30,s:'-'+d,c:'#f87171',l:1});if(o.hp<=0)debilitar(o,null)}}return r}}
+{const w0=wt;wt=function(m,v,i){const w=w0(m,v,i);return w&&COSTE_MITAD.has(v.key)?(m.hp>m.max*.55?w*.7:w*.12):w}}
