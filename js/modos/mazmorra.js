@@ -641,7 +641,7 @@ const ModoMazmorra=(()=>{
   }
   function pokemon(g,u,v,dt){
     v.at+=dt;v.flash=Math.max(0,v.flash-dt);
-    const R=GolpesMD.reaccion(v,dt),x=(v.x+v.ox+.5)*T+(R?R.x:0)+GolpesMD.vibra(J,u.uid)/(J.z||4),y=(v.y+v.oy+.5)*T+(R?R.y:0);   // R = empujón y parpadeo de un súper eficaz
+    const R=GolpesMD.reaccion(v,dt);v.emp=R?[R.x,R.y]:[0,0];const x=(v.x+v.ox+.5)*T+(R?R.x:0)+GolpesMD.vibra(J,u.uid)/(J.z||4),y=(v.y+v.oy+.5)*T+(R?R.y:0);   // R = empujón y parpadeo de un súper eficaz
     g.globalAlpha=v.alfa;
     g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+5,7,3,0,0,Math.PI*2);g.fill();
     if(u.bando==='eq'){g.strokeStyle=u.lider?'#fbbf24':'#38bdf8';g.lineWidth=1;g.beginPath();g.ellipse(x,y+5,9,4,0,0,Math.PI*2);g.stroke()}
@@ -680,6 +680,7 @@ const ModoMazmorra=(()=>{
       for(let i=0;i<8;i++){const r=k=>{const s=Math.sin((i+1)*k)*43758.5;return s-Math.floor(s)},lx=(r(12.9)-.5)*26,ly=(r(78.2)-.5)*14,v=8+r(37.7)*10;
         const x=Math.round(c(f.x0)+lx*(.3+p)-f.dx*v*p),y=Math.round(c(f.y0)-4+ly*(.3+p)-f.dy*v*p-10*p+22*p*p),n=p<.6?2:1;
         g.fillStyle='#2b2724';g.fillRect(x-1,y-1,n+2,n+2);g.fillStyle=i%3?'#a8a29e':'#e7e5e4';g.fillRect(x,y,n,n)}}
+    else if(f.k==='energia')GolpesMD.energia(g,f,c(f.x0),c(f.y0));
     else if(f.k==='impacto')GolpesMD.impacto(g,f,c(f.x0),c(f.y0));
     else if(f.k==='golpe'){g.globalAlpha=1-p;g.strokeStyle=f.c;g.lineWidth=2;g.beginPath();g.arc(c(f.x0),c(f.y0)-2,4+p*10,0,7);g.stroke()}
     g.restore();

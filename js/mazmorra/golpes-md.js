@@ -9,7 +9,8 @@ const GOLPES={
   x4:{tam:20,pausa:.11,temblor:.4,empuje:10},
   normal:{enem:'#ffffff',eq:'#fca5a5',tam:12,pausa:0,temblor:.14},   // enem = cuando pegas tú; eq = cuando te pegan
   poco:{enem:'#a9bbdc',eq:'#d3a3b8',tam:11,pausa:0,temblor:0},
-  critico:{color:'#fde047',congela:.085,zoom:1.07,oscuro:.03,velo:.25,vibra:.12,vibraPx:3,golpe:.11,px:6,vuelve:.15},
+  critico:{color:'#fde047',congela:.085,zoom:1.07,oscuro:.03,velo:.25,vibra:.12,vibraPx:3,golpe:.11,px:6,vuelve:.15,
+    energia:{dur:.36,radio:19,alfa:.72,borde:'#fff29a',medio:'#ffd000',centro:'#ffb000'}},   // explosión redonda: radio en píxeles del mapa (una casilla son 24)
 };
 const GolpesMD=(()=>{
   const LETRA='"Jersey 10",system-ui,sans-serif',NEGRO='#1a1420';
@@ -22,13 +23,14 @@ const GolpesMD=(()=>{
 
   // Todo lo que provoca un golpe de ataque: número, reacción del que lo recibe, pausa y temblor. Devuelve lo que dura (segundos).
   //   súper eficaz = no dibuja nada encima: el Pokémon se queda en silueta blanca, parpadea y sale empujado (reaccion)
-  //   crítico = no dibuja nada: congelación, zoom y golpe de cámara (más abajo); se suma a lo anterior
+  //   crítico = congelación, zoom, golpe de cámara y explosión de energía amarilla (más abajo); se suma a lo anterior
   function golpe(J,v,eq,e){
     const k=clase(e.ef),x4=e.ef>=4,c={...GOLPES[k],...(x4?GOLPES.x4:{})},cr=!!e.cr;
     J.textos.push({x:v.x,y:v.y,s:'-'+e.d,c:c[eq?'eq':'enem'],t:0,k,tam:c.tam+(cr?2:0),cr,fl:k==='super'?(x4?2:1):k==='poco'?(e.ef<=.25?-2:-1):0,dur:k==='super'||cr?1.15:1,golpe:true});
     if(!cr){if(J.cola.length<=24)J.pausa=Math.max(J.pausa||0,c.pausa);J.temblor=Math.max(J.temblor||0,conTemblor(c.temblor))}   // el crítico lleva su propia pausa y su cámara
     if(k==='super'){const m=Math.hypot(e.dx||0,e.dy||0)||1;v.flash=0;v.reac={t:0,x4,px:c.empuje,dx:(e.dx||0)/m,dy:(e.dy||0)/m}}
     else if(!cr)J.efectos.push(k==='poco'?{k:'impacto',tipo:'poco',x0:v.x,y0:v.y,t:0,dur:.35}:{k:'golpe',x0:v.x,y0:v.y,c:'#fff',t:0,dur:.22});
+    if(cr)J.efectos.push({k:'energia',v,x0:v.x,y0:v.y,t:0,dur:GOLPES.critico.energia.dur});
     return k==='super'?.3:cr?.24:.2;
   }
 
@@ -46,7 +48,7 @@ const GolpesMD=(()=>{
     return{...f,im:c,sx:0,sy:0};
   }
 
-  // ---- Crítico: sin dibujos, solo tiempo y cámara ----
+  // ---- Crítico: tiempo, cámara y una explosión de energía translúcida (energia) ----
   // 1) se congela todo con un zoom de golpe (y el fondo oscurecido un instante) · 2) se suelta: sale el número, el rival vibra,
   // la cámara da un golpe seco hacia donde va el ataque y el zoom vuelve. J.crit.t va en tiempo real. Todo en GOLPES.critico.
   function congela(J,de,a,dx,dy){const m=Math.hypot(dx,dy)||1;J.temblor=0;J.pausa=0;J.crit={t:0,de,a,dx:dx/m,dy:dy/m}}
@@ -58,6 +60,20 @@ const GolpesMD=(()=>{
     const t=c.t-C.congela;if(t<0)return{zoom:C.zoom,x:0,y:0};
     const k=Math.max(0,1-t/C.vuelve),q=Math.max(0,1-t/C.golpe),e=conTemblor(C.px)*q*q*(window.devicePixelRatio||1);
     return{zoom:1+(C.zoom-1)*k*k*(3-2*k),x:c.dx*e,y:c.dy*e};
+  }
+  // Explosión redonda de energía que envuelve al Pokémon: se abre de golpe, el borde ondula y se apaga. Se le ve por dentro.
+  function energia(g,f,x,y){
+    const E=GOLPES.critico.energia,p=Math.min(1,f.t/f.dur),F=Math.floor(f.t*24),r=f.v&&f.v.reac?f.v.emp:null;   // sigue al Pokémon si sale empujado
+    x=Math.round(x+(r?r[0]:0));y=Math.round(y+(r?r[1]:0))-5;
+    const ab=Math.min(1,p/.3),R=E.radio*(.4+.6*(1-(1-ab)*(1-ab)))+3*p,ap=p<.5?1:1-(p-.5)/.5,n=Math.ceil(R)+2,capas=[[],[],[]];
+    for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){
+      const d=Math.hypot(i,j);if(d>R+2)continue;const a=Math.atan2(j,i),q=d/(R+Math.sin(a*9+F*1.7)*.6);
+      if(q<=1)capas[q>.9?0:q>.6?1:2].push(i,j)}
+    g.save();
+    // cada capa: color, opacidad y mezcla. Primero tiñe de amarillo y luego suma luz (screen), así brilla y se ve al Pokémon por dentro
+    for(const[k,c,al,mez]of[[1,E.medio,E.alfa*.55,'source-over'],[2,E.medio,E.alfa*.38,'source-over'],[1,E.medio,E.alfa*.55,'screen'],[2,E.centro,E.alfa*.4,'screen'],[0,E.borde,Math.min(1,E.alfa*1.25),'source-over']]){
+      g.globalCompositeOperation=mez;g.globalAlpha=al*ap;g.fillStyle=c;const L=capas[k];for(let i=0;i<L.length;i+=2)g.fillRect(x+L[i],y+L[i+1],1,1)}
+    g.restore();
   }
   function vibra(J,uid){   // desplazamiento lateral del que recibe el crítico, en píxeles de pantalla
     const c=J.crit,C=GOLPES.critico;if(!c||c.a!==uid)return 0;const t=c.t-C.congela;
@@ -101,5 +117,5 @@ const GolpesMD=(()=>{
       g.globalAlpha=.9;g.drawImage(s,x-(s.width>>1),y-(s.height>>1)-Math.round(Math.sin(p*Math.PI)*2))}
     g.restore();
   }
-  return{golpe,noAfecta,numero,impacto,congela,congelado,oscuro,avanzaCritico,camara,vibra,reaccion,silueta,marca,color,clase,flecha};
+  return{golpe,noAfecta,numero,impacto,congela,congelado,oscuro,avanzaCritico,camara,vibra,energia,reaccion,silueta,marca,color,clase,flecha};
 })();
