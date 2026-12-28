@@ -7,7 +7,7 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.43';
+const VERSION_JUEGO='1.0.44';
 (()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/datos/choques-tiempos.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.43';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/hidrocanon.js"></script>
+<script src="js/ataques/anillo-igneo.js"></script>
+<script src="js/ataques/garra-brutal.js"></script>
+<script src="js/ataques/chapoteo-lodo.js"></script>
+<script src="js/ataques/patada-ignea.js"></script>
+<script src="js/ataques/danza-caos.js"></script>
+<script src="js/ataques/danza-pluma.js"></script>
+<script src="js/ataques/bola-neblina.js"></script>
+<script src="js/ataques/camuflaje.js"></script>
+<script src="js/ataques/empujon.js"></script>
+<script src="js/ataques/dano-secreto.js"></script>
+<script src="js/ataques/robo.js"></script>
+<script src="js/ataques/rabia.js"></script>
+<script src="js/ataques/alivio.js"></script>
+<script src="js/ataques/sellar.js"></script>
 <script src="js/ataques/intercambio.js"></script>
 <script src="js/ataques/reciclaje.js"></script>
 <script src="js/ataques/capa-magica.js"></script>

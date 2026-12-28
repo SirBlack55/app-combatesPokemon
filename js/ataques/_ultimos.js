@@ -1,6 +1,8 @@
 // Ataques con animación propia añadidos en la ÚLTIMA tanda: el laboratorio los enseña aparte (pestaña "🆕 Últimos").
 // Las tandas nuevas se añaden ARRIBA y NO se quitan las anteriores hasta que el jugador lo pida (aún no ha podido probarlas).
 const ULTIMOS_ATAQUES=[
+ // tanda 613-627 (v1.0.44)
+ 'imprison','refresh','grudge','snatch','secret-power','arm-thrust','camouflage','mist-ball','feather-dance','teeter-dance','blaze-kick','mud-sport','crush-claw','blast-burn','hydro-cannon',
  // tanda 598-612 (v1.0.43)
  'psych-up','stockpile','swallow','hail','torment','smelling-salts','follow-me','nature-power','helping-hand','role-play','assist','ingrain','magic-coat','recycle','skill-swap',
  // tanda 583-597 (v1.0.42)
