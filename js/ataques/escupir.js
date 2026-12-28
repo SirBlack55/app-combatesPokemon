@@ -6,7 +6,7 @@ const CARGA=.3,VEL=480;
 CUSTOM['spit-up']={
  mv:{cu:'spit-up'},
  fallback:()=>({n:'Escupir',key:'spit-up',p:100,cd:4.5,c:1,r:260,u:0,t:'normal',cat:'spe',acc:100,sty:'orb',cu:'spit-up'}),
- start(m,tg,p){m.sc={id:'spit-up',t:0};const n=Math.max(1,Math.min(3,(m.reserva||m.stock||1)));nuevaFx('spit-up',m,tg,{life:4,p,dm:p.p,rr:10+n*4,x:m.x,y:m.y,a:0})},
+ start(m,tg,p){m.sc={id:'spit-up',t:0};const n=Math.max(1,Math.min(3,(m.stk||1)));nuevaFx('spit-up',m,tg,{life:4,p,dm:p.p,rr:10+n*4,x:m.x,y:m.y,a:0})},
  run(m,dt,s){const tg=m.tg;if(tg)m.a=turn(m.a,Math.atan2(tg.y-m.y,tg.x-m.x),dt*10);m.escFx=s.t<CARGA?1+.12*s.t/CARGA:1;m.sqz=s.t>CARGA&&s.t<CARGA+.1?.35:0;return s.t>=CARGA+.15||m.dead},
  eup(e,dt){const o=e.o,t=e.tg;e.t+=dt;
   if(e.boom!=null){e.boom+=dt;e.life=.6-e.boom;return}

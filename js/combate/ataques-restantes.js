@@ -61,7 +61,7 @@ function eligeLlamada(m,p,ll){
  if(ll==='metronomo')return azar(todosMovs().filter(llamable));
  if(ll==='ayuda')return azar((team[m.side]||[]).filter(u=>u!==m.u).flatMap(u=>movsDe(u)).filter(llamable));
  if(ll==='naturaleza'){const te=campo.te&&campo.te.k,N=NATURALEZA[te]||['tri-attack','Triataque','normal',80];
-  return buscaMov(N[0])||{...p,n:N[1],key:N[0],t:N[2],p:N[3],cat:'spe',ef:null,sty:'orb',r:260,c:1,acc:100,tk:0}}
+  return buscaMov(N[0])||(CUSTOM[N[0]]&&CUSTOM[N[0]].fallback?CUSTOM[N[0]].fallback():{...p,n:N[1],key:N[0],t:N[2],p:N[3],cat:'spe',ef:null,sty:'orb',r:260,c:1,acc:100,tk:0,cu:null})}
  if(ll==='yoprimero'){const q=sinMax(tg&&tg.plan);return q&&q.cat!=='sta'&&llamable(q)&&tg.cd>0?{...q,p:q.p*1.5}:null}
  if(ll==='sonambulo'){if(!(m.ail&&m.ail.k==='slp'))return null;return azar(m.mv.filter(v=>v!==p&&llamable(v)&&!v.dt&&!v.tk))}
  return null;

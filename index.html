@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.42';
-(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js'],K='arena-version';
+const VERSION_JUEGO='1.0.43';
+(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/datos/choques-tiempos.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.42';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/intercambio.js"></script>
+<script src="js/ataques/reciclaje.js"></script>
+<script src="js/ataques/capa-magica.js"></script>
+<script src="js/ataques/arraigo.js"></script>
+<script src="js/ataques/ayuda.js"></script>
+<script src="js/ataques/imitacion.js"></script>
+<script src="js/ataques/refuerzo.js"></script>
+<script src="js/ataques/adaptacion.js"></script>
+<script src="js/ataques/senuelo.js"></script>
+<script src="js/ataques/estimulo.js"></script>
+<script src="js/ataques/tormento.js"></script>
+<script src="js/ataques/granizo.js"></script>
+<script src="js/ataques/tragar.js"></script>
+<script src="js/ataques/reserva.js"></script>
+<script src="js/ataques/autosugestion.js"></script>
 <script src="js/ataques/tajo-cruzado.js"></script>
 <script src="js/ataques/llave-vital.js"></script>
 <script src="js/ataques/dulce-aroma.js"></script>

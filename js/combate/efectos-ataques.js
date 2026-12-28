@@ -34,7 +34,7 @@ VOL.bastion={n:'Bastión Final',c:'#f87171',tag:'BASTIÓN',l:9999};
  if(p&&p.key==='shore-up'&&ef&&ef.h===.5&&campo.cl&&campo.cl.k==='sand')return a0.call(this,m,tg,{...p,ef:{...ef,h:.667}});
  return a0.apply(this,arguments)}}
 {const a0=atrapado;atrapado=function(m){return a0(m)||(m.vol&&m.vol.bastion&&!m.types.includes('ghost')?'No se retira: Bastión Final':false)}}
-for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
+for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snowscape','mist','minimize','mimic','defense-curl','barrier','focus-energy','amnesia','acid-armor','conversion','sketch','mind-reader','conversion-2','perish-song','lock-on','sandstorm','safeguard','baton-pass','psych-up','stockpile','swallow','hail','follow-me','helping-hand','ingrain','recycle'])EST_PROPIO.add(k);   // hacen efecto al terminar la animación
 {const w0=wt;wt=function(m,v,i){return v.key==='no-retreat'&&m.vol&&m.vol.bastion?0:w0(m,v,i)}}
 {const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!o.dead&&o.side!==tg.side&&(!e||e.f)&&tg.sc&&tg.sc.id==='beak-blast'&&tg.sc.t<CUSTOM['beak-blast'].cali&&o.last&&(o.last.tk||o.last.est==='contacto'))aplicarEst(o,'brn',tg);return r}}
@@ -43,10 +43,10 @@ for(const k of ['shore-up','no-retreat','clangorous-soul','victory-dance','snows
 {const h0=hit;hit=function(tg,dm,t,o,e){const v=tg&&tg.hp,r=h0.apply(this,arguments);
  if(tg&&o&&tg!==o&&!tg.dead&&o.side!==tg.side&&tg.hp<v&&tg.last&&tg.last.key==='rage'&&T-(tg._furia||-9)>.8&&(tg.stg&&tg.stg.atk||0)<6){tg._furia=T;stg(tg,{atk:1})}return r}}
 
-// ---- Metrónomo y Espejo: primero su animación y, al acabar, el ataque que les toque ----
+// ---- Metrónomo, Espejo, Adaptación y Ayuda: primero su animación y, al acabar, el ataque que les toque ----
 // CUSTOM[…].run llama a llamaYa(m,p): entonces se lanza de verdad y el motor elige el ataque (al azar, o el último del rival).
 // Si el Pokémon cae o lo cortan antes, no sale nada. Espejo sin nada que copiar falla al momento, sin animación.
-const LLAMAN=new Set(['metronome','mirror-move']);let llamando=false;
+const LLAMAN=new Set(['metronome','mirror-move','nature-power','assist']);let llamando=false;
 function llamaYa(m,p){m.sc=null;if(!m.tg||m.tg.dead)return;m.plan=p;llamando=true;try{atk(m)}finally{llamando=false}}
 {const a0=atk;atk=function(m){const p=m.plan,tg=m.tg;if(llamando||!p||!p.cu||!LLAMAN.has(p.key)||!CUSTOM[p.key]||!tg)return a0.apply(this,arguments);
  if(p.ef&&p.ef.cp){const q=sinMax(tg.last);if(!q||(q.ef&&q.ef.cp))return a0.apply(this,arguments)}
@@ -61,3 +61,8 @@ function llamaYa(m,p){m.sc=null;if(!m.tg||m.tg.dead)return;m.plan=p;llamando=tru
 const PERDONA=new Set(['false-swipe','hold-back']);
 {const h0=hit;hit=function(tg,dm,t,o,e){if(!tg||tg.dead||tg.prot||!o||o===tg||!o.last||!PERDONA.has(o.last.key)||!(e&&e.cat))return h0.apply(this,arguments);
  const pr=tg.prot={k:'endure',l:9,vis:1};try{return h0.apply(this,arguments)}finally{if(tg.prot===pr)tg.prot=null}}}
+
+// ---- Estímulo y Espabila: pegan el doble al paralizado / dormido y, después, se lo quitan ----
+const DESPIERTA={'smelling-salts':'par','wake-up-slap':'slp'};
+{const h0=hit;hit=function(tg,dm,t,o,e){const k=o&&o.last&&DESPIERTA[o.last.key],hp=tg&&tg.hp,si=k&&tg&&tg!==o&&e&&e.cat&&tg.ail&&tg.ail.k===k,r=h0.apply(this,arguments);
+ if(si&&!tg.dead&&tg.hp<hp&&tg.ail&&tg.ail.k===k){tg.ail=null;tg._salT=T;txt.push({x:tg.x,y:tg.y-62,s:k==='par'?'¡Ya no está paralizado!':'¡Se despertó!',c:'#fde68a',l:1.1,sm:1})}return r}}
