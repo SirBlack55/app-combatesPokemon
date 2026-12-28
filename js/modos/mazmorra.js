@@ -497,6 +497,10 @@ const ModoMazmorra=(()=>{
         let sig=null;for(const x of J.cola){if(x.k==='ataque')break;if((x.k==='dano'||x.k==='texto')&&x.u!==e.u){sig=x;break}}
         const recto=!!e.fin,b=recto?(e.obj!=null?uDe(e.obj):null):sig&&uDe(sig.u),vb=b&&vis(b);
         const col=(e.t&&TCOL[e.t])||'#f8fafc',[dx,dy]=MotorMD.DIRS[e.dir];
+        for(const x of J.saltos||[])if(x.v===v){x.fin();x.ya=true}
+        const dn=recto&&e.obj!=null&&J.cola.find(x=>x.k==='ataque'||x.k==='dano'),crit=!!dn&&dn.k==='dano'&&dn.u===e.obj&&dn.cr&&J.cola.length<=24;
+        const corta=(a,toca)=>{if(!crit||!(toca<a.dur))return a;   // el crítico se congela justo al tocar, no al acabar el ataque
+          return{dur:toca,paso:p=>a.paso(p*toca/a.dur),fin:()=>{(J.saltos=J.saltos||[]).push({v,t:toca,dur:a.dur,paso:a.paso,fin:a.fin})}}};
         const lejos=e.alc==='proyectil'||e.alc==='rayo',A=typeof ANIM_MD!=='undefined'&&ANIM_MD[e.key];
         // Punto final: el rival, la última casilla libre o el borde de la pared que lo corta
         const borde=e.pared?(dx&&dy?.5:.62):0,x1=vb?vb.x:recto?e.fin[0]+dx*borde:v.x+dx,y1=vb?vb.y:recto?e.fin[1]+dy*borde:v.y+dy;
@@ -504,16 +508,18 @@ const ModoMazmorra=(()=>{
         if(A){   // animación propia del ataque (js/mazmorra/animaciones/)
           J.efectos.push({k:'anim',a:A,x0:v.x,y0:v.y,x1,y1,dx,dy,nv:e.nv||1,hay:!!vb,pared:!!e.pared,t:0,dur:A.dur});
           const salto=Math.min(A.salto??.38,e.pared?.38:1);   // cuánto se lanza el cuerpo hacia delante (en casillas)
-          return{dur:A.golpe,paso:p=>{if(e.alc==='frente'){const s=Math.sin(p*Math.PI)*salto;v.ox=dx*s;v.oy=dy*s}},fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}};
+          return corta({dur:A.golpe,paso:p=>{if(e.alc==='frente'){const s=Math.sin(p*Math.PI)*salto;v.ox=dx*s;v.oy=dy*s}},fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}},A.llega??A.golpe);
         }
         if(lejos)J.efectos.push({k:e.alc,x0:v.x,y0:v.y,x1,y1,c:col,t:0,dur:.32});
         else if(e.alc==='sala')J.efectos.push({k:'sala',x0:v.x,y0:v.y,c:col,t:0,dur:.4});
         else if(e.alc==='yo')J.efectos.push({k:'yo',x0:v.x,y0:v.y,c:col,t:0,dur:.45});
-        return{dur:lejos?.34:e.alc==='sala'?.4:.26,paso:p=>{if(!lejos&&e.alc!=='yo'&&e.alc!=='sala'){const s=Math.sin(p*Math.PI)*.38;v.ox=dx*s;v.oy=dy*s}},
-          fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}};
+        return corta({dur:lejos?.34:e.alc==='sala'?.4:.26,paso:p=>{if(!lejos&&e.alc!=='yo'&&e.alc!=='sala'){const s=Math.sin(p*Math.PI)*.38;v.ox=dx*s;v.oy=dy*s}},
+          fin:()=>{v.ox=v.oy=0;anim(v,'Idle')}},lejos?.3:.13);
       }
       case 'dano':{
-        if(!v)return null;v.hp=e.hp;hudPinta();let dur=.2;const flojo=e.atq&&e.ef<1&&!e.cr;v.flash=flojo?.1:.25;if(!flojo)anim(v,'Hurt');   // poco eficaz: casi ni se inmuta
+        if(!v)return null;
+        if(e.atq&&e.cr&&!e.listo&&J.cola.length<=24){GolpesMD.congela(J,e.de,e.u,e.dx,e.dy);J.cola.unshift({...e,listo:true});return null}   // crítico: primero la congelación; al soltarse, el golpe
+        v.hp=e.hp;hudPinta();let dur=.2;const flojo=e.atq&&e.ef<1&&!e.cr;v.flash=flojo?.1:.25;if(!flojo)anim(v,'Hurt');   // poco eficaz: casi ni se inmuta
         if(e.atq)dur=GolpesMD.golpe(J,v,u.bando==='eq',e);   // golpe de un ataque: se ve según su eficacia (mazmorra/golpes-md.js)
         else{J.temblor=Math.max(J.temblor||0,.14);flota(v.x,v.y,'-'+e.d,u.bando==='eq'?'#fca5a5':'#fff');J.efectos.push({k:'golpe',x0:v.x,y0:v.y,c:'#fff',t:0,dur:.22})}   // veneno, trampas, hambre...
         return{dur,fin:()=>anim(v,'Idle')};
@@ -523,9 +529,15 @@ const ModoMazmorra=(()=>{
     }
     return null;
   }
+  // Con un crítico el ataque se corta en el momento de tocar y el cuerpo termina su salto por su cuenta, sin frenar el golpe
+  function sigueSalto(dt){
+    for(const s of J.saltos||[]){s.t+=dt;const p=Math.min(1,s.t/s.dur);s.paso(p);if(p>=1){s.fin();s.ya=true}}
+    J.saltos=(J.saltos||[]).filter(s=>!s.ya);
+  }
   function avanzar(dt){
+    sigueSalto(dt);if(GolpesMD.congelado(J))return;
     const rapido=J.cola.length>24?3:J.cola.length>10?1.8:1;dt*=rapido;
-    let n=0;while(!J.actual&&J.cola.length&&n++<300){const a=empezar(J.cola.shift());if(a){a.t=0;J.actual=a}}
+    let n=0;while(!J.actual&&J.cola.length&&!GolpesMD.congelado(J)&&n++<300){const a=empezar(J.cola.shift());if(a){a.t=0;J.actual=a}}
     if(J.actual){const a=J.actual;a.t+=dt;a.paso&&a.paso(Math.min(1,a.t/a.dur));if(a.t>=a.dur){J.actual=null;a.fin&&a.fin()}}
     if(!J||!J.activo)return;
     if(!ocupado()&&J.pend){const p=J.pend;J.pend=null;ejecuta(p)}
@@ -544,11 +556,12 @@ const ModoMazmorra=(()=>{
     if(!J||!J.activo)return;
     if(document.body.dataset.modo!=='mazmorra'){salirJuego();return}
     const dt=Math.min(.05,(ahora-(J.tAnt||ahora))/1000);J.tAnt=ahora;
-    let d=dt;if(J.pausa>0){J.pausa-=dt;d=dt*.05}   // pausa muy corta al dar un golpe fuerte
-    avanzar(d);if(J&&J.activo)dibujar(d,dt);
+    GolpesMD.avanzaCritico(J,dt);
+    let d=dt;if(GolpesMD.congelado(J))d=0;else if(J.pausa>0){J.pausa-=dt;d=dt*.05}   // pausa muy corta al dar un golpe fuerte
+    avanzar(d);if(J&&J.activo)dibujar(d);
     requestAnimationFrame(bucle);
   }
-  function dibujar(dt,real=dt){
+  function dibujar(dt){
     const{cv,g,E}=J,dpr=window.devicePixelRatio||1,w=cv.parentElement.clientWidth||600;
     const cssH=Math.round(Math.min(window.innerHeight*.56,w*.8));
     if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(cssH*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(cssH*dpr);cv.style.height=cssH+'px'}
@@ -559,8 +572,8 @@ const ModoMazmorra=(()=>{
     const mx=cv.width/z/2,my=cv.height/z/2,MW=E.mapa.ancho*T,MH=E.mapa.alto*T;   // la cámara no se sale del mapa
     J.cam.x=MW>mx*2?Math.max(mx,Math.min(MW-mx,J.cam.x)):MW/2;J.cam.y=MH>my*2?Math.max(my,Math.min(MH-my,J.cam.y)):MH/2;
     J.temblor=Math.max(0,(J.temblor||0)-dt);const tb=J.temblor>0?J.temblor*10:0,sx=(Math.random()-.5)*tb,sy=(Math.random()-.5)*tb;   // temblor al golpear
-    const[qx,qy]=GolpesMD.sacudida(J,real);
-    g.setTransform(z,0,0,z,Math.round(cv.width/2-(J.cam.x+sx)*z+qx),Math.round(cv.height/2-(J.cam.y+sy)*z+qy));g.imageSmoothingEnabled=false;
+    const K=GolpesMD.camara(J),zz=z*K.zoom,pv=J.crit&&J.vis[J.crit.a],px=pv?(pv.x+.5)*T:J.cam.x,py=pv?(pv.y+.5)*T:J.cam.y;J.z=zz;   // zoom del crítico: el rival no se mueve de su sitio
+    g.setTransform(zz,0,0,zz,Math.round(cv.width/2-(J.cam.x+sx)*z+px*(z-zz)+K.x),Math.round(cv.height/2-(J.cam.y+sy)*z+py*(z-zz)+K.y));g.imageSmoothingEnabled=false;
     if(J.pisoC)g.drawImage(J.pisoC,0,0);
     if(J.shift||J.girar||J.rejilla)cuadricula(g,mx,my);
     if(E.mapa.letreros)letreros(g);
@@ -576,7 +589,11 @@ const ModoMazmorra=(()=>{
     g.restore();
     // Pokémon (ordenados por altura)
     const lista=E.unidades.concat(E.equipo.filter(u=>!E.unidades.includes(u))).filter(u=>J.vis[u.uid]&&!J.vis[u.uid].muerto).sort((a,b)=>J.vis[a.uid].y-J.vis[b.uid].y);
-    for(const u of lista)pokemon(g,u,J.vis[u.uid],dt);
+    if(GolpesMD.oscuro(J)){   // crítico: un instante con todo más oscuro menos el que pega y el que recibe
+      const dos=lista.filter(u=>u.uid===J.crit.de||u.uid===J.crit.a);for(const u of lista)if(!dos.includes(u))pokemon(g,u,J.vis[u.uid],dt);
+      g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=`rgba(0,0,0,${GOLPES.critico.velo})`;g.fillRect(0,0,cv.width,cv.height);g.restore();
+      for(const u of dos)pokemon(g,u,J.vis[u.uid],dt);
+    }else for(const u of lista)pokemon(g,u,J.vis[u.uid],dt);
     g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(9*m.a)}px system-ui,sans-serif`;   // estados encima de la cabeza
     for(const u of lista){const v=J.vis[u.uid];if(u.bando==='cliente')g.fillText('🆘',m.a*((v.x+v.ox+.5)*T)+m.e,m.d*((v.y+v.oy+.5)*T-20+Math.sin(v.at*4)*2)+m.f);if(v.est&&ESTADOS_MD[v.est])g.fillText(ESTADOS_MD[v.est].ic,m.a*((v.x+v.ox+.5)*T+8)+m.e,m.d*((v.y+v.oy+.5)*T-14+Math.sin(v.at*4)*1.5)+m.f)}
     g.restore();
@@ -624,7 +641,7 @@ const ModoMazmorra=(()=>{
   }
   function pokemon(g,u,v,dt){
     v.at+=dt;v.flash=Math.max(0,v.flash-dt);
-    const R=GolpesMD.reaccion(v,dt),x=(v.x+v.ox+.5)*T+(R?R.x:0),y=(v.y+v.oy+.5)*T+(R?R.y:0);   // R = empujón y parpadeo de un súper eficaz
+    const R=GolpesMD.reaccion(v,dt),x=(v.x+v.ox+.5)*T+(R?R.x:0)+GolpesMD.vibra(J,u.uid)/(J.z||4),y=(v.y+v.oy+.5)*T+(R?R.y:0);   // R = empujón y parpadeo de un súper eficaz
     g.globalAlpha=v.alfa;
     g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+5,7,3,0,0,Math.PI*2);g.fill();
     if(u.bando==='eq'){g.strokeStyle=u.lider?'#fbbf24':'#38bdf8';g.lineWidth=1;g.beginPath();g.ellipse(x,y+5,9,4,0,0,Math.PI*2);g.stroke()}
@@ -632,7 +649,6 @@ const ModoMazmorra=(()=>{
     let f=sp&&SpritesMD.fotograma(sp,v.anim,v.dir,v.at,bucle);
     if(f&&f.fin&&!bucle)f=SpritesMD.fotograma(sp,'Idle',v.dir,v.at,true);
     if(f&&R&&R.blanco)f=GolpesMD.silueta(f);
-    const A=GolpesMD.aplasta(v,dt);if(A){g.save();g.translate(x,y+6);g.scale(A.sx,A.sy);g.translate(-x,-y-6)}   // crítico: aplastado contra el suelo
     if(f&&u.jefe&&u.bando==='enem'){   // el jefe se ve más grande y con aura
       const k=1.5,a=.35+Math.sin(v.at*3)*.15;g.save();g.globalAlpha=v.alfa*a;g.fillStyle='#86efac';g.beginPath();g.ellipse(x,y+5,14,6,0,0,7);g.fill();g.restore();
       g.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,Math.round(x-f.fw*k/2),Math.round(y+4-f.fh*k/2-f.fh*(k-1)/3),f.fw*k,f.fh*k);
@@ -643,7 +659,6 @@ const ModoMazmorra=(()=>{
       let im=J.fallback[u.id];if(!im){im=J.fallback[u.id]=new Image();im.src=SPR+u.id+'.png'}
       if(im.complete&&im.naturalWidth)g.drawImage(im,x-16,y-22,32,32);else{g.fillStyle=TCOL[u.tipos[0]]||'#fff';g.beginPath();g.arc(x,y-2,7,0,Math.PI*2);g.fill()}}
     if(J.E.maz.mundo&&u.bando==='enem'){const p=Math.max(0,Math.min(1,v.hp/u.st.hp)),y0=Math.round(y-20);g.fillStyle='#0f172a';g.fillRect(x-9,y0,18,3);g.fillStyle=p<.25?'#ef4444':p<.5?'#fbbf24':'#4ade80';g.fillRect(x-8,y0+1,Math.round(16*p),1)}
-    if(A)g.restore();
     // flecha de dirección del líder
     if(u.lider&&!v.muerto){const[dx,dy]=MotorMD.DIRS[v.dir],ax=x+dx*11,ay=y+4+dy*7,an=Math.atan2(dy,dx);
       g.fillStyle='#fbbf24';g.beginPath();g.moveTo(ax+Math.cos(an)*3,ay+Math.sin(an)*3);g.lineTo(ax+Math.cos(an+2.4)*3,ay+Math.sin(an+2.4)*3);g.lineTo(ax+Math.cos(an-2.4)*3,ay+Math.sin(an-2.4)*3);g.fill()}
@@ -665,7 +680,6 @@ const ModoMazmorra=(()=>{
       for(let i=0;i<8;i++){const r=k=>{const s=Math.sin((i+1)*k)*43758.5;return s-Math.floor(s)},lx=(r(12.9)-.5)*26,ly=(r(78.2)-.5)*14,v=8+r(37.7)*10;
         const x=Math.round(c(f.x0)+lx*(.3+p)-f.dx*v*p),y=Math.round(c(f.y0)-4+ly*(.3+p)-f.dy*v*p-10*p+22*p*p),n=p<.6?2:1;
         g.fillStyle='#2b2724';g.fillRect(x-1,y-1,n+2,n+2);g.fillStyle=i%3?'#a8a29e':'#e7e5e4';g.fillRect(x,y,n,n)}}
-    else if(f.k==='critico')GolpesMD.critico(g,f,c(f.x0),c(f.y0));
     else if(f.k==='impacto')GolpesMD.impacto(g,f,c(f.x0),c(f.y0));
     else if(f.k==='golpe'){g.globalAlpha=1-p;g.strokeStyle=f.c;g.lineWidth=2;g.beginPath();g.arc(c(f.x0),c(f.y0)-2,4+p*10,0,7);g.stroke()}
     g.restore();
