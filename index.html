@@ -7,8 +7,8 @@
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.51';
-(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/ataques/deseo-cura.js','js/datos/choques-tiempos.js'],K='arena-version';
+const VERSION_JUEGO='1.0.52';
+(()=>{const CAMBIADOS=['js/ataques/_ultimos.js','js/combate/modo-ligero.js','js/combate/efectos-ataques.js','js/combate/choques.js','js/combate/ataques-restantes.js','js/combate/habilidades-dano.js','js/ataques/escupir.js','js/ataques/deseo-cura.js','js/ataques/escudo-tatami.js','js/datos/choques-tiempos.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -90,6 +90,21 @@ const VERSION_JUEGO='1.0.51';
 <script src="js/ataques/proteccion.js"></script>
 <script src="js/ataques/bunker-toxico.js"></script>
 <script src="js/ataques/llama-azul.js"></script>
+<script src="js/ataques/ojitos-tiernos.js"></script>
+<script src="js/ataques/manos-juntas.js"></script>
+<script src="js/ataques/celebracion.js"></script>
+<script src="js/ataques/campo-electrico.js"></script>
+<script src="js/ataques/paga-extra.js"></script>
+<script src="js/ataques/aura-magnetica.js"></script>
+<script src="js/ataques/polvo-explosivo.js"></script>
+<script src="js/ataques/trampa-venenosa.js"></script>
+<script src="js/ataques/niebla-aromatica.js"></script>
+<script src="js/ataques/barrera-espinosa.js"></script>
+<script src="js/ataques/shuriken-de-agua.js"></script>
+<script src="js/ataques/paso-dimensional.js"></script>
+<script src="js/ataques/confidencia.js"></script>
+<script src="js/ataques/camaraderia.js"></script>
+<script src="js/ataques/escudo-real.js"></script>
 <script src="js/ataques/cerrojo-feerico.js"></script>
 <script src="js/ataques/viento-feerico.js"></script>
 <script src="js/ataques/electrificacion.js"></script>

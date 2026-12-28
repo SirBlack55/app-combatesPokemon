@@ -7,7 +7,7 @@ CUSTOM['mat-block']={
 mv:{cu:'mat-block'},
  fallback:()=>({n:'Escudo Tatami',key:'mat-block',p:0,cd:12.6,c:1,r:999,u:0,t:'fighting',cat:'sta',ef:EFX['mat-block'],acc:0,cu:'mat-block'}),
  // Como las demás barreras: solo aparece si la protección se ha activado de verdad, y vive lo que dure
- visual(m,tg,p,antes){if(!m.prot||m.prot===antes)return;m.sc={id:'mat-block',t:0};nuevaFx('mat-block',m,tg,{life:3,pr:m.prot,x:m.x,y:m.y,s:tg&&tg.x<m.x?-1:1,al:(typeof dob==='function'&&dob()&&aliadoDe(m))||null,K:[]})},
+ visual(m,tg,p,antes){if(!m.prot||m.prot===antes)return;m.prot.vis=1;m.sc={id:'mat-block',t:0};nuevaFx('mat-block',m,tg,{life:3,pr:m.prot,x:m.x,y:m.y,s:tg&&tg.x<m.x?-1:1,al:(typeof dob==='function'&&dob()&&aliadoDe(m))||null,K:[]})},
  start(){},
  run(m,dt,s){const t=s.t;m.z=t<.12?22*Math.sin(t/.12*PI):0;m.sqz=t>.12&&t<.36?.26*clamp01((.36-t)/.15):0;const f=t>=.4||m.dead;if(f)m.z=m.sqz=0;return f},
  eup(e,dt){const o=e.o;e.t+=dt;const on=!o.dead&&o.prot&&o.prot===e.pr;if(!on&&e.fin==null)e.fin=e.t;if(e.fin!=null){e.life=Math.max(0,.35-(e.t-e.fin));if(o.dead)e.life=0;}else e.life=3;if(!o.dead){e.x=o.x;e.y=o.y}if(o.tg&&!o.tg.dead&&!e.gi)e.s=o.tg.x<e.x?-1:1;
