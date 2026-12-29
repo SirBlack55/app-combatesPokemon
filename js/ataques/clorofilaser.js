@@ -1,5 +1,5 @@
 // Clorofiláser (chloroblast) — como en Leyendas Arceus (Electrode de Hisui): al Pokémon se le hinchan las venas de un verde furioso, «¡ÑIIIIII…!», chupa todo el verde del suelo, que se queda seco a su alrededor, y lo escupe en un chorro de clorofila tan gordo como él, lleno de hojas,
-// «¡¡VERRRDEEEE!!»; al terminar se queda marrón y mustio como una hoja de otoño (le cuesta la mitad de sus PS máximos: ver efectos-ataques.js). No persigue al rival. Choca como rayo.
+// «¡¡VERRRDEEEE!!»; al terminar se queda marrón y mustio como una hoja de otoño (le cuesta un cuarto de sus PS máximos: ver efectos-ataques.js). No persigue al rival. Choca como rayo.
 (()=>{
 function hoja(x,y,r,an,C,a){if(r<1||a<=0)return;cx.save();cx.translate(x,y);cx.rotate(an);cx.globalAlpha=clamp01(a);cx.fillStyle=C[1];cx.strokeStyle=C[0];cx.lineWidth=2.2;cx.lineJoin='round';cx.beginPath();cx.moveTo(r*1.3,0);cx.quadraticCurveTo(r*.2,-r*.8,-r,0);cx.quadraticCurveTo(r*.2,r*.8,r*1.3,0);cx.fill();cx.stroke();cx.strokeStyle=C[2];cx.lineWidth=1.7;cx.beginPath();cx.moveTo(-r*1.3,0);cx.lineTo(r*.95,0);for(const q of [-.3,.15]){cx.moveTo(q*r,0);cx.lineTo((q+.3)*r,-r*.3);cx.moveTo(q*r,0);cx.lineTo((q+.3)*r,r*.3)}cx.stroke();cx.restore()}
 const CARGA=.62,LLEGA=.1,CORTA=1.34,DUR=2.35,CV=['#052e16','#16a34a','#86efac','#f0fdf4'],CO=['#431407','#c2410c','#fdba74'];

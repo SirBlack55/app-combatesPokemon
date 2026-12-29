@@ -13,7 +13,7 @@ const EST={
 // fijo:1 = duración exacta (sin azar) · dot = % de PS por segundo · heal = % de PS curado por segundo
 const VOL={
  cnf:{n:'Confuso',c:'#f472b6',tag:'CNF',l:4},                   // 33 % de golpearse a sí mismo al atacar
- seed:{n:'Drenadoras',c:'#4ade80',tag:'DRE',l:10,dot:.04},      // 4 % de PS por segundo que cura al que las puso
+ seed:{n:'Drenadoras',c:'#4ade80',tag:'DRE',l:10,dot:.025},     // 2,5 % de PS por segundo que cura al que las puso
  trap:{n:'Atrapado',c:'#fb923c',tag:'ATR',l:5,dot:.03},         // 3 % de PS por segundo y velocidad x0,6
  net:{n:'Sin escape',c:'#94a3b8',tag:'ESC',l:8},                // velocidad x0,6
  yawn:{n:'Con sueño',c:'#cbd5e1',tag:'SUE',l:3},                // al acabar se queda dormido
@@ -37,7 +37,7 @@ const VOL={
  aveil:{n:'Velo Aurora',c:'#a5f3fc',tag:'AUR',l:10},            // todo el daño x0,6
  tail:{n:'Viento Afín',c:'#bae6fd',tag:'VIE',l:8},              // velocidad x2
  levit:{n:'Levitando',c:'#a5b4fc',tag:'LEV',l:5},                // inmune a Tierra
- octo:{n:'Octobrazo',c:'#f472b6',tag:'OCT',l:8,tick:{def:-1,spd:-1}},   // velocidad x0,6 y baja Def y Def. Esp. cada segundo
+ octo:{n:'Octobrazo',c:'#f472b6',tag:'OCT',l:8,tick:{def:-1,spd:-1},tickMax:3},   // velocidad x0,6 y baja Def y Def. Esp. cada segundo, tres veces
  ident:{n:'Identificado',c:'#fde68a',tag:'IDE',l:20},            // pierde las inmunidades de tipo
  sil:{n:'Silenciado',c:'#94a3b8',tag:'SIL',l:3},                 // sin ataques de sonido
  furia:{n:'Furia',c:'#f97316',tag:'FUR',l:12,fijo:1},            // repite su ataque (Atropello, Pataleta...)
@@ -109,7 +109,7 @@ function tickEst(m,dt){
  for(const k of Object.keys(m.vol)){
   const s=m.vol[k],V=VOL[k];s.l-=dt;s.t+=dt;
   if(s.t>=1&&(V.dot||V.heal||V.tick)){s.t-=1;
-   if(V.tick)stg(m,V.tick);
+   if(V.tick&&!(V.tickMax&&(s.nt=(s.nt||0)+1)>V.tickMax))stg(m,V.tick);
    if(V.dot&&(k!='nmare'||(m.ail&&m.ail.k=='slp'))){const d=dotDano(m,V.dot,V.c);
     if(k=='seed'&&s.by&&!s.by.dead&&d>0){if(gancho('drenajeToxico',m))dotDano(s.by,d/s.by.max,'#a3e635');else curaPS(s.by,d/s.by.max)}}
    if(m.dead)return;

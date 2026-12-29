@@ -221,7 +221,7 @@ X('flower-shield','+1 Defensa a todos los de tipo Planta',{ts:{t:'leaf',s:{def:1
 X('rototiller','+1 Ataque y At. Esp. a todos los de tipo Planta',{ts:{t:'leaf',s:{atk:1,spa:1}}});
 X('magnet-rise','Levita 5 s: inmune a Tierra',{v:'levit',yo:1});
 X('telekinesis','Levita al rival 3 s: sin esquivar y con Tierra inofensivo',{v:'levit',of:1});
-X('octolock','Atrapa al rival: baja Def y Def. Esp. cada segundo',{v:'octo',of:1});
+X('octolock','Atrapa al rival: baja Def y Def. Esp. tres veces',{v:'octo',of:1});
 X('miracle-eye foresight odor-sleuth','Quita las inmunidades de tipo del rival',{v:'ident',of:1});
 X('take-heart','Cura estados y +1 At. Esp. y Def. Esp.',{cur:1,s:{spa:1,spd:1}});
 X('victory-dance','+1 Ataque, Defensa y Velocidad',{s:{atk:1,def:1,spe:1}});

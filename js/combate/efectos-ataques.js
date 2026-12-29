@@ -192,11 +192,11 @@ X('purify','Cura un estado alterado (propio o del compañero) y recupera 50% PS;
  if(Object.keys(R0).length){txt.push({x:tg.x,y:tg.y-74,s:'¡Le robó las mejoras!',c:'#ddd6fe',l:1.3,sm:1});stg(o,R0)}}return h0.apply(this,arguments)}}
 {const w0=wt;wt=function(m,v,i){const w=w0(m,v,i);return w&&v.key==='spectral-thief'&&m.tg&&Object.values(m.tg.stg).some(x=>x>0)?w*2:w}}
 
-// ---- Cabeza Sorpresa, Metaláser y Clorofiláser: al usarlos se pierde la mitad de los PS máximos ----
-const COSTE_MITAD=new Set(['mind-blown','steel-beam','chloroblast']);
-{const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);if(o&&o!==tg&&!o.dead&&o.last&&COSTE_MITAD.has(o.last.key)&&e&&e.cat&&!(o._cosT>T-1.2)){o._cosT=T;
- if(!o.lab){const d=Math.ceil(o.max/2);o.hp-=d;o.flash=.12;txt.push({x:o.x,y:o.y-30,s:'-'+d,c:'#f87171',l:1});if(o.hp<=0)debilitar(o,null)}}return r}}
-{const w0=wt;wt=function(m,v,i){const w=w0(m,v,i);return w&&COSTE_MITAD.has(v.key)?(m.hp>m.max*.55?w*.7:w*.12):w}}
+// ---- Cabeza Sorpresa, Metaláser y Clorofiláser: al usarlos se pierde un cuarto de los PS máximos (en los juegos, la mitad: no compensaba) ----
+const COSTE_PS={parte:1/4},COSTE_PROPIO=new Set(['mind-blown','steel-beam','chloroblast']);
+{const h0=hit;hit=function(tg,dm,t,o,e){const r=h0.apply(this,arguments);if(o&&o!==tg&&!o.dead&&o.last&&COSTE_PROPIO.has(o.last.key)&&e&&e.cat&&!(o._cosT>T-1.2)){o._cosT=T;
+ if(!o.lab){const d=Math.ceil(o.max*COSTE_PS.parte);o.hp-=d;o.flash=.12;txt.push({x:o.x,y:o.y-30,s:'-'+d,c:'#f87171',l:1});if(o.hp<=0)debilitar(o,null)}}return r}}
+{const w0=wt;wt=function(m,v,i){const w=w0(m,v,i);return w&&COSTE_PROPIO.has(v.key)?(m.hp>m.max*(COSTE_PS.parte+.05)?w*.8:w*.12):w}}
 
 // ---- Ataques del compañero de Let's Go: al dar, dejan además su efecto ----
 //  Espeaura: Pantalla de Luz · Umbreozona: Reflejo · Leafitobombas: Drenadoras · Glaceoprisma: los cambios de estadísticas a cero · Sylveotornado: cura los estados del equipo
