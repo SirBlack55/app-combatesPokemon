@@ -12,6 +12,8 @@ const MODOS=[
    abrir:c=>ModoMazmorra.abrir(c,()=>irA('menu'))},
   {id:'idle',icono:'♾️',nombre:'Idle',desc:'Tu equipo recorre Kanto y pelea solo, también cuando no estás',
    abrir:c=>ModoIdle.abrir(c,()=>irA('menu')),cerrar:()=>ModoIdle.cerrar()},
+  {id:'torres',icono:'🏰',nombre:'Duelo de Torres',desc:'Saca Pokémon de tu mazo y tira las torres del rival',
+   abrir:c=>ModoTorres.abrir(c,()=>irA('menu')),cerrar:()=>ModoTorres.cerrar()},
 ];
 
 (function(){

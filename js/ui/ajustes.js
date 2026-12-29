@@ -104,6 +104,8 @@ Ajustes.añade('idle',{id:'idle-ligero',n:'Modo ligero',d:'Todo al mínimo solo 
  S('xp10',false,'🧪 Experiencia x10','Para probar gimnasios y evoluciones sin esperar.');
  A('hora','Adelantar','🧪 Una hora fuera','Como si hubieras cerrado el juego una hora.');
  A('dinero','Sumar','🧪 50.000 de dinero','Para probar la tienda.')}
+// ---- Duelo de Torres ----
+Ajustes.añade('torres',{id:'torres-num',n:'Números de daño',d:'El daño de cada golpe y la vida de las torres. En amarillo, los que son eficaces.',tipo:'si',def:true,pon:v=>ModoTorres.ajusta('num',!!v)});
 // ---- Simulador (los guardan sus propios archivos: manual.js y dobles-simulador.js) ----
 Ajustes.añade('simulador',{id:'manual',n:'Control manual',d:'Manejas tú al Pokémon azul. También vale en los combates de la aventura.',tipo:'si',lee:()=>modoManual,pon:v=>ponManual(v)});
 Ajustes.añade('simulador',{id:'dobles',n:'Combates 2 contra 2',d:'Cada equipo necesita al menos 2 Pokémon. Se aplica en el próximo combate.',tipo:'si',lee:()=>modoDobles,pon:v=>{if(modoDobles!==v&&$('#dob'))$('#dob').onclick()}});

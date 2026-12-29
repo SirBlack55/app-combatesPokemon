@@ -51,6 +51,10 @@ Un modo es un archivo nuevo en `js/modos/`. Piezas que ya existen para apoyarse 
 * `semilla(n)` fija la aleatoriedad de la simulación (ver abajo).
 Datos de rivales, equipos de gimnasio o rutas deberían ir en archivos aparte (JSON o .js de datos).
 
+## Duelo de Torres
+Modo con mazo, energía y torres, con su propio motor (no usa el del simulador). `js/torres/cartas.js`: cartas y números; `motor-torres.js`: reglas;
+`ia-torres.js`: rival; `dibujo-torres.js`: dibujo; `js/modos/torres.js`: pantallas y controles; `css/torres.css`. Un Pokémon nuevo es una línea en `CARTAS`.
+
 ## Reglas del motor
 * **Tipos**: `normal fire water elec leaf ice fighting poison ground flying psychic bug rock ghost dark steel fairy dragon`.
   Ojo: `elec` y `leaf` (no `electric`/`grass`).
