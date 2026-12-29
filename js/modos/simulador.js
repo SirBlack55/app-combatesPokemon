@@ -8,3 +8,6 @@ $('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.id=='tg'){showMv=!showMv;$('#mvp').style.display=showMv?'flex':'none';b.textContent=showMv?'Ocultar ataques':'Mostrar ataques'}else if(b.id=='rs')toSetup()};
 $('#ban').onclick=e=>{if(e.target.id=='rv')start();if(e.target.id=='ch')toSetup()};
 $('#go').onclick=start;
+// Combate montado por otro modo (la aventura): eqs = [equipo azul, equipo rojo], cada uno una lista de {t, s, uid…}. Pasa por start(), que es quien
+// prepara el campo, y deja como estaban los equipos elegidos en el simulador.
+function iniciarCombate(eqs){const g=TM;TM=eqs;try{start();team.forEach((a,s)=>a.forEach((u,i)=>{u.uid=eqs[s][i].uid}))}finally{TM=g}}

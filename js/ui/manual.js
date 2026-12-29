@@ -72,7 +72,8 @@ function upJugador(m,dt){const SP=m.spd*mult(m.stg.spe)*estMul(m,'spe')*(m.vol&&
 
 // ---- Tras un KO: el jugador elige quién entra (con tiempo límite) ----
 {const s0=siguienteDe;siguienteDe=function(s){
- if(s===0&&modoManual&&!over&&!eleccion[0]){const L=libres(0);
+ const hueco=mons.filter(m=>m.side===0&&!m.dead).length<(typeof dob==='function'&&dob()?2:1);   // el motor pregunta en cada paso: solo se elige si de verdad falta alguien
+ if(s===0&&modoManual&&hueco&&!over&&!eleccion[0]){const L=libres(0);
   if(L.length>1){if(JUG.koT==null){JUG.koT=T;JUG.menu=true;pintaManual()}
    if(T-JUG.koT<MANUAL_CFG.eleccion){send[0]=Math.max(send[0],.05);return L[0]}   // mientras elige, no entra nadie
    JUG.koT=null;JUG.menu=false;eleccion[0]=s0(s);pintaManual();return eleccion[0]}}   // se acabó el tiempo: elige la IA
