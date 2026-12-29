@@ -1,5 +1,5 @@
 // DUELO DE TORRES · Reglas del combate: código puro, sin dibujar nada ni tocar la página (se puede probar en Node y valdría para un modo online).
-//  · Torres.nueva({mazos:[a,b],semilla}) → E, el estado de la partida · Torres.paso(E) avanza 1/60 s · Torres.saca(E,lado,i,x,y) juega la carta i de la mano.
+//  · Torres.nueva({mazos:[a,b],semilla,niveles:[{carta:nivel},{…}],reyes:[id,id]}) → E, el estado de la partida · Torres.paso(E) avanza 1/60 s · Torres.saca(E,lado,i,x,y) juega la carta i de la mano.
 //  · Misma semilla y mismas jugadas = misma partida exacta.
 //  · Lado 0 = tú (abajo), lado 1 = rival (arriba). Medidas en casillas (campo de 18 x 28).
 //  · Lo que pasa se va apuntando en E.ev (sale, ataca, golpe, cae, torre, hechizo, fin…); la pantalla lo lee y lo vacía.
@@ -9,9 +9,9 @@ const C=TORRES_CFG,DT=1/60,W=C.ancho,H=C.alto,AZAR=E=>{let t=E.s=E.s+0x6D2B79F5|
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const baraja=(E,a)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=AZAR(E)*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const eficacia=(t,tipos)=>{if(!tipos||!tipos.length)return 1;const e=tEff(t,tipos);return C.tipos[e]!=null?C.tipos[e]:e>1?1.5:.65};
-function torre(E,l,x,y,rey){const d=rey?C.rey:C.torre;const u={id:++E.n,l,torre:true,rey:!!rey,poke:d.id,x,y,r:d.r,vida:d.vida,max:d.vida,dano:d.dano,cad:d.cad,alc:d.alc,a:d.t,lejos:true,tipos:null,cd:.5,dir:l?0:4,at:9,golpe:-1,obj:null,hielo:0,lento:0,sale:0,dormida:!!rey};E.us.push(u);return u}
-function nueva(o){const E={s:(o.semilla|0)||1,n:0,t:0,fin:null,extra:false,us:[],prs:[],hz:[],ev:[],lados:[]};
- for(const l of[0,1]){const b=baraja(E,o.mazos[l]);E.lados.push({e:C.energia.ini,mano:b.slice(0,C.mano),cola:b.slice(C.mano),coronas:0,usadas:0,danoT:0});
+function torre(E,l,x,y,rey){const d=rey?C.rey:C.torre;const u={id:++E.n,l,torre:true,rey:!!rey,poke:rey&&E.reyes[l]||d.id,x,y,r:d.r,vida:d.vida,max:d.vida,dano:d.dano,cad:d.cad,alc:d.alc,a:d.t,lejos:true,tipos:null,cd:.5,dir:l?0:4,at:9,golpe:-1,obj:null,hielo:0,lento:0,sale:0,dormida:!!rey};E.us.push(u);return u}
+function nueva(o){const E={s:(o.semilla|0)||1,n:0,t:0,fin:null,extra:false,us:[],prs:[],hz:[],ev:[],lados:[],reyes:o.reyes||[]};
+ for(const l of[0,1]){const b=baraja(E,o.mazos[l]);E.lados.push({e:C.energia.ini,mano:b.slice(0,C.mano),cola:b.slice(C.mano),coronas:0,usadas:0,danoT:0,niv:(o.niveles||[])[l]||{}});
   const y=v=>l?v:H-v;torre(E,l,C.puentes[0],y(5.5));torre(E,l,C.puentes[1],y(5.5));torre(E,l,W/2,y(2.6),true)}
  return E}
 const rey=(E,l)=>E.us.find(u=>u.rey&&u.l===l),laterales=(E,l)=>E.us.filter(u=>u.torre&&!u.rey&&u.l===l);
@@ -26,11 +26,11 @@ function ajusta(E,l,k,x,y){if(CARTA[k].hechizo)return{x:Math.max(0,Math.min(W,x)
  for(const u of E.us)if(u.torre){const q=dist(m,u),r=u.r+.6;if(q<r){const a=q>.01?Math.atan2(m.y-u.y,m.x-u.x):(l?1:-1)*Math.PI/2;m.x=u.x+Math.cos(a)*r;m.y=u.y+Math.sin(a)*r}}
  return m}
 function saca(E,l,i,x,y){const L=E.lados[l],k=L.mano[i],c=CARTA[k];if(E.fin||!c||L.e<c.coste)return false;
- const p=ajusta(E,l,k,x,y);L.e-=c.coste;L.usadas++;L.mano[i]=L.cola.shift();L.cola.push(k);
- if(c.hechizo){E.hz.push({k,l,x:p.x,y:p.y,t:c.dura});E.ev.push({k:'hechizo',c:k,l,x:p.x,y:p.y});return true}
- const N=c.num,q=l?-1:1;for(let j=0;j<N;j++){const a=N>1?j/N*Math.PI*2-Math.PI/2:0,ra=N>1?.85:0;pon(E,l,c,Math.max(.6,Math.min(W-.6,p.x+Math.cos(a)*ra)),p.y+Math.sin(a)*ra*q)}
+ const p=ajusta(E,l,k,x,y);L.e-=c.coste;L.usadas++;L.mano[i]=L.cola.shift();L.cola.push(k);const f=fuerzaNivel(L.niv[k]);
+ if(c.hechizo){E.hz.push({k,l,x:p.x,y:p.y,t:c.dura,f});E.ev.push({k:'hechizo',c:k,l,x:p.x,y:p.y});return true}
+ const N=c.num,q=l?-1:1;for(let j=0;j<N;j++){const a=N>1?j/N*Math.PI*2-Math.PI/2:0,ra=N>1?.85:0;pon(E,l,c,Math.max(.6,Math.min(W-.6,p.x+Math.cos(a)*ra)),p.y+Math.sin(a)*ra*q,f)}
  E.ev.push({k:'sale',c:k,l,x:p.x,y:p.y});return true}
-function pon(E,l,c,x,y){E.us.push({id:++E.n,l,c:c.k,poke:c.id,x,y,r:c.r,vida:c.vida,max:c.vida,dano:c.dano,cad:c.cad,alc:c.alc,area:c.area,lejos:c.lejos,vuela:c.vuela,solo:c.solo,vel:c.vel,tipos:c.t,a:c.a,cd:.2,dir:l?0:4,at:9,golpe:-1,obj:null,hielo:0,lento:0,sale:C.espera,mueve:false})}
+function pon(E,l,c,x,y,f){const vida=Math.round(c.vida*f);E.us.push({id:++E.n,l,c:c.k,poke:c.id,x,y,r:c.r,vida,max:vida,dano:c.dano*f,cad:c.cad,alc:c.alc,area:c.area,lejos:c.lejos,vuela:c.vuela,solo:c.solo,vel:c.vel,tipos:c.t,a:c.a,cd:.2,dir:l?0:4,at:9,golpe:-1,obj:null,hielo:0,lento:0,sale:C.espera,mueve:false})}
 // ---- Daño ----
 function hiere(E,u,d,t,l){if(u.vida<=0)return;const ef=eficacia(t,u.tipos),v=Math.max(1,Math.round(d*ef));u.vida-=v;u.tocado=E.t;if(u.torre){E.lados[l].danoT+=v;if(u.rey)u.dormida=false}
  E.ev.push({k:'golpe',x:u.x,y:u.y,d:v,ef,t,id:u.id,torre:!!u.torre,l:u.l,vuela:u.vuela});
@@ -75,7 +75,8 @@ function paso(E){if(E.fin)return;E.t+=DT;const quedan=C.tiempo-E.t,rit=quedan<=C
  for(const p of E.prs){if(p.obj.vida>0){p.tx=p.obj.x;p.ty=p.obj.y}const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy),s=p.v*DT;if(d<=s+.15){p.ya=true;impacta(E,p.l,p.tx,p.ty,p.d,p.t,p.area,p.obj)}else{p.x+=dx/d*s;p.y+=dy/d*s}}
  E.prs=E.prs.filter(p=>!p.ya);
  for(const h of E.hz){h.t-=DT;if(h.t<=0){const c=CARTA[h.k];E.ev.push({k:'cae-hechizo',c:h.k,x:h.x,y:h.y,l:h.l});
-  for(const u of E.us)if(u.l!==h.l&&u.vida>0&&dist(u,h)-u.r<c.r&&!(c.suelo&&u.vuela)){hiere(E,u,c.dano*(u.torre?c.aTorre:1),c.a,h.l);if(c.hiela){u.hielo=c.hiela*(u.torre?.5:1);u.lento=c.lento;u.golpe=-1}}}}
+  if(c.cura){for(const u of E.us)if(u.l===h.l&&!u.torre&&u.vida>0&&dist(u,h)-u.r<c.r){const v=Math.min(u.max-u.vida,Math.round(c.cura*h.f));if(v>0){u.vida+=v;E.ev.push({k:'cura',x:u.x,y:u.y,d:v,vuela:u.vuela})}}continue}
+  for(const u of E.us)if(u.l!==h.l&&u.vida>0&&dist(u,h)-u.r<c.r&&!(c.suelo&&u.vuela)){hiere(E,u,c.dano*h.f*(u.torre?c.aTorre:1),c.a,h.l);if(c.hiela){u.hielo=c.hiela*(u.torre?.5:1);u.lento=c.lento;u.golpe=-1}}}}
  E.hz=E.hz.filter(h=>h.t>0);separa(E);
  if(E.us.some(u=>u.vida<=0))E.us=E.us.filter(u=>u.vida>0);
  // ---- ¿Se acaba? ----
