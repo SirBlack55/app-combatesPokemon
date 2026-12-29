@@ -363,6 +363,7 @@ const ModoMazmorra=(()=>{
     requestAnimationFrame(bucle);
   }
   function salirJuego(){
+    if(typeof Sonido!=='undefined')Sonido.mazmorra(false);
     if(!J)return;J.activo=false;window.removeEventListener('keydown',teclaAbajo);window.removeEventListener('keyup',teclaArriba);window.removeEventListener('blur',sueltaTodo);
   }
   function botones(){
@@ -461,6 +462,7 @@ const ModoMazmorra=(()=>{
   function flota(x,y,s,c,grande){J.textos.push({x,y,s,c,t:0,g:grande})}
   function empezar(e){
     const u=e.u!=null?uDe(e.u):null,v=u?vis(u):null;
+    if(typeof Sonido!=='undefined')Sonido.md(e);   // js/sonido/enganche.js
     switch(e.k){
       case 'piso':{
         J.pisoC=null;J.vis={};J.trampas=new Set(J.E.trampas.filter(t=>t.vista).map(t=>t.x+','+t.y));J.efectos=[];J.textos=[];J.cam=null;

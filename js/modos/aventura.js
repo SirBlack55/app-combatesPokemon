@@ -202,6 +202,7 @@ const ModoAventura=(()=>{
       const jug=[],riv=[],bsts=[],mios=Aventura.equipo(run);
       for(let i=0;i<mios.length;i++){st.textContent=`Cargando tu equipo ${i+1}/${mios.length}…`;const t=await claveNivel(mios[i].especieId,mios[i].nivel);jug.push({t,s:[...TY[t].ds],uid:mios[i].uid})}
       for(let i=0;i<a.enemigos.length;i++){st.textContent=`Cargando rival ${i+1}/${a.enemigos.length}…`;const e=a.enemigos[i],t=await claveNivel(e.id,e.nv);riv.push({t,s:[...TY[t].ds]});bsts.push(TY[t].bst0)}
+      if(typeof Sonido!=='undefined')Sonido.jefe=a.tipo==='gimnasio';   // música de jefe en los gimnasios
       const r=await lanzar(jug,riv);
       let inf=null;
       if(r.ganaJugador)inf=Aventura.victoria(run,R,{clave,enemigos:a.enemigos.map((e,i)=>({...e,bst:bsts[i]})),usados:r.usados},ctx());

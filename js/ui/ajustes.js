@@ -2,7 +2,7 @@
 // Va justo ANTES de principal.js. Lo elegido se guarda en el navegador. Si hay un combate en marcha, se pausa mientras la ventana está abierta.
 // Para añadir un ajuste, desde cualquier archivo que se cargue después (o aquí abajo):
 //   Ajustes.añade('gacha',{id:'saltar-tiradas',n:'Saltar animaciones',d:'Explicación corta',tipo:'si',def:false,pon:v=>{…}});
-//   · pestaña: 'general', 'rendimiento' o el id de un modo. Una pestaña sin ajustes enseña "Próximamente".
+//   · pestaña: 'general', 'sonido', 'rendimiento' o el id de un modo. Una pestaña sin ajustes enseña "Próximamente".
 //   · tipo 'si' = interruptor; tipo 'lista' = varios botones, con op:{clave:'Texto',…}.
 //   · tipo 'accion' = un botón (con el texto de boton, si no "Abrir") que cierra la ventana y llama a pon().
 //   · pon(v) aplica el valor (también al arrancar). Con lee() el valor lo guarda otro archivo: no se guarda aquí.
@@ -35,7 +35,7 @@ const b=document.createElement('button');b.id='aj-b';b.textContent='⚙️';b.ti
 const f=document.createElement('div');f.id='aj';f.innerHTML='<div class="v" role="dialog" aria-modal="true" aria-label="Ajustes"><div class="c">⚙️ Ajustes<button data-x="1" aria-label="Cerrar">✕</button></div><div class="t" role="tablist"></div><div class="q"></div></div>';
 document.body.append(b,f);
 
-const pestañas=()=>[{id:'general',icono:'🌍',nombre:'General'},{id:'rendimiento',icono:'⚡',nombre:'Rendimiento'},...(typeof MODOS!=='undefined'?MODOS:[]),...(L.some(a=>a.p==='herramientas')?[{id:'herramientas',icono:'🛠️',nombre:'Herramientas'}]:[])];
+const pestañas=()=>[{id:'general',icono:'🌍',nombre:'General'},{id:'sonido',icono:'🔊',nombre:'Sonido'},{id:'rendimiento',icono:'⚡',nombre:'Rendimiento'},...(typeof MODOS!=='undefined'?MODOS:[]),...(L.some(a=>a.p==='herramientas')?[{id:'herramientas',icono:'🛠️',nombre:'Herramientas'}]:[])];
 function pinta(){const T_=pestañas();if(!T_.some(t=>t.id===pest))pest='general';const act=document.activeElement&&f.contains(document.activeElement)?document.activeElement.dataset:null,k=act&&JSON.stringify(act);
  f.querySelector('.t').innerHTML=T_.map(t=>`<button role="tab" data-p="${t.id}" aria-selected="${t.id===pest}">${t.icono} ${t.nombre}</button>`).join('');
  const A=L.filter(a=>a.p===pest);
