@@ -141,7 +141,7 @@ let megaBtn=null;
 function montaMegaBtn(){if(megaBtn||!$('.cw'))return;
  const st=document.createElement('style');st.textContent=`#megaBtn{display:none;position:absolute;right:12px;bottom:12px;padding:10px 16px;border-radius:999px;border:3px solid #fff;
   font:900 16px system-ui;color:#fff;letter-spacing:1px;background:conic-gradient(from 0deg,#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#8b5cf6,#ec4899,#ef4444);
-  box-shadow:0 0 18px #fff8;text-shadow:0 1px 3px #000;animation:megaLat 1.2s ease-in-out infinite;touch-action:manipulation}
+  box-shadow:0 0 18px #fff8;text-shadow:0 1px 3px #000;animation:megaLat 1.2s ease-in-out infinite;touch-action:pan-x pan-y}
   #megaBtn.on{display:block}@keyframes megaLat{50%{transform:scale(1.08);box-shadow:0 0 30px #fffc}}`;
  document.head.appendChild(st);megaBtn=document.createElement('button');megaBtn.id='megaBtn';megaBtn.textContent='MEGA';megaBtn.title='Megaevolucionar (M)';
  megaBtn.addEventListener('pointerdown',e=>{e.preventDefault();const m=typeof jugador==='function'&&jugador();if(m)megaEvoluciona(m)});

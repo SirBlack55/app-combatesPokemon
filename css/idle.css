@@ -22,7 +22,7 @@ body[data-modo="idle"] .id-nv{font:400 16px/1 var(--px);font-style:normal;color:
 .id-peq{font-size:13px;color:var(--suave)}.id-nada{color:var(--suave)}
 /* ---- Piezas ---- */
 .id-ps{font:700 .72em system-ui,sans-serif;opacity:.85}
-.id-b,.id-ico{font:400 20px/1.1 var(--px);min-height:44px;padding:9px 14px;border:0;border-radius:0;background:#2a3a63;color:var(--tinta);cursor:pointer;touch-action:manipulation;
+.id-b,.id-ico{font:400 20px/1.1 var(--px);min-height:44px;padding:9px 14px;border:0;border-radius:0;background:#2a3a63;color:var(--tinta);cursor:pointer;touch-action:pan-x pan-y;
  clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));box-shadow:inset 0 -4px 0 #1b2747}
 .id-b:active,.id-ico:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #1b2747}
 .id-b.sol{background:var(--sol);color:#2a1d00;box-shadow:inset 0 -4px 0 #d89a17}.id-b.sol:active{box-shadow:inset 0 -2px 0 #d89a17}

@@ -80,7 +80,7 @@ let teraBtn=null;
 function montaTeraBtn(){if(teraBtn||typeof $!=='function'||!$('.cw'))return;
  const st=document.createElement('style');st.textContent=`#teraBtn{display:none;position:absolute;right:12px;bottom:126px;padding:9px 13px;border-radius:12px;border:3px solid #fff;
   font:900 15px system-ui;color:#fff;letter-spacing:1px;background:linear-gradient(135deg,var(--tc,#38bdf8),#e0f2fe 50%,var(--tc,#38bdf8));
-  box-shadow:0 0 16px var(--tc,#38bdf8);text-shadow:0 1px 3px #000;clip-path:polygon(50% 0,100% 30%,100% 75%,50% 100%,0 75%,0 30%);animation:teraLat 1.3s ease-in-out infinite;touch-action:manipulation}
+  box-shadow:0 0 16px var(--tc,#38bdf8);text-shadow:0 1px 3px #000;clip-path:polygon(50% 0,100% 30%,100% 75%,50% 100%,0 75%,0 30%);animation:teraLat 1.3s ease-in-out infinite;touch-action:pan-x pan-y}
   #teraBtn.on{display:block}@keyframes teraLat{50%{transform:scale(1.08);filter:brightness(1.25)}}`;
  document.head.appendChild(st);teraBtn=document.createElement('button');teraBtn.id='teraBtn';teraBtn.textContent='TERA';teraBtn.title='Teracristalizar (T)';
  teraBtn.addEventListener('pointerdown',e=>{e.preventDefault();const m=typeof jugador==='function'&&jugador();if(m)teracristaliza(m)});

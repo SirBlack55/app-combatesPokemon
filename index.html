@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
 <title>Arena Aérea</title>
 <link rel="stylesheet" href="css/estilo.css">
 <link rel="stylesheet" href="css/idle.css">
 <link rel="stylesheet" href="css/torres.css">
 <link rel="stylesheet" href="css/inicio.css">
+<link rel="stylesheet" href="css/movil.css">
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.82';
-(()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js','js/mazmorra/animaciones/_base.js','js/mazmorra/golpes-md.js','js/mazmorra/animaciones/chispazo.js','js/mazmorra/mundo-pruebas.js','js/mazmorra/panel-pruebas.js','js/mazmorra/datos-mazmorras.js','js/modos/simulador.js','js/ui/manual.js','js/nucleo/base.js','js/combate/alterados.js','js/combate/efectos-ataques.js','js/datos/ataques-especiales.js','js/datos/choques-tiempos.js','js/ataques/_ultimos.js','js/ataques/leafitobombas.js','js/ataques/clorofilaser.js','js/ataques/cabeza-sorpresa.js','js/idle/kanto.js','js/ui/ajustes.js','js/modos/aventura.js','js/modos/menu-modos.js','js/sonido/enganche.js','js/torres/cartas.js','js/torres/motor-torres.js','js/torres/ia-torres.js','js/torres/dibujo-torres.js','js/modos/torres.js','css/torres.css','css/inicio.css','js/inicio/inicio.js','js/inicio/perfil.js'],K='arena-version';
+const VERSION_JUEGO='1.0.83';
+(()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js','js/mazmorra/animaciones/_base.js','js/mazmorra/golpes-md.js','js/mazmorra/animaciones/chispazo.js','js/mazmorra/mundo-pruebas.js','js/mazmorra/panel-pruebas.js','js/mazmorra/datos-mazmorras.js','js/modos/simulador.js','js/ui/manual.js','js/nucleo/base.js','js/combate/alterados.js','js/combate/efectos-ataques.js','js/datos/ataques-especiales.js','js/datos/choques-tiempos.js','js/ataques/_ultimos.js','js/ataques/leafitobombas.js','js/ataques/clorofilaser.js','js/ataques/cabeza-sorpresa.js','js/idle/kanto.js','js/ui/ajustes.js','js/modos/aventura.js','js/modos/menu-modos.js','js/sonido/enganche.js','js/torres/cartas.js','js/torres/motor-torres.js','js/torres/ia-torres.js','js/torres/dibujo-torres.js','js/modos/torres.js','css/torres.css','css/inicio.css','js/inicio/inicio.js','js/inicio/perfil.js','css/estilo.css','css/idle.css','js/transformaciones/_escena.js','js/combate/dinamax.js','js/combate/megas.js','js/combate/movimientos-z.js','js/combate/teracristal.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
@@ -33,6 +35,7 @@ const VERSION_JUEGO='1.0.82';
 <!-- El ORDEN importa: nucleo → datos → combate → ataques → ui → modos → principal.
      Para añadir un ataque nuevo: crea js/ataques/mi-ataque.js y añade aquí su <script> junto a los demás ataques. -->
 <script src="js/nucleo/base.js"></script>
+<script src="js/nucleo/movil.js"></script>
 <script src="js/nucleo/aleatorio.js"></script>
 <script src="js/nucleo/estado.js"></script>
 <script src="js/datos/tipos.js"></script>

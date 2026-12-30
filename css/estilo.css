@@ -10,7 +10,7 @@ h1{font-size:19px;margin:4px 0 8px;text-align:center}
 #bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
 button{padding:9px 12px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--fg);font-weight:700;font-size:14px;cursor:pointer}
 button:active{transform:scale(.96)}
-canvas{width:100%;display:block;border-radius:14px;border:3px solid var(--bd);background:#4c9a3d;touch-action:manipulation}
+canvas{width:100%;display:block;border-radius:14px;border:3px solid var(--bd);background:#4c9a3d;touch-action:pan-x pan-y}
 #kos{display:flex;gap:10px;justify-content:center;margin:8px 0;font-weight:700;font-size:14px;flex-wrap:wrap}
 #log{background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:8px 12px;font-size:13px;min-height:100px;line-height:1.5}
 .cw{position:relative}#ban{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.55);border-radius:14px;color:#fff;font-size:24px;font-weight:800;text-align:center}

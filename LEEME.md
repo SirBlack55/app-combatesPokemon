@@ -13,6 +13,7 @@ y un laboratorio para probarlos. Todo es HTML + CSS + JavaScript normal: no hace
 index.html              pantallas y lista de scripts (el ORDEN importa)
 construir.py            junta todo en un único archivo
 css/estilo.css          estilos (tema oscuro)
+css/movil.css           arreglos para el móvil, comunes a todos los modos (va el último)
 img/                    campo.jpg y tipos/<tipo>.png (iconos de tipo)
 js/
   nucleo/               base (utilidades), aleatorio (semilla), estado (variables globales),
@@ -37,6 +38,13 @@ docs/guia-animaciones.md   guía para crear ataques
    (antes de `ui/hud.js`).
 4. Ábrelo, entra en **🧪 Laboratorio**, escribe el ID y pulsa **▶ Probar**.
 Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
+
+## En el móvil
+`css/movil.css` y `js/nucleo/movil.js`, para todos los modos. Dos tamaños: vertical (hasta 560 px de ancho) y horizontal (hasta 520 px de alto).
+* **Sin zoom**: ni pellizco ni doble toque. No usar `touch-action:manipulation` (deja pellizcar): `pan-x pan-y`, o `none` en palancas y mapas.
+* **Nada más ancho que la pantalla**: si algo se sale, el móvil encoge la página entera. En rejillas, `minmax(0,1fr)` en vez de `1fr`.
+* **Combate en horizontal**: el campo en medio y vida, ataques y palanca a los lados.
+* **Mundo Misterioso**: mapa y botones en una sola pantalla; `body.md-jugando` marca que hay una mazmorra en marcha.
 
 ## Pantalla de inicio
 Tu entrenador en el centro de un campo (cambia cada vez) y el botón «Modos», del que salen los botones. Cada botón se define en su entrada de `MODOS` (`js/modos/menu-modos.js`): `dib` es su dibujo (`img/inicio/`, 45 píxeles de alto) y `col` sus cuatro colores. Estilos en `css/inicio.css`.

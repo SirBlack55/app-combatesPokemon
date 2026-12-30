@@ -8,6 +8,7 @@ const ModoMazmorra=(()=>{
   const h=(t,css,html)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;return e};
   const T=24,ALC={frente:'↑ Delante',proyectil:'➶ 4 casillas',rayo:'➶ 10 casillas',sala:'▦ Sala',yo:'✦ Uno mismo'};
   const TIPO_ES={normal:'Normal',fire:'Fuego',water:'Agua',elec:'Eléctrico',leaf:'Planta',ice:'Hielo',fighting:'Lucha',poison:'Veneno',ground:'Tierra',flying:'Volador',psychic:'Psíquico',bug:'Bicho',rock:'Roca',ghost:'Fantasma',dragon:'Dragón',dark:'Siniestro',steel:'Acero',fairy:'Hada'};
+  const MOVIL=matchMedia('(max-width:560px),(orientation:landscape) and (max-height:520px)');   // los mismos tamaños que css/movil.css
   let cont,salir,partida=null,hayEstilo=false,J=null;
   const NOM={};const nm=id=>NOM[id]||'#'+id;
   const cargarNombres=ids=>Promise.all([...new Set(ids)].map(async id=>{try{NOM[id]=await DatosMD.nombreEs(id)}catch(e){}}));
@@ -43,10 +44,10 @@ const ModoMazmorra=(()=>{
       .md-pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px;flex:none}
       .md-pad button{padding:0;font-size:20px;touch-action:none}
       .md-acc{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-width:230px;max-width:420px}
-      .md-acc button{padding:7px 8px;text-align:left;font-size:13px;line-height:1.2;touch-action:manipulation}
+      .md-acc button{padding:7px 8px;text-align:left;font-size:13px;line-height:1.2;touch-action:pan-x pan-y}
       .md-acc button small{display:block;font-weight:500;opacity:.8;font-size:11px}
       .md-acc button:disabled{opacity:.4}
-      .md-acc button{position:relative}
+      .md-acc button{position:relative}.md-mov,.md-otr{display:contents}
       .md-ef{position:absolute;top:-7px;right:-3px;padding:1px 6px;border-radius:7px;border:2px solid #1a1420;font:800 11px/1.2 system-ui,sans-serif;pointer-events:none;background:#475569;color:#f1f5f9}
       .md-ef.super{background:#ff9f2e;color:#1a1420}.md-ef.poco{background:#64748b;color:#e2e8f0}.md-ef.nada{background:#1e293b;color:#94a3b8}.md-ef.varios{background:#7c3aed;color:#fff}
       .md-acc .on{border-color:#fbbf24;background:#3b2f0b}
@@ -146,7 +147,7 @@ const ModoMazmorra=(()=>{
           else return alert('El equipo ya tiene 4 Pokémon.');
           guardar();pinta();
         };
-        const bs=h('div','display:flex;gap:4px;justify-content:center;margin-top:4px');
+        const bs=h('div','display:flex;gap:4px;justify-content:center;margin-top:4px');bs.className='md-bs';
         if(i>0){const b=h('button','padding:2px 6px;font-size:12px','⭐');b.title='Hacer líder';b.onclick=ev=>{ev.stopPropagation();partida.equipo.splice(i,1);partida.equipo.unshift(p.uid);guardar();pinta()};bs.append(b)}
         const a=h('button','padding:2px 6px;font-size:12px','Ataques');a.onclick=ev=>{ev.stopPropagation();pantallaAtaques(p)};bs.append(a);
         c.append(bs);grid.append(c);
@@ -333,7 +334,7 @@ const ModoMazmorra=(()=>{
 
   // ---------- Juego ----------
   function juego(E,sp){
-    limpiar();
+    limpiar();document.body.classList.add('md-jugando');
     const raiz=h('div','');raiz.className='md-juego';
     const hud=h('div','');hud.className='md-hud';
     const cw=h('div','');cw.className='md-cw';
@@ -363,18 +364,20 @@ const ModoMazmorra=(()=>{
     requestAnimationFrame(bucle);
   }
   function salirJuego(){
+    document.body.classList.remove('md-jugando');
     if(typeof Sonido!=='undefined')Sonido.mazmorra(false);
     if(!J)return;J.activo=false;window.removeEventListener('keydown',teclaAbajo);window.removeEventListener('keyup',teclaArriba);window.removeEventListener('blur',sueltaTodo);
   }
   function botones(){
-    const{E,acc}=J,L=MotorMD.lider(E);acc.innerHTML='';
-    const btn=(html,fn,css='',dis=false)=>{const b=h('button',css,html);b.onclick=fn;b.disabled=dis;acc.append(b);return b};
-    btn('👊 Ataque normal<small>Delante · sin PP</small>',()=>intenta({tipo:'atacar'}));
-    btn(`🔄 Girar${J.girar?' (activo)':''}<small>Ver casillas y apuntar</small>`,()=>{J.girar=!J.girar;botones()},J.girar?'border-color:#fbbf24;background:#3b2f0b':'');
+    // Los ataques van en un grupo y el resto en otro: en el ordenador no se nota; en el móvil cada grupo tiene su sitio (css/movil.css)
+    const{E,acc}=J,L=MotorMD.lider(E),mov=h('div',''),otr=h('div','');mov.className='md-mov';otr.className='md-otr';acc.replaceChildren(mov,otr);
+    const btn=(html,fn,css='',dis=false,en=otr)=>{const b=h('button',css,html);b.onclick=fn;b.disabled=dis;en.append(b);return b};
+    btn('👊 Ataque normal<small>Delante · sin PP</small>',()=>intenta({tipo:'atacar'}),'order:-1');
+    btn(`🔄 Girar${J.girar?' (activo)':''}<small>Ver casillas y apuntar</small>`,()=>{J.girar=!J.girar;botones()},'order:-1'+(J.girar?';border-color:#fbbf24;background:#3b2f0b':''));
     L.movs.forEach((m,i)=>{const d=E.D.mov[m.key];
-      const nv=MotorMD.nivelMov(m.usos);btn(`${i+1}. ${esc(d.n)}${nv>1?` <span style="color:#fde047">Nv${nv}</span>`:''}<small>${ALC[d.alc]||''} · PP ${m.pp}/${m.ppMax}</small>`,()=>intenta({tipo:'mov',i}),`border-left:6px solid ${TC[d.t]||'#64748b'}`,m.pp<=0).title=d.d||'';
+      const nv=MotorMD.nivelMov(m.usos),b=btn(`${i+1}. ${esc(d.n)}${nv>1?` <span style="color:#fde047">Nv${nv}</span>`:''}<small>${ALC[d.alc]||''} · PP ${m.pp}/${m.ppMax}</small>`,()=>intenta({tipo:'mov',i}),`border-left:6px solid ${TC[d.t]||'#64748b'}`,m.pp<=0,mov);b.title=d.d||'';
       const pv=MotorMD.prevision(E,L,d);   // etiqueta con la eficacia contra el rival al que le daría ahora
-      if(pv.length){const s=h('span','',pv.length>1?pv.map(e=>GolpesMD.marca(e).split(' ')[0]).join(' '):GolpesMD.marca(pv[0]));s.className='md-ef '+(pv.length>1?'varios':GolpesMD.clase(pv[0]));acc.lastChild.append(s)}});
+      if(pv.length){const s=h('span','',pv.length>1?pv.map(e=>GolpesMD.marca(e).split(' ')[0]).join(' '):GolpesMD.marca(pv[0]));s.className='md-ef '+(pv.length>1?'varios':GolpesMD.clase(pv[0]));b.append(s)}});
     if(E.enEscalera)btn('🪜 Bajar<small>Siguiente piso</small>',()=>intenta({tipo:'bajar'}),'border-color:#fbbf24');
     btn(`🎒 Mochila (${E.mochila.length})<small>Usar o lanzar objetos</small>`,abreMochila);
     if(E.maz.mundo)btn('🧪 Pruebas<small>Pokémon, ataques, zonas…</small>',abrePruebas,'border-color:#22c55e');
@@ -584,9 +587,9 @@ const ModoMazmorra=(()=>{
   }
   function dibujar(dt){
     const{cv,g,E}=J,dpr=window.devicePixelRatio||1,w=cv.parentElement.clientWidth||600;
-    const cssH=Math.round(Math.min(window.innerHeight*.56,w*.8));
+    const movil=MOVIL.matches,cssH=movil?cv.parentElement.clientHeight:Math.round(Math.min(window.innerHeight*.56,w*.8));   // en el móvil ocupa el hueco que le dejan los botones (css/movil.css)
     if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(cssH*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(cssH*dpr);cv.style.height=cssH+'px'}
-    const z=cv.width/(T*(w<560?9:13));
+    const z=cv.width/(T*(w<560?movil&&w>cssH*1.3?11:9:13));
     g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);
     const L=MotorMD.lider(E),vl=vis(L),cx=(vl.x+.5)*T,cy=(vl.y+.5)*T;
     J.cam=J.cam?{x:J.cam.x+(cx-J.cam.x)*Math.min(1,dt*12),y:J.cam.y+(cy-J.cam.y)*Math.min(1,dt*12)}:{x:cx,y:cy};

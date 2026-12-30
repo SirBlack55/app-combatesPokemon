@@ -88,7 +88,7 @@ let dmxBtn=null;
 function montaDmxBtn(){if(dmxBtn||typeof $!=='function'||!$('.cw'))return;
  const st=document.createElement('style');st.textContent=`#dmxBtn{display:none;position:absolute;right:12px;bottom:186px;padding:9px 11px;border-radius:14px;border:3px solid #fecaca;
   font:900 13px system-ui;color:#fff;letter-spacing:1px;background:radial-gradient(circle at 50% 35%,#f87171,#b91c1c 70%);box-shadow:0 0 18px #ef4444;text-shadow:0 1px 3px #000;
-  animation:dmxLat 1.1s ease-in-out infinite;touch-action:manipulation}#dmxBtn.on{display:block}@keyframes dmxLat{50%{transform:scale(1.08);box-shadow:0 0 30px #f87171}}`;
+  animation:dmxLat 1.1s ease-in-out infinite;touch-action:pan-x pan-y}#dmxBtn.on{display:block}@keyframes dmxLat{50%{transform:scale(1.08);box-shadow:0 0 30px #f87171}}`;
  document.head.appendChild(st);dmxBtn=document.createElement('button');dmxBtn.id='dmxBtn';dmxBtn.textContent='DINAMAX';dmxBtn.title='Dinamaxizar (G)';
  dmxBtn.addEventListener('pointerdown',e=>{e.preventDefault();const m=typeof jugador==='function'&&jugador();if(m)dinamaxiza(m)});$('.cw').appendChild(dmxBtn);
  addEventListener('keydown',e=>{if(!inGame||e.key.toLowerCase()!=='g'||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;const m=typeof jugador==='function'&&jugador();if(m)dinamaxiza(m)})}

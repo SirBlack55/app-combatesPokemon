@@ -90,7 +90,7 @@ let manualListo=false;
 function montaManual(){if(manualListo||!$('#bar'))return;manualListo=true;
  const st=document.createElement('style');st.textContent=`
  #ctl{display:none;gap:6px;margin-top:6px;grid-template-columns:1fr 1fr 64px;grid-template-rows:auto auto}#game.manual #ctl{display:grid}
- #ctl .ma{border:2px solid var(--t);border-radius:10px;background:#0b1220;color:#e2e8f0;padding:8px 6px;text-align:left;font-size:13px;min-height:48px;position:relative;overflow:hidden;touch-action:manipulation;user-select:none}
+ #ctl .ma{border:2px solid var(--t);border-radius:10px;background:#0b1220;color:#e2e8f0;padding:8px 6px;text-align:left;font-size:13px;min-height:48px;position:relative;overflow:hidden;touch-action:pan-x pan-y;user-select:none}
  #ctl .ma b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ctl .ma small{opacity:.7}
  #ctl .ma i{position:absolute;left:0;bottom:0;height:4px;background:var(--t)}#ctl .ma.no{opacity:.45}#ctl .ma.pl{outline:2px solid #fbbf24}
  #ctl .mc{grid-row:1/3;grid-column:3;border-radius:10px;font-size:22px;border:2px solid #64748b;background:#0b1220;color:#e2e8f0}

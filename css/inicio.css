@@ -1,9 +1,9 @@
 /* PANTALLA DE INICIO y ventana del perfil. Todo cuelga de #mm-menu. La letra Jersey 10 viene de idle.css.
    .rel = botón con relieve: --a color, --b luz, --c sombra. Los dibujos van a 2 px por píxel (--s); --k es el tamaño del entrenador y --k2 el que tiene con los
    modos abiertos (los pone js/inicio/inicio.js según el alto de la pantalla). */
-#mm-menu{--o:#1d1530;--px:"Jersey 10",system-ui,sans-serif;--s:2;--alto:112px;--bar:34px;--k:4;--k2:2;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+#mm-menu{--o:#1d1530;--px:"Jersey 10",system-ui,sans-serif;--s:2;--alto:112px;--bar:34px;--k:4;--k2:2;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
  position:fixed;inset:0;margin:0;overflow:hidden;background:#1d1530;color:#fff;font:400 20px/1 var(--px);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#mm-menu button{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+#mm-menu button{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:pan-x pan-y}
 #mm-menu button:active{transform:none}
 #mm-menu button:focus-visible{outline:4px solid #fff;outline-offset:5px}
 #mm-menu .rel{background:var(--a);box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o),0 10px 0 rgba(15,10,32,.7)}
@@ -23,7 +23,7 @@
 #mm-menu .in-logo{position:absolute;left:0;right:0;top:calc(var(--st) + 14px);margin:0;pointer-events:none;text-align:center;font:400 clamp(40px,13.5vw,64px)/1 var(--px);letter-spacing:0;text-transform:none;background:none;color:#fff;transition:opacity .2s,translate .2s;
  text-shadow:3px 0 0 var(--o),-3px 0 0 var(--o),0 3px 0 var(--o),0 -3px 0 var(--o),3px 3px 0 var(--o),-3px 3px 0 var(--o),3px -3px 0 var(--o),-3px -3px 0 var(--o),3px 8px 0 var(--o),-3px 8px 0 var(--o),0 8px 0 var(--o)}
 .in-logo span{color:#ffcb3d}
-#mm-menu .mm-aj{--a:#4a58bd;--b:#8b98f0;--c:#333f94;position:absolute;right:16px;top:calc(var(--st) + 18px);width:44px;height:44px;display:grid;place-items:center;padding-bottom:2px}
+#mm-menu .mm-aj{--a:#4a58bd;--b:#8b98f0;--c:#333f94;position:absolute;right:calc(var(--sr) + 16px);top:calc(var(--st) + 18px);width:44px;height:44px;display:grid;place-items:center;padding-bottom:2px}
 
 /* ---- Tu entrenador ---- */
 .in-yo{position:absolute;left:50%;top:54%;width:0;height:0;transition:top .36s cubic-bezier(.3,1.25,.5,1)}
@@ -39,7 +39,7 @@
 #mm-menu.abierto .in-nom{opacity:0;pointer-events:none}
 
 /* ---- Los modos: salen del botón central ---- */
-.in-modos{position:absolute;left:0;right:0;top:calc(var(--st) + 80px*var(--k2) + 40px);bottom:calc(var(--sb) + 134px);display:grid;grid-template-columns:repeat(2,minmax(0,200px));grid-auto-rows:minmax(0,var(--alto));gap:26px 16px;justify-content:center;align-content:center;padding:0 18px;pointer-events:none}
+.in-modos{position:absolute;left:0;right:0;top:calc(var(--st) + 80px*var(--k2) + 40px);bottom:calc(var(--sb) + 134px);display:grid;grid-template-columns:repeat(2,minmax(0,200px));grid-auto-rows:minmax(0,var(--alto));gap:26px 16px;justify-content:center;align-content:center;padding:0 calc(var(--sr) + 18px) 0 calc(var(--sl) + 18px);pointer-events:none}
 #mm-menu .mm-ficha{position:relative;min-width:0;min-height:0;visibility:hidden}
 .abierto .mm-ficha{visibility:visible!important;pointer-events:auto}
 .mm-ficha i{position:absolute;left:4px;right:4px;top:-12px;bottom:var(--bar);overflow:hidden}
@@ -70,7 +70,7 @@
 @media (min-aspect-ratio:11/10) and (min-width:1000px) and (min-height:760px){#mm-menu{--s:3;--alto:150px;--bar:42px}#mm-menu .mm-ficha{max-width:300px}.mm-ficha span{font-size:30px}.mm-ficha i{top:-24px}.in-modos{gap:44px 16px}}
 @media (min-aspect-ratio:11/10) and (max-height:520px){
  .in-modos{top:22px;bottom:26px;gap:22px 16px;grid-template-columns:minmax(0,1fr) clamp(190px,30vw,300px) minmax(0,1fr)}.abierto .mm-aj{opacity:0;pointer-events:none}
- #mm-menu .in-logo{font-size:36px;text-align:left;left:20px}.in-pie{bottom:calc(var(--sb) + 26px)}.in-ver{display:none}
+ #mm-menu .in-logo{font-size:36px;text-align:left;left:calc(var(--sl) + 20px)}.in-pie{bottom:calc(var(--sb) + 26px)}.in-ver{display:none}
  #mm-menu .mm-boton{height:58px;width:150px;font-size:36px}#mm-menu .in-lado{height:52px}#mm-menu .in-nom{height:36px;font-size:24px}
 }
 @media (max-width:379px){.in-pie{gap:12px}#mm-menu .mm-boton{width:140px;gap:8px}#mm-menu .in-lado{width:82px}.mm-ficha span{font-size:22px}}
@@ -96,6 +96,14 @@
 .pf-a{margin:0;font-size:18px;line-height:1.2;color:#cfc6f5}.pf-a a{color:#ffdd72}
 
 @media (min-width:560px){.pf-g{flex-wrap:wrap}}
+/* Móvil en horizontal: tu entrenador a la izquierda y, a la derecha, el buscador y la lista */
+@media (orientation:landscape) and (max-height:520px){
+ .pf{padding:calc(var(--st) + 8px) max(10px,var(--sr)) calc(var(--sb) + 12px) max(10px,var(--sl))}
+ .pf-v{position:relative;max-width:none;display:grid;grid-template:"c b" auto "yo g" auto "yo l" minmax(0,1fr) "a l" auto/210px minmax(0,1fr);gap:6px 16px;padding:10px 12px}
+ .pf-c{grid-area:c;font-size:30px}#mm-menu .pf-x{position:absolute;top:8px;right:8px}
+ .pf-yo{grid-area:yo;flex-direction:column;align-items:stretch;gap:10px;align-self:start}.pf-yo img{width:100%;height:92px}
+ .pf-v>input{grid-area:b;width:auto;margin-right:62px;align-self:center;height:40px}.pf-g{grid-area:g;flex-wrap:nowrap}.pf-l{grid-area:l}.pf-a{grid-area:a;font-size:16px}
+}
 
 @keyframes in-aire{to{transform:scale(1.05)}}
 @keyframes in-luz{from{opacity:.45}to{opacity:1}}

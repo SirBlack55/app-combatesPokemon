@@ -68,7 +68,7 @@ let zBtn=null;
 function montaZBtn(){if(zBtn||!$('.cw'))return;
  const st=document.createElement('style');st.textContent=`#zBtn{display:none;position:absolute;right:12px;bottom:64px;width:54px;height:54px;border-radius:50%;border:3px solid #fff;
   font:900 26px system-ui;color:#fff;background:radial-gradient(circle,#fde68a,#f59e0b 60%,#b45309);box-shadow:0 0 18px #fbbf24aa;text-shadow:0 1px 3px #000;
-  animation:zLat 1s ease-in-out infinite;touch-action:manipulation}#zBtn.on{display:block}@keyframes zLat{50%{transform:scale(1.1) rotate(-6deg);box-shadow:0 0 28px #fde68a}}`;
+  animation:zLat 1s ease-in-out infinite;touch-action:pan-x pan-y}#zBtn.on{display:block}@keyframes zLat{50%{transform:scale(1.1) rotate(-6deg);box-shadow:0 0 28px #fde68a}}`;
  document.head.appendChild(st);zBtn=document.createElement('button');zBtn.id='zBtn';zBtn.textContent='Z';zBtn.title='Movimiento Z (Z)';
  zBtn.addEventListener('pointerdown',e=>{e.preventDefault();const m=typeof jugador==='function'&&jugador();if(m)usarZ(m)});
  $('.cw').appendChild(zBtn);
