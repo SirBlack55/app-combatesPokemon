@@ -26,7 +26,7 @@ function fondo(){const {id,c,i}=prox||saca(),D=$$('.in-campo');caja.style.backgr
 
 // ---- Tamaños: el entrenador crece con la pantalla, siempre a medios píxeles exactos ----
 function mide(){if(!caja||!caja.offsetHeight)return;const H=caja.offsetHeight,W=caja.offsetWidth,ancho=W/H>1.1,m=x=>Math.round(x*2)/2;
- caja.style.setProperty('--k',Math.max(1.5,Math.min(6,m(H*(ancho?.42:.4)/80),m(W*1.02/80))));caja.style.setProperty('--k2',H<620?1:H<740?1.5:2)}
+ caja.style.setProperty('--k',Math.max(1.5,Math.min(6,m(H*(ancho?.42:.4)/80),m(W*1.02/80))));caja.style.setProperty('--k2',H<620?1:Math.max(1.5,Math.min(3,Math.floor((H-576)/40)/2)))}
 
 // ---- Abrir y cerrar los modos ----
 function abre(q){if(q===abierto||yendo)return;abierto=q;caja.classList.toggle('abierto',q);M.inert=!q;B.setAttribute('aria-expanded',q);B.innerHTML=q?Pixel.x+'Cerrar':Pixel.modos+'Modos';

@@ -21,7 +21,7 @@ function pintaImg(i,n){i.onerror=()=>{i.onerror=null;i.src=asset(SILUETA)};i.src
 // ---- Ventana ----
 function monta(){v=document.createElement('div');v.className='pf';
  v.innerHTML=`<div class="pf-v" role="dialog" aria-modal="true" aria-label="Tu perfil"><div class="pf-c">Tu perfil<button class="pf-x rel" aria-label="Cerrar">${Pixel.x}</button></div>
- <div class="pf-yo"><img alt=""><label for="pf-n">Nombre<input id="pf-n" maxlength="14" autocomplete="off" spellcheck="false"></label></div>
+ <div class="pf-yo"><img alt=""><label for="pf-n">Nombre<input id="pf-n" maxlength="14" placeholder="Entrenador" autocomplete="off" spellcheck="false"></label></div>
  <input id="pf-b" type="search" placeholder="Buscar entrenador" aria-label="Buscar entrenador" autocomplete="off">
  <div class="pf-g" role="tablist">${[...Object.keys(E.grupos),'Todos'].map(g=>`<button role="tab" data-g="${g}">${g}</button>`).join('')}</div><div class="pf-l"></div><p class="pf-a"></p></div>`;
  document.getElementById('mm-menu').append(v);const L=v.querySelector('.pf-l'),N=v.querySelector('#pf-n'),B=v.querySelector('#pf-b');
