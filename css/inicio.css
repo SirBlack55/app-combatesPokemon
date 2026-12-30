@@ -1,0 +1,106 @@
+/* PANTALLA DE INICIO y ventana del perfil. Todo cuelga de #mm-menu. La letra Jersey 10 viene de idle.css.
+   .rel = botón con relieve: --a color, --b luz, --c sombra. Los dibujos van a 2 px por píxel (--s); --k es el tamaño del entrenador y --k2 el que tiene con los
+   modos abiertos (los pone js/inicio/inicio.js según el alto de la pantalla). */
+#mm-menu{--o:#1d1530;--px:"Jersey 10",system-ui,sans-serif;--s:2;--alto:112px;--bar:34px;--k:4;--k2:2;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+ position:fixed;inset:0;margin:0;overflow:hidden;background:#1d1530;color:#fff;font:400 20px/1 var(--px);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#mm-menu button{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+#mm-menu button:active{transform:none}
+#mm-menu button:focus-visible{outline:4px solid #fff;outline-offset:5px}
+#mm-menu .rel{background:var(--a);box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o),0 10px 0 rgba(15,10,32,.7)}
+#mm-menu .rel:active{translate:0 4px;box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o),0 6px 0 rgba(15,10,32,.7)}
+#mm-menu svg{display:block;flex:none}
+
+/* ---- Fondo: uno de los campos de batalla, con sus luces y lo que flota en el aire ---- */
+.in-campo{position:absolute;left:50%;top:50%;width:max(100%,177.78vh);aspect-ratio:16/9;translate:-50% -50%;background:center/100% 100% no-repeat;transform-origin:50% 51%;opacity:0;transition:opacity .45s;animation:in-aire 16s ease-in-out infinite alternate}
+.in-campo.ya{opacity:1}
+.in-campo b{position:absolute;width:8.5%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,var(--l),transparent 66%);animation:in-luz .9s steps(4) infinite alternate}
+.in-motas i{position:absolute;left:var(--x);top:-12px;width:var(--t);height:var(--t);background:var(--c);opacity:0;animation:var(--n) var(--d) linear var(--r) infinite}
+.in-velo{position:absolute;inset:0;background:linear-gradient(rgba(20,12,40,.74),rgba(20,12,40,0) 24%,rgba(20,12,40,0) 60%,rgba(20,12,40,.86))}
+.in-velo::after{content:"";position:absolute;inset:0;background:rgba(20,12,40,.7);opacity:0;transition:opacity .25s}
+.abierto .in-velo::after{opacity:1}
+
+/* ---- Cabecera ---- */
+#mm-menu .in-logo{position:absolute;left:0;right:0;top:calc(var(--st) + 14px);margin:0;pointer-events:none;text-align:center;font:400 clamp(40px,13.5vw,64px)/1 var(--px);letter-spacing:0;text-transform:none;background:none;color:#fff;transition:opacity .2s,translate .2s;
+ text-shadow:3px 0 0 var(--o),-3px 0 0 var(--o),0 3px 0 var(--o),0 -3px 0 var(--o),3px 3px 0 var(--o),-3px 3px 0 var(--o),3px -3px 0 var(--o),-3px -3px 0 var(--o),3px 8px 0 var(--o),-3px 8px 0 var(--o),0 8px 0 var(--o)}
+.in-logo span{color:#ffcb3d}
+#mm-menu .mm-aj{--a:#4a58bd;--b:#8b98f0;--c:#333f94;position:absolute;right:16px;top:calc(var(--st) + 18px);width:44px;height:44px;display:grid;place-items:center;padding-bottom:2px}
+
+/* ---- Tu entrenador ---- */
+.in-yo{position:absolute;left:50%;top:54%;width:0;height:0;transition:top .36s cubic-bezier(.3,1.25,.5,1)}
+.in-som,.in-aro{position:absolute;left:calc(-17px*var(--k));bottom:calc(-3.5px*var(--k));width:calc(34px*var(--k));height:calc(9px*var(--k));border-radius:50%;background:rgba(20,10,40,.5);transition:transform .36s}
+.in-aro{background:none;border:4px solid #fff;opacity:0;animation:in-aro 2.8s steps(14) infinite}
+#mm-menu .in-av{position:absolute;left:calc(-40px*var(--k));bottom:0;width:calc(80px*var(--k));height:calc(80px*var(--k));transform-origin:50% 100%;transition:transform .36s cubic-bezier(.3,1.25,.5,1)}
+.in-av img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;transform-origin:50% 100%;animation:in-respira 2.2s steps(2,jump-none) infinite}
+#mm-menu .in-av:focus-visible{outline-offset:-8px}
+#mm-menu .in-nom{--a:#4a58bd;--b:#8b98f0;--c:#333f94;position:absolute;left:0;top:calc(7.5px*var(--k));translate:-50% 0;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 4px;white-space:nowrap;font-size:30px;transition:opacity .15s}
+#mm-menu .in-nom:active{translate:-50% 4px}
+.abierto .in-yo{top:calc(var(--st) + 14px + 80px*var(--k2))}.abierto .in-aro{display:none}
+#mm-menu.abierto .in-av,.abierto .in-som{transform:scale(calc(var(--k2)/var(--k)))}.abierto .in-som{transform-origin:50% 40%}
+#mm-menu.abierto .in-nom{opacity:0;pointer-events:none}
+
+/* ---- Los modos: salen del botón central ---- */
+.in-modos{position:absolute;left:0;right:0;top:calc(var(--st) + 80px*var(--k2) + 40px);bottom:calc(var(--sb) + 134px);display:grid;grid-template-columns:repeat(2,minmax(0,200px));grid-auto-rows:minmax(0,var(--alto));gap:26px 16px;justify-content:center;align-content:center;padding:0 18px;pointer-events:none}
+#mm-menu .mm-ficha{position:relative;min-width:0;min-height:0;visibility:hidden}
+.abierto .mm-ficha{visibility:visible!important;pointer-events:auto}
+.mm-ficha i{position:absolute;left:4px;right:4px;top:-12px;bottom:var(--bar);overflow:hidden}
+.mm-ficha img{position:absolute;left:50%;top:max(0px,calc(100% - 45px*var(--s)));height:calc(45px*var(--s));translate:-50% 0;image-rendering:pixelated}
+.mm-ficha span{position:absolute;left:0;right:0;bottom:0;height:var(--bar);display:grid;place-items:center;padding-bottom:2px;background:var(--d);box-shadow:inset 0 4px 0 var(--o);font-size:25px;white-space:nowrap}
+
+/* ---- Abajo ---- */
+.in-pie{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 40px);display:flex;justify-content:center;align-items:flex-end;gap:16px}
+#mm-menu .mm-boton{--a:#ffcb3d;--b:#fff3b8;--c:#d98b1f;position:relative;width:164px;height:80px;display:flex;align-items:center;justify-content:center;gap:12px;padding-bottom:6px;color:#2a1c3c;font-size:40px}
+.abierto .mm-boton{--a:#e04a5c!important;--b:#ff929b!important;--c:#b02c40!important;color:#fff!important}
+#mm-menu .in-lado{--a:#4a58bd;--b:#8b98f0;--c:#333f94;position:relative;width:86px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-bottom:5px;font-size:18px;transition:opacity .2s}
+.abierto :is(.in-lado,.in-logo){opacity:0;pointer-events:none!important}
+.in-ver{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 8px);text-align:center;font-size:16px;opacity:.8}
+#mm-menu .in-aviso{position:absolute;left:50%;bottom:calc(100% + 18px);translate:-50% 0;padding:8px 12px 10px;background:#fff6de;color:#2a1c3c;white-space:nowrap;box-shadow:0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o);animation:in-sale .2s}
+.in-lado .in-aviso{left:auto!important;right:0;translate:none!important}
+
+/* Cortina del color del modo al entrar en él */
+.in-tapa{position:fixed;inset:0;z-index:9994;display:grid;place-items:center;pointer-events:all}
+.in-tapa img{height:180px;image-rendering:pixelated}
+
+/* ---- Pantallas anchas: el entrenador se queda en medio y los modos salen a los lados ---- */
+@media (min-aspect-ratio:11/10){
+ .in-modos{top:calc(var(--st) + 92px);bottom:calc(var(--sb) + 134px);grid-template-columns:minmax(0,1fr) clamp(170px,26vw,400px) minmax(0,1fr)}
+ #mm-menu .mm-ficha{width:100%;max-width:240px}
+ .mm-ficha:nth-child(odd){grid-column:1;justify-self:end}.mm-ficha:nth-child(even){grid-column:3;justify-self:start}
+ .abierto .in-yo{top:54%}#mm-menu.abierto .in-av,.abierto .in-som{transform:none}#mm-menu.abierto .in-nom{opacity:1;pointer-events:auto}
+}
+@media (min-aspect-ratio:11/10) and (min-width:1000px) and (min-height:760px){#mm-menu{--s:3;--alto:150px;--bar:42px}#mm-menu .mm-ficha{max-width:300px}.mm-ficha span{font-size:30px}.mm-ficha i{top:-24px}.in-modos{gap:44px 16px}}
+@media (min-aspect-ratio:11/10) and (max-height:520px){
+ .in-modos{top:22px;bottom:26px;gap:22px 16px;grid-template-columns:minmax(0,1fr) clamp(190px,30vw,300px) minmax(0,1fr)}.abierto .mm-aj{opacity:0;pointer-events:none}
+ #mm-menu .in-logo{font-size:36px;text-align:left;left:20px}.in-pie{bottom:calc(var(--sb) + 26px)}.in-ver{display:none}
+ #mm-menu .mm-boton{height:58px;width:150px;font-size:36px}#mm-menu .in-lado{height:52px}#mm-menu .in-nom{height:36px;font-size:24px}
+}
+@media (max-width:379px){.in-pie{gap:12px}#mm-menu .mm-boton{width:140px;gap:8px}#mm-menu .in-lado{width:82px}.mm-ficha span{font-size:22px}}
+
+/* ---- Ventana del perfil ---- */
+.pf{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:calc(var(--st) + 14px) 14px calc(var(--sb) + 18px);background:rgba(20,12,40,.78)}.pf.on{display:flex}
+.pf-v{width:100%;max-width:620px;height:100%;max-height:760px;display:flex;flex-direction:column;gap:12px;padding:14px;background:repeating-conic-gradient(#2b2050 0 25%,#30255a 0 50%) 0 0/16px 16px;box-shadow:inset 0 4px 0 #6a55b8,0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o)}
+.pf-c{display:flex;align-items:center;justify-content:space-between;font-size:34px}
+#mm-menu .pf-x{--a:#e04a5c;--b:#ff929b;--c:#b02c40;width:44px;height:40px;display:grid;place-items:center;padding-bottom:2px;margin:4px}
+.pf-yo{display:flex;align-items:flex-end;gap:14px}.pf-yo img{width:120px;height:120px;flex:none;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;background:#7fa8e8;box-shadow:inset 0 -26px 0 #4f9a55,0 0 0 4px var(--o)}
+.pf-yo label{flex:1;min-width:0;display:grid;gap:6px;font-size:20px;color:#cfc6f5}
+.pf input{width:100%;min-width:0;height:44px;padding:0 12px 2px;border:0;border-radius:0;background:#fff6de;color:#2a1c3c;font:400 24px/1 var(--px);box-shadow:inset 0 4px 0 #e6cfa0,0 0 0 4px var(--o);user-select:text;-webkit-user-select:text}
+.pf input:focus-visible{outline:4px solid #ffcb3d;outline-offset:3px}
+.pf-g{display:flex;gap:10px;overflow-x:auto;padding:6px 4px 8px;flex:none;scrollbar-width:none}.pf-g::-webkit-scrollbar{display:none}
+#mm-menu .pf-g button{--a:#4a3b82;--b:#6f5cb8;--c:#372a66;flex:none;height:38px;padding:0 12px 4px;font-size:22px;box-shadow:inset 0 3px 0 var(--b),inset 0 -4px 0 var(--c),0 0 0 3px var(--o);background:var(--a)}
+#mm-menu .pf-g button[aria-selected=true]{--a:#ffcb3d;--b:#fff3b8;--c:#d98b1f;color:#2a1c3c}
+.pf-l{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));grid-auto-rows:max-content;gap:10px;padding:4px;background:rgba(15,10,32,.55)}
+#mm-menu .pf-l button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:4px 2px 7px;background:#6457ad;box-shadow:inset 0 3px 0 #8579cf,inset 0 -27px 0 #3a2f6b}
+#mm-menu .pf-l button[aria-pressed=true]{background:#ffb52e;box-shadow:inset 0 3px 0 #ffdd72,inset 0 -27px 0 #a8631a,0 0 0 3px #ffcb3d}
+#mm-menu .pf-l button:focus-visible{outline-offset:-4px}
+.pf-l img{width:80px;height:80px;object-fit:contain;image-rendering:pixelated}.pf-l span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;line-height:1.1}
+.pf-l p{grid-column:1/-1;margin:18px 0;text-align:center;color:#cfc6f5}
+.pf-a{margin:0;font-size:18px;line-height:1.2;color:#cfc6f5}.pf-a a{color:#ffdd72}
+
+@keyframes in-aire{to{transform:scale(1.05)}}
+@keyframes in-luz{from{opacity:.45}to{opacity:1}}
+@keyframes in-respira{from{transform:scaleY(1)}to{transform:scaleY(1.0125)}}
+@keyframes in-aro{0%{transform:scale(.7);opacity:.75}70%,100%{transform:scale(1.7);opacity:0}}
+@keyframes in-cae{0%{transform:translate(0,0);opacity:0}8%,85%{opacity:.95}100%{transform:translate(var(--v),105vh) rotate(260deg);opacity:0}}
+@keyframes in-sube{0%{transform:translate(0,105vh);opacity:0}12%{opacity:.95}70%{opacity:.8}100%{transform:translate(var(--v),12vh);opacity:0}}
+@keyframes in-flota{0%{transform:translate(0,var(--y));opacity:0}25%{opacity:1}50%{transform:translate(var(--v),calc(var(--y) - 40px));opacity:.25}75%{opacity:1}100%{transform:translate(0,var(--y));opacity:0}}
+@keyframes in-sale{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){#mm-menu *{animation:none!important;transition:none!important}.in-motas{display:none}}

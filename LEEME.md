@@ -24,7 +24,8 @@ js/
   ataques/              _ayudas.js (registro CUSTOM + ayudas) y UN archivo por ataque con animación propia
                         _plantilla.js = modelos para copiar (no se carga)
   ui/                   hud (cuadros de vida y panel de ataques), seleccion (equipos), buscador, laboratorio
-  modos/                simulador.js (modo actual: combates automáticos por equipos)
+  modos/                un archivo por modo, y menu-modos.js: la lista MODOS y el paso de uno a otro
+  inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista) y pixel.js (iconos)
   principal.js          arranque
 docs/guia-animaciones.md   guía para crear ataques
 ```
@@ -36,6 +37,10 @@ docs/guia-animaciones.md   guía para crear ataques
    (antes de `ui/hud.js`).
 4. Ábrelo, entra en **🧪 Laboratorio**, escribe el ID y pulsa **▶ Probar**.
 Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
+
+## Pantalla de inicio
+Tu entrenador en el centro de un campo (cambia cada vez) y el botón «Modos», del que salen los botones. Cada botón se define en su entrada de `MODOS` (`js/modos/menu-modos.js`): `dib` es su dibujo (`img/inicio/`, 45 píxeles de alto) y `col` sus cuatro colores. Estilos en `css/inicio.css`.
+Los sprites de entrenador se cargan de Pokémon Showdown, que pide citar al autor y no modificarlos: el perfil dice de quién es cada uno.
 
 ## Campos de batalla
 20 campos en `js/nucleo/campos.js` (imágenes en `img/campos/`, la Pradera en `img/campo.jpg`). Son solo visuales. Cómo añadir otro: arriba en ese archivo.

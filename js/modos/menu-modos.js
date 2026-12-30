@@ -1,18 +1,25 @@
-// MENÚ DE MODOS: pantalla inicial para elegir a qué jugar.
+// MODOS DEL JUEGO y paso de uno a otro. La pantalla de inicio, donde se eligen, se dibuja en js/inicio/inicio.js.
 // No toca el simulador: solo lo oculta o lo muestra con una clase en <body> (data-modo).
 // Para añadir un modo nuevo: añade una entrada a MODOS (con `abrir` si dibuja pantallas propias: recibe su contenedor; y con `cerrar` si al salir tiene que dejar algo como estaba).
+//   dib = su dibujo en el botón (45 píxeles de alto) · col = colores del botón: color, luz, sombra y franja del nombre · icono = el de su pestaña en Ajustes
 // Va el ÚLTIMO en la lista de scripts de index.html.
 const MODOS=[
-  {id:'simulador',icono:'⚔️',nombre:'Simulador',desc:'Combates por equipos en la arena'},
+  {id:'simulador',icono:'⚔️',nombre:'Simulador',desc:'Combates por equipos en la arena',
+   dib:'img/inicio/simulador.png',col:['#f0803c','#ffb67c','#c45a20','#7a2f0e']},
   {id:'gacha',icono:'🎴',nombre:'Gacha',desc:'Banners, box, eventos y entrenamiento',
+   dib:'img/inicio/gacha.png',col:['#8a5be0','#b896ff','#6238b4','#3d1f80'],
    abrir:c=>Gacha.abrir(c,()=>irA('menu'))},
   {id:'aventura',icono:'🗺️',nombre:'Aventura',desc:'Explora Kanto a tu aire: rutas, capturas y gimnasios',
+   dib:'img/inicio/aventura.png',col:['#2aa5d8','#7fdcf7','#1a7cab','#0f4c70'],
    abrir:c=>ModoAventura.abrir(c,()=>irA('menu'))},
   {id:'mazmorra',icono:'🧭',nombre:'Mundo Misterioso',desc:'Mazmorras por turnos: explora, recluta y baja pisos',
+   dib:'img/inicio/mazmorra.png',col:['#4a58bd','#8b98f0','#333f94','#1f2763'],
    abrir:c=>ModoMazmorra.abrir(c,()=>irA('menu'))},
   {id:'idle',icono:'♾️',nombre:'Idle',desc:'Tu equipo recorre Kanto y pelea solo, también cuando no estás',
+   dib:'img/inicio/idle.png',col:['#5fb53c','#a5e47a','#418a27','#235412'],
    abrir:c=>ModoIdle.abrir(c,()=>irA('menu')),cerrar:()=>ModoIdle.cerrar()},
   {id:'torres',icono:'🏰',nombre:'Duelo de Torres',desc:'Saca Pokémon de tu mazo y tira las torres del rival',
+   dib:'img/inicio/torres.png',col:['#e04a5c','#ff929b','#b02c40','#6e1526'],
    abrir:c=>ModoTorres.abrir(c,()=>irA('menu')),cerrar:()=>ModoTorres.cerrar()},
 ];
 
@@ -29,21 +36,10 @@ const MODOS=[
     /* Combate dentro de la aventura: se oculta el mapa y se enseña la arena del simulador */
     body[data-modo="aventura"].av-combate #mm-aventura{display:none!important}
     body[data-modo="aventura"].av-combate main>#game{display:block!important}
-    #mm-menu h1{margin:14px 0 4px}
-    .mm-modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0;max-width:620px}
-    .mm-modos button{padding:22px 12px;text-align:center;font-size:16px}
-    .mm-modos small{display:block;opacity:.7;font-weight:400;margin-top:4px}`}));
+    body[data-modo="menu"]{overflow:hidden}body[data-modo="menu"] #aj-b{display:none}`}));   /* el inicio tiene su propio botón de ajustes */
 
   const menu=document.createElement('div');menu.id='mm-menu';menu.className='mm';
-  menu.innerHTML='<h1>🌿 Arena Aérea</h1><p style="opacity:.8;margin:0">¿A qué quieres jugar?</p>';
-  const g=document.createElement('div');g.className='mm-modos';
-  for(const m of MODOS){
-    const b=document.createElement('button');
-    b.innerHTML=`<div style="font-size:34px">${m.icono}</div>${m.nombre}<small>${m.desc}</small>`;
-    b.onclick=()=>irA(m.id);g.append(b);
-  }
-  menu.append(g);
-  if(typeof VERSION_JUEGO!=='undefined'){const v=document.createElement('p');v.style.cssText='opacity:.6;font-size:13px;margin:0';v.textContent='Versión '+VERSION_JUEGO;menu.append(v)}   // está en index.html
+  Inicio.monta(menu,MODOS,id=>irA(id));
 
   const conts={};   // un contenedor por cada modo con pantallas propias
   for(const m of conAbrir){const d=document.createElement('div');d.id='mm-'+m.id;d.className='mm';conts[m.id]=d}
@@ -57,6 +53,7 @@ const MODOS=[
     if(antes&&antes.id!==id&&antes.cerrar)antes.cerrar();
     document.body.dataset.modo=id;
     const m=MODOS.find(x=>x.id===id);
+    if(id==='menu')Inicio.entra();
     if(m&&m.abrir)m.abrir(conts[id]);
     window.scrollTo&&window.scrollTo(0,0);
   };
