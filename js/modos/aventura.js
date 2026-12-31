@@ -1,320 +1,139 @@
-// MODO AVENTURA LIBRE (pantallas): mapa por lugares, combates, captura, tienda, viaje rápido y equipo.
-// Necesita: aventura/regiones.js, aventura/aventura.js, aventura/guardado-aventura.js, experiencia.js (+ experiencia-datos.js),
-//           evoluciones-datos.js, rarezas.js, generos-datos.js y pokeapi.js (loadSp, SPR, jf, ERR) + el simulador (iniciarCombate).
-// Los combates usan el motor del simulador: cada Pokémon se registra en TY con sus stats escalados por nivel (clave 'p25@12').
+// MODO AVENTURA: un viaje libre por Kanto. La pantalla principal es el mapa de la región, con el primero de tu equipo andando de un lugar a otro.
+// Aquí están el armazón (cabecera, menú de abajo y paso de una pantalla a otra), el mapa con lo que hay en cada lugar, y elegir el primer Pokémon. Lo demás, en js/aventura:
+//   mapa.js (el dibujo del mapa) · paisajes.js (los fondos) · combates-av.js (antes y después de cada combate, capturas y evoluciones) · pantallas-av.js (equipo, fichas, mochila, tienda y entrenador)
+//   piezas-av.js (iconos, objetos y ventanas) · aventura.js (las reglas) · regiones.js (los datos: lugares, encuentros, entrenadores…) · guardado-aventura.js
+// Estilos: css/aventura.css. Todo cuelga de #mm-aventura.
+//  · Una pantalla se pinta con pon({t:'Título', h:'<html>', k:{acción:f}, atras:f}); lo que se toca lleva data-k="acción:dato".
+//  · Un lugar, un entrenador o una región nuevos solo son datos en regiones.js: aquí no hay que tocar nada.
 const ModoAventura=(()=>{
-  const RC={N:'#94a3b8',R:'#4ade80',SR:'#60a5fa',SSR:'#c084fc',UR:'#fbbf24',LR:'#f472b6'};
-  const GN={M:['♂','#60a5fa'],F:['♀','#f472b6']};
-  const BOLAS=['pokeball','superball'];
-  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const h=(t,css,html)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;return e};
-  const rz=id=>(typeof RAREZA_POR_ESPECIE!=='undefined'&&RAREZA_POR_ESPECIE[id]||['N'])[0];
-  const grupoDe=id=>(typeof GRUPO_EXP!=='undefined'&&GRUPO_EXP[id])||'m';
-  const ctx=()=>({Experiencia,grupoDe,EVOLUCIONES:typeof EVOLUCIONES!=='undefined'?EVOLUCIONES:{},
-    rateDe:id=>typeof GENERO_RATE!=='undefined'?GENERO_RATE[id]:undefined,rz});
-  let cont,salir,run=null,hayEstilo=false,ocupado=false;
-  if(typeof OBJETOS!=='undefined'){if(!OBJETOS.pokeball)OBJETOS.pokeball=['Poké Ball','⚪'];if(!OBJETOS.superball)OBJETOS.superball=['Super Ball','🔵']}
-  const objN=k=>typeof objetoNombre==='function'?objetoNombre(k):k,objI=k=>typeof objetoIcono==='function'?objetoIcono(k):'📦';
-  const premioHtml=p=>Object.entries(p).map(([k,n])=>`<span title="${esc(objN(k))}" style="white-space:nowrap">${objI(k)}×${n}</span>`).join(' ');
-  const R$=()=>REGIONES[run.region],nodoAct=()=>R$().nodos[run.nodo];
+ const{esc,ic,zona,cosa,obj,cuantos,dinero,medalla,retrato,persona,quien,dice,tono,barra,ventana,avisa,suena}=PiezasAV;
+ const G=()=>document.getElementById('mm-aventura'),ANCHO=matchMedia('(min-width:900px) and (min-height:521px)'),GIRADO=matchMedia('(orientation:landscape) and (max-height:520px)');
+ let salir,run=null,montado=false,CUE,NAV,TIT,DIN,ACC={},ATRAS=null,alSalir=null,vez=0;   // vez = cuántas pantallas van: lo que termina de cargar tarde mira si sigue siendo la suya
 
-  // Nombres en español (misma caché que el gacha)
-  let NOM={};try{NOM=JSON.parse(localStorage.getItem('nombres-es-v1')||'{}')}catch(e){}
-  async function nombreEs(id){
-    if(NOM[id])return NOM[id];
-    try{
-      const s=await jf(API+'pokemon-species/'+id+'/');
-      NOM[id]=(s.names.find(x=>x.language.name==='es')||s.names.find(x=>x.language.name==='en')||{name:s.name}).name;
-      try{localStorage.setItem('nombres-es-v1',JSON.stringify(NOM))}catch(e){}
-      return NOM[id];
-    }catch(e){return'#'+id}
-  }
-  const nm=id=>NOM[id]||'#'+id;
-  const cargarNombres=ids=>Promise.all([...new Set(ids)].map(nombreEs));
-  async function guardar(){
-    try{await GuardadoAventura.guardar(run)}
-    catch(e){alert('No se pudo guardar la partida (¿sin espacio en el navegador?).')}
-  }
-  const limpiar=()=>{cont.innerHTML='';window.scrollTo&&window.scrollTo(0,0)};
+ // ---------- Datos ----------
+ const nm=id=>(DEX[id]||{}).n||'Nº '+id,rz=id=>(typeof RAREZA_POR_ESPECIE!=='undefined'&&RAREZA_POR_ESPECIE[id]||['N'])[0],grupoDe=id=>(typeof GRUPO_EXP!=='undefined'&&GRUPO_EXP[id])||'m';
+ const ctx=()=>({Experiencia,grupoDe,EVOLUCIONES:typeof EVOLUCIONES!=='undefined'?EVOLUCIONES:{},rateDe:id=>typeof GENERO_RATE!=='undefined'?GENERO_RATE[id]:undefined,rz});
+ const region=()=>REGIONES[run.region],lugar=(id=run.nodo)=>region().nodos[id];
+ async function guardar(){try{await GuardadoAventura.guardar(run)}catch(e){ventana({t:'No se ha podido guardar',h:'<p>El navegador no tiene sitio. Borra datos de otras páginas para no perder lo que hagas.</p>'})}}
+ // Cuánta experiencia lleva para el siguiente nivel: [lleva, hace falta]. En el nivel máximo, null
+ const xpDe=p=>{if(p.nivel>=Experiencia.NIVEL_MAX)return null;const g=grupoDe(p.especieId),a=Experiencia.xpTotal(g,p.nivel),b=Experiencia.xpTotal(g,p.nivel+1);return[Math.max(0,Math.min(b-a-1,p.xp-a)),b-a]};
+ const barraXp=p=>{const x=xpDe(p);return barra(x?x[0]:1,x?x[1]:1,'xp')};
 
-  function estilo(){
-    if(hayEstilo)return;hayEstilo=true;
-    document.head.append(h('style','',`
-      .av-grid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-      .av-card{width:104px;border:2px solid var(--c);border-radius:10px;padding:6px 4px;text-align:center;background:#0f172a;color:#e2e8f0;cursor:pointer;font:12px system-ui,sans-serif}
-      .av-card.off{opacity:.55;border-style:dashed}
-      .av-card img{width:72px;height:72px;image-rendering:pixelated}
-      .av-card .r{display:inline-block;padding:0 6px;border-radius:8px;background:var(--c);color:#0f172a;font-weight:700;font-size:11px}
-      .av-card small{display:block;opacity:.75}
-      .av-box{border:1px solid #334155;border-radius:10px;padding:10px;margin:10px 0;max-width:560px}
-      .av-op{display:block;width:100%;text-align:left;margin:6px 0;padding:10px}
-      .av-op small{opacity:.75}`));
-  }
-  function cabecera(titulo,atras){
-    const d=h('div','display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap');
-    if(atras){const b=h('button','','← Volver');b.onclick=atras;d.append(b)}
-    d.append(h('b','font-size:16px',esc(titulo)));
-    if(run)d.append(h('span','margin-left:auto;font-size:13px',
-      `💰 <b>${run.dinero}</b> · 🏅 ${run.medallas.length} · ${BOLAS.map(k=>`${objI(k)}<b>${run.objetos[k]||0}</b>`).join(' ')}`));
-    return d;
-  }
-  function tarjeta(p,{alClick,off,extra}={}){
-    const r=rz(p.especieId),d=h('div','');d.className='av-card'+(off?' off':'');d.style.setProperty('--c',RC[r]);
-    d.innerHTML=`<img src="${SPR+p.especieId}.png" alt=""><div class="n">${esc(nm(p.especieId))}</div><span class="r">${r}</span>${GN[p.genero]?` <b style="color:${GN[p.genero][1]}">${GN[p.genero][0]}</b>`:''}
-      <small>Nv ${p.nivel}</small>${extra?`<small>${extra}</small>`:''}`;
-    if(alClick)d.onclick=alClick;
-    return d;
-  }
-  const sprites=l=>l.map(e=>`<img src="${SPR+e.id}.png" width="36" height="36" style="image-rendering:pixelated;vertical-align:middle" alt="" title="${esc(nm(e.id))}"><small>Nv ${e.nv}</small>`).join(' ');
+ // ---------- Armazón ----------
+ const MENU=[['mapa','Mapa',()=>ic('mapa')],['equipo','Equipo',()=>cosa('poke0',2)],['mochila','Mochila',()=>ic('mochila')],['entrenador','Entrenador',()=>Pixel.perfil]];
+ const M={get run(){return run},get vez(){return vez},pon,ir:(a,v)=>IR[a](v),guardar,nm,ctx,xpDe,barraXp,region,lugar,refresca,ANCHO,GIRADO,cajon:()=>CUE,grupoDe};
+ let PANT,COMB;const pant=()=>PANT||(comb(),PANT=PantallasAV(M)),comb=()=>{if(!COMB){COMB=CombatesAV(M);for(const k of['evolucion','claveNivel','frente','posa','sombra'])M[k]=COMB[k]}return COMB};
+ const IR={mapa:v=>mapa(v),equipo:v=>pant().equipo(v),mochila:()=>pant().mochila(),tienda:()=>pant().tienda(),entrenador:()=>pant().entrenador(),inicial:()=>inicial()};
+ const COMUN={ir:v=>{const[a,...r]=v.split('/');if(IR[a])IR[a](r.join('/'))},ficha:v=>pant().ficha(v),lucha:v=>comb().lucha(v),atras:()=>atras(),ajustes:()=>Ajustes.abre('aventura')};
+ function monta(){
+  if(montado)return;montado=true;const c=G(),C=MODOS.find(m=>m.id==='aventura').col;C.forEach((x,i)=>c.style.setProperty('--m'+(i+1),x));
+  c.style.setProperty('--trama',Pixel.trama('aventura','#bfe6f7','#a9dbf2'));c.style.setProperty('--cosas',`url(${new URL(asset('img/aventura/cosas.png'),document.baseURI).href})`);c.style.setProperty('--hoja',COSAS_AV.w+'px');
+  c.innerHTML=`<header class="av-cab"><button class="rel azul av-b" data-k="atras"></button><h2></h2><button class="av-din" data-k="ir:mochila" aria-label="Tu dinero"></button><button class="rel azul av-b" data-k="ajustes" aria-label="Ajustes">${Pixel.ajustes}</button></header>
+   <div class="av-cue" role="main"></div><nav class="av-nav" aria-label="Aventura">${MENU.map(([k,n,i])=>`<button data-k="ir:${k}" data-n="${k}">${i()}<span>${n}</span></button>`).join('')}</nav>`;
+  CUE=c.querySelector('.av-cue');NAV=c.querySelector('.av-nav');TIT=c.querySelector('h2');DIN=c.querySelector('.av-din');
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled||!c.contains(b)||b.closest('.av-ven'))return;const[a,...r]=b.dataset.k.split(':'),h=ACC[a]||COMUN[a];if(h)h(r.join(':'),b,e)});
+  c.addEventListener('focusout',()=>setTimeout(()=>window.scrollTo(0,0),60));   // al cerrarse el teclado, el iPhone puede dejar la página corrida
+  addEventListener('keydown',e=>{if(document.body.dataset.modo!=='aventura'||document.body.classList.contains('av-combate')||PiezasAV.hayVentana()||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName)||document.querySelector('#aj.on,.av-evo'))return;
+   if(e.key==='Escape'){e.preventDefault();return atras()}
+   if(G().dataset.p!=='mapa')return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];   // en el mapa: flechas para moverse e Intro para luchar
+   if(d){e.preventDefault();if(!e.repeat)hacia(d)}else if(e.key==='Enter'&&!e.target.closest('button,a')){const b=CUE.querySelector('.av-enc .rel');if(b){e.preventDefault();b.click()}}})}
+ const atras=()=>ATRAS?ATRAS():salir();
+ function refresca(){if(run){DIN.hidden=false;DIN.innerHTML=`${ic('dinero')}<b>${run.dinero}</b>`}else DIN.hidden=true}
+ // o: {t título, h html, k acciones, atras (nada = salir del modo; false = no se puede volver), n cuál del menú se enciende, c clase de la pantalla, solo (sin el menú), fin (al irse de ella)}
+ function pon(o){
+  if(alSalir){const f=alSalir;alSalir=null;f()}
+  const c=G();vez++;ACC=o.k||{};ATRAS=o.atras===false?()=>{}:o.atras||null;c.dataset.p=o.c||'';c.classList.toggle('solo',!!o.solo||!run);
+  const b=c.querySelector('.av-cab [data-k=atras]');b.hidden=o.atras===false;b.innerHTML=Pixel.ic(o.atras?'izq':'casa');b.setAttribute('aria-label',o.atras?'Volver':'Volver a los modos');
+  CUE.className='av-cue av-p-'+(o.c||'');CUE.innerHTML=o.h;CUE.scrollTop=0;
+  for(const x of NAV.children){if(x.dataset.n===o.n)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')}
+  refresca();TIT.innerHTML=o.t;TIT.style.fontSize='';const w=TIT.clientWidth;if(w&&TIT.scrollWidth>w)TIT.style.fontSize=Pixel.talla(TIT.textContent,w,[28,26,24,22,20,18,16])+'px';
+  alSalir=o.fin||null;return vez}
 
-  // ---------- Menú e inicial ----------
-  async function pantallaMenu(){
-    limpiar();run=null;cont.append(cabecera('🗺️ Aventura',salir));
-    const g=await GuardadoAventura.cargar();
-    if(g){
-      const n=REGIONES[g.region].nodos[g.nodo],box=h('div','',`<b>Tu partida</b> · ${esc(REGIONES[g.region].nombre)} · ${n.icono} ${esc(n.nombre)}<br>
-        <small>🏅 ${g.medallas.length} medalla${g.medallas.length===1?'':'s'} · ${g.pokes.length} Pokémon · 💰 ${g.dinero}</small><br>`);
-      box.className='av-box';
-      const c=h('button','margin:6px 6px 0 0;padding:8px 14px','▶ Continuar'),a=h('button','color:#f87171;margin-top:6px','🗑 Borrar partida');
-      c.onclick=async()=>{run=g;await cargarNombres(g.pokes.map(p=>p.especieId));pantallaNodo()};
-      a.onclick=async()=>{if(!confirm('¿Borrar la partida? Se pierde todo el progreso.'))return;await GuardadoAventura.borrar();pantallaMenu()};
-      box.append(c,a);cont.append(box);
-    }else{
-      const nw=h('button','padding:12px 16px','🆕 Nueva partida');nw.onclick=pantallaInicial;cont.append(nw);
-    }
-  }
-  async function pantallaInicial(){
-    limpiar();run=null;cont.append(cabecera('Elige tu inicial',pantallaMenu));
-    const R=REGIONES.kanto;await cargarNombres(R.iniciales);
-    cont.append(h('p','margin:6px 0',`Empiezas en <b>${esc(R.nombre)}</b> con un Pokémon de nivel ${Aventura.CFG.inicial.nivel}, ${Aventura.CFG.inicial.pokeball} Poké Balls y 💰 ${Aventura.CFG.inicial.dinero}. Ve a donde quieras.`));
-    const g=h('div','');g.className='av-grid';
-    for(const id of R.iniciales)g.append(tarjeta({especieId:id,nivel:Aventura.CFG.inicial.nivel,genero:null},{alClick:async()=>{
-      if(!confirm(`¿Empezar con ${nm(id)}?`))return;
-      run=Aventura.nuevaPartida(R,id,ctx());await guardar();pantallaNodo();
-    }}));
-    cont.append(g);
-  }
+ // ---------- El mapa ----------
+ // El vecino que queda más en esa dirección, según por dónde sale el camino
+ function hacia([a,b]){if(andando)return V.apura();const R=region(),D=MAPAS[R.id]||{nodos:{},caminos:{}};let el=null,mejor=.55;
+  for(const id of Aventura.vecinos(R,run.nodo)){const C=MapaAventura.camino(R,D,run.nodo,id),p=C[0],q=C[Math.min(C.length-1,Math.max(1,Math.round(C.length*.6)))],x=q[0]-p[0],y=q[1]-p[1],k=(x*a+y*b)/(Math.hypot(x,y)||1);if(k>mejor){mejor=k;el=id}}
+  if(el)M.ve(el);else suena('nada')}
+ // Qué se puede hacer todavía en un lugar (sin contar los Pokémon salvajes, que no se acaban)
+ const cierres={},cierre=id=>{const k=run.nodo+run.medallas.join();if(cierres.k!==k){for(const x in cierres)delete cierres[x];cierres.k=k}return cierres[id]??=Aventura.bloqueo(run,region(),id)};   // por qué no se puede ir ('' si se puede); el mapa lo pregunta en cada fotograma
+ const ESTADO=id=>id===run.nodo?'aqui':lugar(id).proximamente?'pronto':cierre(id)?'no':run.visitados[id]?'si':'nuevo';
+ function pendiente(id){const n=lugar(id),L=[],e=(n.entrenadores||[]).filter((_,i)=>!run.vencidos[id+':e'+i]).length;
+  if(n.gimnasio&&!run.vencidos[id+':gim'])L.push('Gimnasio');if(e)L.push(e===1?'1 entrenador':e+' entrenadores');if(n.hallazgo&&!run.hallazgos[id])L.push('Un objeto escondido');return L}
+ let V=null,andando=false,tS=0;   // V = el dibujo del mapa · tS = cuándo se quita el cartel con el nombre del lugar
+ // La tira con las caras de tu equipo; en el ordenador, una columna con sus nombres y su experiencia
+ const tira=()=>Aventura.equipo(run).map(p=>`<button data-k="ficha:${p.uid}" aria-label="${esc(nm(p.especieId))}, nivel ${p.nivel}">${retrato(p.especieId)}<b>${p.nivel}</b></button>`).join('');
+ const columna=()=>`<h3>Tu equipo</h3>${Aventura.equipo(run).map(p=>`<button class="av-mie" data-k="ficha:${p.uid}">${retrato(p.especieId)}<span><b>${esc(nm(p.especieId))}</b><small>Nivel ${p.nivel}</small>${barraXp(p)}</span></button>`).join('')}<h3>Medallas</h3><button class="av-meds" data-k="ir:entrenador" aria-label="Tienes ${run.medallas.length} de ${PiezasAV.MEDALLAS.length} medallas">${PiezasAV.MEDALLAS.map(m=>medalla(m,1,run.medallas.includes(m))).join('')}</button>`;
+ function mapa(aviso){
+  if(!run)return entra();if(run.pendCaptura)return comb().captura();
+  const yo=pon({t:esc(region().nombre),c:'mapa',n:'mapa',fin:()=>{if(P){P.para();P=null}V.para();V=null;andando=false;ob.disconnect()},h:`<div class="av-map"></div><div class="av-tira">${tira()}</div><aside class="av-izq">${columna()}</aside>
+   <div class="av-mbo"><button class="rel azul av-b" data-k="lugares" aria-label="Ir a otro lugar">${ic('lista')}</button><button class="rel azul av-b" data-k="centra" aria-label="Volver a donde estás" hidden>${ic('centrar')}</button></div>
+   <p class="av-sen" role="status"></p><p class="av-tec" aria-hidden="true"><kbd>Flechas</kbd>Moverte<kbd>Intro</kbd>Luchar</p><article class="av-lug"></article>`,k:{ve:id=>ve(id),centra:()=>V.centra(),lugares:()=>lugares(),busca:()=>busca(),salta:()=>{if(P&&P.salta)P.salta()}}});
+  const L=CUE.querySelector('.av-lug'),B=CUE.querySelector('[data-k=centra]');let P=null;
+  const util=()=>{const w=CUE.clientWidth,h=CUE.clientHeight,ver=!L.classList.contains('fuera');const I=CUE.querySelector('.av-izq'),T=CUE.querySelector('.av-tira'),x=I.offsetWidth?I.offsetLeft+I.offsetWidth:0,y=T.offsetHeight?T.offsetTop+T.offsetHeight:0,lado=ANCHO.matches||GIRADO.matches;   // x,y: lo que tapa tu equipo
+   return{x,y,w:(ver&&lado?L.offsetLeft:w)-x,h:(ver&&!lado?h-L.offsetHeight:h)-y}};
+  V=MapaAventura.vista(CUE.querySelector('.av-map'),{region:region(),en:run.nodo,lider:Aventura.equipo(run)[0].especieId,estado:ESTADO,cosas:id=>pendiente(id).length>0,util,alMover:f=>{B.hidden=!f}});
+  let tr;const ob=new ResizeObserver(()=>{clearTimeout(tr);tr=setTimeout(()=>{if(vez===yo)V.ajusta()},60)});ob.observe(L);
+  // ----- Lo que hay en el lugar donde estás -----
+  function pinta(){
+   if(P){P.para();P=null}const R=region(),n=lugar(),acc=Aventura.acciones(run,R),sal=acc.find(a=>a.tipo==='salvaje'),gim=acc.find(a=>a.tipo==='gimnasio'),ent=acc.filter(a=>a.tipo==='entrenador'),hechos=ent.filter(a=>a.hecho);
+   const riv=(a,i)=>{const t=n.entrenadores[i];return`<article class="av-ent">${persona(quien(t))}<div class="tx"><b>${esc(a.titulo)}</b>${caras(a.enemigos)}<span class="pr">Premio ${dinero(t.dinero??a.enemigos.reduce((s,e)=>s+e.nv,0)*Aventura.CFG.dinero.entrenador)}</span></div><button class="rel rojo" data-k="lucha:${a.clave}" aria-label="Retar a ${esc(a.titulo)}">Retar</button></article>`};
+   const vec=Aventura.vecinos(R,run.nodo),q=n.encuentros?n.encuentros.map(e=>e.id):[],tengo=id=>run.pokes.some(p=>p.especieId===id);
+   L.innerHTML=`<header><i class="hu">${zona(n)}</i><div><h3>${esc(n.nombre)}</h3><p>${esc(n.desc||'')}</p></div></header><div class="av-cu">
+    ${sal?`<section class="av-enc"><canvas data-k="salta"></canvas><div class="tx"><small>Te sale al paso</small><b>${esc(nm(sal.enemigos[0].id))}</b><em>Nivel ${sal.enemigos[0].nv}</em></div><button class="rel oro" data-k="lucha:salvaje">¡Luchar!</button></section>`:''}
+    ${gim?gimnasio(n,gim):''}
+    ${ent.length>hechos.length?`<section><h4>Entrenadores</h4>${ent.map((a,i)=>a.hecho?'':riv(a,i)).join('')}</section>`:''}
+    ${n.hallazgo&&!run.hallazgos[run.nodo]?`<article class="av-fila"><i class="hu">${Pixel.ic('lupa','#8a5a2c')}</i><span><b>Algo brilla por aquí…</b><small>Puede que sea un objeto</small></span><button class="rel azul" data-k="busca">Buscar</button></article>`:''}
+    ${n.tienda?`<article class="av-fila"><i class="hu lib">${cosa('tienda',2)}</i><span><b>Poké Mart</b><small>${n.tienda.some(x=>/-stone$/.test(x.o))?'Bolas, caramelos y piedras':'Bolas y caramelos'}</small></span><button class="rel azul" data-k="ir:tienda">Entrar</button></article>`:''}
+    ${q.length?`<section><h4>Viven aquí <small>tienes ${q.filter(tengo).length} de ${q.length}</small></h4><div class="av-viv">${n.encuentros.map(e=>`<span title="${tengo(e.id)?esc(nm(e.id)):'Todavía no lo tienes'}">${tengo(e.id)?retrato(e.id):'<i>?</i>'}</span>`).join('')}</div></section>`:''}
+    ${hechos.length?`<section><h4>Ya les has ganado</h4><div class="av-hec">${ent.map((a,i)=>a.hecho?`<span>${Pixel.ic('listo','#3fa650')}${esc(a.titulo)}</span>`:'').join('')}</div></section>`:''}
+    <section><h4>Caminos</h4><div class="av-cam">${vec.map(camino).join('')}</div></section></div>`;
+   L.classList.toggle('poco',!sal&&!gim&&ent.length===hechos.length);
+   if(sal)P=comb().encuentro(L.querySelector('canvas'),sal.enemigos[0],n,run.nodo);
+   CUE.querySelector('.av-tira').innerHTML=tira();CUE.querySelector('.av-izq').innerHTML=columna();refresca();guardar();   // el salvaje que ha salido queda fijado
+   comb().precarga(sal?sal.enemigos:[])}
+  // ----- Ir a otro lugar: el Pokémon anda por el camino, pasando por los que haya en medio -----
+  async function ve(id,vuela){
+   if(andando)return V.apura();if(id===run.nodo)return V.centra();
+   const R=region(),a=cierre(id),n=R.nodos[id];if(a){V.mira(id);suena('nada');return avisa(n.proximamente?`${esc(n.nombre)} se abrirá más adelante.`:`${esc(n.nombre)}: ${esc(a[0].toLowerCase()+a.slice(1))}.`,'mal')}
+   const de=run.nodo,nuevo=!run.visitados[id];
+   if(vuela&&Aventura.viajeRapido(run,R).includes(id)){Aventura.ir(run,R,id,true);await guardar();suena('dash',0);CUE.querySelector('.av-map').classList.add('vuela');setTimeout(()=>{if(vez===yo)mapa(true)},260);return}
+   const ruta=Aventura.rutaHasta(run,R,id);for(const k of ruta)Aventura.ir(run,R,k);await guardar();if(vez!==yo)return;
+   andando=true;L.classList.add('fuera');V.refresca();V.ajusta();await V.anda([de,...ruta]);if(vez!==yo)return;
+   andando=false;pinta();L.classList.remove('fuera');L.querySelector('.av-cu').scrollTop=0;V.refresca();V.ajusta();senal(nuevo)}
+  M.ve=ve;
+  function senal(nuevo){const s=CUE.querySelector('.av-sen');s.innerHTML=`${nuevo?'<small>¡Lugar nuevo!</small>':''}<b>${esc(lugar().nombre)}</b>`;s.className='av-sen';void s.offsetWidth;s.className='av-sen on';if(nuevo)suena('abre');clearTimeout(tS);tS=setTimeout(()=>{s.className='av-sen'},2200)}
+  async function busca(){const n=lugar(),p=Aventura.recogerHallazgo(run,region());if(!p)return;await guardar();suena('tachan',0);await ventana({t:'¡Has encontrado algo!',c:'cen',h:`<div class="av-gana">${Object.entries(p).map(([k,v])=>`<span>${obj(k,2)}<b>${cuantos(k,v)}</b></span>`).join('')}</div>`,b:[['si','A la mochila','oro']]});if(vez===yo){pinta();V.refresca()}}
+  // ----- La lista de lugares. A un pueblo donde ya has estado se vuelve volando -----
+  async function lugares(){
+   const R=region(),vr=Aventura.viajeRapido(run,R),fila=id=>{const n=R.nodos[id],q=ESTADO(id),p=pendiente(id),v=vr.includes(id);
+    return`<button class="av-ir ${q}" ${q==='aqui'?'disabled':`data-v="${id}"`}><i class="hu">${zona(n)}</i><span><b>${esc(n.nombre)}</b><small>${q==='aqui'?'Estás aquí':q==='nuevo'?'¡Nuevo! Todavía no has ido':q==='no'?esc(cierre(id)):q==='pronto'?'Próximamente':p.length?p.join(' · '):n.tienda?'Poké Mart':n.encuentros?'Pokémon salvajes':esc(n.desc||'')}</small></span>${v?ic('alas'):q==='no'||q==='pronto'?ic('candado'):q==='aqui'?'':Pixel.ic('der','#a9804a')}</button>`};
+   const v=await ventana({t:'¿A dónde vamos?',c:'lis',b:[],h:`${vr.length?`<p class="av-nota">${ic('alas',1)} A los pueblos y ciudades donde ya has estado se vuelve volando.</p>`:''}<div class="av-irs">${Object.keys(R.nodos).map(fila).join('')}</div>`});if(v&&vez===yo)ve(v,true)}
+  pinta();if(aviso===true)senal(false);else if(typeof aviso==='string'&&aviso)avisa(aviso);return yo}
+ const caras=L=>`<span class="av-cas">${L.map(e=>`<span title="${esc(nm(e.id))}">${retrato(e.id)}<b>${e.nv}</b></span>`).join('')}</span>`;
+ M.caras=caras;
+ // El cartel de un gimnasio, con el color de su tipo
+ function gimnasio(n,a){const g=n.gimnasio,ya=a.hecho;
+  return`<section class="av-gim${ya?' ya':''}" style="${tono(g.tipo||'normal')}"><div class="foto">${persona(quien(g))}</div><div class="tx"><small>Gimnasio de ${esc(n.nombre)}</small><b>${esc(a.titulo)}</b>${ya?`<p>${medalla(g.medalla,2)}<span>Tienes la medalla ${esc(g.medalla)}</span></p>`:`${caras(a.enemigos)}<p>${medalla(g.medalla,1)}<span>Medalla ${esc(g.medalla)}</span></p>`}</div>${ya?'':`<button class="rel oro" data-k="lucha:gim">¡Retar al gimnasio!</button>`}</section>`}
+ function camino(id){const n=lugar(id),q=ESTADO(id);
+  return`<button class="${q}" data-k="ve:${id}"><i class="hu">${zona(n)}</i><span><b>${esc(n.nombre)}</b><small>${q==='nuevo'?'¡Nuevo!':q==='pronto'?'Próximamente':q==='no'?esc(cierre(id)):pendiente(id)[0]||'Ya has estado'}</small></span>${q==='no'||q==='pronto'?ic('candado',1.5):''}</button>`}
 
-  // ---------- Lugar actual ----------
-  async function pantallaNodo(aviso){
-    if(run.pendCaptura)return pantallaCaptura();
-    const R=R$(),n=nodoAct(),acc=Aventura.acciones(run,R);await guardar();   // el salvaje en curso queda fijado
-    await cargarNombres([...Aventura.equipo(run).map(p=>p.especieId),...acc.flatMap(a=>a.enemigos.map(e=>e.id))]);
-    limpiar();cont.append(cabecera(R.nombre,pantallaMenu));
-    if(typeof aviso==='string')cont.append(h('p','color:#4ade80;margin:6px 0',esc(aviso)));
-    const box=h('div','',`<div style="font-size:20px">${n.icono} <b>${esc(n.nombre)}</b></div><div style="font-size:12px;opacity:.8;margin:2px 0 6px">${esc(n.desc||'')}</div>`);
-    box.className='av-box';
-    for(const a of acc){
-      if(a.hecho){box.append(h('div','font-size:12px;opacity:.6;margin:4px 0',`✔ ${esc(a.titulo)} (derrotado)`));continue}
-      const b=h('button','');b.className='av-op';
-      b.innerHTML=a.tipo==='salvaje'?`🌿 <b>Buscar Pokémon salvajes</b><br><small>Te sale al paso: ${esc(nm(a.enemigos[0].id))} de nivel ${a.enemigos[0].nv}</small>`
-        :`${a.tipo==='gimnasio'?'🏟️':'⚔️'} <b>${esc(a.titulo)}</b><br>${sprites(a.enemigos)}`;
-      b.onclick=()=>combatir(a.clave);box.append(b);
-    }
-    if(n.hallazgo&&!run.hallazgos[run.nodo]){const b=h('button','','🔎 <b>Buscar objetos</b>');b.className='av-op';b.innerHTML='🔎 <b>Buscar objetos</b><br><small>Puede que haya algo por aquí…</small>';
-      b.onclick=async()=>{const p=Aventura.recogerHallazgo(run,R);await guardar();pantallaNodo('Encuentras: '+Object.entries(p).map(([k,v])=>v+' × '+objN(k)).join(', '))};box.append(b)}
-    if(n.tienda){const b=h('button','');b.className='av-op';b.innerHTML='🛒 <b>Poké Mart</b><br><small>Bolas, caramelos y más</small>';b.onclick=()=>pantallaTienda(n.tienda);box.append(b)}
-    cont.append(box);
+ // ---------- Empezar: elegir el primer Pokémon ----------
+ function inicial(){
+  run=null;const R=Object.values(REGIONES)[0],C=Aventura.CFG.inicial;let el=null,P=null,ocupado=false;
+  const FRASE={1:'Es tranquilo y resistente. ¡Con él los primeros gimnasios se te darán de maravilla!',4:'Tiene mucho carácter. Empezar con él es más difícil, ¡pero cuando crece no hay quien lo pare!',7:'Es muy equilibrado y se defiende bien. ¡Una elección segura!'};
+  const pinta=()=>{CUE.querySelector('.av-dh').innerHTML=dice('oak',el?`<b>${esc(nm(el))}</b> es de tipo ${DEX[el].t.map(t=>NT[t]).join(' y ')}. ${FRASE[el]||'¡Buena elección!'}`:`¡Hola! Soy el profesor Oak. Aquí empieza tu viaje por ${esc(R.nombre)}: ve a donde quieras, captura Pokémon y consigue las medallas de los gimnasios. ¿Quién será tu primer compañero?`);
+   for(const b of CUE.querySelectorAll('.av-ini button'))b.setAttribute('aria-pressed',+b.dataset.id===el);const b=CUE.querySelector('[data-k=empieza]');b.disabled=!el||ocupado;b.textContent=el?`¡Te elijo a ti, ${nm(el)}!`:'Elige una Poké Ball';b.style.fontSize=Pixel.talla(b.textContent,b.clientWidth-20,[28,26,24,22,20,18])+'px'};
+  const yo=pon({t:'Aventura',c:'inicial',solo:true,fin:()=>P&&P.para(),h:`<div class="av-dh"></div><div class="av-lab"><canvas></canvas></div><footer class="av-pie"><div class="av-ini">${R.iniciales.map(id=>`<button data-k="elige:${id}" data-id="${id}" style="${tono(DEX[id].t[0])}">${cosa('poke0',2)}<b>${esc(nm(id))}</b></button>`).join('')}</div><button class="rel oro" data-k="empieza"></button></footer>`,k:{
+   elige:v=>{if(ocupado)return;el=el===+v?null:+v;P.elige(el);suena(el?'sale':'vuelve',0);pinta()},
+   async empieza(){if(!el||ocupado)return;ocupado=true;run=Aventura.nuevaPartida(R,el,ctx(),Perfil.nombre);await guardar();if(vez!==yo)return;suena('tachan',0);mapa();
+    ventana({t:'¡Empieza tu aventura!',c:'cen',h:`<p>El profesor Oak te da ${cuantos('pokeball',C.pokeball)} y ${C.dinero} monedas.</p><div class="av-gana"><span>${obj('pokeball',2)}<b>×${C.pokeball}</b></span><span>${ic('dinero',4)}<b>${C.dinero}</b></span></div><p>Toca un lugar del mapa para ir. En las rutas hay Pokémon salvajes: gánales y podrás capturarlos.</p>`,b:[['si','¡Vamos!','oro']]})}}});
+  P=comb().laboratorio(CUE.querySelector('canvas'),R.iniciales);pinta()}
 
-    // Caminos: todos los lugares vecinos, sin orden obligatorio
-    cont.append(h('div','margin-top:10px','<b>🧭 Ir a…</b>'));
-    const cam=h('div','max-width:560px');
-    for(const id of Aventura.vecinos(R,run.nodo)){
-      const s=R.nodos[id],a=Aventura.acceso(run,R,id),b=h('button','');b.className='av-op';
-      b.innerHTML=`${s.icono} <b>${esc(s.nombre)}</b>${run.visitados[id]?'':' <small>(nuevo)</small>'}<br><small>${a.ok?esc(s.desc||''):'🔒 '+esc(a.motivo)}</small>`;
-      b.disabled=!a.ok;b.onclick=async()=>{const r=Aventura.ir(run,R,id);if(r.ok){await guardar();pantallaNodo()}else alert(r.motivo)};
-      cam.append(b);
-    }
-    cont.append(cam);
-    const vr=Aventura.viajeRapido(run,R);
-    if(vr.length){const b=h('button','margin:6px 0','✈️ Viaje rápido ('+vr.length+')');b.onclick=pantallaViaje;cont.append(b)}
-
-    cont.append(h('div','margin-top:10px','<b>Tu equipo</b>'));
-    const g=h('div','');g.className='av-grid';
-    for(const p of Aventura.equipo(run))g.append(tarjeta(p,{alClick:()=>pantallaPoke(p.uid)}));
-    cont.append(g);
-    const inv=Object.entries(run.objetos);
-    cont.append(h('div','font-size:12px;margin:6px 0','<b>🎒</b> '+(inv.length?inv.map(([k,v])=>`${objI(k)} ${esc(objN(k))} ×${v}`).join(' · '):'vacía')));
-    const eq=h('button','margin-top:6px','👥 Equipo y box');eq.onclick=()=>pantallaEquipo();cont.append(eq);
-  }
-
-  function pantallaViaje(){
-    limpiar();cont.append(cabecera('✈️ Viaje rápido',()=>pantallaNodo()));
-    const R=R$(),l=h('div','max-width:560px');
-    for(const id of Aventura.viajeRapido(run,R)){
-      const s=R.nodos[id],b=h('button','');b.className='av-op';b.innerHTML=`${s.icono} <b>${esc(s.nombre)}</b><br><small>${esc(s.desc||'')}</small>`;
-      b.onclick=async()=>{const r=Aventura.ir(run,R,id,true);if(r.ok){await guardar();pantallaNodo()}else alert(r.motivo)};l.append(b);
-    }
-    cont.append(l);
-  }
-
-  // ---------- Tienda ----------
-  function pantallaTienda(lista,aviso){
-    limpiar();cont.append(cabecera('🛒 Poké Mart',()=>pantallaNodo()));
-    if(typeof aviso==='string')cont.append(h('p','color:#4ade80;margin:6px 0',esc(aviso)));
-    const l=h('div','max-width:560px');
-    for(const it of lista){
-      const f=h('div','display:flex;align-items:center;gap:8px;border:1px solid #334155;border-radius:8px;padding:6px 8px;margin:6px 0',
-        `<div style="flex:1">${objI(it.o)} <b>${esc(objN(it.o))}</b> <small>(tienes ${run.objetos[it.o]||0})</small><br><small>💰 ${it.precio}</small></div>`);
-      for(const n of[1,10]){
-        const b=h('button','padding:4px 10px','×'+n);b.disabled=run.dinero<it.precio*n;
-        b.onclick=async()=>{Aventura.comprar(run,it.o,it.precio,n);await guardar();pantallaTienda(lista,`Compras ${n} × ${objN(it.o)}.`)};f.append(b);
-      }
-      l.append(f);
-    }
-    cont.append(l);
-  }
-
-  // ---------- Puente con el combate del simulador ----------
-  async function claveNivel(id,nv){   // registra en TY una versión de la especie con stats de ese nivel
-    const base=await loadSp(id),key=base+'@'+nv;
-    if(!TY[key]){const b=TY[base],e=Aventura.escalar(b.st,b.H,nv);TY[key]={...b,st:e.st,H:e.H,n:b.n+' Nv '+nv,bst0:Aventura.bst(b.st)}}
-    return key;
-  }
-  let alContinuar=null;
-  document.addEventListener('click',e=>{if(e.target&&e.target.id==='av-ok'&&alContinuar)alContinuar()});
-  // Lanza un combate (equipos = listas de {t,s,uid}) y devuelve {ganaJugador, huyo, usados:[uid]}.
-  function lanzar(eqJ,eqR){
-    return new Promise(res=>{
-      const cerrar=r=>{
-        alContinuar=null;alTerminarCombate=null;alSalirCombate=null;over=true;inGame=false;
-        verEquipos(true);$('#ban').style.display='none';   // como toSetup(), para no romper el simulador
-        document.body.classList.remove('av-combate');$('#rs').textContent='Equipos';
-        res(r);
-      };
-      alTerminarCombate=w=>{
-        const r={ganaJugador:w===0,huyo:false,usados:team[0].filter(u=>u.used).map(u=>u.uid)};
-        $('#ban').innerHTML=`${r.ganaJugador?'🏆<br>¡Victoria!':'💀<br>Derrota'}<div style="margin-top:10px"><button id="av-ok">Continuar</button></div>`;
-        alContinuar=()=>cerrar(r);
-      };
-      alSalirCombate=ya=>{if(ya===true||confirm('¿Huir del combate?'))cerrar({ganaJugador:false,huyo:true,usados:[]})};
-      document.body.classList.add('av-combate');$('#rs').textContent='Huir';
-      iniciarCombate([eqJ,eqR]);
-    });
-  }
-  async function combatir(clave){
-    if(ocupado)return;
-    const R=R$(),a=Aventura.accion(run,R,clave);if(!a)return;
-    ocupado=true;limpiar();cont.append(cabecera('Preparando combate…'));
-    const st=h('p','margin:8px 0','Cargando…');cont.append(st);
-    try{
-      const jug=[],riv=[],bsts=[],mios=Aventura.equipo(run);
-      for(let i=0;i<mios.length;i++){st.textContent=`Cargando tu equipo ${i+1}/${mios.length}…`;const t=await claveNivel(mios[i].especieId,mios[i].nivel);jug.push({t,s:[...TY[t].ds],uid:mios[i].uid})}
-      for(let i=0;i<a.enemigos.length;i++){st.textContent=`Cargando rival ${i+1}/${a.enemigos.length}…`;const e=a.enemigos[i],t=await claveNivel(e.id,e.nv);riv.push({t,s:[...TY[t].ds]});bsts.push(TY[t].bst0)}
-      if(typeof Sonido!=='undefined')Sonido.jefe=a.tipo==='gimnasio';   // música de jefe en los gimnasios
-      const r=await lanzar(jug,riv);
-      let inf=null;
-      if(r.ganaJugador)inf=Aventura.victoria(run,R,{clave,enemigos:a.enemigos.map((e,i)=>({...e,bst:bsts[i]})),usados:r.usados},ctx());
-      else if(!r.huyo)inf=Aventura.derrota(run);
-      await guardar();ocupado=false;
-      if(inf&&inf.subidas)await cargarNombres(inf.subidas.flatMap(s=>[Aventura.poke(run,s.uid).especieId,...s.evol.flatMap(e=>[e.de,e.a])]));
-      pantallaResultado(r,inf||{},a);
-    }catch(e){
-      ocupado=false;st.textContent=ERR;
-      const b=h('button','','← Volver');b.onclick=()=>pantallaNodo();cont.append(b);
-    }
-  }
-  function pantallaResultado(r,inf,a){
-    limpiar();cont.append(cabecera(r.ganaJugador?'🏆 ¡Victoria!':r.huyo?'💨 Has huido':'💀 Derrota'));
-    const box=h('div','');box.className='av-box';
-    if(r.ganaJugador){
-      box.append(h('div','margin-bottom:6px',`Cada Pokémon que luchó gana <b>${inf.xp} XP</b> · 💰 +${inf.dinero}`));
-      for(const s of inf.subidas){
-        const p=Aventura.poke(run,s.uid);
-        let t=`${esc(nm(p.especieId))}: Nv ${s.antes}${s.despues>s.antes?` → <b style="color:#4ade80">${s.despues}</b>`:''}`;
-        for(const e of s.evol)t+=`<br>✨ ¡${esc(nm(e.de))} ha evolucionado a <b>${esc(nm(e.a))}</b>!`;
-        box.append(h('div','margin:3px 0',t));
-      }
-      if(inf.medalla)box.append(h('div','margin-top:8px',`🏅 ¡Medalla ${esc(inf.medalla)} conseguida!`));
-      if(inf.premio)box.append(h('div','margin-top:6px',`Premio: ${premioHtml(inf.premio)}`));
-    }else if(r.huyo)box.append(h('div','',a.tipo==='salvaje'?'El Pokémon salvaje sigue ahí.':'Puedes volver a intentarlo cuando quieras.'));
-    else box.append(h('div','','Tu equipo se retira a descansar. Sin castigo: sube de nivel o cambia de equipo y vuelve a intentarlo.'));
-    cont.append(box);
-    const b=h('button','padding:10px 16px','Continuar');b.onclick=()=>pantallaNodo();cont.append(b);
-  }
-
-  // ---------- Captura ----------
-  async function pantallaCaptura(aviso){
-    const c=run.pendCaptura;await cargarNombres([c.id]);
-    limpiar();cont.append(cabecera('¡Está agotado!'));
-    if(typeof aviso==='string')cont.append(h('p','color:#fbbf24;margin:6px 0',esc(aviso)));
-    const r=rz(c.id);
-    const box=h('div','text-align:center',`<img src="${SPR+c.id}.png" style="width:112px;height:112px;image-rendering:pixelated" alt="">
-      <div><b>${esc(nm(c.id))}</b> Nv ${c.nv} <span style="background:${RC[r]};color:#0f172a;border-radius:8px;padding:0 8px;font-weight:700">${r}</span></div>`);
-    box.className='av-box';
-    let alguna=false;
-    for(const k of BOLAS){
-      const n=run.objetos[k]||0,pr=Math.round(Aventura.probCaptura(r,k)*100),b=h('button','margin:6px 4px;padding:8px 12px',`${objI(k)} ${esc(objN(k))} · ${pr} % <small>(tienes ${n})</small>`);
-      b.disabled=n<=0;if(n>0)alguna=true;
-      b.onclick=async()=>{
-        const x=Aventura.lanzarBola(run,ctx(),k);await guardar();
-        if(x.capturado){await nombreEs(x.poke.especieId);pantallaNodo(`¡${nm(x.poke.especieId)} capturado! ${x.enEquipo?'Se une a tu equipo.':'Va a la box (equipo completo).'}`)}
-        else if(x.huyo)pantallaNodo('¡El Pokémon se ha escapado!');
-        else pantallaCaptura('¡Se ha soltado! Puedes intentarlo otra vez (pero puede escapar).');
-      };
-      box.append(b);
-    }
-    if(!alguna)box.append(h('div','font-size:12px;opacity:.8','No te quedan bolas. Puedes comprar en un Poké Mart… pero este Pokémon se irá.'));
-    const d=h('button','margin:6px 4px','Dejarlo marchar');d.onclick=async()=>{Aventura.soltarCaptura(run);await guardar();pantallaNodo()};
-    box.append(h('br'),d);cont.append(box);
-  }
-
-  // ---------- Equipo y box ----------
-  async function pantallaEquipo(aviso){
-    await cargarNombres(run.pokes.map(p=>p.especieId));
-    limpiar();cont.append(cabecera('👥 Equipo y box',()=>pantallaNodo()));
-    if(typeof aviso==='string')cont.append(h('p','color:#4ade80;margin:6px 0',esc(aviso)));
-    const sec=(t,l)=>{cont.append(h('div','margin-top:8px',`<b>${t}</b>`));const g=h('div','');g.className='av-grid';
-      if(!l.length)g.append(h('small','opacity:.7','Vacío'));
-      for(const p of l)g.append(tarjeta(p,{alClick:()=>pantallaPoke(p.uid),off:!run.equipo.includes(p.uid)}));cont.append(g)};
-    sec(`Equipo (${run.equipo.length}/${Aventura.CFG.equipoMax})`,Aventura.equipo(run));
-    sec('Box',run.pokes.filter(p=>!run.equipo.includes(p.uid)));
-  }
-  async function pantallaPoke(uid,aviso){
-    const p=Aventura.poke(run,uid);if(!p)return pantallaEquipo();
-    const ops=Aventura.opcionesEvo(run,p,ctx());await cargarNombres([p.especieId,...ops.map(o=>o.e.a)]);
-    limpiar();cont.append(cabecera(nm(p.especieId),()=>pantallaEquipo()));
-    if(typeof aviso==='string')cont.append(h('p','color:#4ade80;margin:6px 0',esc(aviso)));
-    const g=grupoDe(p.especieId),r=rz(p.especieId),sig=p.nivel<Experiencia.NIVEL_MAX?Experiencia.xpTotal(g,p.nivel+1)-p.xp:0;
-    cont.append(h('div','display:flex;gap:14px;flex-wrap:wrap;align-items:center',`<img src="${SPR+p.especieId}.png" style="width:112px;height:112px;image-rendering:pixelated" alt="">
-      <div><div style="font-size:18px"><b>${esc(nm(p.especieId))}</b> <span style="background:${RC[r]};color:#0f172a;border-radius:8px;padding:0 8px;font-weight:700">${r}</span>${GN[p.genero]?` <b style="color:${GN[p.genero][1]}">${GN[p.genero][0]}</b>`:''}</div>
-      <div>Nivel ${p.nivel}${sig?` · faltan ${sig} XP para el ${p.nivel+1}`:' · nivel máximo'}</div></div>`));
-    // Caramelos
-    cont.append(h('div','margin-top:12px','<b>🍬 Caramelos</b>'));
-    for(const k of Object.keys(Experiencia.XP_CARAMELO)){
-      const n=run.objetos[k]||0,f=h('div','display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap',`<span style="min-width:230px">${objI(k)} ${esc(objN(k))} <small>(+${Experiencia.XP_CARAMELO[k]} XP · tienes ${n})</small></span>`);
-      for(const[t,c]of[['×1',1],['×10',10]]){
-        const b=h('button','padding:2px 8px',t);b.disabled=n<=0||p.nivel>=Experiencia.NIVEL_MAX;
-        b.onclick=async()=>{
-          const x=Aventura.usarCaramelo(run,p,k,c,ctx());if(!x)return;await guardar();
-          await cargarNombres(x.evol.flatMap(e=>[e.de,e.a]));
-          pantallaPoke(uid,(x.despues>x.antes?`¡Sube del nivel ${x.antes} al ${x.despues}!`:`+${x.xp} XP`)+x.evol.map(e=>` ✨ ¡${nm(e.de)} evoluciona a ${nm(e.a)}!`).join(''));
-        };
-        f.append(b);
-      }
-      cont.append(f);
-    }
-    // Evolución
-    cont.append(h('div','margin-top:12px','<b>🧬 Evolución</b>'));
-    if(!ops.length)cont.append(h('p','opacity:.7;margin:6px 0','No tiene más evoluciones.'));
-    for(const o of ops){
-      const e=o.e,f=h('div','display:flex;align-items:center;gap:8px;border:1px solid #334155;border-radius:8px;padding:6px;margin:6px 0;max-width:520px');
-      const req=e.t==='nivel'?`Nivel ${e.nivel} <small>(automática)</small>`:e.t==='objeto'?[[e.o,e.n],...(e.x||[])].map(([k,n])=>`${objI(k)} ${n} × ${esc(objN(k))} <small>(tienes ${run.objetos[k]||0})</small>`).join(' + '):'🔒 Próximamente';
-      f.innerHTML=`<img src="${SPR+e.a}.png" style="width:48px;height:48px;image-rendering:pixelated" alt=""><div style="flex:1"><b>${esc(nm(e.a))}</b><br><span style="font-size:12px">${req}</span></div>`;
-      if(e.t==='objeto'){
-        const b=h('button','','Evolucionar');b.disabled=!o.ok;
-        b.onclick=async()=>{if(!confirm(`¿Evolucionar a ${nm(e.a)}?`))return;const x=Aventura.evolucionar(run,p,e,ctx());await guardar();pantallaPoke(uid,x?`¡${nm(x.de)} ha evolucionado a ${nm(x.a)}!`:null)};
-        f.append(b);
-      }
-      cont.append(f);
-    }
-    const en=run.equipo.includes(uid),b1=h('button','margin:12px 8px 0 0',en?'📦 Pasar a la box':'⭐ Añadir al equipo'),b2=h('button','color:#f87171;margin-top:12px','Liberar');
-    b1.onclick=async()=>{const m=Aventura.alternarEquipo(run,uid);if(m){alert(m);return}await guardar();pantallaPoke(uid,en?'Pasa a la box.':'Entra en el equipo.')};
-    b2.onclick=async()=>{if(!confirm(`¿Liberar a ${nm(p.especieId)}? No se puede deshacer.`))return;const m=Aventura.liberar(run,uid);if(m){alert(m);return}await guardar();pantallaEquipo('Pokémon liberado.')};
-    cont.append(b1,b2);
-  }
-
-  // Punto de entrada: lo llama el menú de modos.
-  async function abrir(contenedor,volver){cont=contenedor;salir=volver;estilo();pantallaMenu()}
-  return{abrir};
+ // ---------- Entrar y salir del modo ----------
+ async function entra(){run=await GuardadoAventura.cargar();if(document.body.dataset.modo!=='aventura')return;
+  if(!run||!REGIONES[run.region])return inicial();if(!run.stats)run.stats={combates:0,capturas:0,derrotas:0};if(!region().nodos[run.nodo])run.nodo=region().inicio;mapa()}
+ function abrir(c,s){salir=s;monta();run=null;entra()}
+ function cerrar(){PiezasAV.cierraVentanas();comb().corta();if(alSalir){const f=alSalir;alSalir=null;f()}vez++}
+ async function borra(){await GuardadoAventura.borrar();run=null;inicial()}M.borra=borra;
+ return{abrir,cerrar};
 })();

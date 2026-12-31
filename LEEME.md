@@ -19,8 +19,9 @@ css/combate.css         pantalla de combate (lo común y el móvil)
 css/combate-pc.css      pantalla de combate en el ordenador
 css/equipos.css         pantalla de equipos del simulador
 css/gacha.css           el modo Gacha
-css/mazmorra.css        el modo Mundo Misterioso (va la última)
-img/                    campo.jpg, tipos/<tipo>.png (iconos de tipo), caras/<región>.webp (las caras de los 1.025 Pokémon) y gacha/ (la máquina, el salón y los objetos)
+css/mazmorra.css        el modo Mundo Misterioso
+css/aventura.css        el modo Aventura (va la última)
+img/                    campo.jpg, tipos/<tipo>.png (iconos de tipo), caras/<región>.webp (las caras de los 1.025 Pokémon), gacha/ (la máquina, el salón y los objetos) y aventura/ (el mapa de Kanto y sus piezas)
 js/
   nucleo/               base (utilidades), aleatorio (semilla), estado (variables globales),
                         efectos (partículas, ondas, explosiones), dibujo (canvas), bucle (paso fijo 1/60 s)
@@ -37,10 +38,11 @@ js/
   modos/                un archivo por modo, y menu-modos.js: la lista MODOS y el paso de uno a otro
   gacha/                las piezas del modo Gacha (abajo, su apartado)
   mazmorra/             las piezas de Mundo Misterioso (abajo, su apartado)
+  aventura/             las piezas de la Aventura (abajo, su apartado)
   inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista), pixel.js (iconos) y ventanas.js (ventanas y avisos para las pantallas nuevas)
   principal.js          arranque
 docs/guia-animaciones.md   guía para crear ataques
-docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso y la máquina y el salón del Gacha
+docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso, la máquina y el salón del Gacha y el mapa y los paisajes de la Aventura
 ```
 
 ## Añadir un ataque con animación propia
@@ -56,7 +58,7 @@ Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
 * **Sin zoom**: ni pellizco ni doble toque. No usar `touch-action:manipulation` (deja pellizcar): `pan-x pan-y`, o `none` en palancas y mapas.
 * **Nada más ancho que la pantalla**: si algo se sale, el móvil encoge la página entera. En rejillas, `minmax(0,1fr)` en vez de `1fr`.
 * **Combate** (Simulador, eventos del Gacha y Aventura): pantalla propia, abajo.
-* **Gacha y Mundo Misterioso**: pantallas propias, con su CSS. Los márgenes de la muesca van en las variables `--st --sb --sl --sr`.
+* **Gacha, Mundo Misterioso y Aventura**: pantallas propias, con su CSS. Los márgenes de la muesca van en las variables `--st --sb --sl --sr`.
 
 ## Pantalla de combate
 `js/ui/consola.js`, con `css/combate.css` y `css/combate-pc.css`. Tiene tres repartos, según la ventana, y `<body>` lleva la clase del que toca:
@@ -101,6 +103,17 @@ Un campamento en un claro del bosque: cada sitio se toca y lleva a su pantalla. 
 * **Una mazmorra nueva** es una entrada en `MAZMORRAS` (`datos-mazmorras.js`): sale sola en el campamento, en la lista y en las misiones. **Un objeto nuevo** va en `objetos-md.js`; su dibujo, en una casilla libre de `objetos.png` y su nombre en `HOJA`.
 * El mapa se dibuja siempre a un número entero de píxeles (`escala`), para que todos salgan iguales. Las formas (anillos, sombras, rayos) se pintan a píxeles con `anillo`, `aro`, `disco` y `sombra`: nada de `arc()`.
 * Subir de rango sin jugar está en Ajustes → Mundo Misterioso.
+
+## Aventura
+Kanto visto desde arriba, con el primero de tu equipo andando de un lugar a otro. `js/modos/aventura.js` es el armazón (el mismo que en los otros modos: `pon({t,h,k,atras})` y `data-k="acción:dato"`), el mapa con lo que hay en cada lugar y la elección del primer Pokémon. En `js/aventura/`:
+* `regiones.js`: los lugares, encuentros, entrenadores, gimnasios y tiendas. Solo datos. `aventura.js`: las reglas (no dibuja nada). `guardado-aventura.js`: la partida.
+* `mapa.js`: el mapa (lienzo de píxeles que se arrastra, con los nombres como botones de verdad). Las nubes tapan solas lo que todavía no existe en `regiones.js`. De noche se oscurece y se encienden las ventanas.
+* `paisajes.js`: los fondos de encuentros, combates, capturas y fichas, uno por zona, pintados a la medida del hueco. `Paisajes.vista(lienzo,{zona,sem,pie})`.
+* `combates-av.js`: presentación, puente con el motor de combate, captura, experiencia, resultado y evoluciones. `pantallas-av.js`: equipo y caja, ficha, mochila, tienda y tarjeta de entrenador. `piezas-av.js`: iconos, medallas, caras, sprites de entrenador y ventanas.
+* **Un lugar nuevo** es una entrada en `nodos`: `zona` le da su paisaje, su icono y su campo de batalla. Toda Kanto está ya dibujada: si su nombre está en `N` de `docs/dibujos/kanto.py`, cae en su sitio y las nubes se apartan. Si no, sale al lado de su vecino, o donde diga `pos`.
+* **Un entrenador nuevo**: su sprite sale de la primera palabra del nombre (`CLASES`, en `piezas-av.js`) o de `sprite`.
+* `mapa-kanto.js` y `cosas-datos.js` los generan `docs/dibujos/kanto.py` y `docs/dibujos/aventura.py`: no se cambian a mano.
+* Para que las escenas vayan más rápido: Ajustes → Aventura.
 
 ## Campos de batalla
 20 campos en `js/nucleo/campos.js` (imágenes en `img/campos/`, la Pradera en `img/campo.jpg`). Son solo visuales. Cómo añadir otro: arriba en ese archivo.

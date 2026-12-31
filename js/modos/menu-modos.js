@@ -11,7 +11,7 @@ const MODOS=[
    abrir:c=>Gacha.abrir(c,()=>irA('menu')),cerrar:()=>Gacha.cerrar()},
   {id:'aventura',nombre:'Aventura',desc:'Explora Kanto a tu aire: rutas, capturas y gimnasios',
    dib:'img/inicio/aventura.png',col:['#2aa5d8','#7fdcf7','#1a7cab','#0f4c70'],
-   abrir:c=>ModoAventura.abrir(c,()=>irA('menu'))},
+   abrir:c=>ModoAventura.abrir(c,()=>irA('menu')),cerrar:()=>ModoAventura.cerrar()},
   {id:'mazmorra',nombre:'Mundo Misterioso',desc:'Mazmorras por turnos: explora, recluta y baja pisos',
    dib:'img/inicio/mazmorra.png',col:['#4a58bd','#8b98f0','#333f94','#1f2763'],
    abrir:c=>ModoMazmorra.abrir(c,()=>irA('menu')),cerrar:()=>ModoMazmorra.cerrar()},

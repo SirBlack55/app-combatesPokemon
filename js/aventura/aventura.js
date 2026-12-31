@@ -68,6 +68,25 @@ const Aventura=(()=>{
     if(rapido?!viajeRapido(run,R).includes(id):!vecinos(R,run.nodo).includes(id))return{ok:false,motivo:'No se puede ir allí desde aquí'};
     run.nodo=id;run.visitados[id]=1;run.enc=null;return{ok:true};
   }
+  // El camino más corto desde donde estás hasta un lugar, pasando solo por sitios abiertos: ['ruta1','verde',…] (sin el de salida). null si no se puede llegar.
+  // Para recorrerlo se va llamando a ir() con cada uno, igual que si se fuera a mano de vecino en vecino.
+  function camino(run,R,id,pasa){
+    const de={[run.nodo]:null},cola=[run.nodo];
+    while(cola.length){
+      const a=cola.shift();
+      if(a===id){const L=[];for(let k=id;de[k]!=null;k=de[k])L.unshift(k);return L}
+      for(const v of vecinos(R,a))if(!(v in de)&&pasa(v)){de[v]=a;cola.push(v)}
+    }
+    return null;
+  }
+  const rutaHasta=(run,R,id)=>camino(run,R,id,v=>acceso(run,R,v).ok);
+  // Por qué no se puede llegar a un lugar ('' si se puede): lo que pide él mismo o el primer sitio cerrado que hay por el camino
+  function bloqueo(run,R,id){
+    const a=acceso(run,R,id);if(!a.ok)return a.motivo;
+    if(rutaHasta(run,R,id))return'';
+    const x=(camino(run,R,id,v=>!R.nodos[v].proximamente)||[]).find(v=>!acceso(run,R,v).ok);
+    return x?'Antes hay que pasar por '+R.nodos[x].nombre:'Todavía no hay camino hasta allí';
+  }
 
   // ---------- Evolución ----------
   function puedeEvo(run,p,e){
@@ -183,13 +202,17 @@ const Aventura=(()=>{
     if(run.equipo.length>=CFG.equipoMax)return'El equipo ya tiene '+CFG.equipoMax;
     run.equipo.push(uid);return'';
   }
+  function ponerPrimero(run,uid){   // el primero es el que sale a pelear y el que anda por el mapa
+    const i=run.equipo.indexOf(uid);if(i<0)return false;
+    run.equipo.splice(i,1);run.equipo.unshift(uid);return true;
+  }
   function liberar(run,uid){
     if(run.pokes.length<=1)return'No puedes liberar a tu último Pokémon';
     if(run.equipo.includes(uid)&&run.equipo.length<=1)return'Necesitas al menos un Pokémon en el equipo';
     run.pokes=run.pokes.filter(p=>p.uid!==uid);run.equipo=run.equipo.filter(u=>u!==uid);return'';
   }
-  return{CFG,bst,escalar,xpVictoria,probCaptura,sortearGenero,poke,equipo,tengo,nuevaPartida,nuevoPoke,vecinos,acceso,viajeRapido,ir,
+  return{CFG,bst,escalar,xpVictoria,probCaptura,sortearGenero,poke,equipo,tengo,nuevaPartida,nuevoPoke,vecinos,acceso,viajeRapido,ir,rutaHasta,bloqueo,
     opcionesEvo,evolucionar,evolucionAuto,darXp,usarCaramelo,acciones,accion,victoria,derrota,lanzarBola,soltarCaptura,comprar,
-    recogerHallazgo,alternarEquipo,liberar};
+    recogerHallazgo,alternarEquipo,ponerPrimero,liberar};
 })();
 if(typeof module!=='undefined')module.exports=Aventura;
