@@ -1,0 +1,82 @@
+/* VENTANA DE AJUSTES (js/ui/ajustes.js). Se abre desde todos los modos, así que no lleva los colores de ninguno: solo la pestaña y el título toman el del modo.
+   --a color, --b luz, --c sombra. La letra Jersey 10 viene de idle.css.
+   .c cabecera · .t pestañas · .q lista de la pestaña elegida: .s su título y .a cada ajuste, con .si (interruptor), .o (varios botones) o .r (botón) */
+main{padding-bottom:66px}   /* sitio para el botón flotante en los modos que lo usan */
+#aj-b{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(9px + env(safe-area-inset-bottom,0px));z-index:9990;display:grid;place-items:center;width:44px;height:44px;padding:0 0 2px;border:0;border-radius:0;background:#4a58bd;box-shadow:inset 0 4px 0 #8b98f0,inset 4px 0 0 #8b98f0,inset -4px 0 0 #333f94,inset 0 -6px 0 #333f94,0 -4px 0 #1d1530,0 4px 0 #1d1530,-4px 0 0 #1d1530,4px 0 0 #1d1530}
+#aj-b:active{transform:none;translate:0 4px}#aj-b svg{display:block}
+
+#aj{--o:#1d1530;--ma:0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+ position:fixed;inset:0;z-index:9995;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) calc(var(--sr) + 14px) calc(env(safe-area-inset-bottom,0px) + 18px) calc(var(--sl) + 14px);
+ background:rgba(20,12,40,.78);color:#fff;font:400 20px/1 "Jersey 10",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#aj.on{display:flex}
+#aj button{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:pan-x pan-y}
+#aj button:active{transform:none}
+#aj svg{display:block;flex:none}
+#aj .v{width:100%;max-width:560px;height:100%;max-height:760px;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);background:repeating-conic-gradient(#2b2050 0 25%,#30255a 0 50%) 0 0/16px 16px;box-shadow:inset 0 4px 0 #6a55b8,var(--ma);animation:aj-sale .16s steps(4)}
+@keyframes aj-sale{from{translate:0 22px;opacity:0}}
+#aj .c{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;font-size:34px}
+
+/* Botón con relieve */
+#aj .r{--a:#4a58bd;--b:#8b98f0;--c:#333f94;flex:none;min-width:92px;height:42px;margin:4px;padding:0 14px 5px;background:var(--a);font-size:24px;white-space:nowrap;box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),var(--ma)}
+#aj .r:active{translate:0 4px}
+#aj .r.mal,#aj .c .r{--a:#e04a5c;--b:#ff929b;--c:#b02c40}
+#aj .c .r{display:grid;place-items:center;min-width:0;width:44px;height:40px;padding:0 0 2px}
+
+/* Pestañas: en el móvil solo el icono, y todas a la vista */
+#aj .t{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px;padding:6px 18px 18px}
+#aj .t button{display:grid;place-items:center;height:48px;padding-bottom:3px;background:#40327a;box-shadow:inset 0 4px 0 #5c4ba6,inset 0 -5px 0 #2f2460,var(--ma)}
+#aj .t button[aria-selected=true]{background:var(--a);box-shadow:inset 0 4px 0 var(--b),inset 0 -5px 0 var(--c),0 -4px 0 #ffcb3d,0 4px 0 #ffcb3d,-4px 0 0 #ffcb3d,4px 0 0 #ffcb3d}
+#aj .t span{display:none}
+
+/* Lo que se puede cambiar */
+#aj .q{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 12px;background:rgba(15,10,32,.55);scrollbar-width:thin;scrollbar-color:#8579cf #2b2050}
+#aj .s{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;height:48px;margin:0 -18px 2px;padding:0 18px 2px;background:var(--a);font-size:28px;text-shadow:0 2px 0 var(--c);box-shadow:inset 0 4px 0 var(--b),inset 0 -4px 0 var(--c),0 -4px 0 var(--o),0 4px 0 var(--o)}
+#aj .a{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 14px;padding:18px 0 19px;box-shadow:0 2px 0 rgba(255,255,255,.1)}#aj .a:last-child{box-shadow:none}
+#aj .a>div:first-child{flex:1 1 190px;min-width:0}
+#aj .a.li>div:first-child{flex-basis:100%}
+#aj .a b{display:flex;align-items:center;gap:9px;font-weight:400;font-size:25px;line-height:23px}
+#aj .a small{display:block;margin-top:5px;color:#cfc6f5;font-size:19px;line-height:19px}
+/* Interruptor */
+#aj .si{position:relative;flex:none;width:80px;height:36px;margin:4px;background:#554493;box-shadow:inset 0 4px 0 #3a2d6b,var(--ma)}
+#aj .si i{position:absolute;left:0;top:0;bottom:0;width:34px;background:#c3b8ea;box-shadow:inset 0 4px 0 #f1ecff,inset 0 -5px 0 #8d7fc4,4px 0 0 #3a2d6b}
+#aj .si span{position:absolute;right:0;left:38px;top:0;bottom:0;display:grid;place-items:center;padding-bottom:2px;font-size:23px;color:#e4dcff}
+#aj .si[aria-checked=true]{background:#3c9a4c;box-shadow:inset 0 4px 0 #27743a,var(--ma)}
+#aj .si[aria-checked=true] i{left:auto;right:0;background:#b6f56d;box-shadow:inset 0 4px 0 #ecffc9,inset 0 -5px 0 #6cbf3f,-4px 0 0 #27743a}
+#aj .si[aria-checked=true] span{left:0;right:38px;color:#fff}
+/* Varios botones, uno elegido */
+#aj .o{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:12px 10px;margin:0 4px 2px}
+#aj .o button{flex:1 1 auto;height:38px;padding:0 9px 4px;background:#4f4090;box-shadow:inset 0 4px 0 #7363c0,inset 0 -5px 0 #392c6c,var(--ma);font-size:22px;white-space:nowrap}
+#aj .o button:active{translate:0 2px}
+@media(max-width:560px){#aj .o.dos{display:grid;grid-template-columns:1fr 1fr}}   /* cuatro textos largos: dos y dos */
+#aj .o button[aria-pressed=true]{background:#ffcb3d;color:#2a1c3c;box-shadow:inset 0 4px 0 #fff3b8,inset 0 -5px 0 #d98b1f,var(--ma)}
+#aj .p{display:grid;justify-items:center;gap:20px;padding:46px 20px;color:#cfc6f5;font-size:23px;line-height:22px;text-align:center}
+#aj .p img{height:90px;image-rendering:pixelated}
+#aj button:focus-visible{outline:4px solid #fff;outline-offset:5px}
+#aj .t button:focus-visible{outline-offset:4px}
+
+@media(max-width:379px){#aj .a:not(.li)>div:first-child{flex-basis:140px}#aj .t{gap:13px 11px;padding-left:16px;padding-right:16px}#aj .t button{height:44px}#aj .q{padding-left:14px;padding-right:14px}#aj .s{margin:0 -14px 2px;padding-left:14px}#aj .o button{padding:0 7px 4px;font-size:20px}}
+
+/* Ordenador y tablet: las pestañas en una columna, con su nombre */
+@media(min-width:760px) and (min-height:521px){
+ #aj .v{max-width:940px;max-height:690px;grid-template:auto minmax(0,1fr)/262px minmax(0,1fr)}
+ #aj .c{grid-column:1/-1;padding:16px 20px 12px;font-size:38px}
+ #aj .t{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:6px 22px 16px;scrollbar-width:none}#aj .t::-webkit-scrollbar{display:none}
+ #aj .t button{flex:none;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;justify-items:center;height:40px;padding:0 12px 3px;font-size:23px;white-space:nowrap}
+ #aj .t span{display:block;justify-self:start}
+ #aj .q{padding:0 26px 16px;box-shadow:-4px 0 0 var(--o)}
+ #aj .s{height:54px;margin:0 -26px 2px;padding:0 26px 2px;font-size:32px}
+ #aj .a b{font-size:27px}#aj .a small{font-size:20px;max-width:52ch}
+ #aj .a.li>div:first-child{flex-basis:230px}#aj .o{flex:0 1 auto}#aj .o button{padding:0 14px 4px}
+ #aj button:hover{filter:brightness(1.1)}
+}
+/* Móvil girado: las pestañas a la izquierda, en dos columnas */
+@media(max-height:520px) and (min-width:480px){
+ #aj{padding:calc(env(safe-area-inset-top,0px) + 8px) calc(var(--sr) + 10px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(var(--sl) + 10px)}
+ #aj .v{max-width:860px;max-height:none;grid-template:auto minmax(0,1fr)/156px minmax(0,1fr)}
+ #aj .c{grid-column:2;padding:8px 14px 6px 18px;font-size:30px}#aj .c .r{height:36px}
+ #aj .t{grid-column:1;grid-row:1/3;grid-template-columns:1fr 1fr;align-content:center;gap:clamp(9px,3.2vh,14px) 14px;padding:10px 16px}
+ #aj .t button{height:min(46px,12.4vh)}
+ #aj .q{box-shadow:-4px 0 0 var(--o)}#aj .s{height:42px;font-size:26px}
+ #aj .a{padding:14px 0 15px}#aj .a.li>div:first-child{flex-basis:200px}#aj .o{flex:0 1 auto}
+}
+@media(prefers-reduced-motion:reduce){#aj .v{animation:none}}

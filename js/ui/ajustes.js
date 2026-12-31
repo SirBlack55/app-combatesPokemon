@@ -1,10 +1,11 @@
-// AJUSTES DEL JUEGO: botón ⚙️ visible en todos los modos que abre una ventana con pestañas (General y una por cada modo de MODOS, menu-modos.js).
+// AJUSTES DEL JUEGO: el botón del engranaje, que está en todos los modos, abre una ventana con pestañas (General, Sonido, Rendimiento y una por cada modo de MODOS, menu-modos.js).
 // Va justo ANTES de principal.js. Lo elegido se guarda en el navegador. Si hay un combate en marcha, se pausa mientras la ventana está abierta.
 // Para añadir un ajuste, desde cualquier archivo que se cargue después (o aquí abajo):
 //   Ajustes.añade('gacha',{id:'saltar-tiradas',n:'Saltar animaciones',d:'Explicación corta',tipo:'si',def:false,pon:v=>{…}});
-//   · pestaña: 'general', 'sonido', 'rendimiento' o el id de un modo. Una pestaña sin ajustes enseña "Próximamente".
+//   · pestaña: 'general', 'sonido', 'rendimiento' o el id de un modo. Un modo sin ajustes lo dice y enseña su dibujo.
 //   · tipo 'si' = interruptor; tipo 'lista' = varios botones, con op:{clave:'Texto',…}.
 //   · tipo 'accion' = un botón (con el texto de boton, si no "Abrir") que cierra la ventana y llama a pon().
+//   · si el nombre empieza por 🧪 es algo para probar el juego (sale con el frasco dibujado)
 //   · pon(v) aplica el valor (también al arrancar). Con lee() el valor lo guarda otro archivo: no se guarda aquí.
 const Ajustes=(()=>{
 const CLAVE='ajustes-v1',L=[];let G={},abierto=false,pest='general',pausado=false,foco=null;
@@ -15,42 +16,141 @@ function pon(id,v){const a=busca(id);if(!a)return;if(!a.lee){G[id]=v;try{localSt
 const oyen=[];function avisa(){for(const f of oyen)f();if(abierto)pinta()}
 function añade(p,a){a.p=p;L.push(a);if(!a.lee&&a.tipo!=='accion')a.pon(valor(a.id));if(abierto)pinta()}
 
-document.head.append(Object.assign(document.createElement('style'),{textContent:`
- main{padding-bottom:66px}
- #aj-b{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9990;width:44px;height:44px;padding:0;border-radius:50%;font-size:21px;line-height:1;opacity:.92}
- #aj{position:fixed;inset:0;z-index:9995;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(2,6,23,.72)}#aj.on{display:flex}
- #aj .v{width:100%;max-width:660px;max-height:min(86vh,640px);display:flex;flex-direction:column;background:#0f172a;color:#e2e8f0;border:2px solid #475569;border-radius:14px;overflow:hidden}
- #aj .c{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 16px;font-size:18px;font-weight:800;background:#1e293b}
- #aj .c button{padding:6px 12px}
- #aj .t{display:flex;gap:6px;overflow-x:auto;padding:10px;border-bottom:2px solid #1e293b;flex:none}
- #aj .t button{white-space:nowrap;padding:8px 11px;font-size:13px}#aj .t button[aria-selected=true]{background:#7c3aed;border-color:#a78bfa;color:#fff}
- #aj .q{overflow:auto;padding:4px 16px 16px;min-height:230px}
- #aj .a{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #1e293b}#aj .a:last-of-type{border:0}
- #aj .a>div:first-child{flex:1;min-width:190px}#aj .a b{display:block}#aj .a small{opacity:.75;line-height:1.4;display:block;margin-top:3px}
- #aj .o{display:flex;gap:4px}#aj .o button{padding:8px 11px;font-size:13px}#aj .o button[aria-pressed=true]{background:#7c3aed;border-color:#a78bfa;color:#fff}
- #aj .si{min-width:64px}#aj .si[aria-checked=true]{background:#15803d;border-color:#4ade80;color:#fff}
- #aj .p{text-align:center;padding:48px 10px;opacity:.75;font-size:17px;font-weight:700}#aj .p span{display:block;font-size:38px;margin-bottom:8px}
- #aj button:focus-visible,#aj-b:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}`}));
-const b=document.createElement('button');b.id='aj-b';b.textContent='⚙️';b.title='Ajustes';b.setAttribute('aria-label','Ajustes');
-const f=document.createElement('div');f.id='aj';f.innerHTML='<div class="v" role="dialog" aria-modal="true" aria-label="Ajustes"><div class="c">⚙️ Ajustes<button data-x="1" aria-label="Cerrar">✕</button></div><div class="t" role="tablist"></div><div class="q"></div></div>';
+// ---- La ventana (su aspecto está en css/ajustes.css) ----
+// El icono de cada pestaña, en pixel art. Una pestaña nueva sin dibujo lleva un mando
+const I=(d,c)=>Pixel.dib(d,{k:'#1d1530',w:'#ffffff',...c}),ICONO={general:Pixel.ajustes,
+sonido:I(`....ww......b.
+ ...www...b..b.
+ wwwwww.b..b..b
+ wwwwww..b.b..b
+ wwwwww..b.b..b
+ wwwwww.b..b..b
+ ...www...b..b.
+ ....ww......b.`,{b:'#9fd0ff'}),
+rendimiento:I(`.....yyyy.
+ ....yyyy..
+ ...yyyy...
+ ..yyyy....
+ .yyyyyyyy.
+ yyyyyyyy..
+ ....yyy...
+ ...yyy....
+ ..yyy.....
+ .yyo......
+ .yo.......
+ .o........`,{y:'#ffd23f',o:'#e8971f'}),
+herramientas:I(`.ww....ww.
+ ww......ws
+ ww......ws
+ www....wws
+ .wwwwwwws.
+ ..wwwwws..
+ ...wwws...
+ ...wwws...
+ ...wwws...
+ ...wwws...
+ ...wkws...
+ ...wwws...
+ ....ws....`,{w:'#e6ebfa',s:'#a3aed0'}),
+simulador:I(`...x......x...
+ ....x....x....
+ .kkkkkkkkkkkk.
+ kggwggggwgkokk
+ kggwggggwgkkkk
+ kgrrrwwbbbkokk
+ kgrrrwwbbbkkkk
+ kggwggggwgkkkk
+ kggwggggwgkkkk
+ .kkkkkkkkkkkk.
+ ..kk......kk..`,{x:'#e9e2ff',g:'#5fc24a',r:'#ff7a3c',b:'#4f9bff',o:'#ffd23f'}),
+gacha:I(`....kkkkk....
+ ..kkpppppkk..
+ .kppwwppppPk.
+ .kpwwpppppPk.
+ kppwpppppppPk
+ kpppppppppPPk
+ kkkkkkkkkkkkk
+ kwwwwwwwwwwsk
+ kwwwwwwwwwssk
+ .kwwwwwwwssk.
+ .kwwwwwwsssk.
+ ..kksssskkk..
+ ....kkkkk....`,{p:'#ff7fc0',P:'#d14c96',s:'#c3b8e6'}),
+aventura:I(`kkkkkkkkkkkkkkk
+ kobbbbgggbbbbok
+ kobbggggggbbbok
+ kobgggrgggggbok
+ kobggggdggggbok
+ kobbgggdddggbok
+ kobbbggbbdggbok
+ kobbbbbbbggbbok
+ kobbbbbbbbbbbok
+ kkkkkkkkkkkkkkk`,{o:'#a8693a',b:'#6fd0f5',g:'#7ccb4e',r:'#ff4d4d',d:'#fff6de'}),
+mazmorra:I(`kkkkkkkkkkkkkkk
+ kssssssssssssSk
+ ksskkkkkkkkksSk
+ kskkkyyyyykkkSk
+ kskkkkkkkkkkkSk
+ kskkooooooookSk
+ kskkkkkkkkkkkSk
+ kskrrrrrrrrrkSk
+ kskkkkkkkkkkkSk
+ kskmmmmmmmmmkSk
+ kkkkkkkkkkkkkkk`,{s:'#b9c2e6',S:'#7f8ac0',y:'#ffe27a',o:'#f0a24a',r:'#c96f5a',m:'#8a5470'}),
+idle:I(`..kkkk....kkkk..
+ .kggggk..kggggk.
+ kggggggkkggggggk
+ kggkkgggggGkkGGk
+ kggkkkgggGkkkGGk
+ kggkkgggGGGkkGGk
+ kGgggggkkGGGGGGk
+ .kGGGGk..kGGGGk.
+ ..kkkk....kkkk..`,{g:'#a5f07a',G:'#5fb53c'}),
+torres:I(`kkkk.kkkk.kkkk
+ krrk.krrk.krRk
+ krrkkkrrkkkrRk
+ krrrrrrrrrrrRk
+ kkkkkkkkkkkkkk
+ .kwwwwwwwwwsk.
+ .kwwwkkkkwwsk.
+ .kwwwkkkkwwsk.
+ .kwwwkkkkwwsk.
+ .kwwwwwwwwwsk.
+ kwwwwwwwwwwssk
+ kwwwwwwwwwsssk
+ kkkkkkkkkkkkkk`,{r:'#ff6b78',R:'#c4304f',s:'#c3b8e6'})};
+const COL=['#6a57b8','#a797ec','#45367f'];   // el color de las pestañas que no son de un modo; las de un modo llevan el suyo
+const b=document.createElement('button');b.id='aj-b';b.innerHTML=Pixel.ajustes;b.title='Ajustes';b.setAttribute('aria-label','Ajustes');
+const f=document.createElement('div');f.id='aj';f.innerHTML=`<div class="v" role="dialog" aria-modal="true" aria-label="Ajustes"><div class="c">Ajustes<button class="r" data-x="1" aria-label="Cerrar">${Pixel.x}</button></div><div class="t" role="tablist"></div><div class="q"></div></div>`;
 document.body.append(b,f);
 
-const pestañas=()=>[{id:'general',icono:'🌍',nombre:'General'},{id:'sonido',icono:'🔊',nombre:'Sonido'},{id:'rendimiento',icono:'⚡',nombre:'Rendimiento'},...(typeof MODOS!=='undefined'?MODOS:[]),...(L.some(a=>a.p==='herramientas')?[{id:'herramientas',icono:'🛠️',nombre:'Herramientas'}]:[])];
-function pinta(){const T_=pestañas();if(!T_.some(t=>t.id===pest))pest='general';const act=document.activeElement&&f.contains(document.activeElement)?document.activeElement.dataset:null,k=act&&JSON.stringify(act);
- f.querySelector('.t').innerHTML=T_.map(t=>`<button role="tab" data-p="${t.id}" aria-selected="${t.id===pest}">${t.icono} ${t.nombre}</button>`).join('');
+const pestañas=()=>[{id:'general',nombre:'General'},{id:'sonido',nombre:'Sonido'},{id:'rendimiento',nombre:'Rendimiento'},...(typeof MODOS!=='undefined'?MODOS:[]),...(L.some(a=>a.p==='herramientas')?[{id:'herramientas',nombre:'Herramientas'}]:[])];
+const icono=t=>ICONO[t.id]||Pixel.ic('mando'),tono=t=>{const[a,b,c]=t.col||COL;return`--a:${a};--b:${b};--c:${c}`};
+// Lo que lleva 🧪 delante es para probar el juego: se enseña con el frasco dibujado
+const nombre=a=>/^🧪/.test(a.n)?Pixel.frasco+a.n.replace(/^🧪\s*/,''):a.n;
+// Las opciones en el orden en que están escritas; si son números, de menor a mayor (JavaScript pone los enteros delante y x0,5 salía al final)
+const OP=a=>{const E=Object.entries(a.op);return E.every(([c])=>c!==''&&!isNaN(c))?E.sort((x,y)=>x[0]-y[0]):E};
+function control(a){const v=valor(a.id),s=a.n.replace(/^🧪\s*/,'');
+ if(a.tipo==='accion'){const t=a.boton||'Abrir';return`<button class="r ${t==='Borrar'?'mal':''}" data-a="${a.id}" aria-label="${t}: ${s}">${t}</button>`}
+ if(a.tipo==='si')return`<button class="si" role="switch" aria-checked="${!!v}" aria-label="${s}" data-a="${a.id}"><i></i><span>${v?'Sí':'No'}</span></button>`;
+ const O=OP(a);return`<div class="o${O.length===4&&O.map(o=>o[1]).join('').length>22?' dos':''}" role="group" aria-label="${s}">${O.map(([c,n])=>`<button aria-pressed="${c===v}" data-a="${a.id}" data-v="${c}">${n}</button>`).join('')}</div>`}
+function pinta(){const T_=pestañas();if(!T_.some(t=>t.id===pest))pest='general';const yo=T_.find(t=>t.id===pest),act=document.activeElement&&f.contains(document.activeElement)?document.activeElement.dataset:null,k=act&&JSON.stringify(act);
+ f.querySelector('.t').innerHTML=T_.map(t=>`<button role="tab" data-p="${t.id}" aria-selected="${t.id===pest}" title="${t.nombre}" style="${tono(t)}">${icono(t)}<span>${t.nombre}</span></button>`).join('');
  const A=L.filter(a=>a.p===pest);
- f.querySelector('.q').innerHTML=A.map(a=>{const v=valor(a.id);return`<div class="a"><div><b>${a.n}</b><small>${a.d||''}</small></div>`+(a.tipo==='accion'?`<button data-a="${a.id}" aria-label="${a.boton||'Abrir'}: ${a.n}">${a.boton||'Abrir'}</button>`:a.tipo==='si'?`<button class="si" role="switch" aria-checked="${!!v}" aria-label="${a.n}" data-a="${a.id}">${v?'Sí':'No'}</button>`:
-  `<div class="o" role="group" aria-label="${a.n}">${Object.entries(a.op).map(([c,s])=>`<button aria-pressed="${c===v}" data-a="${a.id}" data-v="${c}">${s}</button>`).join('')}</div>`)+'</div>'}).join('')||'<div class="p"><span>🚧</span>Próximamente</div>';
- if(k){const e=[...f.querySelectorAll('button')].find(e=>JSON.stringify(e.dataset)===k);if(e)e.focus()}}
+ f.querySelector('.q').innerHTML=`<div class="s" role="heading" aria-level="3" style="${tono(yo)}">${icono(yo)}${yo.nombre}</div>`+(A.map(a=>`<div class="a${a.tipo==='lista'?' li':''}"><div><b>${nombre(a)}</b><small>${a.d||''}</small></div>${control(a)}</div>`).join('')||
+  `<div class="p">${yo.dib?`<img alt="" src="${asset(yo.dib)}">`:''}Este modo todavía no tiene ajustes propios</div>`);
+ if(k){const e=[...f.querySelectorAll('button')].find(e=>JSON.stringify(e.dataset)===k);if(e)e.focus({preventScroll:true})}}
 function abre(p){if(abierto)return;abierto=true;foco=document.activeElement;pest=p||document.body.dataset.modo||'general';
  pausado=inGame&&!paused&&!over||inGame&&!paused&&!!lab;if(pausado)paused=true;
  f.classList.add('on');pinta();const s=f.querySelector('.t [aria-selected=true]');if(s){s.focus();s.scrollIntoView({block:'nearest',inline:'center'})}}
+const va=p=>{pest=p;pinta();f.querySelector('.q').scrollTop=0};   // cada pestaña empieza por arriba
 function cierra(){if(!abierto)return;abierto=false;f.classList.remove('on');if(pausado)paused=false;pausado=false;if(foco&&foco.focus)foco.focus()}
 b.onclick=()=>abre();
 f.onclick=e=>{const x=e.target.closest('button');if(e.target===f||(x&&x.dataset.x))return cierra();if(!x)return;
- if(x.dataset.p){pest=x.dataset.p;pinta()}else if(x.dataset.a){const a=busca(x.dataset.a);if(a.tipo==='accion'){cierra();a.pon();return}pon(a.id,a.tipo==='si'?!valor(a.id):x.dataset.v)}};
+ if(x.dataset.p){va(x.dataset.p)}else if(x.dataset.a){const a=busca(x.dataset.a);if(a.tipo==='accion'){cierra();a.pon();return}pon(a.id,a.tipo==='si'?!valor(a.id):x.dataset.v)}};
 // Con la ventana abierta el teclado es solo suyo (si no, las flechas moverían al Pokémon o al de la mazmorra)
 addEventListener('keydown',e=>{if(!abierto)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();cierra()}
+ else if(/^Arrow/.test(e.key)&&document.activeElement&&document.activeElement.dataset.p){e.preventDefault();const T_=pestañas(),i=T_.findIndex(t=>t.id===pest)+(/Right|Down/.test(e.key)?1:-1);va(T_[(i+T_.length)%T_.length].id);f.querySelector('.t [aria-selected=true]').focus()}
  else if(e.key==='Tab'){const B=[...f.querySelectorAll('button')],i=B.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===B.length-1||i<0){e.preventDefault();B[e.shiftKey?B.length-1:0].focus()}}},true);
 return{añade,valor,pon,abre,cierra,alCambiar:g=>oyen.push(g)};
 })();
@@ -113,7 +213,7 @@ for(const[k,boton,n,d]of[['ver','Ver','🧪 Ver una tirada','Diez cápsulas de e
 // Mundo Misterioso
 Ajustes.añade('mazmorra',{id:'md-zoom',n:'Tamaño del mapa',d:'De cerca se ven menos casillas y más grandes.',tipo:'lista',op:{cerca:'Cerca',normal:'Normal',lejos:'Lejos'},def:'normal',pon:()=>{}});
 Ajustes.añade('mazmorra',{id:'md-casillas',n:'Casillas siempre a la vista',d:'Dibuja la cuadrícula y a quién llegan tus ataques. En el ordenador también se quita y se pone con la G.',tipo:'si',def:false,pon:v=>ExpedicionMD.casillas(!!v)});
-Ajustes.añade('mazmorra',{id:'md-rango',n:'Subir de rango',d:'De prueba: sube tu equipo al siguiente rango del gremio.',boton:'Subir',tipo:'accion',pon:()=>ModoMazmorra.prueba('rango')});
+Ajustes.añade('mazmorra',{id:'md-rango',n:'🧪 Subir de rango',d:'Tu equipo pasa al siguiente rango del gremio.',boton:'Subir',tipo:'accion',pon:()=>ModoMazmorra.prueba('rango')});
 Ajustes.añade('torres',{id:'torres-num',n:'Números de daño',d:'El daño de cada golpe y la vida de las torres. En amarillo, los que son eficaces.',tipo:'si',def:true,pon:v=>ModoTorres.ajusta('num',!!v)});
 // Para probar sin esperar: cuando esté equilibrado se pueden borrar las dos primeras
 for(const[k,boton,n,d]of[['copas','Sumar','🧪 200 copas y 500 monedas','Para llegar antes a otras arenas.'],['bolas','Dar','🧪 Cinco Poké Balls','De tu arena actual, para probar los sorteos.'],['borra','Borrar','Empezar de cero','Borra tu colección, tus copas y tus monedas de este modo.']])
@@ -130,4 +230,4 @@ Ajustes.añade('simulador',{id:'campo',n:'Campo de batalla',d:'Al azar o siempre
 // <script> de index.html: la pestaña desaparece sola cuando no queda ninguna.
 {const D={Kits:'Kits de ataques por arquetipo y ranking de los más usados.',Rareza:'Rareza de cada especie según su línea evolutiva.',Banners:'Crea y simula el banner inicial.',Evoluciones:'Todas las líneas evolutivas y sus requisitos.','Géneros':'Proporción de géneros de cada especie.',
  Experiencia:'Grupo de experiencia de cada especie.',Ataques:'Qué ataques faltan por hacer en el juego.',Habilidades:'Qué habilidades y objetos faltan por hacer.',Megas:'Busca las Megas y megapiedras de la PokéAPI.'};
- for(const b of [...document.querySelectorAll('body>button')])if(b.style.position==='fixed'&&b.style.zIndex==='9998'){const n=b.textContent.trim(),k=n.replace(/^\S+\s+/,'');b.remove();Ajustes.añade('herramientas',{id:'h-'+k,n,d:D[k]||'',tipo:'accion',pon:()=>b.click()})}}
+ for(const b of [...document.querySelectorAll('body>button')])if(b.style.position==='fixed'&&b.style.zIndex==='9998'){const n=b.textContent.trim(),k=n.replace(/^\S+\s+/,'');b.remove();Ajustes.añade('herramientas',{id:'h-'+k,n:k,d:D[k]||'',tipo:'accion',pon:()=>b.click()})}}

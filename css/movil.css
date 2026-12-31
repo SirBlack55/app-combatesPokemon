@@ -22,7 +22,6 @@ body{background-color:#0b1220}
 main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
 body[data-modo="idle"].idle-on main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
 body #mm-volver{left:max(10px,env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-body #aj-b{right:max(10px,env(safe-area-inset-right,0px))}
 @media(orientation:landscape) and (max-height:520px) and (min-width:640px){body .id-nav{right:max(10px,env(safe-area-inset-right,0px))}}
 
 /* ---- Nada más ancho que la pantalla (si algo se sale, el móvil encoge la página entera) ---- */
@@ -51,5 +50,3 @@ body #aj-b{right:max(10px,env(safe-area-inset-right,0px))}
 /* Laboratorio con el móvil girado: el campo entero en la pantalla */
 @media(orientation:landscape) and (max-height:520px) and (min-width:560px){#game.lab>.cw{max-width:calc((100vh - 24px)*1.7778);margin:0 auto}}
 
-/* ---- Ventana de ajustes con poca altura ---- */
-@media(max-height:520px){body #aj{padding:8px}body #aj .v{max-height:100%}body #aj .q{min-height:0}body #aj :is(.c,.t){padding-top:6px;padding-bottom:6px}}

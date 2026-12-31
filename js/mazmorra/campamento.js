@@ -83,7 +83,7 @@ function vista(cv,o){
  const HUECOS=[[-33,3,2],[34,5,6],[-19,24,3],[21,25,5]];
  function coloca(){
   const F=L.fuego;pj=[];o.equipo.slice(0,4).forEach((id,i)=>{const[dx,dy,d]=HUECOS[i];pj.push({id,e:i,cx:F.x+dx,cy:F.y+dy,x:F.x+dx,y:F.y+dy,d,d0:d,a:'Idle',at:i*.7,esp:4+i*3+Math.random()*6})});
-  const al=W<300?{tienda:[52,-2,0],almacen:[-40,1,0],gremio:[8,13,1]}:{tienda:[49,4,7],almacen:[40,2,0],gremio:[-40,4,1]};
+  const al=W<300?{tienda:[52,-2,0],almacen:[-40,1,0],gremio:[Math.round((L.carpa.x-12-L.gremio.x)/2),6,1]}:{tienda:[49,4,7],almacen:[40,2,0],gremio:[-40,4,1]};
   for(const k in VECINOS){const[dx,dy,d]=al[k];pj.push({id:VECINOS[k],e:-1,cx:L[k].x+dx,cy:L[k].y+dy-4,x:L[k].x+dx,y:L[k].y+dy-4,d,d0:d,a:'Idle',at:dx*.1,esp:1e9})}
   for(const p of pj)SpritesMD.cargar(p.id).then(s=>{p.s=s;pide()});
   bichos=[...Array(LZ&&LZ.noche?12:5)].map((_,i)=>({x:azar(i,21)*W,y:H*.25+azar(i,22)*H*.6,f:azar(i,23)*9}))}

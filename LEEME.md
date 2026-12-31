@@ -14,6 +14,7 @@ index.html              pantallas y lista de scripts (el ORDEN importa)
 construir.py            junta todo en un único archivo
 css/estilo.css          estilos (tema oscuro)
 css/movil.css           arreglos para el móvil, comunes a todos los modos
+css/ajustes.css         ventana de Ajustes y su botón flotante
 css/combate.css         pantalla de combate (lo común y el móvil)
 css/combate-pc.css      pantalla de combate en el ordenador
 css/equipos.css         pantalla de equipos del simulador

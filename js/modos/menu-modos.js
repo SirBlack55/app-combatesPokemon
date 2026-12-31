@@ -1,24 +1,24 @@
 // MODOS DEL JUEGO y paso de uno a otro. La pantalla de inicio, donde se eligen, se dibuja en js/inicio/inicio.js.
 // No toca el simulador: solo lo oculta o lo muestra con una clase en <body> (data-modo).
 // Para añadir un modo nuevo: añade una entrada a MODOS (con `abrir` si dibuja pantallas propias: recibe su contenedor; y con `cerrar` si al salir tiene que dejar algo como estaba).
-//   dib = su dibujo en el botón (45 píxeles de alto) · col = colores del botón: color, luz, sombra y franja del nombre · icono = el de su pestaña en Ajustes
+//   dib = su dibujo en el botón (45 píxeles de alto) · col = colores del botón: color, luz, sombra y franja del nombre · el icono de su pestaña en Ajustes está en js/ui/ajustes.js (ICONO)
 // Va el ÚLTIMO en la lista de scripts de index.html.
 const MODOS=[
-  {id:'simulador',icono:'⚔️',nombre:'Simulador',desc:'Combates por equipos en la arena',
+  {id:'simulador',nombre:'Simulador',desc:'Combates por equipos en la arena',
    dib:'img/inicio/simulador.png',col:['#f0803c','#ffb67c','#c45a20','#7a2f0e']},
-  {id:'gacha',icono:'🎴',nombre:'Gacha',desc:'Banners, box, eventos y entrenamiento',
+  {id:'gacha',nombre:'Gacha',desc:'Banners, box, eventos y entrenamiento',
    dib:'img/inicio/gacha.png',col:['#8a5be0','#b896ff','#6238b4','#3d1f80'],
    abrir:c=>Gacha.abrir(c,()=>irA('menu')),cerrar:()=>Gacha.cerrar()},
-  {id:'aventura',icono:'🗺️',nombre:'Aventura',desc:'Explora Kanto a tu aire: rutas, capturas y gimnasios',
+  {id:'aventura',nombre:'Aventura',desc:'Explora Kanto a tu aire: rutas, capturas y gimnasios',
    dib:'img/inicio/aventura.png',col:['#2aa5d8','#7fdcf7','#1a7cab','#0f4c70'],
    abrir:c=>ModoAventura.abrir(c,()=>irA('menu'))},
-  {id:'mazmorra',icono:'🧭',nombre:'Mundo Misterioso',desc:'Mazmorras por turnos: explora, recluta y baja pisos',
+  {id:'mazmorra',nombre:'Mundo Misterioso',desc:'Mazmorras por turnos: explora, recluta y baja pisos',
    dib:'img/inicio/mazmorra.png',col:['#4a58bd','#8b98f0','#333f94','#1f2763'],
    abrir:c=>ModoMazmorra.abrir(c,()=>irA('menu')),cerrar:()=>ModoMazmorra.cerrar()},
-  {id:'idle',icono:'♾️',nombre:'Idle',desc:'Tu equipo recorre Kanto y pelea solo, también cuando no estás',
+  {id:'idle',nombre:'Idle',desc:'Tu equipo recorre Kanto y pelea solo, también cuando no estás',
    dib:'img/inicio/idle.png',col:['#5fb53c','#a5e47a','#418a27','#235412'],
    abrir:c=>ModoIdle.abrir(c,()=>irA('menu')),cerrar:()=>ModoIdle.cerrar()},
-  {id:'torres',icono:'🏰',nombre:'Duelo de Torres',desc:'Saca Pokémon de tu mazo y tira las torres del rival',
+  {id:'torres',nombre:'Duelo de Torres',desc:'Saca Pokémon de tu mazo y tira las torres del rival',
    dib:'img/inicio/torres.png',col:['#e04a5c','#ff929b','#b02c40','#6e1526'],
    abrir:c=>ModoTorres.abrir(c,()=>irA('menu')),cerrar:()=>ModoTorres.cerrar()},
 ];
