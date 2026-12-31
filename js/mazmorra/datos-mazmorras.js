@@ -51,11 +51,11 @@ const DatosMD=(()=>{
   // Carga todo lo que necesita una expedición: especies del equipo y de la mazmorra y sus ataques hasta cierto nivel.
   async function preparar(ids,nivelMax,progreso){
     const D={esp:{},mov:{}};
-    let hecho=0;const paso=()=>progreso&&progreso(++hecho);
+    let hecho=0,total=0;const paso=()=>progreso&&progreso(++hecho,total);   // total = 0 mientras no se sabe cuántos ataques hay que mirar
     await Promise.all(ids.map(async id=>{D.esp[id]=await especie(id);paso()}));
     const keys=new Set();
     for(const id of ids)for(const[lv,k]of D.esp[id].aprende)if(lv<=(nivelMax[id]||100))keys.add(k);
-    const lista=[...keys];
+    const lista=[...keys];total=ids.length+lista.length;
     for(let i=0;i<lista.length;i+=8)await Promise.all(lista.slice(i,i+8).map(async k=>{try{D.mov[k]=await movimiento(k)}catch(e){}paso()}));
     return D;
   }

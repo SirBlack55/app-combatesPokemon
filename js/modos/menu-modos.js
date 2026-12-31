@@ -14,7 +14,7 @@ const MODOS=[
    abrir:c=>ModoAventura.abrir(c,()=>irA('menu'))},
   {id:'mazmorra',icono:'🧭',nombre:'Mundo Misterioso',desc:'Mazmorras por turnos: explora, recluta y baja pisos',
    dib:'img/inicio/mazmorra.png',col:['#4a58bd','#8b98f0','#333f94','#1f2763'],
-   abrir:c=>ModoMazmorra.abrir(c,()=>irA('menu'))},
+   abrir:c=>ModoMazmorra.abrir(c,()=>irA('menu')),cerrar:()=>ModoMazmorra.cerrar()},
   {id:'idle',icono:'♾️',nombre:'Idle',desc:'Tu equipo recorre Kanto y pelea solo, también cuando no estás',
    dib:'img/inicio/idle.png',col:['#5fb53c','#a5e47a','#418a27','#235412'],
    abrir:c=>ModoIdle.abrir(c,()=>irA('menu')),cerrar:()=>ModoIdle.cerrar()},

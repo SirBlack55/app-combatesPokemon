@@ -17,7 +17,8 @@ css/movil.css           arreglos para el móvil, comunes a todos los modos
 css/combate.css         pantalla de combate (lo común y el móvil)
 css/combate-pc.css      pantalla de combate en el ordenador
 css/equipos.css         pantalla de equipos del simulador
-css/gacha.css           el modo Gacha (va la última)
+css/gacha.css           el modo Gacha
+css/mazmorra.css        el modo Mundo Misterioso (va la última)
 img/                    campo.jpg, tipos/<tipo>.png (iconos de tipo), caras/<región>.webp (las caras de los 1.025 Pokémon) y gacha/ (la máquina, el salón y los objetos)
 js/
   nucleo/               base (utilidades), aleatorio (semilla), estado (variables globales),
@@ -34,9 +35,11 @@ js/
                         equipos (la pantalla para elegirlos), ficha (cada Pokémon del equipo), laboratorio
   modos/                un archivo por modo, y menu-modos.js: la lista MODOS y el paso de uno a otro
   gacha/                las piezas del modo Gacha (abajo, su apartado)
-  inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista) y pixel.js (iconos)
+  mazmorra/             las piezas de Mundo Misterioso (abajo, su apartado)
+  inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista), pixel.js (iconos) y ventanas.js (ventanas y avisos para las pantallas nuevas)
   principal.js          arranque
 docs/guia-animaciones.md   guía para crear ataques
+docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso y la máquina y el salón del Gacha
 ```
 
 ## Añadir un ataque con animación propia
@@ -52,7 +55,7 @@ Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
 * **Sin zoom**: ni pellizco ni doble toque. No usar `touch-action:manipulation` (deja pellizcar): `pan-x pan-y`, o `none` en palancas y mapas.
 * **Nada más ancho que la pantalla**: si algo se sale, el móvil encoge la página entera. En rejillas, `minmax(0,1fr)` en vez de `1fr`.
 * **Combate** (Simulador, eventos del Gacha y Aventura): pantalla propia, abajo.
-* **Mundo Misterioso**: mapa y botones en una sola pantalla; `body.md-jugando` marca que hay una mazmorra en marcha.
+* **Gacha y Mundo Misterioso**: pantallas propias, con su CSS. Los márgenes de la muesca van en las variables `--st --sb --sl --sr`.
 
 ## Pantalla de combate
 `js/ui/consola.js`, con `css/combate.css` y `css/combate-pc.css`. Tiene tres repartos, según la ventana, y `<body>` lleva la clase del que toca:
@@ -87,6 +90,16 @@ Un salón de máquinas de cápsulas: cada banner es una máquina. `js/modos/gach
 * **Un banner nuevo** va en `celebraciones-datos.js`, dentro de su celebración. `color` pinta la máquina y `cartel` es lo que pone arriba (corto). `portada`, en la celebración, son los Pokémon de su cartel.
 * Lo que gasta o da algo guarda la partida antes de enseñar la escena: si se cierra la página a media tirada, no se pierde nada.
 * Las herramientas de prueba (ver una tirada, objetos, cartas y fecha) están en Ajustes → Gacha.
+
+## Mundo Misterioso
+Un campamento en un claro del bosque: cada sitio se toca y lleva a su pantalla. `js/modos/mazmorra.js` es el armazón (cabecera, menú y paso de pantallas, igual que el del Gacha: `pon({t,h,k,atras})` y `data-k="acción:dato"`) y las pantallas de la base, elegir mazmorra, empezar partida y resultado. En `js/mazmorra/`:
+* `campamento.js`: el dibujo de la base (lienzo de píxeles). Usa la hora del jugador: de noche se oscurece y el equipo duerme. Devuelve dónde ha caído cada cosa para poner los botones encima.
+* `pantallas-md.js`: equipo y box, ficha, ataques, tienda, mochila y almacén, y gremio. `gremio.js`: rangos y misiones (solo cuentas).
+* `expedicion.js`: dentro de la mazmorra (marcador, mandos, reproducción de lo que pasa y dibujo). Las reglas están en `motor-md.js`, que no dibuja nada: deja una lista de eventos y `empezar(e)` los enseña uno a uno.
+* `piezas-md.js`: iconos, retratos, objetos y ventanas. Los objetos, estados y trampas están en `img/mazmorras/objetos.png` (casillas de 20 × 20; `HOJA` dice el orden; lo pinta `docs/dibujos/objetos-mazmorra.py`). Un emoji sin dibujo se pasa solo a píxeles.
+* **Una mazmorra nueva** es una entrada en `MAZMORRAS` (`datos-mazmorras.js`): sale sola en el campamento, en la lista y en las misiones. **Un objeto nuevo** va en `objetos-md.js`; su dibujo, en una casilla libre de `objetos.png` y su nombre en `HOJA`.
+* El mapa se dibuja siempre a un número entero de píxeles (`escala`), para que todos salgan iguales. Las formas (anillos, sombras, rayos) se pintan a píxeles con `anillo`, `aro`, `disco` y `sombra`: nada de `arc()`.
+* Subir de rango sin jugar está en Ajustes → Mundo Misterioso.
 
 ## Campos de batalla
 20 campos en `js/nucleo/campos.js` (imágenes en `img/campos/`, la Pradera en `img/campo.jpg`). Son solo visuales. Cómo añadir otro: arriba en ese archivo.

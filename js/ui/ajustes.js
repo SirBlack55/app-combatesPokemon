@@ -110,6 +110,10 @@ Ajustes.añade('gacha',{id:'gacha-tirada',n:'Animación de las tiradas',d:'«Rá
 for(const[k,boton,n,d]of[['ver','Ver','🧪 Ver una tirada','Diez cápsulas de ejemplo, de todas las rarezas. No gasta ni da nada.'],['objetos','Dar','🧪 Pokécoin, caramelos y piedras','30 Pokécoin y un puñado de objetos.'],['evo','Dar','🧪 Cartas para evolucionar','Quince cartas de prueba y los objetos que piden.'],['fusion','Dar','🧪 Cartas para fusionar','Copias de Charmander, Eevee y Ralts.'],['hab','Dar','🧪 Cartas con habilidad y objeto','Tres cartas ya equipadas.'],['fecha','Cambiar','🧪 Fecha de prueba','Para ver el premio diario, las misiones y las celebraciones de otros días.']])
  Ajustes.añade('gacha',{id:'gacha-'+k,n,d,boton,tipo:'accion',pon:()=>Gacha.prueba(k)});
 // ---- Duelo de Torres ----
+// Mundo Misterioso
+Ajustes.añade('mazmorra',{id:'md-zoom',n:'Tamaño del mapa',d:'De cerca se ven menos casillas y más grandes.',tipo:'lista',op:{cerca:'Cerca',normal:'Normal',lejos:'Lejos'},def:'normal',pon:()=>{}});
+Ajustes.añade('mazmorra',{id:'md-casillas',n:'Casillas siempre a la vista',d:'Dibuja la cuadrícula y a quién llegan tus ataques. En el ordenador también se quita y se pone con la G.',tipo:'si',def:false,pon:v=>ExpedicionMD.casillas(!!v)});
+Ajustes.añade('mazmorra',{id:'md-rango',n:'Subir de rango',d:'De prueba: sube tu equipo al siguiente rango del gremio.',boton:'Subir',tipo:'accion',pon:()=>ModoMazmorra.prueba('rango')});
 Ajustes.añade('torres',{id:'torres-num',n:'Números de daño',d:'El daño de cada golpe y la vida de las torres. En amarillo, los que son eficaces.',tipo:'si',def:true,pon:v=>ModoTorres.ajusta('num',!!v)});
 // Para probar sin esperar: cuando esté equilibrado se pueden borrar las dos primeras
 for(const[k,boton,n,d]of[['copas','Sumar','🧪 200 copas y 500 monedas','Para llegar antes a otras arenas.'],['bolas','Dar','🧪 Cinco Poké Balls','De tu arena actual, para probar los sorteos.'],['borra','Borrar','Empezar de cero','Borra tu colección, tus copas y tus monedas de este modo.']])
