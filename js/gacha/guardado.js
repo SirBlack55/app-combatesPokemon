@@ -53,6 +53,7 @@ const Guardado=(()=>{
     return leer(K.perfiles,[]).some(p=>p.id===id)?id:null;
   }
   const elegirPerfil=async id=>escribir(K.activo,id);
+  const renombrar=async(id,nombre)=>escribir(K.perfiles,leer(K.perfiles,[]).map(p=>p.id===id?{...p,nombre}:p));
   async function cargarPartida(id){const d=leer(K.partida(id),null);return d?migrar(d):null}
   const guardarPartida=async(id,d)=>escribir(K.partida(id),d);
 
@@ -75,7 +76,7 @@ const Guardado=(()=>{
     return c;
   }
 
-  return{VERSION,NATURALEZAS,nuevaPartida,migrar,listarPerfiles,crearPerfil,borrarPerfil,perfilActivo,elegirPerfil,
+  return{VERSION,NATURALEZAS,nuevaPartida,migrar,listarPerfiles,crearPerfil,borrarPerfil,perfilActivo,elegirPerfil,renombrar,
     cargarPartida,guardarPartida,exportarPartida,importarPartida,nuevaCarta};
 })();
 

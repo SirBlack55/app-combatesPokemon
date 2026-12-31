@@ -16,14 +16,16 @@ css/estilo.css          estilos (tema oscuro)
 css/movil.css           arreglos para el móvil, comunes a todos los modos
 css/combate.css         pantalla de combate (lo común y el móvil)
 css/combate-pc.css      pantalla de combate en el ordenador
-css/equipos.css         pantalla de equipos del simulador (va la última)
-img/                    campo.jpg, tipos/<tipo>.png (iconos de tipo) y caras/<región>.webp (las caras de los 1.025 Pokémon)
+css/equipos.css         pantalla de equipos del simulador
+css/gacha.css           el modo Gacha (va la última)
+img/                    campo.jpg, tipos/<tipo>.png (iconos de tipo), caras/<región>.webp (las caras de los 1.025 Pokémon) y gacha/ (la máquina, el salón y los objetos)
 js/
   nucleo/               base (utilidades), aleatorio (semilla), estado (variables globales),
                         efectos (partículas, ondas, explosiones), dibujo (canvas), bucle (paso fijo 1/60 s)
   datos/                tipos (colores, tabla de efectividad), iconos, movimientos genéricos,
                         estadisticas (TY = Pokémon cargados), pokeapi (carga), conversor (ataque API → ataque del juego),
-                        pokedex (DEX: nombre, tipos y región de los 1.025), ataques-datos (los datos de todos los ataques) y formas-nombres
+                        pokedex (DEX: nombre, tipos y región de los 1.025), ataques-datos (los datos de todos los ataques), formas-nombres
+                        y estadisticas-base (las seis de cada especie)
   combate/              luchadores (spawn), ia (elige ataque), movimiento (cada paso), ataque, dano,
                         estados (curar/subir stats), entidades (proyectiles, rayos, ondas…)
   ataques/              _ayudas.js (registro CUSTOM + ayudas) y UN archivo por ataque con animación propia
@@ -31,6 +33,7 @@ js/
   ui/                   hud (cuadros de vida y ataques del Idle y del laboratorio), consola (pantalla de combate), seleccion (qué hay en cada equipo),
                         equipos (la pantalla para elegirlos), ficha (cada Pokémon del equipo), laboratorio
   modos/                un archivo por modo, y menu-modos.js: la lista MODOS y el paso de uno a otro
+  gacha/                las piezas del modo Gacha (abajo, su apartado)
   inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista) y pixel.js (iconos)
   principal.js          arranque
 docs/guia-animaciones.md   guía para crear ataques
@@ -74,6 +77,16 @@ Como la de elegir luchador en un juego de pelea: los dos equipos arriba y las ca
 ## Pantalla de inicio
 Tu entrenador en el centro de un campo (cambia cada vez) y el botón «Modos», del que salen los botones. Cada botón se define en su entrada de `MODOS` (`js/modos/menu-modos.js`): `dib` es su dibujo (`img/inicio/`, 45 píxeles de alto) y `col` sus cuatro colores. Estilos en `css/inicio.css`.
 Los sprites de entrenador se cargan de Pokémon Showdown, que pide citar al autor y no modificarlos: el perfil dice de quién es cada uno.
+
+## Modo Gacha
+Un salón de máquinas de cápsulas: cada banner es una máquina. `js/modos/gacha.js` es el armazón (cabecera, menú y paso de pantallas) y las pantallas de inicio, banners, resultado, celebraciones, misiones, objetos y partida. En `js/gacha/`:
+* `maquina.js`: la máquina y su salón (lienzo de píxeles, con cápsulas que se mueven de verdad) y las escenas de tirar y de evolucionar. No sabe nada de la partida.
+* `piezas.js`: iconos, cartas, carteles, premios y ventanas. `cartas.js`: lo que se calcula de una carta (rareza, ataques, estadísticas, evolución).
+* `caja-pantallas.js`: la caja y la ficha de cada carta. `eventos-pantallas.js`: eventos y elección de cartas. `guardado.js`: perfiles y partidas.
+* **Una pantalla** se pinta con `pon({t:'Título', h:'<html>', k:{acción:f}, atras:f})`; lo que se toca lleva `data-k="acción:dato"`.
+* **Un banner nuevo** va en `celebraciones-datos.js`, dentro de su celebración. `color` pinta la máquina y `cartel` es lo que pone arriba (corto). `portada`, en la celebración, son los Pokémon de su cartel.
+* Lo que gasta o da algo guarda la partida antes de enseñar la escena: si se cierra la página a media tirada, no se pierde nada.
+* Las herramientas de prueba (ver una tirada, objetos, cartas y fecha) están en Ajustes → Gacha.
 
 ## Campos de batalla
 20 campos en `js/nucleo/campos.js` (imágenes en `img/campos/`, la Pradera en `img/campo.jpg`). Son solo visuales. Cómo añadir otro: arriba en ese archivo.

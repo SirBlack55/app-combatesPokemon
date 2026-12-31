@@ -101,7 +101,7 @@ function monta(){
 
 // ---------- Pausa y menú ----------
 let huye=0;
-addEventListener('keydown',e=>{if(!on||e.key!=='Escape'||over||modoManual&&JUG.menu||JUG.zArm||document.querySelector('#aj.on'))return;e.preventDefault();para(!paused)},true);
+addEventListener('keydown',e=>{if(!on||e.key!=='Escape'||over||modoManual&&JUG.menu||JUG.zArm||document.querySelector('#aj.on'))return;e.preventDefault();if(esc)return trfSalta();para(!paused)},true);   // en una escena, la salta: la pausa no se vería
 function para(v){if(over&&v)return;paused=v;$('#pa').textContent=v?'Seguir':'Pausa';huye=0;pinta()}
 function opcion(k,x){
  if(k==='seguir')return para(false);

@@ -104,6 +104,11 @@ Ajustes.añade('idle',{id:'idle-ligero',n:'Modo ligero',d:'Todo al mínimo solo 
  S('xp10',false,'🧪 Experiencia x10','Para probar gimnasios y evoluciones sin esperar.');
  A('hora','Adelantar','🧪 Una hora fuera','Como si hubieras cerrado el juego una hora.');
  A('dinero','Sumar','🧪 50.000 de dinero','Para probar la tienda.')}
+// ---- Gacha ----
+Ajustes.añade('gacha',{id:'gacha-tirada',n:'Animación de las tiradas',d:'«Rápida»: se gira la manivela y se abren todas a la vez. Siempre se puede saltar.',tipo:'lista',op:{entera:'Entera',rapida:'Rápida',no:'Ninguna'},def:matchMedia('(prefers-reduced-motion:reduce)').matches?'no':'entera',pon:()=>{}});   // quien tiene puesto «Reducir movimiento» en su móvil empieza sin ella
+// Para probar sin esperar: cuando esté equilibrado se pueden borrar estas líneas
+for(const[k,boton,n,d]of[['ver','Ver','🧪 Ver una tirada','Diez cápsulas de ejemplo, de todas las rarezas. No gasta ni da nada.'],['objetos','Dar','🧪 Pokécoin, caramelos y piedras','30 Pokécoin y un puñado de objetos.'],['evo','Dar','🧪 Cartas para evolucionar','Quince cartas de prueba y los objetos que piden.'],['fusion','Dar','🧪 Cartas para fusionar','Copias de Charmander, Eevee y Ralts.'],['hab','Dar','🧪 Cartas con habilidad y objeto','Tres cartas ya equipadas.'],['fecha','Cambiar','🧪 Fecha de prueba','Para ver el premio diario, las misiones y las celebraciones de otros días.']])
+ Ajustes.añade('gacha',{id:'gacha-'+k,n,d,boton,tipo:'accion',pon:()=>Gacha.prueba(k)});
 // ---- Duelo de Torres ----
 Ajustes.añade('torres',{id:'torres-num',n:'Números de daño',d:'El daño de cada golpe y la vida de las torres. En amarillo, los que son eficaces.',tipo:'si',def:true,pon:v=>ModoTorres.ajusta('num',!!v)});
 // Para probar sin esperar: cuando esté equilibrado se pueden borrar las dos primeras

@@ -1,131 +1,82 @@
-// PANTALLAS DE EVENTOS del gacha: lista por tipo, fases, elección de equipo y combate.
+// PANTALLAS DE EVENTOS del gacha: la lista por tipo, las fases de cada uno, sus misiones, la elección de equipo y el combate.
 // El combate usa el simulador: monta las cartas como Pokémon temporales (TY['ev-...']), cambia a su pantalla,
 // y al terminar (gancho alTerminarCombate) vuelve aquí, da el premio y guarda.
-// Cada evento puede tener misiones propias (botón «📜 Misiones» solo si Eventos.tieneMisiones(ev)). Un rival puede llevar hpMult (vida ×N, jefes).
-// Necesita: eventos.js + eventos-datos.js, y que gacha.js le pase sus funciones (ver Gacha → eventosGacha()).
+// Cada evento puede tener misiones propias (el botón solo sale si Eventos.tieneMisiones(ev)). Un rival puede llevar hpMult (vida ×N, jefes).
+// Necesita: eventos.js + eventos-datos.js, piezas.js, cartas.js y caja-pantallas.js; js/modos/gacha.js le pasa sus funciones (X). Estilos: css/gacha.css.
 const GachaEventos=(()=>{
+  const{ic,esc,obj,premios,carta,cartel,barra,ventana,avisa,suena,tipo}=Piezas,{rz}=Cartas;
+  const DIB_TIPO={farmeo:'<i class="gc-ob" style="--x:3;--y:3;--z:1"></i>',historia:ic('datos'),desafio:ic('eventos')};
   function crear(X){
-    const{h,esc,limpiar,cabecera,guardar,volver,carta,nombreEs,datosEsp,kitDe}=X;
-    const P=()=>X.partida(),C=()=>X.cont(),hoy=()=>X.hoy();
-    const ico=k=>typeof objetoIcono==='function'?objetoIcono(k):'📦';
-    let tipoActual='farmeo',combate=null;
+    const P=()=>X.partida(),C=()=>X.cue(),hoy=()=>X.hoy(),busca=id=>EVENTOS.find(e=>e.id===id),F=GachaCaja.filtro();F.orden='nivel';
+    let tipoActual='farmeo',combate=null;const ultimo={};   // el último equipo que se llevó a cada fase
+    const pide=(n,s,p)=>n+' '+(n===1?s:p);
 
-    const dropHtml=f=>(f.drop||[]).map(d=>`<span style="white-space:nowrap">${ico(d.o)} ${d.min===d.max?d.min:d.min+'-'+d.max}${(d.prob??1)<1?` <small>(${Math.round(d.prob*100)} %)</small>`:''}</span>`).join(' · ');
-    const nombres=el=>el.querySelectorAll('.nm').forEach(e=>nombreEs(+e.dataset.id).then(n=>{e.textContent=n}));
-
-    // ---------- Lista de eventos por tipo ----------
-    function pantallaEventos(tipo){
-      tipoActual=tipo||tipoActual;
-      limpiar();C().append(cabecera('🗡️ Eventos',volver));
-      const tabs=h('div','display:flex;gap:6px;flex-wrap:wrap;margin:8px 0');
-      for(const[k,t]of Object.entries(Eventos.TIPOS)){
-        const b=h('button',`padding:6px 10px;${k===tipoActual?'border-color:#4ade80':''}`,`${t.icono} ${t.nombre}`);
-        b.onclick=()=>pantallaEventos(k);tabs.append(b);
-      }
-      C().append(tabs,h('div','font-size:12px;opacity:.75;margin:4px 0;max-width:520px',esc(Eventos.TIPOS[tipoActual].desc)));
-      const lista=EVENTOS.filter(e=>e.tipo===tipoActual),l=h('div','display:flex;flex-direction:column;gap:8px;max-width:520px');
-      for(const ev of lista){
-        const dis=Eventos.disponible(ev,hoy()),pend=Eventos.tieneMisiones(ev)?Eventos.misionesPendientes(P(),ev,hoy()):0;
-        const b=h('button','text-align:left;padding:12px',`<b>${ev.icono||''} ${esc(ev.nombre)}</b>${pend?` · 🔴 ${pend}`:''}<br><small>${dis?esc(ev.desc):'Hoy no disponible · abre: '+Eventos.diasTexto(ev)}</small>`);
-        b.onclick=()=>pantallaEvento(ev);l.append(b);
-      }
-      C().append(l);
-      if(!lista.length)C().append(h('p','opacity:.7','Próximamente.'));
+    // ---------- Los eventos ----------
+    function abrir(v){
+      if(v)tipoActual=v;else if(!EVENTOS.some(e=>e.tipo===tipoActual))tipoActual='farmeo';const L=EVENTOS.filter(e=>e.tipo===tipoActual),T=Eventos.TIPOS;
+      const pend=e=>Eventos.tieneMisiones(e)?Eventos.misionesPendientes(P(),e,hoy()):0;
+      X.pon({t:'Eventos',c:'eventos',n:'eventos',h:`<div class="gc-pes ev">${Object.entries(T).map(([k,t])=>{const n=EVENTOS.filter(e=>e.tipo===k).reduce((s,e)=>s+pend(e),0);return`<button data-k="tipo:${k}" aria-pressed="${k===tipoActual}">${DIB_TIPO[k]||''}<span>${t.nombre}</span>${n?`<u>${n}</u>`:''}</button>`}).join('')}</div>
+        <div class="gc-lis"><p class="gc-sub">${esc(T[tipoActual].desc)}</p>${L.map(e=>{const dis=Eventos.disponible(e,hoy()),n=e.fases.length,V=e.fases.filter(f=>(Eventos.estado(P(),e,hoy()).victorias[f.id]||0)>0).length,r=e.fases[n-1].rivales.map(x=>x.esp);
+          return cartel({t:e.nombre.replace(/^Jefe de prueba: /,'Jefe: '),s:dis?n>1?`${V} de ${n} fases superadas`:V?'Superado':'Sin superar':'Abre: '+Eventos.diasTexto(e),ids:r,k:'evento:'+e.id,c:dis?'':'cerrado',aviso:pend(e)||'',cinta:!dis?'Cerrado':e.fases.some(f=>f.rivales.some(x=>x.hpMult>1))?'Jefe':''})}).join('')||`<div class="gc-nada">${ic('eventos',4)}<h3>Todavía no hay ninguno</h3><p>${esc(tipoActual==='historia'?'Los de historia llegarán con las celebraciones.':'Vuelve pronto.')}</p></div>`}</div>`,
+        k:{tipo:v=>abrir(v),evento:v=>evento(v)}});
     }
 
-    // ---------- Fases de un evento ----------
-    function pantallaEvento(ev,aviso){
-      limpiar();C().append(cabecera(`${ev.icono||''} ${ev.nombre}`,()=>pantallaEventos(ev.tipo)));
-      if(aviso)C().append(h('div','background:#14532d;border:1px solid #4ade80;border-radius:8px;padding:8px 10px;margin:8px 0;max-width:520px;font-size:13px',aviso));
-      C().append(h('div','font-size:12px;opacity:.8;margin:4px 0;max-width:520px',esc(ev.desc)));
-      const dis=Eventos.disponible(ev,hoy());
-      if(!dis)C().append(h('div','color:#fbbf24;font-size:13px;margin:6px 0','Hoy no está disponible. Abre: '+Eventos.diasTexto(ev)));
-      if(Eventos.tieneMisiones(ev)){   // sin misiones propias, no hay botón
-        const pend=Eventos.misionesPendientes(P(),ev,hoy()),bm=h('button','margin:8px 0;padding:8px 12px',`📜 Misiones del evento${pend?` · 🔴 ${pend}`:''}`);
-        bm.onclick=()=>pantallaMisiones(ev);C().append(bm);
-      }
-      ev.fases.forEach((f,i)=>{
-        const lock=!Eventos.desbloqueada(P(),ev,i,hoy()),rest=Eventos.intentosRestantes(P(),ev,f,hoy()),
-          vic=Eventos.estado(P(),ev,hoy()).victorias[f.id]||0;
-        const riv=f.rivales.map(r=>`<span style="display:inline-block;text-align:center;font-size:10px"><img src="${SPR+r.esp}.png" style="width:40px;height:40px;image-rendering:pixelated" alt=""><br><span class="nm" data-id="${r.esp}">#${r.esp}</span><br>Nv ${r.nivel}${r.hpMult>1?`<br><b>Vida ×${r.hpMult}</b>`:''}</span>`).join(' ');
-        const d=h('div',`display:flex;align-items:center;gap:8px;border:1px solid #334155;border-radius:8px;padding:8px;margin:8px 0;max-width:520px;${lock?'opacity:.55':''}`,
-          `<div style="flex:1"><b>${esc(f.nombre)}</b> ${vic?'<small style="color:#4ade80">✔ superada</small>':''}${lock?' <small>🔒 supera la fase anterior</small>':''}
-           <div style="margin:4px 0">${riv}</div>
-           <div style="font-size:12px">Premios: ${dropHtml(f)}</div>
-           ${!vic&&f.primera?`<div style="font-size:12px">Primera vez: ${X.premioHtml(f.primera)}</div>`:''}
-           <small style="opacity:.75">${f.intentosDia==null?'Intentos ilimitados':`Intentos hoy: ${rest}/${f.intentosDia}`} · llevas hasta ${f.equipo} carta${f.equipo>1?'s':''}</small></div>`);
-        const b=h('button','padding:8px 12px','⚔️ Combatir');b.disabled=lock||!dis||rest<=0;
-        b.onclick=()=>pantallaEquipo(ev,f);d.append(b);nombres(d);C().append(d);
-      });
+    // ---------- Un evento y sus fases ----------
+    const cuanto=d=>d.min===d.max?d.min:d.min+'-'+d.max,cosas=f=>`<span class="gc-prs">${(f.drop||[]).map(d=>`<span class="gc-pr" title="${esc(objetoNombre(d.o))}">${obj(d.o)}<b>${cuanto(d)}</b>${(d.prob??1)<1?`<small>${Math.round(d.prob*100)} %</small>`:''}</span>`).join('')}</span>`;
+    const rival=r=>`<span class="gc-riv" style="${Piezas.tono(Cartas.tipos(r.esp)[0])}"><span class="f">${Equipos.cara(r.esp)}</span><b>Nv ${r.nivel}</b>${r.hpMult>1?`<em>Vida ×${r.hpMult}</em>`:''}</span>`;
+    function evento(v,volver){
+      const ev=typeof v==='string'?busca(v):v;if(!ev)return abrir();tipoActual=ev.tipo;const dis=Eventos.disponible(ev,hoy()),pend=Eventos.tieneMisiones(ev)?Eventos.misionesPendientes(P(),ev,hoy()):0;
+      X.pon({t:esc(ev.nombre.replace(/^Jefe de prueba: /,'Jefe: ')),c:'fases',n:'eventos',atras:()=>abrir(),h:`<div class="gc-lis"><p class="gc-sub">${esc(ev.desc)}</p>${dis?'':`<p class="gc-nota mal">Hoy está cerrado. Abre: ${Eventos.diasTexto(ev)}</p>`}
+        ${Eventos.tieneMisiones(ev)?`<button class="rel ${pend?'oro':'azul'} gc-an" data-k="misiones">${ic('misiones')} Misiones del evento${pend?` · ${pend} por reclamar`:''}</button>`:''}
+        ${ev.fases.map((f,i)=>{const lock=!Eventos.desbloqueada(P(),ev,i,hoy()),rest=Eventos.intentosRestantes(P(),ev,f,hoy()),vic=Eventos.estado(P(),ev,hoy()).victorias[f.id]||0;
+          return`<section class="gc-fase ${lock?'lock':''}"><header><i>${'<b></b>'.repeat(i+1)}</i><h3>${esc(f.nombre)}</h3>${vic?`<span class="hecho">${Piezas.uno('si','#7dff6a')} Superada</span>`:lock?`<span>${ic('candado',1)} Supera la anterior</span>`:''}</header>
+            <div class="r">${f.rivales.map(rival).join('')}</div><div class="p"><small>Premios</small>${cosas(f)}${!vic&&f.primera?`<small>La primera vez</small>${premios(f.primera)}`:''}</div>
+            <div class="b"><p>${f.equipo===1?'Va una carta':`Hasta ${f.equipo} cartas`}<br>${f.intentosDia==null?'Sin límite de intentos':rest?`Quedan ${rest} de ${f.intentosDia} hoy`:'Vuelve mañana'}</p><button class="rel ${lock||!dis||rest<=0?'no':'oro'}" data-k="equipo:${i}"${lock||!dis||rest<=0?' disabled':''}>¡Combatir!</button></div></section>`}).join('')}</div>`,
+        k:{misiones:()=>misionesEv(ev),equipo:i=>equipo(ev,ev.fases[+i])}});
     }
 
     // ---------- Misiones del evento ----------
-    const recibes=p=>'Recibes: '+Object.entries(p).map(([k,n])=>n+' × '+objetoNombre(k)).join(', ');
-    function pantallaMisiones(ev,aviso){
-      limpiar();C().append(cabecera(`📜 ${ev.nombre}`,()=>pantallaEvento(ev)));
-      if(aviso)C().append(h('p','color:#4ade80;margin:6px 0;font-size:13px',esc(aviso)));
-      const pend=Eventos.misionesPendientes(P(),ev,hoy());
-      if(pend){
-        const b=h('button','margin:8px 0',`🔴 Reclamar todas (${pend})`);
-        b.onclick=async()=>{const t=Eventos.reclamarMisiones(P(),ev,hoy());await guardar();pantallaMisiones(ev,t?recibes(t):null)};
-        C().append(b);
-      }
-      const l=h('div','display:flex;flex-direction:column;gap:6px;max-width:560px;margin-top:8px');
-      for(const m of Eventos.misiones(ev)){
-        const pr=Eventos.progresoMision(P(),ev,m,hoy()),ok=pr>=m.meta,hecha=Eventos.misionReclamada(P(),ev,m,hoy());
-        const f=h('div',`display:flex;align-items:center;gap:8px;border:1px solid ${ok&&!hecha?'#4ade80':'#334155'};border-radius:8px;padding:6px 8px;${hecha?'opacity:.55':''}`,
-          `<div style="flex:1"><b>${esc(m.nombre)}</b> <small style="opacity:.7">· ${esc(m.desc)}</small>
-           <div style="background:#1e293b;height:6px;border-radius:3px;margin:4px 0;max-width:260px"><div style="width:${pr/m.meta*100}%;height:6px;background:${ok?'#4ade80':'#38bdf8'};border-radius:3px"></div></div>
-           <small>${pr}/${m.meta} · ${X.premioHtml(m.premio)}</small></div>`);
-        const b=h('button','',hecha?'✔':'Reclamar');b.disabled=hecha||!ok;
-        b.onclick=async()=>{const p=Eventos.reclamarMision(P(),ev,m.id,hoy());await guardar();pantallaMisiones(ev,p?recibes(p):null)};
-        f.append(b);l.append(f);
-      }
-      C().append(l);
+    function misionesEv(ev){
+      const p=()=>Eventos.misionesPendientes(P(),ev,hoy()),n=p(),da=async f=>{const r=f();if(!r)return;await X.guardar();suena('moneda');misionesEv(ev);avisa('Recibes '+premios(r))};
+      X.pon({t:'Misiones del evento',c:'misiones',n:'eventos',atras:()=>evento(ev),h:`<div class="gc-lis">${n>1?`<button class="rel oro gc-tod" data-k="todas">Reclamar las ${n}</button>`:''}${Eventos.misiones(ev).map(m=>{const v=Eventos.progresoMision(P(),ev,m,hoy()),ok=v>=m.meta,ya=Eventos.misionReclamada(P(),ev,m,hoy());
+        return`<div class="gc-mis ${ya?'ya':ok?'ok':''}"><div><b>${esc(m.nombre)}</b><small>${esc(m.desc)}</small>${barra(v,m.meta)}<em>${v} de ${m.meta}</em></div><div class="tal">${premios(m.premio)}${ya?`<span class="hecho">${Piezas.uno('si','#7dff6a')} Hecha</span>`:ok?`<button class="rel oro" data-k="una:${m.id}">Reclamar</button>`:''}</div></div>`}).join('')}<p class="gc-nota">Se hacen una sola vez.</p></div>`,
+        k:{todas:()=>da(()=>Eventos.reclamarMisiones(P(),ev,hoy())),una:id=>da(()=>Eventos.reclamarMision(P(),ev,id,hoy()))}});
     }
 
     // ---------- Elegir equipo ----------
-    function pantallaEquipo(ev,f){
-      limpiar();C().append(cabecera(`${f.nombre} · ${ev.nombre}`,()=>pantallaEvento(ev)));
-      const box=[...P().box].sort((a,b)=>b.nivel-a.nivel||a.especieId-b.especieId);
-      if(!box.length){C().append(h('p','','No tienes cartas. Consigue algunas en un banner.'));return}
-      const max=f.equipo,ids=new Set(),info=h('div','margin:8px 0;font-size:13px'),go=h('button','padding:10px 14px','⚔️ Combatir'),g=h('div','');
-      g.className='gc-grid';
-      const upd=()=>{info.innerHTML=`Elige hasta <b>${max}</b> carta${max>1?'s':''}: <b>${ids.size}/${max}</b> <small style="opacity:.7">(se gasta 1 intento al empezar)</small>`;go.disabled=!ids.size};
-      for(const c of box){
-        const d=carta(c,{alClick:()=>{
-          if(ids.has(c.id)){ids.delete(c.id);d.style.outline=''}
-          else if(ids.size<max){ids.add(c.id);d.style.outline='3px solid #4ade80'}
-          upd();
-        }});
-        g.append(d);
-      }
-      go.onclick=()=>combatir(ev,f,box.filter(c=>ids.has(c.id)));
-      C().append(info,go,g);upd();
+    function equipo(ev,f){
+      if(!P().box.length){ventana({t:'No tienes a nadie',h:'<p>Consigue tus primeros Pokémon en las máquinas.</p>',b:[['ir','Ir a las máquinas','oro']]}).then(v=>v&&C()&&document.querySelector('.gc-nav [data-n=maquina]').click());return}
+      const clave=ev.id+'/'+f.id,max=f.equipo;let ids=(ultimo[clave]||[]).filter(id=>P().box.some(c=>c.id===id)).slice(0,max);
+      X.pon({t:esc(f.nombre),c:'equipo',n:'eventos',solo:true,atras:()=>evento(ev),h:`<div class="gc-frente"><div class="r">${f.rivales.map(rival).join('')}</div><b>VS</b><div class="m"></div></div><div class="gc-cj">${GachaCaja.barraFiltros(F)}<div class="gc-lis"><div class="gc-g"></div></div></div><footer class="gc-pie"><button class="rel azul" data-k="solo"><b>Elegir por mí</b></button><button class="rel oro" data-k="ya"><b>¡Combatir!</b></button></footer>`,
+        k:{carta:id=>{const i=ids.indexOf(id);if(i>=0)ids.splice(i,1);else if(ids.length<max)ids.push(id);else if(max===1)ids=[id];else{suena('nada');avisa(`Solo caben ${max}. Toca a uno de arriba para quitarlo`,'mal');return}upd()},filtros:()=>GachaCaja.ventanaFiltros(F,()=>{lista();const b=C().querySelector('.gc-ord');b.classList.toggle('hay',!!GachaCaja.hayFiltro(F))}),
+          solo:()=>{ids=[...P().box].sort((a,b)=>b.nivel-a.nivel||Cartas.fuerza(b)-Cartas.fuerza(a)).slice(0,max).map(c=>c.id);upd()},ya:()=>{if(!ids.length){suena('nada');avisa('Elige al menos una carta','mal');return}ultimo[clave]=[...ids];combatir(ev,f,ids.map(id=>P().box.find(c=>c.id===id)))}}});
+      const M=C().querySelector('.gc-frente .m'),Gr=C().querySelector('.gc-g'),i=C().querySelector('.gc-bus input');
+      const lista=()=>{Gr.innerHTML=GachaCaja.aplica(P().box,F,P()).map(c=>carta(c,{k:'carta:'+c.id,c:ids.includes(c.id)?'sel':''})).join('')};
+      const upd=()=>{M.innerHTML=Array.from({length:max},(_,j)=>{const c=P().box.find(x=>x.id===ids[j]);return c?`<button class="gc-riv mio" data-k="carta:${c.id}" style="${Piezas.tono(Cartas.tipos(c.especieId)[0])}" aria-label="Quitar a ${esc(Cartas.nombre(c.especieId))}"><span class="f">${Equipos.cara(c.especieId)}</span><b>Nv ${c.nivel}</b></button>`:`<span class="gc-riv vacio">${Pixel.ic('mas','#8b7cc0')}</span>`}).join('');
+        for(const e of Gr.children)e.classList.toggle('sel',ids.includes(e.dataset.k.slice(6)));const b=C().querySelector('[data-k=ya]');b.classList.toggle('oro',!!ids.length);b.classList.toggle('no',!ids.length)};
+      i.oninput=()=>{F.busca=i.value.trim();lista()};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};F.busca='';i.value='';lista();upd();
     }
 
     // ---------- Combate ----------
     // Convierte una carta (o un rival) en un Pokémon temporal del simulador y devuelve su casilla de equipo {t,s}.
-    async function montar(key,esp,nivel,ivs,natKey,arq,hpMult=1,hab=null,obj=null){
-      const e=await datosEsp(esp),kit=await kitDe({especieId:esp,arquetipo:arq}),nm=await nombreEs(esp),
-        st=Eventos.estadisticas(e.stats,ivs,nivel,X.NAT[natKey]),pool=kit.length?kit.slice(0,4):[N0],fi=new Image();
+    async function montar(key,esp,nivel,ivs,natKey,arq,hpMult=1,hab=null,obj_=null){
+      const e=await Cartas.datosEsp(esp),kit=await Cartas.kitDe({especieId:esp,arquetipo:arq}),nm=Cartas.nombre(esp),
+        st=Eventos.estadisticas(e.stats,ivs,nivel,Guardado.NATURALEZAS[natKey]),pool=kit.length?kit.slice(0,4):[N0],fi=new Image();
       fi.src=SPR+esp+'.png';
       TY[key]={n:nm,e:'',c:[TCOL[e.tipos[0]],'#fff','#334155'],st,H:Eventos.vidaCombate(st.hp,hpMult),types:e.tipos,pool,
         ds:pool.map((_,i)=>i),api:1,learn:null,sg:pool.length,img:fi.src,fi,bi:new Image()};
-      return{t:key,s:pool.map((_,i)=>i),hab,obj};
+      return{t:key,s:pool.map((_,i)=>i),hab,obj:obj_};
     }
     async function combatir(ev,f,cartas){
-      if(typeof start!=='function'||typeof TY==='undefined'||typeof irA!=='function'){alert('Falta cargar el simulador.');return}
-      if(!Eventos.gastarIntento(P(),ev,f,hoy())){pantallaEvento(ev);return}
-      await guardar();
-      limpiar();C().append(cabecera('Preparando combate…'));
-      const st=h('p','','Cargando ataques de los Pokémon (la primera vez tarda un poco)…');C().append(st);
+      if(!Eventos.gastarIntento(P(),ev,f,hoy())){evento(ev);return}
+      await X.guardar();
+      X.pon({t:esc(f.nombre),c:'espera',n:'eventos',solo:true,atras:()=>{},h:`<div class="gc-frente gr"><div class="r">${f.rivales.map(rival).join('')}</div><b>VS</b><div class="m">${cartas.map(c=>rival({esp:c.especieId,nivel:c.nivel})).join('')}</div></div><div class="gc-car-g">${Maquina.icono('SSR',17,3)}<p>Preparando el combate…</p></div>`});
       try{
         const mios=[],riv=[];
         for(let i=0;i<cartas.length;i++){const c=cartas[i];mios.push({...await montar('ev-m'+i,c.especieId,c.nivel,c.ivs,c.naturaleza,c.arquetipo,1,c.habilidad||null,c.objeto||null),cid:c.id})}
         for(let i=0;i<f.rivales.length;i++){const r=f.rivales[i];riv.push(await montar('ev-r'+i,r.esp,r.nivel,Eventos.IVS_RIVAL,null,r.arq,r.hpMult||1,r.hab||null,r.obj||null))}
         const claves=new Set([...mios,...riv].map(x=>x.t));
-        combate={ev,f,claves};TM=[mios,riv];
+        combate={ev,f,claves,ids:cartas.map(c=>c.id)};TM=[mios,riv];
         alTerminarCombate=w=>{
           if(!combate||document.body.dataset.modo!=='simulador'||!team[0].some(u=>claves.has(u.t)))return;   // no es nuestro combate
           const vic=w===0;
@@ -135,10 +86,10 @@ const GachaEventos=(()=>{
         $('#rs').style.display='none';
         irA('simulador');start();
       }catch(e){
-        combate=null;
+        combate=null;console.warn('evento:',e);
         // el intento ya está gastado: se devuelve si el fallo fue al preparar (nunca llegó a empezar el combate)
-        const E=Eventos.estado(P(),ev,hoy());E.intentos[f.id]=Math.max(0,(E.intentos[f.id]||0)-1);E.cont.combate=Math.max(0,(E.cont.combate||0)-1);await guardar();
-        limpiar();C().append(cabecera('Error',()=>pantallaEvento(ev)),h('p','color:#f87171',typeof ERR!=='undefined'?ERR:'No se pudo preparar el combate.'),h('small','opacity:.7','No se ha gastado ningún intento.'));
+        const E=Eventos.estado(P(),ev,hoy());E.intentos[f.id]=Math.max(0,(E.intentos[f.id]||0)-1);E.cont.combate=Math.max(0,(E.cont.combate||0)-1);await X.guardar();
+        evento(ev);ventana({t:'No se ha podido preparar',h:'<p>No se han podido descargar los ataques. Comprueba la conexión: no has gastado ningún intento.</p>'});
       }
     }
     async function terminar(vic){
@@ -149,18 +100,19 @@ const GachaEventos=(()=>{
       TM=[[],[]];toSetup();                      // deja el simulador limpio para cuando se use de verdad
       document.body.dataset.modo='gacha';window.scrollTo&&window.scrollTo(0,0);
       if(!c)return;
-      if(gastadas.length){for(const k of P().box)if(gastadas.includes(k.id))k.objeto=null;await guardar()}
-      let aviso;
-      if(vic){
-        const r=Eventos.resolver(P(),c.ev,c.f,hoy());X.reg('evento',1);await guardar();
-        aviso=`🏆 <b>¡Victoria!</b> Recibes: ${X.premioHtml(r.premio)||'nada esta vez'}${r.primera&&c.f.primera?' <small>(incluye el premio de primera vez)</small>':''}`;
-      }else aviso='💀 <b>Derrota.</b> Has perdido el intento. Prueba con cartas de más nivel o con otro equipo.';
-      const pm=Eventos.tieneMisiones(c.ev)?Eventos.misionesPendientes(P(),c.ev,hoy()):0;
-      if(pm)aviso+=`<br>🔴 Tienes ${pm} misión${pm>1?'es':''} del evento por reclamar`;
-      pantallaEvento(c.ev,aviso);
+      const sin=[];if(gastadas.length)for(const k of P().box)if(gastadas.includes(k.id)&&k.objeto){sin.push(`${Cartas.nombre(k.especieId)} ha gastado ${HabCarta.infoObj(k.objeto).n}`);k.objeto=null}
+      const i=c.ev.fases.indexOf(c.f),nueva=c.ev.fases[i+1]&&!Eventos.desbloqueada(P(),c.ev,i+1,hoy());let r=null;
+      if(vic){r=Eventos.resolver(P(),c.ev,c.f,hoy());X.reg('evento',1)}
+      if(vic||sin.length)await X.guardar();
+      evento(c.ev);
+      const rest=Eventos.intentosRestantes(P(),c.ev,c.f,hoy()),pm=Eventos.tieneMisiones(c.ev)?Eventos.misionesPendientes(P(),c.ev,hoy()):0,E=Object.entries(r&&r.premio||{});
+      const v=await ventana({t:vic?'¡Victoria!':'Derrota',c:'premio'+(vic?'':' pierde'),alPoner:()=>{if(vic&&E.length)suena('moneda')},
+        h:(vic?`${r.primera&&c.f.primera?'<p>¡Primera vez que superas esta fase!</p>':''}<div class="gc-gana">${E.map(([k,n])=>`<span>${obj(k,2)}<b>${n} × ${esc(objetoNombre(k))}</b></span>`).join('')||'<p>Esta vez no ha caído nada</p>'}</div>${nueva?`<p>Se abre la fase ${esc(c.ev.fases[i+1].nombre)}.</p>`:''}`:'<p>Prueba con cartas de más nivel o con otro equipo.</p>')+(sin.length?`<p class="mal">${sin.map(esc).join('. ')}.</p>`:'')+(pm?`<p>${ic('misiones')} ${pide(pm,'misión del evento por reclamar','misiones del evento por reclamar')}</p>`:''),
+        b:[['','Seguir',rest>0?'azul':'oro'],...(rest>0?[['otra',vic?'Otra vez':'Reintentar','oro']]:[])]});
+      if(v==='otra'){ultimo[c.ev.id+'/'+c.f.id]=c.ids;vic?combatir(c.ev,c.f,c.ids.map(id=>P().box.find(x=>x.id===id)).filter(Boolean)):equipo(c.ev,c.f)}
     }
 
-    return{abrir:()=>pantallaEventos(tipoActual)};
+    return{abrir,evento};
   }
   return{crear};
 })();

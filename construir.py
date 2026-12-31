@@ -25,9 +25,12 @@ for carpeta, _, archivos in os.walk(os.path.join(raiz, 'img')):
         assets[rel] = 'data:%s;base64,%s' % (mime, base64.b64encode(open(ruta, 'rb').read()).decode())
 prologo = '<script>window.ASSETS=%s;</script>\n' % json.dumps(assets)
 
-# 2) CSS
+# 2) CSS (las imágenes que cargue con url(...) también se incrustan)
 def css(m):
-    return '<style>\n%s\n</style>' % leer(m.group(1))
+    def imagen(u):
+        ruta = os.path.normpath(os.path.join(os.path.dirname(m.group(1)), u.group(1))).replace(os.sep, '/')
+        return 'url(%s)' % assets.get(ruta, u.group(1))
+    return '<style>\n%s\n</style>' % re.sub(r'url\((?!data:|https?:|#|["\'])([^)]+)\)', imagen, leer(m.group(1)))
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', css, html)
 
 # 3) Scripts (en orden). El primero lleva delante el bloque de imágenes.

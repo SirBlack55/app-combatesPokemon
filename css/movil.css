@@ -9,7 +9,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{touch-action:pan-x pan-y}
 @media(pointer:coarse){
  /* Al tocar un campo con letra de menos de 16 px, el iPhone acerca la pantalla él solo */
- :is(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=file]),select,textarea):not(.pf *,#setup *){font-size:16px!important}
+ :is(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=file]),select,textarea):not(.pf *,#setup *,#mm-gacha *){font-size:16px!important}
  /* Mantener pulsado no selecciona textos ni saca el menú de las imágenes */
  body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
  :is(input,textarea,pre,code){-webkit-user-select:text;user-select:text}

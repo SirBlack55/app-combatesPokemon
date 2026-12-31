@@ -8,7 +8,7 @@ const MODOS=[
    dib:'img/inicio/simulador.png',col:['#f0803c','#ffb67c','#c45a20','#7a2f0e']},
   {id:'gacha',icono:'🎴',nombre:'Gacha',desc:'Banners, box, eventos y entrenamiento',
    dib:'img/inicio/gacha.png',col:['#8a5be0','#b896ff','#6238b4','#3d1f80'],
-   abrir:c=>Gacha.abrir(c,()=>irA('menu'))},
+   abrir:c=>Gacha.abrir(c,()=>irA('menu')),cerrar:()=>Gacha.cerrar()},
   {id:'aventura',icono:'🗺️',nombre:'Aventura',desc:'Explora Kanto a tu aire: rutas, capturas y gimnasios',
    dib:'img/inicio/aventura.png',col:['#2aa5d8','#7fdcf7','#1a7cab','#0f4c70'],
    abrir:c=>ModoAventura.abrir(c,()=>irA('menu'))},
@@ -31,7 +31,7 @@ const MODOS=[
     .mm{display:none}
     body[data-modo="menu"] #mm-menu{display:block}
     ${conAbrir.map(m=>`body[data-modo="${m.id}"] #mm-${m.id}`).join(',')}{display:block}
-    body[data-modo="simulador"] #mm-volver,body[data-modo="gacha"] #mm-volver{display:block}
+    body[data-modo="simulador"] #mm-volver{display:block}
     #mm-volver{position:fixed;left:10px;bottom:10px;z-index:9990;opacity:.9}
     /* Combate dentro de la aventura: se oculta el mapa y se enseña la arena del simulador */
     body[data-modo="aventura"].av-combate #mm-aventura{display:none!important}
@@ -45,7 +45,7 @@ const MODOS=[
   for(const m of conAbrir){const d=document.createElement('div');d.id='mm-'+m.id;d.className='mm';conts[m.id]=d}
   const volver=document.createElement('button');volver.id='mm-volver';volver.textContent='⌂ Modos';
   volver.onclick=()=>irA('menu');
-  volver.className='mm';   // solo se ve en el simulador y en el gacha (lo controla el CSS de arriba)
+  volver.className='mm';   // solo se ve en el laboratorio del simulador (lo controla el CSS de arriba y el de cada pantalla)
   main.append(menu,...Object.values(conts),volver);
 
   window.irA=id=>{
