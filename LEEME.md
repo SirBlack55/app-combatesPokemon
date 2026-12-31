@@ -14,7 +14,8 @@ index.html              pantallas y lista de scripts (el ORDEN importa)
 construir.py            junta todo en un único archivo
 css/estilo.css          estilos (tema oscuro)
 css/movil.css           arreglos para el móvil, comunes a todos los modos
-css/combate.css         pantalla de combate del móvil
+css/combate.css         pantalla de combate (lo común y el móvil)
+css/combate-pc.css      pantalla de combate en el ordenador
 css/equipos.css         pantalla de equipos del simulador (va la última)
 img/                    campo.jpg, tipos/<tipo>.png (iconos de tipo) y caras/<región>.webp (las caras de los 1.025 Pokémon)
 js/
@@ -27,7 +28,7 @@ js/
                         estados (curar/subir stats), entidades (proyectiles, rayos, ondas…)
   ataques/              _ayudas.js (registro CUSTOM + ayudas) y UN archivo por ataque con animación propia
                         _plantilla.js = modelos para copiar (no se carga)
-  ui/                   hud (cuadros de vida y panel de ataques), consola (pantalla de combate del móvil), seleccion (qué hay en cada equipo),
+  ui/                   hud (cuadros de vida y ataques del Idle y del laboratorio), consola (pantalla de combate), seleccion (qué hay en cada equipo),
                         equipos (la pantalla para elegirlos), ficha (cada Pokémon del equipo), laboratorio
   modos/                un archivo por modo, y menu-modos.js: la lista MODOS y el paso de uno a otro
   inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista) y pixel.js (iconos)
@@ -50,13 +51,17 @@ Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
 * **Combate** (Simulador, eventos del Gacha y Aventura): pantalla propia, abajo.
 * **Mundo Misterioso**: mapa y botones en una sola pantalla; `body.md-jugando` marca que hay una mazmorra en marcha.
 
-## Pantalla de combate del móvil
-`js/ui/consola.js` y `css/combate.css`. Marcador con las caras de los Pokémon, el campo a todo lo ancho y una consola del color del modo con los mandos; con el móvil girado, el campo llena la pantalla y los mandos van encima.
+## Pantalla de combate
+`js/ui/consola.js`, con `css/combate.css` y `css/combate-pc.css`. Tiene tres repartos, según la ventana, y `<body>` lleva la clase del que toca:
+* `cb-v`, móvil de pie (o ventana más alta que ancha): marcador con las caras de los Pokémon, el campo a todo lo ancho y una consola del color del modo con los mandos.
+* `cb-h`, móvil girado: el campo llena la pantalla y los mandos van encima.
+* `cb-pc`, ordenador: el campo llena la ventana; arriba, la vida de los dos y el reloj de la muerte súbita; a los lados, los seis de cada equipo; abajo, los ataques de los dos y la consola, con las teclas a la vista. Todo se mide en `--u`, que crece con el monitor.
+
 * Solo dibuja y llama a lo de siempre: no decide nada del combate. `enConsola()` dice si está puesta; entonces `hud.js`, `manual.js` y `dobles.js` no dibujan lo suyo.
 * `#game[data-pant]` = `mano`, `auto`, `banco`, `pausa` o `fin`: lo que enseña la consola.
 * Los botones del final salen de los que cada modo pone en `#ban`: un modo nuevo no tiene que hacer nada.
 * Las caras son del PMD Sprite Repository (piden que se les cite: sale en la pausa). `js/datos/retratos.js` dice cuáles existen de cada Pokémon.
-* `VISOR` (`js/nucleo/camara.js`) es la parte del campo que se ve de verdad con el móvil girado.
+* `VISOR` (`js/nucleo/camara.js`) es la parte del campo que se ve de verdad cuando llena la pantalla.
 
 ## Pantalla de equipos del simulador
 Como la de elegir luchador en un juego de pelea: los dos equipos arriba y las caras de todos los Pokémon debajo. Se dibuja dentro de `#setup`, con su propio reparto para móvil de pie, móvil girado y ordenador (`css/equipos.css`).

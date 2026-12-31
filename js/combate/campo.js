@@ -188,7 +188,7 @@ function wtEfx(m,e,o){
  return undefined;
 }
 // Lo que hay en el campo ahora mismo: [nombre, segundos que le quedan (0 = no se dice)]. Lo amplían objetos-ataques.js y ataques-restantes.js.
-// Se escribe en la esquina del campo (aquí abajo) o, en el móvil, en su pantalla de combate (js/ui/consola.js).
+// Se escribe en la esquina del campo (aquí abajo) o, si está puesta, en la pantalla de combate (js/ui/consola.js).
 function hayEnCampo(){const c=campo,l=[];if(!c)return l;for(const k of['cl','te','sa'])if(c[k])l.push([NOM_CAMPO[c[k].k],isFinite(c[k].l)?c[k].l:0]);
  if(c.dep.water)l.push(['Chorro de agua',c.dep.water]);if(c.dep.mud)l.push(['Chorro de barro',c.dep.mud]);return l}
 // Dibujo del clima y etiquetas del campo (dibujo.js, al final de draw)

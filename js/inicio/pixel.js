@@ -149,6 +149,15 @@ mando:`...xxx.....xxx...
  xxxxx.......xxxxx
  xxxx.........xxxx
  .xx...........xx.`,
+ojo:`....xxxxx....
+ ..xxx...xxx..
+ .xx..xxx..xx.
+ xx..xxxxx..xx
+ x...xxxxx...x
+ xx..xxxxx..xx
+ .xx..xxx..xx.
+ ..xxx...xxx..
+ ....xxxxx....`,
 listo:`.......xx
  ......xxx
  .....xxx.

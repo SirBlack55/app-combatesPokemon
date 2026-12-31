@@ -1,4 +1,4 @@
-/* MÓVIL: arreglos para pantallas táctiles y pequeñas, comunes a todos los modos. Detrás solo van combate.css (la pantalla de combate del móvil) y equipos.css (la de elegir equipos).
+/* MÓVIL: arreglos para pantallas táctiles y pequeñas, comunes a todos los modos. Detrás solo van combate.css y combate-pc.css (la pantalla de combate) y equipos.css (la de elegir equipos).
    Muchos .js añaden sus propios <style> después de este, así que aquí los selectores llevan un punto más (.cw #dmxBtn, .md-juego .md-pad…).
    Dos tamaños: móvil en vertical (hasta 560 px de ancho) y móvil en horizontal (hasta 520 px de alto). */
 

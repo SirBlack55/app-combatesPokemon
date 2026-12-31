@@ -108,7 +108,7 @@ function montaManual(){if(manualListo||!$('#bar'))return;manualListo=true;
  const ctl=document.createElement('div');ctl.id='ctl';cw.after(ctl);
  // joystick (táctil o ratón)
  const k=joy.querySelector('span');let pid=null;
- // En la pantalla del móvil (consola.js) la zona que se puede tocar es más grande que la palanca: ahí el radio es fijo
+ // En la pantalla de combate (consola.js) la zona que se puede tocar es más grande que la palanca: ahí el radio es fijo
  const mueve=e=>{const r=joy.getBoundingClientRect(),cx_=r.left+r.width/2,cy_=r.top+r.height/2,R_=enConsola()?56:r.width/2,v=enConsola()?26:35;
   let x=(e.clientX-cx_)/R_,y=(e.clientY-cy_)/R_;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}JUG.joy={x,y};k.style.transform=`translate(${Math.round(x*v/2)*2}px,${Math.round(y*v/2)*2}px)`};
  const suelta=()=>{pid=null;JUG.joy={x:0,y:0};k.style.transform=''};

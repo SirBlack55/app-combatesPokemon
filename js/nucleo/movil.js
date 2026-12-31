@@ -6,7 +6,7 @@ if('ontouchstart' in window){
  // Safari solo hunde los botones al tocarlos (:active) si la página escucha los toques.
  document.addEventListener('touchstart',()=>{},{passive:true});
 }
-// ¿Está puesta la pantalla de combate del móvil (js/ui/consola.js)? Con ella, los cuadros y botones de siempre no se dibujan.
+// ¿Está puesta la pantalla de combate (js/ui/consola.js)? Con ella no se dibujan los cuadros y botones de hud.js y manual.js, que siguen en el Idle y el Laboratorio.
 const enConsola=()=>typeof Consola!=='undefined'&&Consola.on;
 // El color de la barra de arriba del navegador: en la pantalla de equipos y en la de combate, el de su cabecera (en el iPhone también cuenta el fondo de la página: está en el CSS de cada una)
 function pintaBarra(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=enConsola()||typeof Equipos!=='undefined'&&Equipos.visible()?'#2b2149':'#0b1220'}

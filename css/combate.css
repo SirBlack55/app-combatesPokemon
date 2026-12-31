@@ -1,5 +1,5 @@
-/* PANTALLA DE COMBATE DEL MÓVIL (Simulador, eventos del Gacha y Aventura). La monta js/ui/consola.js, que pone en <body>:
-     consola encendida · cb-v en vertical · cb-h con el móvil girado · cb-esc mientras dura una escena de transformación
+/* PANTALLA DE COMBATE (Simulador, eventos del Gacha y Aventura): lo común y el móvil. El ordenador va detrás, en combate-pc.css. La monta js/ui/consola.js, que pone en <body>:
+     consola encendida · cb-v en vertical · cb-h con el móvil girado · cb-pc en el ordenador · cb-esc mientras dura una escena de transformación
    y en #game data-pant = mano | auto | banco | pausa | fin: lo que enseña la consola.
    Todo a 2 px por píxel. .rel = botón con relieve (--a color, --b luz, --c sombra). --m1…--m4 son los colores del modo (MODOS en menu-modos.js). */
 #cb{display:none}
@@ -27,6 +27,7 @@ body.consola #game .rojo{--a:#e04a5c;--b:#ff929b;--c:#b02c40}
 /* ---- Marcador ---- */
 .cb-marc{position:relative;z-index:4;grid-area:1/1;display:flex;gap:16px;height:calc(92px + var(--st));padding:calc(10px + var(--st)) calc(10px + var(--sr)) 0 calc(10px + var(--sl));background:#2b2149;box-shadow:inset 0 4px 0 var(--m1),inset 0 -4px 0 var(--o),inset 0 -8px 0 var(--m3)}
 .cb-l{flex:1 1 0;min-width:0}
+kbd,.cb-tem,.cb-eq,.cb-tec,.cb-ti{display:none}   /* solo en el ordenador: combate-pc.css */
 body.consola #game .cb-p{display:flex;gap:10px;width:100%;text-align:left}
 body.consola #game .cb-l[data-s="1"] .cb-p{flex-direction:row-reverse;text-align:right}
 .cb-f{position:relative;flex:none;width:72px;height:72px;overflow:hidden;background:#33284f;box-shadow:var(--marco)}
