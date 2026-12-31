@@ -1,16 +1,16 @@
 /* PANTALLA DE COMBATE EN EL ORDENADOR (y en tabletas tumbadas). La monta js/ui/consola.js, que pone cb-pc en <body>; encima de lo común de combate.css.
    El campo llena la ventana y todo lo demás va encima, por los bordes, donde los Pokémon no llegan:
      arriba, la vida de los dos y el reloj · a los lados, los seis de cada equipo · abajo, los ataques de cada uno en su esquina y la consola en el centro.
-   Todo se mide en --u, los píxeles de pantalla de cada píxel de los dibujos: 2 en un portátil, 3 en un monitor y más en los muy grandes. */
+   Todo se mide en --u, los píxeles de pantalla de cada píxel de los dibujos: 2 en un portátil, 3 en un monitor y más en los muy grandes (siempre con 620 de ancho como poco). */
 body.consola.cb-pc[data-modo] main>section#game{--u:2px;
  --marco:0 calc(-2*var(--u)) 0 var(--o),0 calc(2*var(--u)) 0 var(--o),calc(-2*var(--u)) 0 0 var(--o),calc(2*var(--u)) 0 0 var(--o);
  --fino:0 calc(-1*var(--u)) 0 var(--o),0 var(--u) 0 var(--o),calc(-1*var(--u)) 0 0 var(--o),var(--u) 0 0 var(--o);
  --hondo:inset 0 calc(2*var(--u)) 0 var(--b),inset calc(2*var(--u)) 0 0 var(--b),inset calc(-2*var(--u)) 0 0 var(--c),inset 0 calc(-3*var(--u)) 0 var(--c);
  --borde:2px 0 0 var(--o),-2px 0 0 var(--o),0 2px 0 var(--o),0 -2px 0 var(--o);
  display:block!important;background:var(--trama) 50% 50%/calc(16*var(--u));background-color:var(--m3);font-size:calc(10*var(--u));cursor:default}
-@media(min-width:1600px) and (min-height:820px){body.consola.cb-pc[data-modo] main>section#game{--u:3px;--k:1.5}}
-@media(min-width:2400px) and (min-height:1180px){body.consola.cb-pc[data-modo] main>section#game{--u:4px;--k:2}}
-@media(min-width:3600px) and (min-height:1800px){body.consola.cb-pc[data-modo] main>section#game{--u:6px;--k:3}}
+@media(min-width:1860px) and (min-height:820px){body.consola.cb-pc[data-modo] main>section#game{--u:3px;--k:1.5}}
+@media(min-width:2480px) and (min-height:1180px){body.consola.cb-pc[data-modo] main>section#game{--u:4px;--k:2}}
+@media(min-width:3720px) and (min-height:1800px){body.consola.cb-pc[data-modo] main>section#game{--u:6px;--k:3}}
 body.cb-pc #game .rel{box-shadow:var(--hondo),var(--marco),0 calc(4*var(--u)) 0 rgba(12,8,26,.6)}
 /* Los colores de cada botón están en el propio botón: el relieve se escribe otra vez aquí para que los tome */
 body.cb-pc #game .rel{--hondo:inset 0 calc(2*var(--u)) 0 var(--b),inset calc(2*var(--u)) 0 0 var(--b),inset calc(-2*var(--u)) 0 0 var(--c),inset 0 calc(-3*var(--u)) 0 var(--c)}
@@ -21,6 +21,7 @@ body.cb-pc #game button.rel:hover{filter:brightness(1.1)}
 .cb-pc .tactil kbd,body.consola.cb-pc #game.tactil #cb .cb-tr>button::before{display:none}
 
 /* ---- El campo ---- */
+body.cb-pc main>h1{display:none}
 body.consola.cb-pc .cw{position:absolute;inset:0;aspect-ratio:auto;background:transparent;transition:background-color 0s .3s}
 body.consola.cb-pc .cw #cv{position:absolute;left:50%;top:50%;translate:-50% -50%;transition:scale .28s}
 body.consola.cb-pc.cb-esc .cw{background:#000;transition-delay:0s}

@@ -237,7 +237,7 @@ body[data-modo="simulador"]:has(>main>#setup:not([hidden])) :is(#mm-volver,#aj-b
  #setup .fc-f:hover{background:#463a80}#setup .fc-f.on:hover{background:#6b5824}
 }
 @media(min-width:900px) and (min-height:521px) and (max-height:860px){.fc-con{gap:18px}#setup .fc-con h4{display:none}}
-@media(min-width:1500px) and (min-height:860px){.eq-eq{--z:4}#setup .eq-c{height:min(18vh,calc((var(--lat) - 66px)/2 + 10px))}}
+@media(min-width:1500px) and (min-height:700px){.eq-eq{--z:4}}@media(min-width:1500px) and (min-height:860px){#setup .eq-c{height:min(18vh,calc((var(--lat) - 66px)/2 + 10px))}}
 /* Monitores grandes: caras a 3 píxeles por píxel */
 @media(min-width:2200px) and (min-height:1000px){.eq-g{--z:3;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}.eq-f{height:108px}.eq-n{height:26px;font-size:20px;line-height:25px}}
 
