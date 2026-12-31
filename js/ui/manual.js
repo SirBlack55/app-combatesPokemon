@@ -95,7 +95,7 @@ function montaManual(){if(manualListo||!$('#bar'))return;manualListo=true;
  #ctl .ma i{position:absolute;left:0;bottom:0;height:4px;background:var(--t)}#ctl .ma.no{opacity:.45}#ctl .ma.pl{outline:2px solid #fbbf24}
  #ctl .mc{grid-row:1/3;grid-column:3;border-radius:10px;font-size:22px;border:2px solid #64748b;background:#0b1220;color:#e2e8f0}
  #joy{display:none;position:absolute;left:12px;bottom:12px;width:110px;height:110px;border-radius:50%;background:rgba(15,23,42,.35);border:2px solid rgba(255,255,255,.35);touch-action:none}
- #game.manual.tactil #joy{display:block}#joy span{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75)}
+ #game.manual.tactil #joy{display:block}#joy span{position:absolute;left:calc(50% - 20px);top:calc(50% - 20px);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75)}
  #banq{display:none;position:absolute;inset:0;background:rgba(0,0,0,.6);border-radius:14px;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#fff;padding:10px}
  #banq.on{display:flex}#banq .bq{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
  #banq button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:2px solid #64748b;background:#0f172a;color:#e2e8f0;font-size:13px}
@@ -108,9 +108,10 @@ function montaManual(){if(manualListo||!$('#bar'))return;manualListo=true;
  const ctl=document.createElement('div');ctl.id='ctl';cw.after(ctl);
  // joystick (táctil o ratón)
  const k=joy.querySelector('span');let pid=null;
- const mueve=e=>{const r=joy.getBoundingClientRect(),cx_=r.left+r.width/2,cy_=r.top+r.height/2,R_=r.width/2;
-  let x=(e.clientX-cx_)/R_,y=(e.clientY-cy_)/R_;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}JUG.joy={x,y};k.style.left=35+x*35+'px';k.style.top=35+y*35+'px'};
- const suelta=()=>{pid=null;JUG.joy={x:0,y:0};k.style.left=k.style.top='35px'};
+ // En la pantalla del móvil (consola.js) la zona que se puede tocar es más grande que la palanca: ahí el radio es fijo
+ const mueve=e=>{const r=joy.getBoundingClientRect(),cx_=r.left+r.width/2,cy_=r.top+r.height/2,R_=enConsola()?56:r.width/2,v=enConsola()?26:35;
+  let x=(e.clientX-cx_)/R_,y=(e.clientY-cy_)/R_;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}JUG.joy={x,y};k.style.transform=`translate(${Math.round(x*v/2)*2}px,${Math.round(y*v/2)*2}px)`};
+ const suelta=()=>{pid=null;JUG.joy={x:0,y:0};k.style.transform=''};
  joy.addEventListener('pointerdown',e=>{pid=e.pointerId;joy.setPointerCapture(pid);mueve(e);e.preventDefault()});
  joy.addEventListener('pointermove',e=>{if(e.pointerId===pid)mueve(e)});
  joy.addEventListener('pointerup',suelta);joy.addEventListener('pointercancel',suelta);
@@ -131,6 +132,7 @@ function montaManual(){if(manualListo||!$('#bar'))return;manualListo=true;
 let ultPinta='';
 function pintaManual(){if(!manualListo)return;
  const g=$('#game');g.classList.toggle('manual',modoManual&&inGame);g.classList.toggle('tactil',esTactil());
+ if(enConsola())return Consola.pinta();
  $('#man').textContent=modoManual?'🎮 Manual':'🤖 Automático';
  const m=jugador(),ctl=$('#ctl');
  // botones de ataque

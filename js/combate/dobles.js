@@ -63,7 +63,7 @@ if(typeof addEventListener==='function'){
  else if(m.ctrl==='jugador'){const y=-95*(m.dmxK||1)+Math.sin(T*5)*3;cx.fillStyle='#fde047';cx.globalAlpha=.95;cx.beginPath();cx.moveTo(-8,y);cx.lineTo(8,y);cx.lineTo(0,y+10);cx.closePath();cx.fill()}
  cx.restore()}}
 // ---- Panel de vida de los cuatro ----
-{const v0=mvui;mvui=function(){v0();const hud=typeof $==='function'&&$('#hud');if(!hud)return;const on=dob()&&inGame;hud.classList.toggle('dobles',on);if(!on)return;
+{const v0=mvui;mvui=function(){v0();const hud=typeof $==='function'&&$('#hud');if(!hud||enConsola())return;const on=dob()&&inGame;hud.classList.toggle('dobles',on);if(!on)return;
  for(let s=0;s<2;s++){let el=$('#hd'+s);if(!el){el=document.createElement('div');el.id='hd'+s;el.className='hdb';hud.appendChild(el)}
   el.style.setProperty('--c',s?'#ef4444':'#3b82f6');
   const L=vivosLado(s).sort((a,b)=>(a.slot||0)-(b.slot||0));

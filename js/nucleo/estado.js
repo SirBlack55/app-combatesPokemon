@@ -4,5 +4,5 @@ const OB=[];
 let mons=[],ents=[],ps=[],txt=[],logs=[],T=0,spd=1,paused=false,last=0,team=[[],[]],send=[0,0],over=true,inGame=false;
 // Ganchos para los modos de juego:
 //  alTerminarCombate(w): se llama al terminar un combate con el número del equipo ganador (0 o 1).
-//  alSalirCombate(): si existe, el botón "Equipos" del combate la llama en vez de volver a la selección (la aventura lo usa para "Huir").
+//  alSalirCombate(ya): si existe, el botón "Equipos" del combate la llama en vez de volver a la selección (la aventura lo usa para "Huir"). ya = true: sin preguntar.
 let alTerminarCombate=null,alSalirCombate=null;

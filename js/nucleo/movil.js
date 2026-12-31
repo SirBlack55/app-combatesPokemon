@@ -6,3 +6,5 @@ if('ontouchstart' in window){
  // Safari solo hunde los botones al tocarlos (:active) si la página escucha los toques.
  document.addEventListener('touchstart',()=>{},{passive:true});
 }
+// ¿Está puesta la pantalla de combate del móvil (js/ui/consola.js)? Con ella, los cuadros y botones de siempre no se dibujan.
+const enConsola=()=>typeof Consola!=='undefined'&&Consola.on;

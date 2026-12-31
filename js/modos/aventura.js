@@ -188,7 +188,7 @@ const ModoAventura=(()=>{
         $('#ban').innerHTML=`${r.ganaJugador?'🏆<br>¡Victoria!':'💀<br>Derrota'}<div style="margin-top:10px"><button id="av-ok">Continuar</button></div>`;
         alContinuar=()=>cerrar(r);
       };
-      alSalirCombate=()=>{if(confirm('¿Huir del combate?'))cerrar({ganaJugador:false,huyo:true,usados:[]})};
+      alSalirCombate=ya=>{if(ya===true||confirm('¿Huir del combate?'))cerrar({ganaJugador:false,huyo:true,usados:[]})};
       document.body.classList.add('av-combate');$('#rs').textContent='Huir';
       iniciarCombate([eqJ,eqR]);
     });

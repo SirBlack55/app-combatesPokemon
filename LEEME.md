@@ -13,7 +13,8 @@ y un laboratorio para probarlos. Todo es HTML + CSS + JavaScript normal: no hace
 index.html              pantallas y lista de scripts (el ORDEN importa)
 construir.py            junta todo en un único archivo
 css/estilo.css          estilos (tema oscuro)
-css/movil.css           arreglos para el móvil, comunes a todos los modos (va el último)
+css/movil.css           arreglos para el móvil, comunes a todos los modos
+css/combate.css         pantalla de combate del móvil (va la última)
 img/                    campo.jpg y tipos/<tipo>.png (iconos de tipo)
 js/
   nucleo/               base (utilidades), aleatorio (semilla), estado (variables globales),
@@ -24,7 +25,7 @@ js/
                         estados (curar/subir stats), entidades (proyectiles, rayos, ondas…)
   ataques/              _ayudas.js (registro CUSTOM + ayudas) y UN archivo por ataque con animación propia
                         _plantilla.js = modelos para copiar (no se carga)
-  ui/                   hud (cuadros de vida y panel de ataques), seleccion (equipos), buscador, laboratorio
+  ui/                   hud (cuadros de vida y panel de ataques), consola (pantalla de combate del móvil), seleccion (equipos), buscador, laboratorio
   modos/                un archivo por modo, y menu-modos.js: la lista MODOS y el paso de uno a otro
   inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista) y pixel.js (iconos)
   principal.js          arranque
@@ -43,8 +44,16 @@ Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
 `css/movil.css` y `js/nucleo/movil.js`, para todos los modos. Dos tamaños: vertical (hasta 560 px de ancho) y horizontal (hasta 520 px de alto).
 * **Sin zoom**: ni pellizco ni doble toque. No usar `touch-action:manipulation` (deja pellizcar): `pan-x pan-y`, o `none` en palancas y mapas.
 * **Nada más ancho que la pantalla**: si algo se sale, el móvil encoge la página entera. En rejillas, `minmax(0,1fr)` en vez de `1fr`.
-* **Combate en horizontal**: el campo en medio y vida, ataques y palanca a los lados.
+* **Combate** (Simulador, eventos del Gacha y Aventura): pantalla propia, abajo.
 * **Mundo Misterioso**: mapa y botones en una sola pantalla; `body.md-jugando` marca que hay una mazmorra en marcha.
+
+## Pantalla de combate del móvil
+`js/ui/consola.js` y `css/combate.css`. Marcador con las caras de los Pokémon, el campo a todo lo ancho y una consola del color del modo con los mandos; con el móvil girado, el campo llena la pantalla y los mandos van encima.
+* Solo dibuja y llama a lo de siempre: no decide nada del combate. `enConsola()` dice si está puesta; entonces `hud.js`, `manual.js` y `dobles.js` no dibujan lo suyo.
+* `#game[data-pant]` = `mano`, `auto`, `banco`, `pausa` o `fin`: lo que enseña la consola.
+* Los botones del final salen de los que cada modo pone en `#ban`: un modo nuevo no tiene que hacer nada.
+* Las caras son del PMD Sprite Repository (piden que se les cite: sale en la pausa). `js/datos/retratos.js` dice cuáles existen de cada Pokémon.
+* `VISOR` (`js/nucleo/camara.js`) es la parte del campo que se ve de verdad con el móvil girado.
 
 ## Pantalla de inicio
 Tu entrenador en el centro de un campo (cambia cada vez) y el botón «Modos», del que salen los botones. Cada botón se define en su entrada de `MODOS` (`js/modos/menu-modos.js`): `dib` es su dibujo (`img/inicio/`, 45 píxeles de alto) y `col` sus cuatro colores. Estilos en `css/inicio.css`.

@@ -1,0 +1,248 @@
+/* PANTALLA DE COMBATE DEL MÓVIL (Simulador, eventos del Gacha y Aventura). La monta js/ui/consola.js, que pone en <body>:
+     consola encendida · cb-v en vertical · cb-h con el móvil girado · cb-esc mientras dura una escena de transformación
+   y en #game data-pant = mano | auto | banco | pausa | fin: lo que enseña la consola.
+   Todo a 2 px por píxel. .rel = botón con relieve (--a color, --b luz, --c sombra). --m1…--m4 son los colores del modo (MODOS en menu-modos.js). */
+#cb{display:none}
+body.consola{overflow:hidden}
+body.consola #cb{display:contents}
+body.consola :is(#mm-volver,#aj-b),body.consola #game>:is(#bar,#hud,#mvp,#log,#ctl,#labui),body.consola .cw>:is(#ban,#banq,#megaBtn,#zBtn,#teraBtn,#dmxBtn,#joy){display:none!important}
+body.consola[data-modo] main>section#game{--o:#1d1530;--px:"Jersey 10",system-ui,sans-serif;
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+ --marco:0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o);--vh:100vh;
+ position:fixed;inset:0;z-index:60;margin:0;display:grid!important;grid-template:auto auto 44px minmax(0,1fr)/minmax(0,1fr);overflow:hidden;background:var(--o);color:#fff;
+ font:400 20px/1 var(--px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+@supports(height:100dvh){body.consola[data-modo] main>section#game{--vh:100dvh}}
+body.consola #game :is(#cb,.cw) *{touch-action:none}
+body.consola #game button{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer}
+body.consola #game button:active{transform:none}
+body.consola #game :is(img,svg){display:block;flex:none}
+body.consola #cb img{image-rendering:pixelated}
+body.consola #game .rel{position:relative;background:var(--a);box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),var(--marco),0 8px 0 rgba(12,8,26,.6)}
+body.consola #game :is(.rel:active,.rel.on){translate:0 4px;box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),var(--marco)}
+body.consola #game .azul{--a:#4a58bd;--b:#969ed9;--c:#393f87}
+body.consola #game .oro{--a:#ffcb3d;--b:#ffe18e;--c:#a98638;color:#2a1c3c}
+body.consola #game .rojo{--a:#e04a5c;--b:#ff929b;--c:#b02c40}
+.cb-borde{text-shadow:2px 0 0 #1d1530,-2px 0 0 #1d1530,0 2px 0 #1d1530,0 -2px 0 #1d1530}
+
+/* ---- Marcador ---- */
+.cb-marc{position:relative;z-index:4;grid-area:1/1;display:flex;gap:16px;height:calc(92px + var(--st));padding:calc(10px + var(--st)) calc(10px + var(--sr)) 0 calc(10px + var(--sl));background:#2b2149;box-shadow:inset 0 4px 0 var(--m1),inset 0 -4px 0 var(--o),inset 0 -8px 0 var(--m3)}
+.cb-l{flex:1 1 0;min-width:0}
+body.consola #game .cb-p{display:flex;gap:10px;width:100%;text-align:left}
+body.consola #game .cb-l[data-s="1"] .cb-p{flex-direction:row-reverse;text-align:right}
+.cb-f{position:relative;flex:none;width:72px;height:72px;overflow:hidden;background:#33284f;box-shadow:var(--marco)}
+.cb-f img{position:absolute;left:-4px;top:-4px;width:80px;height:80px;max-width:none}
+.cb-l[data-s="1"] .cb-f img{transform:scaleX(-1)}
+.cb-f img.sp{left:-20px;top:-26px;width:112px;height:112px}
+.cb-f::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #4d8dff}
+.cb-l[data-s="1"] .cb-f::after{box-shadow:inset 0 0 0 4px #ff5964}
+.cb-f b{position:absolute;z-index:1;left:0;right:0;bottom:0;height:20px;font-weight:400;font-size:20px;line-height:18px;text-align:center;white-space:nowrap;box-shadow:0 -4px 0 var(--o)}
+.cb-f b:empty,.cb-f i:empty{display:none}
+.cb-f i{position:absolute;z-index:1;left:0;top:0;padding:0 5px 1px 4px;background:var(--o);font-style:normal;font-size:16px;line-height:16px}
+.cb-l[data-s="1"] .cb-f i{left:auto;right:0}
+.cb-ko .cb-f img{filter:grayscale(1) brightness(.6)}
+.cb-golpe .cb-f img{animation:cb-golpe .28s steps(4)}
+@keyframes cb-golpe{25%{translate:-6px 2px}50%{translate:6px -2px}75%{translate:-4px 0}}
+.cb-d{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding-top:3px}
+.cb-l[data-s="1"] .cb-d{align-items:flex-end}
+.cb-ps{position:relative;width:100%;height:18px;background:#43345f;box-shadow:var(--marco)}
+.cb-ps :is(u,i){position:absolute;top:0;bottom:0;left:0;width:calc(var(--q,1)*100%)}
+.cb-l[data-s="1"] .cb-ps :is(u,i){left:auto;right:0}
+.cb-ps u{background:#fff1c9;transition:width .45s .3s}
+.cb-ps i{background:linear-gradient(#5be36a 50%,#2fae48 50%);transition:width .1s linear}
+.cb-ps.a i{background:linear-gradient(#ffd447 50%,#d99a1b 50%)}
+.cb-ps.r i{background:linear-gradient(#ff6a5e 50%,#c9312f 50%);animation:cb-aviso .6s steps(2) infinite}
+@keyframes cb-aviso{50%{filter:brightness(1.5)}}
+.cb-ps em{position:absolute;left:8px;top:0;font-style:normal;font-size:18px;line-height:18px;white-space:nowrap;text-shadow:2px 0 0 var(--o),-2px 0 0 var(--o),0 2px 0 var(--o),0 -2px 0 var(--o)}
+.cb-l[data-s="1"] .cb-ps em{left:auto;right:8px}
+.cb-n{max-width:100%;overflow:hidden;font-size:25px;line-height:22px;height:23px;white-space:nowrap;text-shadow:0 2px 0 var(--o)}
+.cb-bo{display:flex;gap:2px;width:100%}.cb-l[data-s="1"] .cb-bo{justify-content:flex-end}
+.cb-v .cb-bo.seis{gap:0}.cb-v .cb-bo.seis svg:not(:last-child){margin-right:min(2px,calc((100% - 84px)/5))}   /* si no caben las seis, se montan */
+/* 2 contra 2: dos filas por lado, con la cara a la mitad */
+.cb-dos .cb-l{display:grid;grid-template-rows:36px 36px;gap:6px}
+.cb-v .cb-dos .cb-marc{height:calc(92px + var(--st));padding-top:calc(6px + var(--st))}
+body.consola #game .cb-dos .cb-p{gap:9px}
+.cb-dos .cb-f{width:36px;height:36px}.cb-dos .cb-f img{left:-2px;top:-2px;width:40px;height:40px}.cb-dos .cb-f img.sp{left:-10px;top:-12px;width:56px;height:56px}
+.cb-dos .cb-f b{height:12px;font-size:14px;line-height:10px}.cb-dos .cb-f i{display:none}
+.cb-dos .cb-d{gap:5px;padding-top:0}.cb-dos .cb-ps{height:14px}.cb-dos .cb-ps em{font-size:16px;line-height:14px}.cb-dos .cb-n{height:16px;line-height:16px;font-size:18px}.cb-dos .cb-bo{display:none}
+.cb-dos .cb-foco .cb-n{color:#ffcb3d}.cb-dos .cb-l[data-s="1"] .cb-foco .cb-n{color:#ff929b}
+
+/* ---- El campo y lo que va encima ---- */
+body.consola .cw{position:relative;z-index:1;grid-area:2/1;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
+body.consola .cw #cv{width:100%;height:auto;border:0;border-radius:0}
+.cb-arr{position:relative;z-index:3;grid-area:2/1;pointer-events:none}
+.cb-ch{position:absolute;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:8px;max-width:44%}
+.cb-ch+.cb-ch{left:auto;right:8px;justify-content:flex-end}
+.cb-ch>*,.cb-cl>*{height:16px;padding:0 4px 1px 5px;display:flex;align-items:center;gap:3px;background:var(--k,#2b2149);box-shadow:0 -2px 0 var(--o),0 2px 0 var(--o),-2px 0 0 var(--o),2px 0 0 var(--o);font-size:16px;line-height:15px;white-space:nowrap}
+.cb-ch>img{padding:0;width:16px;height:16px;image-rendering:auto!important}
+.cb-ch .bol{padding:0 2px;gap:2px;background:none;box-shadow:none}
+.cb-esc :is(.cb-ch,.cb-cl){visibility:hidden}   /* ahí sale el botón «Saltar» */
+.cb-cl{position:absolute;left:8px;right:8px;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+body.consola .cw #trfSaltar{--a:#4a58bd;--b:#969ed9;--c:#393f87;z-index:5;right:8px;top:8px;height:36px;padding:0 12px 3px;font:400 20px/1 var(--px);background:var(--a);box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),var(--marco)}
+
+/* ---- Bisagra: luz, pantallita con el último mensaje y pausa ---- */
+.cb-bis{position:relative;z-index:4;grid-area:3/1;display:flex;align-items:center;gap:18px;margin-top:4px;padding:0 calc(14px + var(--sr)) 0 calc(14px + var(--sl));background:var(--m1);box-shadow:0 -4px 0 var(--o),inset 0 4px 0 var(--m2),inset 0 -6px 0 var(--m3),0 4px 0 var(--o)}
+.cb-led{flex:none;width:10px;height:10px;background:linear-gradient(#d9ffd2 4px,#7dff6a 4px);box-shadow:var(--marco)}
+.cb-led.r{background:linear-gradient(#ffd2cf 4px,#ff5a4e 4px);animation:cb-aviso .5s steps(2) infinite}.cb-led.a{background:linear-gradient(#fff3b8 4px,#ffcb3d 4px)}
+.cb-lcd{flex:1;min-width:0;height:24px;margin-top:-2px;padding:0 10px;overflow:hidden;background:linear-gradient(#0b1710 4px,#14261b 4px);color:#b7f36b;font-size:20px;line-height:25px;white-space:nowrap;box-shadow:var(--marco)}
+.cb-lcd span{display:inline-block}
+.cb-lcd .corre{animation:cb-corre var(--d) linear both}
+@keyframes cb-corre{0%,18%{transform:none}88%,100%{transform:translateX(var(--x))}}
+body.consola #game .cb-pau{flex:none;width:44px;height:30px;margin-top:-2px;display:grid;place-items:center;padding-bottom:2px}
+.cb-pau::before{content:"";position:absolute;inset:-9px -14px}   /* más sitio para el dedo */
+
+/* ---- Consola ---- */
+.cb-con{position:relative;z-index:2;grid-area:4/1;min-height:0;container:cb-con/size;background:var(--trama) 0 0/32px;background-color:var(--m3)}
+.cb-con>div{position:absolute;inset:0;margin:auto 0;padding:17px calc(16px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl))}
+#game:not([data-pant="mano"]) .cb-mano,#game:not([data-pant="auto"]) .cb-auto,#game:not([data-pant="banco"]) .cb-banco,#game:not([data-pant="pausa"]) :is(.cb-menu,.cb-inf),#game:not([data-pant="fin"]) :is(.cb-fin,.cb-car){display:none!important}
+
+/* Jugando tú */
+.cb-mano{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 20px;max-height:420px}
+.cb-izq{display:grid;grid-template-rows:44px minmax(0,1fr) 44px;gap:8px;min-height:0}
+body.consola #game :is(.cb-cam,.cb-sol){display:flex;align-items:center;justify-content:center;gap:8px;padding-bottom:3px;font-size:24px;text-shadow:0 2px 0 var(--c)}
+.cb-cam.apag{filter:saturate(.35) brightness(.75)}
+.cb-pal{position:relative;min-height:0}
+.cb-der{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:44px repeat(2,minmax(0,1fr));gap:15px 12px;min-height:0}
+.cb-tr{grid-column:1/3;display:flex;gap:12px;min-width:0}
+/* Los botones de transformar son los de siempre (megas.js, movimientos-z.js, teracristal.js, dinamax.js), con otra ropa */
+body.consola #game #cb .cb-tr>button{position:relative;inset:auto;display:none;flex:1 1 0;min-width:0;width:auto;height:44px;min-height:0;padding:0 0 3px;overflow:visible;letter-spacing:0;font:400 20px/1 var(--px);text-shadow:0 2px 0 var(--c);border-radius:0;clip-path:none;animation:cb-llama 1.6s steps(2) infinite;
+ background:var(--a);box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),var(--marco),0 8px 0 rgba(12,8,26,.6)}
+@keyframes cb-llama{50%{filter:brightness(1.14)}}
+body.consola #game #cb .cb-tr>button.on{display:block}
+body.consola #game #cb .cb-tr>button:is(:active,.arm){translate:0 4px;box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),var(--marco)}
+#cb .cb-tr>#megaBtn{--a:#9a5cf0;--b:#c4a0f6;--c:#6a41a7}#cb .cb-tr>#dmxBtn{--a:#dd3568;--b:#eb8aa7;--c:#942953}
+#cb .cb-tr>#zBtn{--a:#ffcb3d;--b:#ffe18e;--c:#a98638}body.consola #game #cb .cb-tr>#zBtn{color:#2a1c3c;text-shadow:none;font-size:28px}body.consola #game #cb .cb-tr>#zBtn.arm{outline:4px solid #fff;outline-offset:-4px}
+#cb .cb-tr>#teraBtn{--a:#7fd6e8;--b:#d6f6ff;--c:#3f8fa6}body.consola #game #cb .cb-tr>#teraBtn{color:#2a1c3c;text-shadow:none}
+@supports(color:color-mix(in srgb,red,blue)){#cb .cb-tr>#teraBtn{--a:var(--tc);--b:color-mix(in srgb,var(--tc) 40%,#fff);--c:color-mix(in srgb,var(--tc) 62%,#1d1530)}}
+/* Con tres o más, DINAMAX no cabe entero */
+body.consola #game #cb .cb-tr[data-n="3"]>#dmxBtn,body.consola #game #cb .cb-tr[data-n="4"]>#dmxBtn{font-size:0}.cb-tr:is([data-n="3"],[data-n="4"])>#dmxBtn::after{content:"MAX";font-size:20px}
+
+/* Ataques: se tapan al usarlos y se van destapando con los segundos que faltan */
+.cb-atk{min-height:0;text-align:center}
+.cb-atk img{position:absolute;left:50%;top:calc((100% - 34px)/2);width:40px;height:40px;margin:-20px 0 0 -20px;image-rendering:auto!important}
+.cb-atk em{position:absolute;right:9px;top:8px;font-style:normal;font-size:18px;text-shadow:0 2px 0 var(--c)}
+.cb-atk u{position:absolute;inset:0 0 auto;height:calc(var(--q,0)*100%);background:rgba(24,16,44,.72);transition:height .12s linear}
+.cb-atk strong{position:absolute;left:0;right:0;top:calc((100% - 34px)/2);margin-top:-19px;display:grid;place-items:center;font-weight:400;font-size:40px;line-height:38px;text-shadow:3px 0 0 var(--o),-3px 0 0 var(--o),0 3px 0 var(--o),0 -3px 0 var(--o)}
+.cb-atk span{position:absolute;left:0;right:0;bottom:0;height:34px;display:grid;place-items:center;padding-bottom:3px;background:var(--d);box-shadow:inset 0 4px 0 var(--o);white-space:nowrap}
+.cb-atk.rec :is(img,em){opacity:.14}.cb-atk.rec span{color:#d8cdec}
+:is(.cb-atk,.cb-r).on::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #fff}
+:is(.cb-atk,.cb-r).lista{animation:cb-lista .36s steps(3)}
+@keyframes cb-lista{0%{filter:brightness(2.2)}50%{filter:brightness(1.4)}}
+.cb-r.lista{animation-name:cb-lista2}@keyframes cb-lista2{0%{filter:brightness(1.45)}50%{filter:brightness(1.2)}}
+.cb-atk.zop::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #ffcb3d;animation:cb-llama .5s steps(2) infinite}
+.cb-atk.nada,.cb-r.nada{visibility:hidden}
+
+/* La palanca de siempre (manual.js), dibujada en píxel */
+body.consola #game #joy{position:absolute;inset:0;display:block;width:auto;height:auto;border:0;border-radius:0;background:var(--pal0) 50% 50%/126px 126px no-repeat;image-rendering:pixelated;transform:none}
+body.consola #game #joy span{left:50%;top:50%;width:58px;height:62px;margin:-29px 0 0 -29px;border-radius:0;background:var(--pal1) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+
+/* En automático */
+.cb-auto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) 46px;gap:16px 14px;max-height:420px}
+.cb-con>.cb-auto{padding-left:calc(14px + var(--sl));padding-right:calc(14px + var(--sr))}
+.cb-ren{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:12px;min-height:0}
+.cb-r{display:flex;align-items:center;gap:7px;min-width:0;min-height:0;padding:0 10px 3px;font-size:22px;text-shadow:2px 0 0 var(--o),-2px 0 0 var(--o),0 2px 0 var(--o),0 -2px 0 var(--o)}
+.cb-r u{position:absolute;inset:0 0 0 auto;width:calc(var(--q,0)*100%);background:rgba(24,16,44,.62);transition:width .12s linear}
+.cb-r :is(img,span,b){position:relative}.cb-r img{width:24px;height:24px;image-rendering:auto!important}.cb-r span{flex:1;min-width:0;white-space:nowrap}.cb-r b{font-weight:400}
+.cb-pie{grid-column:1/3;display:flex;gap:14px}
+body.consola #game .cb-tom{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;padding-bottom:3px;font-size:28px}
+body.consola #game .cb-vel{width:72px;padding-bottom:3px;font-size:28px;text-shadow:0 2px 0 var(--c)}
+
+/* Banquillo */
+.cb-banco{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;max-height:420px}
+.cb-tit{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;font-size:28px;text-shadow:0 2px 0 var(--o)}
+body.consola #game .cb-tit .rel{width:44px;height:36px;display:grid;place-items:center;padding-bottom:2px}
+.cb-cta{flex:1;max-width:110px;height:12px;background:#43345f;box-shadow:var(--marco)}.cb-cta i{display:block;height:100%;width:calc(var(--q)*100%);background:#ffcb3d}
+.cb-bq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,72px);gap:14px 12px;min-height:0;align-content:start}
+body.consola #game .cb-re{display:flex;align-items:center;gap:10px;min-width:0;padding:0 10px 3px 8px;text-align:left;--a:#3b2f63;--b:#6b5c9e;--c:#2a2149}
+.cb-re>img{width:40px;height:40px;box-shadow:0 0 0 2px var(--o)}
+.cb-re>span{flex:1;min-width:0;display:grid;gap:6px}.cb-re b{font-weight:400;font-size:22px;line-height:20px;white-space:nowrap;overflow:hidden}
+.cb-re i{position:relative;display:block;height:8px;background:#1d1530}.cb-re i::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--q)*100%);background:var(--v)}
+.cb-re em{position:absolute;right:6px;top:6px;padding:0 4px;font-style:normal;font-size:14px;line-height:14px;color:#1d1530}
+.cb-banco.no .cb-re{opacity:.5}
+
+/* Pausa: arriba, cómo están los dos; abajo, el menú */
+.cb-menu{display:grid;grid-template-rows:repeat(3,minmax(0,60px));gap:16px;align-content:center}
+.cb-menu>div{display:flex;gap:12px}
+body.consola #game .cb-menu .rel{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;padding-bottom:3px;font-size:24px;white-space:nowrap}
+body.consola #game .cb-menu .oro{font-size:32px}
+.cb-menu .on::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #fff}
+body.consola #game .cb-menu .rel:not(.oro){text-shadow:0 2px 0 var(--c)}
+:is(.cb-inf,.cb-car){position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,12,40,.82)}
+.cb-inf h3{margin:0;font:400 32px/1 var(--px);color:#ffcb3d}
+.cb-inf table{border-spacing:0;font-size:20px;line-height:22px}.cb-inf td{padding:0 12px;white-space:nowrap}.cb-inf td:nth-child(2){min-width:130px;text-align:center;color:#c9bbee}
+.cb-inf td:nth-child(1){min-width:82px;text-align:right}.cb-inf td:nth-child(3){min-width:82px;text-align:left}
+.cb-inf .su{color:#7dff6a}.cb-inf .ba{color:#ff8a80}
+.cb-inf small{font-size:14px;color:#c9bbee}
+
+/* Final */
+.cb-car{background:rgba(20,12,40,.66)}
+.cb-car .cb-f{width:112px;height:112px}.cb-car .cb-f img{left:-4px;top:-4px;width:120px;height:120px}.cb-car .cb-f img.sp{left:-28px;top:-38px;width:168px;height:168px}
+.cb-car.s1 .cb-f::after{box-shadow:inset 0 0 0 4px #ff5964}
+.cb-car h3{margin:0;font:400 48px/1 var(--px);text-align:center;color:#ffcb3d;text-shadow:3px 0 0 var(--o),-3px 0 0 var(--o),0 3px 0 var(--o),0 -3px 0 var(--o),0 8px 0 var(--o)}
+.cb-car.mal h3{color:#ff929b}.cb-car.mal .cb-f img{filter:grayscale(.7)}
+.cb-fin{display:flex;flex-direction:column;justify-content:center;gap:20px}
+body.consola #game .cb-fin .rel{height:60px;flex:0 1 60px;padding-bottom:4px;font-size:30px}
+body.consola #game .cb-fin .azul{text-shadow:0 2px 0 var(--c)}
+
+/* Consola baja (móviles pequeños): todo más junto */
+@container cb-con (max-height:262px){
+ .cb-con>div{padding-top:15px;padding-bottom:calc(14px + var(--sb))}
+ .cb-izq{grid-template:40px minmax(0,1fr)/1fr 1fr;gap:10px 12px}.cb-izq .cb-pal{grid-area:2/1/3/3}.cb-izq .cb-sol{grid-area:1/2}.cb-izq :is(.cb-cam,.cb-sol) span{display:none}
+ .cb-der{grid-template-rows:40px repeat(2,minmax(0,1fr));gap:13px 12px}body.consola #game #cb .cb-tr>button{height:40px}
+ .cb-atk span{height:27px;font-size:18px}.cb-atk img{top:calc((100% - 27px)/2);width:30px;height:30px;margin:-15px 0 0 -15px}.cb-atk strong{top:calc((100% - 27px)/2);margin-top:-15px;font-size:32px;line-height:30px}.cb-atk em{display:none}
+ .cb-auto{grid-template-rows:minmax(0,1fr) 40px;gap:14px}.cb-ren{gap:11px}.cb-r{font-size:20px}.cb-r img{width:20px;height:20px}
+ .cb-menu{gap:14px}.cb-banco{gap:12px}.cb-re>img{width:32px;height:32px}
+}
+@media(max-width:379px){
+ .cb-f{width:64px;height:64px}.cb-f img{left:-8px;top:-4px}.cb-marc{height:calc(86px + var(--st));gap:14px}.cb-d{gap:6px}
+ .cb-mano{column-gap:16px}body.consola #game .cb-menu .rel:not(.oro){font-size:22px;gap:8px}
+}
+@media(max-width:345px){body.consola.cb-v #game .cb-tom{font-size:22px;gap:8px}body.consola.cb-v #game .cb-menu .rel:not(.oro){font-size:18px;gap:5px}}
+
+/* ---- Con el móvil girado: el campo llena la pantalla y todo lo demás va encima ---- */
+body.consola.cb-h[data-modo] main>section#game{display:block!important}
+body.consola.cb-h .cw{position:absolute;inset:0;aspect-ratio:auto}
+body.consola.cb-h .cw #cv{position:absolute;left:50%;top:50%;translate:-50% -50%;transition:scale .28s}
+body.consola.cb-h.cb-esc .cw #cv{scale:var(--esc,1)}
+.cb-h .cb-marc{align-items:flex-start;position:absolute;left:calc(14px + var(--sl));right:calc(14px + var(--sr));top:12px;height:0;padding:0;justify-content:space-between;background:none;box-shadow:none}
+.cb-h .cb-l{flex:none;width:min(262px,calc(50% - 44px));height:72px;background:linear-gradient(var(--m1) 4px,#2b2149 4px,#2b2149 calc(100% - 4px),var(--m3) calc(100% - 4px));box-shadow:var(--marco)}
+.cb-h .cb-marc .cb-f{width:72px;height:72px}.cb-h .cb-marc .cb-f img:not(.sp){left:-4px;top:-4px}
+body.consola.cb-h #game .cb-p{gap:14px;height:100%}
+.cb-h .cb-d{flex-flow:row wrap;align-content:flex-start;gap:9px 10px;padding:12px 10px 0 0}.cb-h .cb-l[data-s="1"] .cb-d{flex-direction:row-reverse;align-items:flex-start;padding:12px 0 0 10px}
+.cb-h .cb-bo{display:grid!important;grid-template-columns:repeat(3,14px);width:auto;margin-top:4px}.cb-h .cb-bo.seis{margin-top:-2px}.cb-h .cb-dos .cb-bo{display:none!important}
+.cb-h .cb-dos .cb-l{height:auto;gap:4px;padding:0;background:#2b2149}.cb-h .cb-dos .cb-l .cb-f{width:36px;height:36px}.cb-h .cb-dos .cb-l .cb-f img:not(.sp){left:-2px;top:-2px}
+.cb-h .cb-dos .cb-d,.cb-h .cb-dos .cb-l[data-s="1"] .cb-d{flex-flow:column nowrap;gap:4px;padding:3px 10px 0 0}.cb-h .cb-dos .cb-l[data-s="1"] .cb-d{align-items:flex-end;padding:3px 0 0 10px}
+.cb-h .cb-arr{position:absolute;inset:0;z-index:3}
+.cb-h #game:is([data-pant="pausa"],[data-pant="fin"]) :is(.cb-ch,.cb-cl),.cb-h #game[data-pant="banco"] .cb-ch+.cb-ch{display:none}
+.cb-h .cb-ch{top:98px;left:calc(16px + var(--sl));max-width:30%}.cb-h .cb-ch+.cb-ch{left:auto;right:calc(16px + var(--sr));max-width:36%}
+.cb-h .cb-dos .cb-ch{top:104px}.cb-h .cb-dos .cb-der{--fila:clamp(48px,calc((var(--vh) - 222px - var(--sb))/2),84px)}
+.cb-h .cb-cl{top:74px;bottom:auto;left:34%;right:34%}
+.cb-h .cb-bis{position:absolute;z-index:5;left:50%;top:14px;translate:-50% 0;margin:0;padding:0;background:none;box-shadow:none}.cb-h :is(.cb-led,.cb-lcd){display:none}
+#game[data-pant="fin"] .cb-pau{visibility:hidden}
+body.consola.cb-h #game .cb-pau{width:48px;height:44px;margin:0;padding-bottom:4px}
+.cb-h .cb-con{position:absolute;inset:0;padding:0 var(--sr) 0 var(--sl);container:cb-ancho/inline-size;background:none;pointer-events:none}
+.cb-h .cb-con>div{padding:0;max-height:none;margin:0}
+.cb-h .cb-con :is(button,.cb-pal,.cb-menu,.cb-banco,.cb-fin){pointer-events:auto}
+.cb-h .cb-mano{display:block}
+.cb-h .cb-izq{position:absolute;left:calc(22px + var(--sl));bottom:calc(14px + var(--sb));display:grid;grid-template:44px 44px/126px 58px;gap:14px 22px;align-items:end;align-content:end}
+.cb-h .cb-pal{grid-area:1/1/3/2;height:126px;align-self:end}.cb-h .cb-sol{grid-area:1/2;height:44px}.cb-h .cb-cam{grid-area:2/2;height:44px}.cb-h :is(.cb-cam,.cb-sol) span{display:none}
+.cb-h .cb-der{--fila:clamp(52px,calc((var(--vh) - 208px - var(--sb))/2),84px);position:absolute;right:calc(18px + var(--sr));bottom:calc(18px + var(--sb));width:212px;grid-template-rows:44px repeat(2,var(--fila));gap:12px}
+.cb-h .cb-atk span{height:28px;font-size:20px}.cb-h .cb-atk img{top:calc((100% - 28px)/2);width:32px;height:32px;margin:-16px 0 0 -16px}.cb-h .cb-atk strong{top:calc((100% - 28px)/2);margin-top:-16px;font-size:32px;line-height:32px}.cb-h .cb-atk em{display:none}
+.cb-h :is(.cb-der,.cb-izq,.cb-ren){transition:opacity .2s}.cb-h .tras{opacity:.42}
+.cb-h .cb-auto{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;inset:auto calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl))!important}
+.cb-h .cb-ren{grid-template:repeat(2,34px)/repeat(2,122px);grid-auto-flow:column;gap:12px}.cb-h .cb-r b{position:absolute;left:5px;width:26px;text-align:center}.cb-h .cb-r b svg{margin:auto}.cb-h .cb-r:not(.rec) b{display:none}.cb-h .cb-r.rec img{visibility:hidden}.cb-h .cb-pie{order:0;flex:0 1 auto}.cb-h .cb-ren[data-s="1"]{order:1}
+.cb-h .cb-r{font-size:18px;gap:6px;padding:0 8px 3px}.cb-h .cb-r img{width:20px;height:20px}
+body.consola.cb-h #game .cb-tom{flex:none;height:44px;padding:0 12px 3px;font-size:22px;gap:8px}body.consola.cb-h #game .cb-vel{flex:none;width:52px;height:44px;font-size:24px}
+@container cb-ancho (max-width:799px){.cb-h .cb-ren{grid-template-columns:repeat(2,44px)}.cb-h .cb-r{justify-content:center}.cb-h .cb-r span{display:none}.cb-h .cb-r b{left:0;right:0;width:auto}}
+@container cb-ancho (max-width:599px){.cb-h .cb-tom span{display:none}}
+/* Menús: dos pantallas, una al lado de la otra */
+.cb-h :is(.cb-inf,.cb-car){inset:0 50% 0 0;padding-top:88px}.cb-h .cb-car{padding-top:0}
+.cb-h .cb-con>:is(.cb-menu,.cb-banco,.cb-fin){inset:0 0 0 50%;padding:92px calc(24px + var(--sr)) calc(20px + var(--sb)) 24px;background:rgba(20,12,40,.82)}
+.cb-h .cb-con>.cb-fin{padding-top:20px;background:rgba(20,12,40,.66)}
+.cb-h .cb-inf table{font-size:20px;line-height:24px}
+.cb-esc.cb-h :is(.cb-marc,.cb-arr,.cb-bis,.cb-con){opacity:0;pointer-events:none!important;transition:opacity .15s}.cb-esc.cb-h .cb-con *{pointer-events:none!important}
+body.consola.cb-h .cw #trfSaltar{right:calc(18px + var(--sr));top:14px;height:40px}
+
+/* Al empezar, la consola se abre */
+.cb-abre .cb-marc{animation:cb-baja .32s steps(8) both}.cb-abre :is(.cb-con,.cb-bis){animation:cb-sube .32s steps(8) both}
+@keyframes cb-baja{from{transform:translateY(-110%)}}@keyframes cb-sube{from{transform:translateY(110%)}}
+@media(prefers-reduced-motion:reduce){body.consola #game *{animation:none!important;transition:none!important}}

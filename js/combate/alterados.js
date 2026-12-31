@@ -167,6 +167,7 @@ function etiquetas(m,y){
   cx.save();cx.globalAlpha=.35+.15*Math.sin(T*18);cx.strokeStyle=cx.fillStyle=(typeof PROT_COL!=='undefined'&&PROT_COL[m.prot.k])||'#93c5fd';cx.lineWidth=3;
   cx.beginPath();cx.ellipse(m.x,m.y-28,34,38,0,0,7);cx.stroke();cx.globalAlpha*=.25;cx.fill();cx.restore();
  }
+ if(enConsola())return;   // en el móvil no se leerían: salen en el marcador
  const l=[];if(m.ail)l.push(EST[m.ail.k]);for(const k in m.vol||{})l.push(VOL[k]);
  let x=m.x+24;cx.font='bold 8px system-ui';cx.textAlign='center';
  for(const E of l){cx.fillStyle=E.c;cx.fillRect(x,y-1,22,9);cx.fillStyle='#0f172a';cx.fillText(E.tag,x+11,y+6.5);x+=24}

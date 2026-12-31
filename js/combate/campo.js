@@ -187,6 +187,10 @@ function wtEfx(m,e,o){
  if(e.tf)return!o||m.tfDone||o.dead?0:.8;
  return undefined;
 }
+// Lo que hay en el campo ahora mismo: [nombre, segundos que le quedan (0 = no se dice)]. Lo amplían objetos-ataques.js y ataques-restantes.js.
+// Se escribe en la esquina del campo (aquí abajo) o, en el móvil, en su pantalla de combate (js/ui/consola.js).
+function hayEnCampo(){const c=campo,l=[];if(!c)return l;for(const k of['cl','te','sa'])if(c[k])l.push([NOM_CAMPO[c[k].k],isFinite(c[k].l)?c[k].l:0]);
+ if(c.dep.water)l.push(['Chorro de agua',c.dep.water]);if(c.dep.mud)l.push(['Chorro de barro',c.dep.mud]);return l}
 // Dibujo del clima y etiquetas del campo (dibujo.js, al final de draw)
 function dibujaCampo(){
  const c=campo;if(!c)return;
@@ -202,9 +206,8 @@ function dibujaCampo(){
   }
   if(cl=='sun'){const g=cx.createRadialGradient(W-60,30,5,W-60,30,260);g.addColorStop(0,'rgba(255,230,120,.45)');g.addColorStop(1,'rgba(255,200,60,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
  }
- const l=[];
- for(const k of['cl','te','sa'])if(c[k])l.push(NOM_CAMPO[c[k].k]+(isFinite(c[k].l)?' '+Math.ceil(c[k].l)+'s':''));
- if(c.dep.water)l.push('Chorro de agua '+Math.ceil(c.dep.water)+'s');if(c.dep.mud)l.push('Chorro de barro '+Math.ceil(c.dep.mud)+'s');
+ if(enConsola()){cx.restore();return}
+ const l=hayEnCampo().map(([n,t])=>n+(t?' '+Math.ceil(t)+'s':''));
  cx.font='bold 11px system-ui';cx.textAlign='left';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.7)';cx.fillStyle='#fff';
  l.forEach((s,i)=>{cx.strokeText(s,8,16+i*14);cx.fillText(s,8,16+i*14)});
  [0,1].forEach(side=>{

@@ -1,4 +1,4 @@
-/* MÓVIL: arreglos para pantallas táctiles y pequeñas, comunes a todos los modos. Es el último .css de index.html.
+/* MÓVIL: arreglos para pantallas táctiles y pequeñas, comunes a todos los modos. Detrás solo va combate.css (la pantalla de combate del móvil).
    Muchos .js añaden sus propios <style> después de este, así que aquí los selectores llevan un punto más (.cw #dmxBtn, .md-juego .md-pad…).
    Dos tamaños: móvil en vertical (hasta 560 px de ancho) y móvil en horizontal (hasta 520 px de alto). */
 
@@ -36,26 +36,14 @@ body #aj-b{right:max(10px,env(safe-area-inset-right,0px))}
 .cw #ban{z-index:6}   /* el cartel del final, por encima de la palanca: tapaba «Revancha» */
 .ge-row button.mn{justify-content:center}
 
-/* ---- Combate, en vertical ---- */
+/* ---- Simulador en vertical, y combates del Idle y del Laboratorio (la pantalla de combate de los demás modos es css/combate.css) ---- */
 @media(max-width:560px){
  h1{font-size:14.5px;letter-spacing:.5px;margin:6px 0 8px;white-space:nowrap}
  main:has(>#game[style*="block"])>h1{display:none}
  .fp{width:72px;height:72px}
- #game:not(.lab)>#bar{padding:0 40px;gap:5px}#game:not(.lab)>#bar button{padding:8px 9px;font-size:12.5px;white-space:nowrap}
  .fh .qa{flex:1 1 100%;margin:0}.fh .qa .qb{flex:1}
 }
 @media(max-width:560px),(orientation:landscape) and (max-height:520px){
- body{--esq:10px}
- /* Ataques de cada uno: una línea por ataque, con la barra debajo y un ✓ cuando está listo */
- #mvp .mp{padding:6px;font-size:12px}#mvp .ph{margin-bottom:5px}
- #mvp .pst{flex:1 1 100%;gap:2px}#mvp .pst span{flex:1 1 0;min-width:0;padding:1px 0;font-size:11px;overflow:hidden;white-space:nowrap}#mvp .pst small{font-size:7px}
- #mvp .pm{grid-template-columns:minmax(0,1fr);gap:4px}
- #mvp .mv{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:center;padding:3px 6px}
- #mvp .mv .cb{grid-area:2/1/3/3;height:4px;margin:3px 0 1px}#mvp .mv .cs{grid-area:1/2;min-width:26px}
- #mvp .mn span{display:none}#mvp .mv.rd .cs{font-size:0}#mvp .mv.rd .cs::before{content:"✓";font-size:13px;line-height:1}
- /* «Modos» y ajustes, arriba, en las esquinas: abajo tapaban los ataques */
- body:is([data-modo="simulador"],[data-modo="aventura"].av-combate):has(main>#game[style*="block"]:not(.lab)) :is(#mm-volver,#aj-b){position:absolute;top:calc(var(--esq) + env(safe-area-inset-top,0px));bottom:auto;width:36px;height:36px;padding:0;font-size:17px}
- body:is([data-modo="simulador"],[data-modo="aventura"].av-combate):has(main>#game[style*="block"]:not(.lab)) #mm-volver{font-size:0;margin:0}body:is([data-modo="simulador"],[data-modo="aventura"].av-combate):has(main>#game[style*="block"]:not(.lab)) #mm-volver::before{content:"⌂";font-size:21px;line-height:1}
  /* Control manual: los botones de transformar caben dentro del campo y no tapan el banquillo */
  .cw #megaBtn,.cw #zBtn,.cw #teraBtn,.cw #dmxBtn{right:8px;font-size:12px;letter-spacing:.5px;border-width:2px;min-height:36px;padding:5px 11px}
  .cw #megaBtn{bottom:8px}.cw #zBtn{bottom:50px;width:38px;height:38px;padding:0}.cw #teraBtn{bottom:94px}.cw #dmxBtn{bottom:136px}
@@ -66,31 +54,8 @@ body #aj-b{right:max(10px,env(safe-area-inset-right,0px))}
  .cw #banq button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 }
 
-/* ---- Combate, en horizontal: el campo en medio, entero, y todo lo demás a los lados ---- */
-/* El Idle coloca la arena a su manera (css/idle.css): por eso el :not de delante. */
-@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
- body:is([data-modo="simulador"],[data-modo="aventura"].av-combate) main{max-width:none;padding-top:6px}body{--esq:5px}
- main:has(>#game[style*="block"]:not(.lab))>h1{display:none}
- body:is([data-modo="simulador"],[data-modo="aventura"].av-combate) main>#game[style*="block"]:not(.lab){
-  --w:min(calc((100vh - 58px)*1.7778),58vw);display:grid!important;grid-template-columns:minmax(0,1fr) var(--w) minmax(0,1fr);grid-template-rows:auto auto repeat(4,minmax(0,1fr));gap:5px 8px}
- body:not([data-modo="idle"]) #game:not(.lab)>#bar{grid-area:1/1/2/4;flex-wrap:nowrap;margin:0}body:not([data-modo="idle"]) #game:not(.lab)>#bar button{padding:7px 10px;font-size:12.5px;white-space:nowrap}
- body:not([data-modo="idle"]) #game:not(.lab)>:is(#hud,#mvp:not([style*="none"])){display:contents!important}
- body:not([data-modo="idle"]) #game:not(.lab) :is(#h0,#hd0){grid-area:2/1;align-self:start}body:not([data-modo="idle"]) #game:not(.lab) :is(#h1,#hd1){grid-area:2/3;align-self:start}
- body:not([data-modo="idle"]) #game:not(.lab) :is(.hb,.hdb){padding:4px 8px}body:not([data-modo="idle"]) #game:not(.lab) .hst{min-height:0}body:not([data-modo="idle"]) #game:not(.lab) .hp{margin:2px 0}body:not([data-modo="idle"]) #game:not(.lab) .hdb .dm{margin:1px 0}body:not([data-modo="idle"]) #game:not(.lab) .hdb :is(.dv,.dt b){display:none}
-body:not([data-modo="idle"]) #game:not(.lab) :is(.hs,.hdb .dm>img){display:none}
- body:not([data-modo="idle"]) #game:not(.lab)>.cw{grid-area:2/2/7/3;align-self:start}
- body:not([data-modo="idle"]) #game:not(.lab) #mv0{grid-area:3/1/7/2;align-self:start}body:not([data-modo="idle"]) #game:not(.lab) #mv1{grid-area:3/3/7/4;align-self:start}body:not([data-modo="idle"]) #game:not(.lab) .pst{display:none}
- body:not([data-modo="idle"]) #game:not(.lab)>#log{grid-area:8/1/9/4;min-height:0}
- /* Con control manual: la palanca a la izquierda, fuera del campo, y los ataques a la derecha */
- body:not([data-modo="idle"]) #game.manual:not(.lab)>#mvp:not([style*="none"]){display:flex!important;grid-area:7/1/8/4}
- body:not([data-modo="idle"]) #game.manual:not(.lab)>#ctl{display:contents}
- body:not([data-modo="idle"]) #game.manual:not(.lab) #ctl .ma{grid-column:3;min-height:0;padding:3px 8px;margin:0}
- body:not([data-modo="idle"]) #game.manual:not(.lab) #ctl .ma:nth-child(1){grid-row:3}body:not([data-modo="idle"]) #game.manual:not(.lab) #ctl .ma:nth-child(2){grid-row:4}body:not([data-modo="idle"]) #game.manual:not(.lab) #ctl .ma:nth-child(3){grid-row:5}body:not([data-modo="idle"]) #game.manual:not(.lab) #ctl .ma:nth-child(4){grid-row:6}
- body:not([data-modo="idle"]) #game.manual:not(.lab) #ctl .mc{grid-area:3/1;align-self:start;min-height:34px;height:34px;margin:0}body:not([data-modo="idle"]) #game.manual:not(.lab) #ctl>div{grid-area:3/3/5/4!important}
- body:not([data-modo="idle"]) #game.manual:not(.lab).tactil #joy{left:auto;right:calc(100% + 24px);bottom:0;transform:scale(.9);transform-origin:50% 100%}
- /* Laboratorio: el campo entero en la pantalla */
- #game.lab>.cw{max-width:calc((100vh - 24px)*1.7778);margin:0 auto}
-}
+/* Laboratorio con el móvil girado: el campo entero en la pantalla */
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){#game.lab>.cw{max-width:calc((100vh - 24px)*1.7778);margin:0 auto}}
 
 /* ---- Mundo Misterioso: mapa, mensajes y todos los botones en una sola pantalla, sin deslizar ---- */
 @media(max-width:560px),(orientation:landscape) and (max-height:520px){

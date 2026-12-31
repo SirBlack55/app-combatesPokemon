@@ -36,9 +36,7 @@ const salaMagica=()=>!!(campo.mr>0);
 const objAnulado=m=>salaMagica()||!!(m.vol&&m.vol.embargo)||!!(m.hab&&!m.habOff&&HAB[m.hab]&&HAB[m.hab].sinObjeto);
 {const f0=fuentesH;fuentesH=function(m){const r=f0(m);if(!m.obj||!(salaMagica()||(m.vol&&m.vol.embargo)))return r;const O=OBJ_EQ[m.obj];return O?r.filter(x=>x!==O):r}}
 {const t0=tickCampo;tickCampo=function(dt){t0(dt);if(campo.mr>0&&(campo.mr-=dt)<=0){campo.mr=0;log('La Sala Mágica desaparece')}}}
-{const d0=dibujaCampo;dibujaCampo=function(){d0();if(!salaMagica())return;
- const c=campo,n=['cl','te','sa'].filter(k=>c[k]).length+(c.dep.water?1:0)+(c.dep.mud?1:0),s=NOM_CAMPO.magic+' '+Math.ceil(c.mr)+'s';
- cx.save();cx.font='bold 11px system-ui';cx.textAlign='left';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.7)';cx.fillStyle='#fff';cx.strokeText(s,8,16+n*14);cx.fillText(s,8,16+n*14);cx.restore()}}
+{const h0=hayEnCampo;hayEnCampo=function(){const l=h0();if(salaMagica())l.push([NOM_CAMPO.magic,campo.mr]);return l}}
 
 // ---- Efecto de cada baya al comérsela fuera de su condición (Picadura, Picoteo, Lanzamiento, Hora del Té, Atiborramiento) ----
 function efectoBaya(m,k){

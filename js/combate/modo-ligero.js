@@ -58,7 +58,7 @@ let CARTEL=null;
 function ponCartel(n,m,t,c){n=String(n||'');if(CARTEL&&CARTEL.n===n&&CARTEL.m===m&&CARTEL.t<CARTEL.d)return;CARTEL={n,m,c:c?c[1]:TRF.colorTipo(t),t:0,d:1.35,h:performance.now()}}
 {const d0=draw;draw=function(){d0.apply(this,arguments);const C=CARTEL;if(!C)return;const h=performance.now();C.t+=Math.min(.1,(h-C.h)/1000)*(paused?0:Math.max(1,spd));C.h=h;if(C.t>=C.d||!mons.includes(C.m)&&!C.m.dead){CARTEL=null;return}
  const P=TRF.posPant(C.m),a=1-TRF.tr(C.t,.35,.8);cx.save();cx.setTransform(sc,0,0,sc,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';if(a>0&&!C.m.dead){const r=60*Math.sqrt(C.m.dmxK||1);TRF.ondaC(P.x,P.y,r*2.2,TRF.tr(C.t,0,.5),C.c,12,1,r*.4);glow(P.x,P.y,r*1.6,C.c,.55*a)}
- TRF.rotulo(C.t,{grande:C.n.toUpperCase(),chico:`${TRF.nombre(C.m)} ${C.m.side?'🔴':'🔵'}`,cols:[C.c,'#ffffff',C.c],claro:.2,fin:1-TRF.tr(C.t,C.d-.25,C.d),y:392});cx.restore()}}
+ TRF.rotulo(C.t,{grande:C.n.toUpperCase(),chico:`${TRF.nombre(C.m)} ${C.m.side?'🔴':'🔵'}`,cols:[C.c,'#ffffff',C.c],claro:.2,fin:1-TRF.tr(C.t,C.d-.25,C.d),y:392-(H-VISOR.h)});cx.restore()}}
 
 // ---- Sin transformaciones (modo ligero o rutas del Idle) ----
 for(const k of ['puedeMega','puedeUltra','puedeTera','puedeDinamax','puedeEternamax','puedeZ']){const f0=window[k];if(typeof f0==='function')window[k]=function(m){return LIGERO.on||!RUTAS.transf?false:f0.apply(this,arguments)}}

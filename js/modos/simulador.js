@@ -5,7 +5,7 @@ function toSetup(){$('#game').style.display='none';$('#setup').style.display='fl
 $('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='sp'){spd=spd==1?2:spd==2?3:spd==3?.5:1;b.textContent='Velocidad x'+spd}
  else if(b.id=='pa'){paused=!paused;b.textContent=paused?'Seguir':'Pausa'}
- else if(b.id=='tg'){showMv=!showMv;$('#mvp').style.display=showMv?'flex':'none';b.textContent=showMv?'Ocultar ataques':'Mostrar ataques'}else if(b.id=='rs')toSetup()};
+ else if(b.id=='tg'){showMv=!showMv;$('#mvp').style.display=showMv?'flex':'none';b.textContent=showMv?'Ocultar ataques':'Mostrar ataques'}else if(b.id=='rs')alSalirCombate?alSalirCombate():toSetup()};
 $('#ban').onclick=e=>{if(e.target.id=='rv')start();if(e.target.id=='ch')toSetup()};
 $('#go').onclick=start;
 // Combate montado por otro modo (la aventura): eqs = [equipo azul, equipo rojo], cada uno una lista de {t, s, uid…}. Pasa por start(), que es quien

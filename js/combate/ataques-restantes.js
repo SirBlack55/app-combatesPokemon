@@ -175,8 +175,4 @@ const EX_PESO={
  if(campo.ion>0)campo.ion-=dt;if(campo.cerrojo>0)campo.cerrojo-=dt;
  if(campo!==ultCampoR){ultCampoR=campo;deseo[0]=deseo[1]=0}}}
 let ultCampoR=null;
-{const d0=dibujaCampo;dibujaCampo=function(){d0();
- const c=campo,L=[c.grav>0&&NOM_CAMPO.gravedad+' '+Math.ceil(c.grav)+'s',c.ion>0&&NOM_CAMPO.ion,c.cerrojo>0&&NOM_CAMPO.cerrojo].filter(Boolean);if(!L.length)return;
- const n=['cl','te','sa'].filter(k=>c[k]).length+(c.dep.water?1:0)+(c.dep.mud?1:0)+(c.mr>0?1:0);
- cx.save();cx.font='bold 11px system-ui';cx.textAlign='left';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.7)';cx.fillStyle='#fff';
- L.forEach((s,i)=>{const y=16+(n+i)*14;cx.strokeText(s,8,y);cx.fillText(s,8,y)});cx.restore()}}
+{const h0=hayEnCampo;hayEnCampo=function(){const l=h0(),c=campo;if(c.grav>0)l.push([NOM_CAMPO.gravedad,c.grav]);if(c.ion>0)l.push([NOM_CAMPO.ion,0]);if(c.cerrojo>0)l.push([NOM_CAMPO.cerrojo,0]);return l}}
