@@ -103,9 +103,10 @@ function pintaPanel(o,y){clase(FC,'abre',panel);if(!panel)return;TIT.textContent
  html(FIL,A&&B&&conFil?`<div class="fc-ty">${TERA_TIPOS.slice(0,18).map(t=>`<button data-f="ty" data-v="${t}" aria-pressed="${F.ty===t}" aria-label="${NT[t]}" title="${NT[t]}" style="${tono(t)}"><img alt="" src="${ICO[t]}"></button>`).join('')}</div>${O('cat',[['','Todos'],['phy','Físico'],['spe','Especial'],['sta','Estado']])}${orig==='apr'?O('me',[['','Todos'],['nivel','Nivel'],['mt','MT'],['tutor','Tutor'],['egg','Huevo']]):''}${O('so',[...(orig==='apr'?[['nivel','Por nivel']]:[['nivel','Por nombre']]),['poder','Por potencia'],...(orig==='apr'?[['nombre','Por nombre']]:[])])}`:'');
  lista(o,y)}
 // Prepara la lista entera y la va poniendo por tandas al deslizar
-function lista(o,y){const k=[panel,o.t,orig,...Object.values(F),panel==='forma'?formas(o).length:''].join('|');if(k!==visto){visto=k;L=LISTA[panel](o,y);LIS.textContent='';LIS.scrollTop=0;puestos=0;mas();if(!L.length)LIS.innerHTML='<p class="eq-no">Nada con ese nombre</p>'}marcaLista(o,y)}
+function lista(o,y){const k=[panel,o.t,orig,...Object.values(F),panel==='forma'?formas(o).length:''].join('|');if(k!==visto){visto=k;L=LISTA[panel](o,y);LIS.textContent='';LIS.scrollTop=0;puestos=0;mas();sigue();if(!L.length)LIS.innerHTML='<p class="eq-no">Nada con ese nombre</p>'}marcaLista(o,y)}
 function mas(){const n=puestos;puestos=Math.min(L.length,n+40);LIS.insertAdjacentHTML('beforeend',L.slice(n,puestos).map(x=>x.h).join(''))}
-LIS.addEventListener('scroll',()=>{if(puestos<L.length&&LIS.scrollTop+LIS.clientHeight>LIS.scrollHeight-500){mas();const o=act();if(o)marcaLista(o,TY[o.t])}},{passive:true});
+function sigue(){const n=puestos;while(puestos<L.length&&LIS.clientHeight&&LIS.scrollTop+LIS.clientHeight>LIS.scrollHeight-500)mas();return puestos>n}
+LIS.addEventListener('scroll',()=>{const o=sigue()&&act();if(o)marcaLista(o,TY[o.t])},{passive:true});
 // Señala lo que ya tiene puesto, sin rehacer la lista
 function marcaLista(o,y){const at=new Set(o.s.filter(p=>p!=null).map(p=>{const v=mkmv(o.t,y.pool[p]);return v.key||v.n}));
  for(const e of LIS.children){const d=e.dataset;if(d.a!=null)clase(e,'on',at.has(d.a));else if(d.e!=null)clase(e,'on',panel==='hab'?d.e===(o.hab||''):panel==='obj'?d.e===(o.obj||''):panel==='tera'?d.e===(o.tera||''):(formas(o).find(f=>f.act)||{}).v===d.e)}}

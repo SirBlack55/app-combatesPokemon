@@ -72,14 +72,16 @@ function rueda(){const L=$$('.eq-c.gira');if(!L.length||giro)return;const P=Sele
 const TONOS=Object.fromEntries(Object.entries(TONO).map(([k,T])=>[k,[T[0],mez(T[0],'#1d1530',.55)]]));
 let L=[],puestos=0,ancho=0,visto='';
 const losa=d=>{const[a,b]=d.t;return`<button class="eq-p" data-id="${d.id}" title="${d.n}" style="--a:${TONOS[a][0]};--b:${TONOS[b||a][0]};--d:${TONOS[a][1]}"><span class="eq-f">${cara(d.id)}</span><span class="eq-n">${d.n}</span></button>`};
-function llena(){const t=buscando?BUS.value:'',k=[t,F.reg,F.modo,...F.tipos].join();if(k===visto)return;visto=k;L=t?Selec.busca(t):Selec.lista();G.textContent='';PAN.scrollTop=0;puestos=0;mas();
+function llena(){const t=buscando?BUS.value:'',k=[t,F.reg,F.modo,...F.tipos].join();if(k===visto)return;visto=k;L=t?Selec.busca(t):Selec.lista();G.textContent='';PAN.scrollTop=0;puestos=0;mas();sigue();
  if(!L.length)G.innerHTML='<p class="eq-no">Ninguno. Prueba con otros filtros.</p>'}
 function mas(){const n=puestos;puestos=Math.min(L.length,n+(n?60:80));G.insertAdjacentHTML('beforeend',L.slice(n,puestos).map(losa).join(''));letras([...G.children].slice(n));marca();clase(CRE,'ya',puestos>=L.length)}
+// Se van poniendo por tandas: siempre hay de sobra por debajo de lo que se ve. En un monitor grande la primera tanda cabe entera y no se podría deslizar para pedir más
+function sigue(){while(puestos<L.length&&PAN.clientHeight&&PAN.scrollTop+PAN.clientHeight>PAN.scrollHeight-700)mas()}
+PAN.addEventListener('scroll',sigue,{passive:true});
 // Los nombres largos, con la letra más pequeña para que quepan
-function letras(E){if(!ancho)return;for(const e of E){const n=e.lastElementChild;if(n&&n.className==='eq-n'){const t=talla(n.textContent,ancho-2,[16,15,14,13,12]);n.style.fontSize=t<16?t+'px':''}}}
+function letras(E){if(!ancho)return;const T=ancho<100?[16,15,14,13,12]:[20,18,17,16];for(const e of E){const n=e.lastElementChild;if(n&&n.className==='eq-n'){const t=talla(n.textContent,ancho-2,T);n.style.fontSize=t<T[0]?t+'px':''}}}
 // Los que ya están en un equipo llevan su marco
 function marca(){const M=[0,1].map(s=>new Set([...TM[s].map(o=>Selec.especie(o.t)),...Selec.viene[s].map(p=>p.id)]));for(const e of G.children)if(e.dataset.id){clase(e,'az',M[0].has(+e.dataset.id));clase(e,'ro',M[1].has(+e.dataset.id))}}
-PAN.addEventListener('scroll',()=>{if(puestos<L.length&&PAN.scrollTop+PAN.clientHeight>PAN.scrollHeight-700)mas()},{passive:true});
 function pintaRegion(){const n=F.reg==='t'?'Todas':NOM_REGION[F.reg],T=[...F.tipos];html(REG,`<b>${n}</b>${T.length&&T.length<4?T.map(t=>`<img alt="" src="${ICO[t]}">`).join(''):T.length?`<i>${T.length} tipos</i>`:''}<small>${Selec.lista().length}</small>`);
  clase(q('.eq-tit [data-k=filtros]:last-child'),'hay',T.length)}
 const REGS=['t',...NOM_REGION.keys()],pasa=d=>Selec.filtra({reg:REGS[(REGS.indexOf(F.reg)+d+REGS.length)%REGS.length]});
@@ -138,7 +140,7 @@ Selec.alCambiar(pinta);Selec.alDecir((s,mal)=>{dice(s,mal);if(typeof Ficha!=='un
 // Al entrar en el modo (o al volver de un combate) y al cambiar el tamaño
 new MutationObserver(()=>{if(visible()){Selec.recupera();pinta();setTimeout(precarga,300)}pintaBarra()}).observe(document.body,{attributes:true,attributeFilter:['data-modo']});
 new MutationObserver(pintaBarra).observe(S,{attributes:true,attributeFilter:['hidden']});
-if(window.ResizeObserver)new ResizeObserver(()=>{const e=G.querySelector('.eq-n');if(!e)return;const w=e.clientWidth;if(w&&w!==ancho){ancho=w;letras(G.children)}LCD._t=null;if(!msg&&visible())escribe(...guia())}).observe(PAN);
+if(window.ResizeObserver)new ResizeObserver(()=>{sigue();const e=G.querySelector('.eq-n');if(!e)return;const w=e.clientWidth;if(w&&w!==ancho){ancho=w;letras(G.children)}LCD._t=null;if(!msg&&visible())escribe(...guia())}).observe(PAN);
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Jersey 10"').then(()=>{letras(G.children)}).catch(()=>{});
 return{pinta,cara,caraDe,tiembla,visible,suena,alto};
 })();
