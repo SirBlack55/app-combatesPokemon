@@ -18,7 +18,7 @@ function labLanza(m,o,base){if(!m||!o||!base)return;m.tg=o;let mv={...base,acc:1
 function labFire(){if(!labMv)return;if(labChq)return labChoque();const m=mons[labSide],o=labObj();if(!m||!o)return;o.tg=m;labLanza(m,o,labMv)}
 function labChoque(){const m=mons[labSide],o=labObj();if(!m||!o||!labMv)return;labLanza(m,o,labMv);labLanza(o,m,labMv2||labMv)}
 async function labMove(name){name=name.trim().toLowerCase().replace(/\s+/g,'-');let mv=null;try{mv=await mvData({n:name,u:API+'move/'+name+'/'})}catch(e){}if(!mv&&CUSTOM[name])mv=CUSTOM[name].fallback();return mv}
-async function labStart(){const a=+$('#la').value||18,b=+$('#lb').value||143;$('#setup').style.display=$('#go').style.display=$('#srch').style.display='none';$('#game').style.display='block';$('#game').classList.add('lab');$('#lst').textContent='Cargando Pokémon…';
+async function labStart(){const a=+$('#la').value||18,b=+$('#lb').value||143;verEquipos(false);$('#game').classList.add('lab');$('#lst').textContent='Cargando Pokémon…';
  try{const ka=await loadSp(a),kb=await loadSp(b);mons=[];ents=[];ps=[];txt=[];rg=[];scars=[];campo=nuevoCampo();logs=[];team=[[],[]];over=true;paused=false;inGame=true;lab=1;bn=null;$('#ban').style.display='none';rs();
   spawn(0,{t:ka,s:[0],used:false});spawn(1,{t:kb,s:[0],used:false});
   if(lab2){const ka2=await loadSp(+$('#la2').value||6),kb2=await loadSp(+$('#lb2').value||9);spawn(0,{t:ka2,s:[0],used:false});spawn(1,{t:kb2,s:[0],used:false})}
@@ -26,7 +26,7 @@ async function labStart(){const a=+$('#la').value||18,b=+$('#lb').value||143;$('
   mons.forEach((m,i)=>{const y=(lab2?(i<2?160:300):230)*CAMPO_ESC;m.slot=i<2?0:1;m.lab=1;m.enter=0;m.y=y;m.home={x:m.x,y};m.mv=[];m.mc=[];m.max=m.hp=99999});
   mons[0].tg=mons[1];mons[1].tg=mons[0];if(lab2){mons[2].tg=mons[1];mons[3].tg=mons[0]}if(labSide>=mons.length)labSide=0;labTg=null;labPinta();$('#lst').textContent=labMv?'Listo. Pulsa ▶ Probar para repetir.':'Escribe el ID de un ataque y pulsa ▶ Probar.';
   clearInterval(labT);labT=setInterval(()=>{if(!lab)return;if(labBusy()){labIdle=0;return}labIdle+=200;if(labAuto&&labMv&&labIdle>=1400){labIdle=0;labFire()}},200)}catch(e){$('#lst').textContent=ERR}}
-$('#labb').onclick=labStart;$('#la').onchange=$('#lb').onchange=labStart;
+$('#la').onchange=$('#lb').onchange=labStart;
 // Botones de ataques con animación propia: pestaña "Últimos" (la última tanda, ULTIMOS_ATAQUES) y "Todos" con buscador
 const labCustom=()=>Object.keys(CUSTOM).filter(k=>k[0]!=='_'&&CUSTOM[k].fallback&&CUSTOM[k].fallback());
 let labPest='ult';

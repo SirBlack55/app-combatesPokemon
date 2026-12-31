@@ -108,7 +108,7 @@ function brilloGeneral(k){if(!(k>0))return;const W4=cv.width>>2,H4=cv.height>>2;
  for(let i=1;i<4;i++){const q=_bl[i].getContext('2d');q.globalCompositeOperation='copy';q.drawImage(_bl[i-1],0,0,_bl[i].width,_bl[i].height)}
  cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='lighter';cx.imageSmoothingEnabled=true;for(let i=1;i<4;i++){cx.globalAlpha=k*[0,.55,.6,.65][i];cx.drawImage(_bl[i],0,0,cv.width,cv.height)}cx.restore()}
 // ---- Rótulo grande (nombre de la transformación) ----
-const DOS=/^(mr|mime|tapu|type|ho|porygon|jangmo|hakamo|kommo|nidoran|great|scream|brute|flutter|slither|sandy|iron|wo|chien|ting|chi|roaring|walking|gouging|raging)$/i;
+const DOS=/^(mr\.?|mime|código|tapu|type|ho|porygon|jangmo|hakamo|kommo|nidoran|great|scream|brute|flutter|slither|sandy|iron|wo|chien|ting|chi|roaring|walking|gouging|raging)$/i;
 function nombre(m){const y=TY[m.t]||{n:''},p=String(y.n).split(/[ ~]/),n=DOS.test(p[0])&&p[1]&&!(p[0].toLowerCase()==='porygon'&&p[1]!=='z')?2:1;return p.slice(0,n).map(s=>s.replace(/^./,c=>c.toUpperCase())).join(' ')}
 const LETRA='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 function rotulo(t,o){const u=sale(t/.32);if(u<=0)return;const f=o.fin==null?1:o.fin,y=o.y||400;cx.save();cx.globalAlpha=f;cx.textAlign='center';cx.textBaseline='alphabetic';cx.lineJoin='round';

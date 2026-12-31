@@ -32,7 +32,7 @@ async function transforma(k){if(!lab||MEGA_ANIM)return;await labStart();const m=
 $('#ltr').onclick=e=>{const b=e.target.closest('button[data-tr]');if(b)transforma(b.dataset.tr)};
 $('#ltr').onchange=e=>{if(e.target.id==='ltt')tipo=e.target.value};
 {const s0=labStart;labStart=async function(){await s0();pinta()}}
-$('#labb').onclick=()=>labStart();for(const i of['#la','#lb'])$(i).onchange=()=>labStart();
+for(const i of['#la','#lb'])$(i).onchange=()=>labStart();
 {const p0=labPinta;labPinta=function(){p0();pinta()}}
 {const f0=labFire;labFire=function(){if(MEGA_ANIM)return;return f0()}}   // el ataque automático espera a que acabe la escena
 })();

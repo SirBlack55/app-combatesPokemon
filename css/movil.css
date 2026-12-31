@@ -1,4 +1,4 @@
-/* MÓVIL: arreglos para pantallas táctiles y pequeñas, comunes a todos los modos. Detrás solo va combate.css (la pantalla de combate del móvil).
+/* MÓVIL: arreglos para pantallas táctiles y pequeñas, comunes a todos los modos. Detrás solo van combate.css (la pantalla de combate del móvil) y equipos.css (la de elegir equipos).
    Muchos .js añaden sus propios <style> después de este, así que aquí los selectores llevan un punto más (.cw #dmxBtn, .md-juego .md-pad…).
    Dos tamaños: móvil en vertical (hasta 560 px de ancho) y móvil en horizontal (hasta 520 px de alto). */
 
@@ -9,7 +9,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{touch-action:pan-x pan-y}
 @media(pointer:coarse){
  /* Al tocar un campo con letra de menos de 16 px, el iPhone acerca la pantalla él solo */
- :is(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=file]),select,textarea):not(.pf *){font-size:16px!important}
+ :is(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=file]),select,textarea):not(.pf *,#setup *){font-size:16px!important}
  /* Mantener pulsado no selecciona textos ni saca el menú de las imágenes */
  body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
  :is(input,textarea,pre,code){-webkit-user-select:text;user-select:text}
@@ -26,10 +26,7 @@ body #aj-b{right:max(10px,env(safe-area-inset-right,0px))}
 @media(orientation:landscape) and (max-height:520px) and (min-width:640px){body .id-nav{right:max(10px,env(safe-area-inset-right,0px))}}
 
 /* ---- Nada más ancho que la pantalla (si algo se sale, el móvil encoge la página entera) ---- */
-.tp{min-width:min(290px,100%)}
-.fi,.mp{min-width:0}
-.fh{flex-wrap:wrap}.fh>div:nth-child(2){flex:1;min-width:150px}
-.mg{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+.mp{min-width:0}
 .pm{grid-template-columns:repeat(2,minmax(0,1fr))}
 .md-card .md-bs{flex-wrap:wrap}.md-card .md-bs button{flex:1 1 auto;min-height:32px;padding:4px 6px}
 .cw~#ctl .mc{padding:0;text-align:center}
@@ -40,8 +37,6 @@ body #aj-b{right:max(10px,env(safe-area-inset-right,0px))}
 @media(max-width:560px){
  h1{font-size:14.5px;letter-spacing:.5px;margin:6px 0 8px;white-space:nowrap}
  main:has(>#game[style*="block"])>h1{display:none}
- .fp{width:72px;height:72px}
- .fh .qa{flex:1 1 100%;margin:0}.fh .qa .qb{flex:1}
 }
 @media(max-width:560px),(orientation:landscape) and (max-height:520px){
  /* Control manual: los botones de transformar caben dentro del campo y no tapan el banquillo */

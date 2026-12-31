@@ -3,7 +3,7 @@
    y en #game data-pant = mano | auto | banco | pausa | fin: lo que enseña la consola.
    Todo a 2 px por píxel. .rel = botón con relieve (--a color, --b luz, --c sombra). --m1…--m4 son los colores del modo (MODOS en menu-modos.js). */
 #cb{display:none}
-body.consola{overflow:hidden}
+body.consola{overflow:hidden;background:#2b2149}
 body.consola #cb{display:contents}
 body.consola :is(#mm-volver,#aj-b),body.consola #game>:is(#bar,#hud,#mvp,#log,#ctl,#labui),body.consola .cw>:is(#ban,#banq,#megaBtn,#zBtn,#teraBtn,#dmxBtn,#joy){display:none!important}
 body.consola[data-modo] main>section#game{--o:#1d1530;--px:"Jersey 10",system-ui,sans-serif;

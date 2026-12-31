@@ -85,9 +85,9 @@ Ajustes.añade('general',{id:'temblor',n:'Temblor de pantalla',d:'Cuánto se mue
  R('restos',{n:'Restos de los ataques',d:'Fuego, hielo o charcos que se quedan en el campo.',tipo:'si',def:true});
  R('fogonazos',{n:'Fogonazos',d:'Destellos de los golpes fuertes a pantalla completa.',tipo:'si',def:true});
  R('fps',{n:'Fotogramas por segundo',d:'Con 30 se gasta menos batería. En el modo Idle nunca pasa de 60.',tipo:'lista',op:{'0':'Sin tope','60':'60','30':'30'},def:'0',num:1});
- // El botón de velocidad del simulador es el mismo ajuste; el laboratorio lleva la suya
+ // El botón de velocidad del simulador es el mismo ajuste; el laboratorio lleva la suya (empieza en x1: ver equipos.js)
  $('#bar').addEventListener('click',e=>{if(e.target.id==='sp')Ajustes.pon('r-vel',String(spd))});
- if($('#labb'))$('#labb').addEventListener('click',()=>{spd=1});$('#lex').addEventListener('click',()=>ponVelocidad(RENDI.vel))}
+ $('#lex').addEventListener('click',()=>ponVelocidad(RENDI.vel))}
 // ---- Idle ----
 Ajustes.añade('idle',{id:'idle-vel',n:'Velocidad en las rutas',d:'Se recuerda la última que elijas.',tipo:'lista',op:{'1':'x1','2':'x2','3':'x3'},def:'1',pon:v=>ModoIdle.ajusta('vel',+v)});
 Ajustes.añade('idle',{id:'idle-transf',n:'Transformaciones en las rutas',d:'Mega, Tera, Dinamax y movimientos Z contra salvajes. Los combates duran más.',tipo:'si',def:false,pon:v=>ModoIdle.ajusta('transf',!!v)});
@@ -111,7 +111,7 @@ for(const[k,boton,n,d]of[['copas','Sumar','🧪 200 copas y 500 monedas','Para l
  Ajustes.añade('torres',{id:'torres-'+k,n,d,boton,tipo:'accion',pon:()=>{if(k!=='borra'||confirm('¿Borrar toda tu partida de Duelo de Torres?'))ModoTorres.prueba(k)}});
 // ---- Simulador (los guardan sus propios archivos: manual.js y dobles-simulador.js) ----
 Ajustes.añade('simulador',{id:'manual',n:'Control manual',d:'Manejas tú al Pokémon azul. También vale en los combates de la aventura.',tipo:'si',lee:()=>modoManual,pon:v=>ponManual(v)});
-Ajustes.añade('simulador',{id:'dobles',n:'Combates 2 contra 2',d:'Cada equipo necesita al menos 2 Pokémon. Se aplica en el próximo combate.',tipo:'si',lee:()=>modoDobles,pon:v=>{if(modoDobles!==v&&$('#dob'))$('#dob').onclick()}});
+Ajustes.añade('simulador',{id:'dobles',n:'Combates 2 contra 2',d:'Cada equipo necesita al menos 2 Pokémon. Se aplica en el próximo combate.',tipo:'si',lee:()=>modoDobles,pon:v=>ponDobles(!!v)});
 Ajustes.añade('simulador',{id:'campo',n:'Campo de batalla',d:'Al azar o siempre el mismo. Vale también para los eventos del gacha.',tipo:'accion',boton:'Elegir',pon:()=>EligeCampo.abre()});
 // ---- Botón del laboratorio: es el mismo ajuste ----
 {const l=document.querySelector('#lauto');if(l){const n=document.createElement('button');n.id='lpix';const p=()=>{n.textContent='🟪 Estilo píxel: '+(Ajustes.valor('pixel')?'sí':'no')};n.title='Compara con y sin pixel art: cambia a la vez las cuatro opciones de ⚙️ General';

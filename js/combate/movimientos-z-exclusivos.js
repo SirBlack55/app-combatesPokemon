@@ -36,7 +36,7 @@ const ZX={   // cristal: datos
 };
 for(const[k,X]of Object.entries(ZX))OBJ_EQ[k]={n:X.n,i:'💠',g:'Cristal Z',d:k==='ultranecrozium-z'
  ?'Necrozma Melena Crepuscular o Alas del Alba hace el Ultraestallido (Ultra-Necrozma) y su Fotogeyser pasa a ser Fotodestrucción Apocalíptica.'
- :`Una vez por combate, ${X.quien} convierte su ${X.base.replace(/-/g,' ')} en ${X.zn}.`};
+ :`Una vez por combate, ${X.quien} convierte su ${(AtaquesDatos.api(X.base)||{names:[{name:X.base.replace(/-/g,' ')}]}).names[0].name} en ${X.zn}.`};
 // Ataques que ignoran las habilidades del rival (como Rompemoldes)
 const ROMPE_MOV=new Set(['sunsteel-strike','moongeist-beam','photon-geyser','searing-sunraze-smash','menacing-moonraze-maelstrom','light-that-burns-the-sky']);
 {const f0=fuentesH;fuentesH=function(m){const r=f0(m),A=H_ATQ;

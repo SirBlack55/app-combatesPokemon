@@ -178,8 +178,7 @@ const ModoAventura=(()=>{
     return new Promise(res=>{
       const cerrar=r=>{
         alContinuar=null;alTerminarCombate=null;alSalirCombate=null;over=true;inGame=false;
-        $('#game').style.display='none';$('#ban').style.display='none';
-        $('#setup').style.display='flex';$('#go').style.display='block';$('#srch').style.display='block';   // como toSetup(), para no romper el simulador
+        verEquipos(true);$('#ban').style.display='none';   // como toSetup(), para no romper el simulador
         document.body.classList.remove('av-combate');$('#rs').textContent='Equipos';
         res(r);
       };

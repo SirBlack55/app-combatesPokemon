@@ -14,18 +14,21 @@ index.html              pantallas y lista de scripts (el ORDEN importa)
 construir.py            junta todo en un único archivo
 css/estilo.css          estilos (tema oscuro)
 css/movil.css           arreglos para el móvil, comunes a todos los modos
-css/combate.css         pantalla de combate del móvil (va la última)
-img/                    campo.jpg y tipos/<tipo>.png (iconos de tipo)
+css/combate.css         pantalla de combate del móvil
+css/equipos.css         pantalla de equipos del simulador (va la última)
+img/                    campo.jpg, tipos/<tipo>.png (iconos de tipo) y caras/<región>.webp (las caras de los 1.025 Pokémon)
 js/
   nucleo/               base (utilidades), aleatorio (semilla), estado (variables globales),
                         efectos (partículas, ondas, explosiones), dibujo (canvas), bucle (paso fijo 1/60 s)
   datos/                tipos (colores, tabla de efectividad), iconos, movimientos genéricos,
-                        estadisticas (TY = Pokémon cargados), pokeapi (carga), conversor (ataque API → ataque del juego)
+                        estadisticas (TY = Pokémon cargados), pokeapi (carga), conversor (ataque API → ataque del juego),
+                        pokedex (DEX: nombre, tipos y región de los 1.025), ataques-datos (los datos de todos los ataques) y formas-nombres
   combate/              luchadores (spawn), ia (elige ataque), movimiento (cada paso), ataque, dano,
                         estados (curar/subir stats), entidades (proyectiles, rayos, ondas…)
   ataques/              _ayudas.js (registro CUSTOM + ayudas) y UN archivo por ataque con animación propia
                         _plantilla.js = modelos para copiar (no se carga)
-  ui/                   hud (cuadros de vida y panel de ataques), consola (pantalla de combate del móvil), seleccion (equipos), buscador, laboratorio
+  ui/                   hud (cuadros de vida y panel de ataques), consola (pantalla de combate del móvil), seleccion (qué hay en cada equipo),
+                        equipos (la pantalla para elegirlos), ficha (cada Pokémon del equipo), laboratorio
   modos/                un archivo por modo, y menu-modos.js: la lista MODOS y el paso de uno a otro
   inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista) y pixel.js (iconos)
   principal.js          arranque
@@ -55,6 +58,14 @@ Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
 * Las caras son del PMD Sprite Repository (piden que se les cite: sale en la pausa). `js/datos/retratos.js` dice cuáles existen de cada Pokémon.
 * `VISOR` (`js/nucleo/camara.js`) es la parte del campo que se ve de verdad con el móvil girado.
 
+## Pantalla de equipos del simulador
+Como la de elegir luchador en un juego de pelea: los dos equipos arriba y las caras de todos los Pokémon debajo. Se dibuja dentro de `#setup`, con su propio reparto para móvil de pie, móvil girado y ordenador (`css/equipos.css`).
+* `js/ui/seleccion.js` guarda lo elegido (`TM`), los filtros y el sorteo, y no dibuja nada. Quien cambie `TM` por su cuenta llama a `rend()`.
+* `js/ui/equipos.js` dibuja la pantalla. `js/ui/ficha.js`, lo que sale al tocar a uno del equipo: ataques, habilidad, objeto, teratipo, forma y Gigamax.
+* Los equipos y los filtros se recuerdan en el navegador (`equipos-puestos-v1` y `equipos-v1`).
+* `pokedex.js`, `ataques-datos.js` y `formas-nombres.js` están generados con los datos de la PokéAPI. Al elegir un Pokémon solo se descargan sus estadísticas y qué ataques aprende.
+* `verEquipos(true)` enseña esta pantalla y `verEquipos(false)`, el combate.
+
 ## Pantalla de inicio
 Tu entrenador en el centro de un campo (cambia cada vez) y el botón «Modos», del que salen los botones. Cada botón se define en su entrada de `MODOS` (`js/modos/menu-modos.js`): `dib` es su dibujo (`img/inicio/`, 45 píxeles de alto) y `col` sus cuatro colores. Estilos en `css/inicio.css`.
 Los sprites de entrenador se cargan de Pokémon Showdown, que pide citar al autor y no modificarlos: el perfil dice de quién es cada uno.
@@ -66,7 +77,7 @@ Se elige en `js/ui/campos-selector.js`; `js/datos/campos-decorado.js` dice qué 
 ## Añadir un modo de juego (torneo, campaña, retos…)
 Un modo es un archivo nuevo en `js/modos/`. Piezas que ya existen para apoyarse en ellas:
 * `TM` = los dos equipos que se van a enfrentar: `[[{t:'p25',s:[0,1,2,3]},…],[…]]` (`t` = clave del Pokémon
-  cargado con `loadSp(id)`, `s` = índices de sus 4 ataques). Un modo solo tiene que rellenarlo.
+  cargado con `loadSp(id)`, `s` = índices de sus 4 ataques, o `null` si el hueco está vacío). Un modo solo tiene que rellenarlo.
 * `start()` arranca un combate con `TM`; `toSetup()` vuelve a la selección.
 * `alTerminarCombate = (ganador)=>{…}` → gancho que se llama al terminar cada combate (0 = 🔵, 1 = 🔴).
   Ahí un torneo avanza de ronda, una campaña guarda el progreso, etc.
