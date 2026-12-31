@@ -14,7 +14,7 @@ const ORDENES={nivel:['Nivel',(a,b)=>b.nivel-a.nivel||a.id-b.id],numero:['Númer
 let orden='nivel',busca='',sel=null;
 const poke=(p,k='ficha')=>{const i=enEquipo(p.uid);return`<button class="md-c${i===0?' lid':i>0?' eq':''}" data-k="${k}:${p.uid}" data-uid="${p.uid}">${retrato(p.id)}${i===0?obj('lider',1):''}${nombreB(p.id)}<small>Nv ${p.nivel}</small></button>`};
 const lista=()=>{const t=llano(busca.trim());return P().pokes.filter(p=>!t||llano(M.nm(p.id)).includes(t)||String(p.id)===t).sort(ORDENES[orden][1])};
-const cuatro=()=>{const E=M.equipo();return[0,1,2,3].map(i=>E[i]?poke(E[i]):`<button class="md-c vac" data-k="mete" aria-label="Añadir un Pokémon al equipo">${Pixel.ic('mas',4)}<b>Añadir</b></button>`).join('')};
+const cuatro=()=>{const E=M.equipo();return[0,1,2,3].map(i=>E[i]?poke(E[i]):`<button class="md-c vac" data-k="mete" aria-label="Añadir un Pokémon al equipo">${Pixel.ic('mas','#aab4e6',4)}<b>Añadir</b></button>`).join('')};
 const cartas=()=>{const L=lista();return L.length?L.map(p=>poke(p)).join(''):'<p class="md-nota">No hay ninguno con ese nombre.</p>'};
 function equipo(){
  const doble=innerWidth>=1100&&M.ANCHO.matches;if(doble&&!M.pokeDe(sel))sel=P().equipo[0];
