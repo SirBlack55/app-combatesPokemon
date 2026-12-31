@@ -48,7 +48,7 @@ function haz(k,v){if(!J)return;
  if(k==='atacar')intenta({tipo:'atacar'});else if(k==='mov')intenta({tipo:'mov',i:+v});else if(k==='girar'){J.girar=!J.girar;botones()}else if(k==='bajar'||k==='si')intenta({tipo:'bajar'});else if(k==='no')cierraPregunta();
  else if(k==='menu')menu();else if(k==='mochila')mochila();else if(k==='pruebas')abrePruebas()}
 function botones(){
- const{E}=J,L=lider(),B=[...J.q('.ex-atq').children];
+ const{E}=J,L=lider(),Z=J.q('.ex-atq'),B=[...Z.children];Z.dataset.n=[0,1,2,3].filter(i=>L.movs[i]&&E.D.mov[L.movs[i].key]).length;
  for(let i=0;i<4;i++){const b=B[i],m=L.movs[i],d=m&&E.D.mov[m.key];b.hidden=!d;if(!d)continue;
   const nv=MotorMD.nivelMov(m.usos),pv=MotorMD.prevision(E,L,d),u=b.querySelector('u'),K=[m.key,m.pp,m.ppMax,nv,pv.join(),b.clientWidth].join('|');b.disabled=m.pp<=0;if(b._k===K)continue;b._k=K;
   b.style.cssText=tono(d.t);b.title=d.d||'';const n=b.querySelector('b'),a=(b.clientWidth||110)-16;const T1=ANCHO.matches?[26,24,22,20,18]:[22,20,18,17,16],f=Pixel.talla(d.n,a,d.n.includes(' ')?[...T1,1]:[...T1,15,14,13,12]);n.textContent=d.n;n.classList.toggle('dos',f===1);n.style.fontSize=f===1?'':f+'px';
