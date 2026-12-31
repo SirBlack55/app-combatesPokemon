@@ -79,12 +79,17 @@ const Gacha=(()=>{
       <button class="rel oro gc-tirar" data-k="ir:${m?'maquina':'eventos'}">${m?m.gratis?'¡Tirada gratis!':'¡Tirar!':'Eventos'}</button>
       <div class="gc-men">${[['fiesta','Celebraciones',''],['objetos','Objetos',''],['tienda','Tienda','pronto'],['partida','Partida','']].map(([k,n,x])=>`<button class="rel azul ${x}" data-k="${x?'pronto':'ir:'+k}">${ic({fiesta:'fiesta',objetos:'mochila',tienda:'tienda',partida:'disco'}[k])}<span>${n}</span></button>`).join('')}</div>`,
       k:{companero:()=>caja().ficha(yo.id,inicio),evento:v=>eventos().evento(v),pronto:()=>avisa('La tienda abrirá más adelante'),login:()=>ventanaLogin(),reclama:reclamaDe(inicio)},
-      fin:()=>{V.para();clearInterval(rel)}});
+      fin:()=>{V.para();clearInterval(rel);ob.disconnect()}});
     Perfil.pinta(CUE.querySelector('.gc-yo'));
     const V=vistaMaquina(CUE.querySelector('.gc-maq'),CUE.querySelector('.gc-esc'),nuevaMaquina(m),'inicio');
     // Los carteles pasan solos (en el móvil se deslizan con el dedo)
     const P=CUE.querySelector('.gc-pasa'),pun=[...CUE.querySelectorAll('.gc-pun i')];let i=0,tocado=0;
     const rel=setInterval(()=>{if(document.hidden||P.scrollWidth<=P.clientWidth+4||performance.now()-tocado<9000)return;i=(i+1)%N.length;P.scrollTo({left:i*P.clientWidth,behavior:'smooth'})},5200);
+    // En pantallas anchas van en columna: se encogen un poco para caber todos, y si aun así no caben, la lista se desplaza. Las misiones que no caben no se pueden pulsar
+    const HL=CUE.querySelector('.gc-hoy .hl'),acomoda=()=>{const col=getComputedStyle(P).flexDirection==='column',n=N.length;
+      if(col)P.style.setProperty('--alto',Math.max(104,Math.min(132,Math.floor((P.clientHeight-8-(n-1)*20)/Math.max(1,n))))+'px');P.classList.toggle('mas',col&&P.scrollHeight>P.clientHeight+4);P.style.setProperty('--mas-arr',P.scrollTop>6?'34px':'0px');P.style.setProperty('--mas-aba',P.scrollTop+P.clientHeight<P.scrollHeight-6?'34px':'0px');
+      if(HL)for(const e of HL.children)e.inert=e.offsetLeft>HL.firstElementChild.offsetLeft+20},ob=new ResizeObserver(acomoda);
+    acomoda();ob.observe(P);P.addEventListener('scroll',acomoda,{passive:true});
     P.addEventListener('scroll',()=>{const n=Math.round(P.scrollLeft/Math.max(1,P.clientWidth));pun.forEach((x,j)=>x.classList.toggle('on',j===n));i=n},{passive:true});
     P.addEventListener('pointerdown',()=>{tocado=performance.now()},{passive:true});
   }
