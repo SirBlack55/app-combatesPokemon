@@ -3,7 +3,7 @@
 //   lucha('salvaje' | 'e0' | 'gim') lo hace todo: presentación → combate → evoluciones → captura o resultado · captura() la de un salvaje ya vencido (run.pendCaptura)
 // Los combates usan el motor del Simulador: cada Pokémon se registra en TY con sus estadísticas de ese nivel (clave 'p25@12').
 const CombatesAV=M=>{
-const{esc,ic,cosa,obj,cuantos,dinero,medalla,retrato,persona,quien,tipo,tono,genero,ventana,pregunta,avisa,suena,BOLA}=PiezasAV;
+const{esc,ic,cosa,obj,cuantos,dinero,medalla,retrato,persona,quien,pies,tipo,tono,genero,ventana,pregunta,avisa,suena,BOLA}=PiezasAV;
 const rapida=()=>Ajustes.valor('av-escenas')==='rapida';   // Ajustes → Aventura → Escenas
 const G=()=>document.getElementById('mm-aventura'),q=s=>M.cajon().querySelector(s),espera=ms=>new Promise(ok=>setTimeout(ok,ms)),quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Z=()=>innerWidth>=1850&&innerHeight>=900?4:innerWidth>=1200&&innerHeight>=600||innerWidth<=560&&innerHeight>=640||innerWidth>=600&&innerHeight>=900?3:2,tope=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),suave=t=>t*t*(3-2*t);   // Z: de cerca donde hay sitio (móvil de pie y monitores grandes)
@@ -84,7 +84,7 @@ function presenta(cv,o){
  const alto=innerHeight>innerWidth;
  const P=Paisajes.vista(cv,{z:Z(),zona:o.gim?'gimnasio':o.n.zona,tipo:o.gim&&o.gim.tipo,sem:o.nodo,hor:alto?.33:.34,pie:alto?[.68,.50]:[.70,.58],base:alto?48:58,alta:false,vivo:()=>true,alPintar(g,e){if(t0==null)t0=e.t;const t=e.t-t0,k=quieto()?0:1-suave(tope(t/.62)),X=alto?e.W*.31:e.W*.27,Y=e.H-(cv._pie||0)/P.z-(alto?4:8),dx=k*e.W*.8;
   e.elipse(X,Y,Math.min(e.W*.34,70)+2,17,'rgba(26,18,48,.28)');e.elipse(X,Y-1,Math.min(e.W*.34,70),15,'rgba(255,255,255,.30)');const b=k?0:Math.round(Math.sin(t*4)*.8);
-  sombra(g,e,e.x+dx,e.y+1,26);if(F)posa(g,F,e.x+dx,e.y+1-b,1);else if(T)g.drawImage(T,Math.round(e.x+dx-40),Math.round(e.y-76),80,80);if(B)posa(g,B,X-dx,Y+4+b,1)}});return P}
+  sombra(g,e,e.x+dx,e.y+1,26);if(F)posa(g,F,e.x+dx,e.y+1-b,1);else if(T)g.drawImage(T,Math.round(e.x+dx-40),Math.round(e.y-77+pies(o.rival)),80,80);if(B)posa(g,B,X-dx,Y+4+b,1)}});return P}
 
 // ---------- La captura ----------
 const FRASES={ini:['¡Está agotado! Lánzale una Poké Ball.','¡Ahora! Es tu oportunidad.'],suelta:['¡Se ha soltado! Vuelve a intentarlo.','¡Casi! Prueba otra vez antes de que escape.','¡Oh, no! ¡Ha roto la bola!']};

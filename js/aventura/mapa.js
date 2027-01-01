@@ -69,8 +69,8 @@ function vista(caja,o){
 
  // ----- Andar -----
  function anda(ids){return new Promise(ok=>{const P=[];ids.slice(1).forEach((b,i)=>{const c=camino(R,M,ids[i],b);P.push(...(i?c.slice(1):c))});const L=P.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-P[i][0],p[1]-P[i][1]),0);
-  const fin=()=>{const q=P[P.length-1]||sitio(R,M,ids[ids.length-1]);yo.x=q[0];yo.y=q[1];yo.ruta=null;yo.a='Idle';yo.at=0;yo.d=0;centra();ok()};
-  if(P.length<2||quieto())return fin();yo.ruta={P,i:0,v:Math.max(92,L/1.5),fin};yo.a='Walk';libre=false;pide()})}
+  const fin=()=>{caja.classList.remove('anda');const q=P[P.length-1]||sitio(R,M,ids[ids.length-1]);yo.x=q[0];yo.y=q[1];yo.ruta=null;yo.a='Idle';yo.at=0;yo.d=0;centra();ok()};
+  if(P.length<2||quieto())return fin();yo.ruta={P,i:0,v:Math.max(92,L/1.5),fin};yo.a='Walk';libre=false;caja.classList.add('anda');pide()})}
  function paso(dt){const r=yo.ruta;let m=r.v*dt;while(m>0){const b=r.P[r.i+1];if(!b)return r.fin();const dx=b[0]-yo.x,dy=b[1]-yo.y,d=Math.hypot(dx,dy);if(d>.6)yo.d=(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;if(d<=m){yo.x=b[0];yo.y=b[1];r.i++;m-=d}else{yo.x+=dx/d*m;yo.y+=dy/d*m;m=0}}hacia(yo.x,yo.y)}
 
  // ----- La luz: de noche, todo más oscuro menos las ventanas y lo que rodea a tu Pokémon -----
