@@ -66,10 +66,10 @@ const bola=(t,z=2)=>cosa('bolaM-'+t,z);
 // ---------- Cartas ----------
 const TONO=q=>Pixel.TONO[q.a]||Pixel.TONO.normal;
 const foto=q=>q.hechizo?cosa('h-'+q.k,2,'foto'):`<em class="foto" style="${SpritesTorres.retrato(q.id)}"></em>`;
-// o: n nivel que se enseña · g partida (para la barra de repetidas) · a y x lo que hace al tocarla · c clases · at atributos · pie lo que va debajo del nombre · no: sin conseguir
+// o: n nivel que se enseña · por cuántas han salido · g partida (para la barra de repetidas) · a y x lo que hace al tocarla · c clases · at atributos · pie lo que va debajo del nombre · no: sin conseguir
 function carta(k,o={}){const q=CARTA[k],T=TONO(q),f=o.g&&o.g.cartas[k]?K.falta(o.g,k):undefined,c=o.g&&o.g.cartas[k]?o.g.cartas[k].c:0,ya=!!f&&c>=f.copias;
  const pie=o.pie!=null?o.pie:f===undefined?'':f?`<span class="to-pg${ya?' ya':''}" style="--q:${Math.min(1,c/f.copias).toFixed(3)}"><u>${ya?Pixel.ic('sube','#fff',1.5):''}${c}/${f.copias}</u></span>`:'<span class="to-pg max"><u>Máximo</u></span>';
- return`<button class="to-c r-${q.r_} ${o.c||''}${o.no?' no':''}" ${o.a?`data-a="${o.a}" data-x="${o.x!=null?o.x:k}"`:''} ${o.at||''} style="--a:${T[0]};--b:${T[1]};--d:${T[3]}"><span class="f">${foto(q)}${o.n?`<s>Nv ${o.n}</s>`:''}</span>${coste(q.coste)}<b>${q.n}</b>${pie}</button>`}
+ return`<button class="to-c r-${q.r_} ${o.c||''}${o.no?' no':''}" ${o.a?`data-a="${o.a}" data-x="${o.x!=null?o.x:k}"`:''} ${o.at||''} style="--a:${T[0]};--b:${T[1]};--d:${T[3]}"><span class="f">${foto(q)}${o.n?`<s>Nv ${o.n}</s>`:''}</span>${coste(q.coste)}${o.por>1?`<em class="por">x${o.por}</em>`:''}<b>${q.n}</b>${pie}</button>`}
 const cara=(k,t=48,c='')=>{const q=CARTA[k];return`<span class="to-ca r-${q.r_} ${c}" style="--t:${t}px;--a:${TONO(q)[0]}">${foto(q)}</span>`};
 const TIPO={normal:'Normal',fire:'Fuego',water:'Agua',elec:'Eléctrico',leaf:'Planta',ice:'Hielo',fighting:'Lucha',poison:'Veneno',ground:'Tierra',flying:'Volador',psychic:'Psíquico',bug:'Bicho',rock:'Roca',ghost:'Fantasma',dragon:'Dragón',dark:'Siniestro',steel:'Acero',fairy:'Hada'};
 const tipo=t=>{const T=Pixel.TONO[t]||Pixel.TONO.normal;return`<span class="to-ty" style="--a:${T[0]};--c:${T[2]}">${TIPO[t]||t}</span>`};
