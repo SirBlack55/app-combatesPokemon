@@ -43,7 +43,7 @@ js/
   inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista), pixel.js (iconos) y ventanas.js (ventanas y avisos para las pantallas nuevas)
   principal.js          arranque
 docs/guia-animaciones.md   guía para crear ataques
-docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso, la máquina y el salón del Gacha, el mapa y los paisajes de la Aventura y los sellos del Idle
+docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso, la máquina y el salón del Gacha, el mapa y los paisajes de la Aventura, los sellos del Idle y los castillos y campos de Duelo de Torres
 ```
 
 ## Añadir un ataque con animación propia
@@ -140,8 +140,12 @@ Un modo es un archivo nuevo en `js/modos/`. Piezas que ya existen para apoyarse 
 Datos de rivales, equipos de gimnasio o rutas deberían ir en archivos aparte (JSON o .js de datos).
 
 ## Duelo de Torres
-Modo con mazo, energía y torres, con su propio motor (no usa el del simulador). `js/torres/cartas.js`: cartas, arenas y números; `coleccion-torres.js`: copas, Poké Balls, niveles y torneos; `motor-torres.js`: reglas;
-`ia-torres.js`: rival; `dibujo-torres.js`: dibujo; `js/modos/torres.js`: pantallas y controles; `css/torres.css`. Un Pokémon nuevo es una línea en `CARTAS`.
+Modo con mazo, energía y torres, con su propio motor (no usa el del simulador). Por fuera es un castillo: el tuyo, con tu mazo delante, cambia con cada arena. `js/modos/torres.js` es el armazón: pasa las tres pestañas (Cartas, Luchar y Arenas), responde a los botones (`data-a`, lista `HACE`) y lleva la partida en marcha. En `js/torres/`:
+* `cartas.js`: cartas, arenas, rivales y números. Casi todo lo que se quiera cambiar del juego está aquí. `coleccion-torres.js`: copas, Poké Balls, niveles y torneos. `motor-torres.js`: las reglas. `ia-torres.js`: el rival. Estos tres no dibujan nada.
+* `pantallas-torres.js`: el HTML de cada página, ventana y final. `piezas-torres.js`: iconos, cartas, cintas y botones. `escenas-torres.js`: lo que se mueve fuera de la partida (tu castillo, las fichas y abrir una Poké Ball). Los estilos, en `css/torres.css`.
+* `dibujo-torres.js`: la partida. Van dos lienzos: el paisaje, que llena la pantalla y se dibuja una vez, y encima lo que se mueve. Si el aparato va justo, dibuja más gordo (Ajustes → General → Calidad gráfica). `sprites-torres.js`: los Pokémon.
+* **Un Pokémon nuevo** es una línea en `CARTAS`. Si su nombre es muy largo, `corto:'…'` es el que sale en las cartas pequeñas.
+* **Una arena nueva** es una entrada en `ARENAS` con su `tema`. Ese tema necesita sus piedras en `docs/dibujos/castillo.py` (`PIEDRA`, genera `img/torres/piezas.png` y `piezas-datos.js`), su campo en `docs/dibujos/arenas.py` (genera `img/torres/campo-<tema>.webp`), el color de su río en `AGUA` (`dibujo-torres.js`), su fondo en `PAISAJE` y su camino en `SENDA` (`escenas-torres.js`), y sus rivales en `RIVALES_TO`.
 
 ## Reglas del motor
 * **Tipos**: `normal fire water elec leaf ice fighting poison ground flying psychic bug rock ghost dark steel fairy dragon`.

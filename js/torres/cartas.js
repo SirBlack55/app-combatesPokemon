@@ -70,7 +70,7 @@ const CARTAS=[
  {k:'ventisca',n:'Ventisca',hechizo:1,a:'ice',r_:'r',ar:2,coste:3,r:3.2,dano:250,aTorre:.35,dura:.7,hiela:2.5,lento:3,d:'Congela 2,5 segundos a los que pille y los deja lentos 3 más.'},
  {k:'trueno',n:'Trueno',hechizo:1,a:'elec',r_:'c',ar:3,coste:2,r:2.2,dano:310,aTorre:.35,dura:.4,d:'Barato y muy rápido, en una zona pequeña.'},
  {k:'deseo',n:'Deseo',hechizo:1,a:'fairy',r_:'c',ar:4,coste:3,r:3.2,dano:0,cura:700,aTorre:0,dura:.6,d:'Cura a tus Pokémon de la zona. No arregla torres.'},
- {k:'cometa-draco',n:'Cometa Draco',hechizo:1,a:'dragon',r_:'e',ar:6,coste:6,r:3,dano:1050,aTorre:.4,dura:1.3,d:'Meteoritos que arrasan todo lo que haya debajo, pero tardan en caer.'},
+ {k:'cometa-draco',n:'Cometa Draco',corto:'C. Draco',hechizo:1,a:'dragon',r_:'e',ar:6,coste:6,r:3,dano:1050,aTorre:.4,dura:1.3,d:'Meteoritos que arrasan todo lo que haya debajo, pero tardan en caer.'},
 ];
 const CARTA={};
 for(const c of CARTAS){CARTA[c.k]=c;if(c.hechizo)continue;
@@ -87,5 +87,16 @@ for(const c of CARTAS){CARTA[c.k]=c;if(c.hechizo)continue;
 const MAZO_INICIAL=['rattata','pikachu','zubat','sandslash','victreebel','blastoise','golem','terremoto'];
 // Arenas: copas para llegar y colores del campo (campo en dibujo-torres.js)
 const ARENAS=[{n:'Ciudad Plateada',c:0,tema:'roca'},{n:'Ciudad Celeste',c:100,tema:'agua'},{n:'Ciudad Carmín',c:250,tema:'arena'},{n:'Ciudad Azulona',c:450,tema:'flores'},{n:'Ciudad Azafrán',c:700,tema:'ciudad'},{n:'Isla Canela',c:1000,tema:'lava'},{n:'Meseta Añil',c:1350,tema:'noche'}];
+// Contra quién te toca en cada arena: [sprite (js/inicio/entrenadores.js), clase, m o f]. El nombre se sortea. Solo es el dibujo: las reglas del rival están en coleccion-torres.js
+const RIVALES_TO=[
+ [['youngster','Joven','m'],['lass','Chica','f'],['hiker','Montañero','m'],['bugcatcher','Cazabichos','m'],['camper','Campista','m'],['picnicker','Dominguera','f']],
+ [['swimmerf','Nadadora','f'],['swimmerm','Nadador','m'],['fisherman','Pescador','m'],['beauty','Bella','f'],['parasollady','Señorita','f'],['lass','Chica','f']],
+ [['sailor','Marinero','m'],['gentleman','Caballero','m'],['guitarist','Guitarrista','m'],['engineer','Ingeniero','m'],['fisherman','Pescador','m'],['lady','Dama','f']],
+ [['aromalady','Aromática','f'],['gardener','Jardinero','m'],['gambler','Jugador','m'],['beauty','Bella','f'],['picnicker','Dominguera','f'],['pokemonbreeder','Criapokémon','f']],
+ [['psychic','Médium','m'],['psychicf','Médium','f'],['blackbelt','Karateka','m'],['battlegirl','Luchadora','f'],['scientist','Científico','m'],['juggler','Malabarista','m']],
+ [['burglar','Ladrón','m'],['biker','Motorista','m'],['firebreather','Tragafuegos','m'],['scientistf','Científica','f'],['supernerd','Supernecio','m'],['kindler','Pirómano','m']],
+ [['acetrainer','Entrenador guay','m'],['acetrainerf','Entrenadora guay','f'],['dragontamer','Domadragón','m'],['veteran','Veterano','m'],['veteranf','Veterana','f'],['tamer','Domador','m']]];
+const NOMBRES_TO={m:['Hugo','Leo','Mario','Iván','Óscar','Bruno','Dani','Álex','Rubén','Nico','Saúl','Marcos','Tomás','Jaime','Raúl','Pablo'],f:['Lucía','Noa','Carla','Irene','Marta','Vera','Alba','Nora','Sara','Elena','Julia','Inés','Clara','Aitana','Lola','Ana']};
+const FINAL_TO={mewtwo:['giovanni','Giovanni','Jefe Rocket'],articuno:['lorelei-gen3','Lorelei','Alto Mando'],zapdos:['ltsurge','Lt. Surge','Líder'],moltres:['blaine','Blaine','Líder']};   // la final de cada torneo: sprite, nombre y clase
 const RAREZA={c:{n:'Común',col:'#cbd5e1'},r:{n:'Rara',col:'#fb923c'},e:{n:'Épica',col:'#c084fc'},l:{n:'Legendaria',col:'#5eead4'}};
 const fuerzaNivel=n=>1+.05*((n||1)-1);   // cada nivel, un 5 % más de vida y daño (6 niveles: hasta un 25 %)
