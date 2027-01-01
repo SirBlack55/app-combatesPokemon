@@ -72,7 +72,7 @@ let PV=[];const para=L=>{for(const p of L)p.para()};   // paisajes de la página
 // y: por dónde se queda (nada = como estaba)
 function pinta(y){if(!vivo||reto)return;let o,r;for(;;){o=cima();r=o?PAG[o.k](o):null;if(!o||r)break;pila.pop()}const pag=q('.id-pag');if(!pag)return;const R=rollo();if(y==null)y=R.scrollTop;
  const sub=!!o,antes=tapada;CU.dataset.idle=sub?'sub':tab;tapada=!doble()&&(sub||tab!=='ruta');tapa();TIT=sub?r[0]:tab==='ruta'?Idle.zona(P.zona).n:V.TITULO[tab];
- const viejos=PV;PV=[];pag.innerHTML=(sub?`<header class="id-cap"><button class="rel verde id-b" data-a="atras" aria-label="Volver">${Pixel.ic('izq','#fff')}</button><h2>${r[0]}</h2></header>`:'')+(sub?r[1]:RAIZ[tab]());pag.className='id-pag p-'+(sub?o.k:tab);para(viejos);
+ const viejos=PV;PV=[];pag.innerHTML=((sub?`<header class="id-cap"><button class="rel verde id-b" data-a="atras" aria-label="Volver">${Pixel.ic('izq','#fff')}</button><h2>${r[0]}</h2></header>`:'')+(sub?r[1]:RAIZ[tab]())).replace(/ %/g,'\u00a0%');pag.className='id-pag p-'+(sub?o.k:tab);para(viejos);
  const b=q('.id-cab [data-a=atras]');b.innerHTML=Pixel.ic(sub&&!ANCHA.matches?'izq':'casa','#3a5a30');b.setAttribute('aria-label',sub&&!ANCHA.matches?'Volver':'Volver al menú de modos');
  nav();titulo();viva();late();ajusta1(pag.querySelectorAll('.id-pol>b'));R.scrollTop=y;paisajes(pag);if(antes&&!tapada)mide()}
 let TIT='';
