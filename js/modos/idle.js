@@ -56,7 +56,7 @@ function mide(){if(!vivo||reto)return;const S=CU.style,g=document.querySelector(
 // Si al deslizar la página el campo queda fuera de la pantalla, tampoco hace falta dibujarlo
 let lejos=false,vigia=null;const tapa=()=>A.oculta(tapada||lejos);function vigila(){if(vigia)vigia.disconnect();lejos=false;if(!window.IntersectionObserver)return;vigia=new IntersectionObserver(L=>{lejos=!L[L.length-1].isIntersecting;tapa()});vigia.observe(document.querySelector('#game .cw'))}
 const avisos=()=>({ruta:Idle.objetivo(P).t==='lider',equipo:P.pokes.filter(p=>P.equipo.includes(p.u)&&V.avisoPoke(P,p)).length||0});
-function nav(){const n=q('.id-nav');if(n)n.innerHTML=V.nav(tab,avisos())}
+function nav(){const n=q('.id-nav'),h=V.nav(tab,avisos());if(n&&n._h!==h){n._h=h;n.innerHTML=h}}   // solo si cambia: así no se pierde un toque a medias
 function equipo(){const e=q('.id-eq');if(!e)return;e.innerHTML=V.chapas(P);if(MAR)MAR.pon({zona:Idle.zona(P.zona),equipo:Idle.equipo(P)});late()}
 function velocidad(){const b=document.querySelector('.id-vel');if(b){b.innerHTML=`x${OP.vel}`;b.setAttribute('aria-label',`Velocidad: x${OP.vel}. Tocar para cambiarla`)}}
 
@@ -94,11 +94,11 @@ function paisajes(raiz){for(const cv of raiz.querySelectorAll('canvas[data-pai]'
   if(o.salta&&F!==0)cv.onclick=()=>{t0=ya;X.suena('pop',.4);v.ahora()};PV.push(v)}}
 
 // ---------- Los números que cambian mientras se juega ----------
-const VIVOS={dinero:()=>V.corto(P.dinero),ganadas:()=>V.num(P.victorias[P.zona]||0),
+const VIVOS={dinero:()=>V.corto(P.dinero),poder:()=>V.num(Idle.poderEquipo(P)),ganadas:()=>V.num(P.victorias[P.zona]||0),
  faltan:()=>{const o=Idle.objetivo(P);return o.total?String(o.total-o.hecho):null},ritmo:()=>{const r=Idle.ritmo(P);return r==null?'Midiendo…':(r*60).toLocaleString('es-ES',{maximumFractionDigits:r*60<10?1:0})},
  ritmoDinero:()=>{const r=Idle.ritmo(P);if(r==null)return'Midiendo…';const z=Idle.zona(P.zona);return V.corto(r*60*Idle.dineroDe((z.nv[0]+z.nv[1])/2)*Idle.bonoDinero(P))},noche:()=>{const r=Idle.ritmo(P);return r==null?'Midiendo…':V.corto(Math.floor(r*Idle.CFG.fuera.tope))+' combates'}};
 function viva(raiz=cont){for(const e of raiz.querySelectorAll('[data-viv]')){const k=e.dataset.viv;if(k==='avance'){const o=Idle.objetivo(P);if(o.total)e.style.setProperty('--q',Math.min(1,o.hecho/o.total).toFixed(4));continue}
-  const t=k.startsWith('nivel:')?(p=>p?String(p.n):null)(Idle.poke(P,+k.slice(6))):VIVOS[k]&&VIVOS[k]();if(t!=null&&e.textContent!==t)e.textContent=t}
+  const t=k.startsWith('nivel:')?(p=>p?String(p.n):null)(Idle.poke(P,+k.slice(6))):k.startsWith('falta:')?V.falta(P,k.slice(6)):VIVOS[k]&&VIVOS[k]();if(t!=null&&e.textContent!==t){e.textContent=t;const b=k.startsWith('nivel:')&&e.closest('[aria-label]');if(b)b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/nivel \d+/,'nivel '+t))}}
  for(const b of raiz.querySelectorAll('[data-precio]'))b.disabled=+b.dataset.precio>P.dinero}
 const pon=(e,v)=>{v=v.toFixed(3);if(e._q!==v){e._q=v;e.style.setProperty('--q',v)}},color=(e,v)=>{const c=v<.2?'id-ba ps mal':v<.5?'id-ba ps reg':'id-ba ps';if(e.className!==c)e.className=c};
 // Cinco veces por segundo: las barras del equipo y las de quienes luchan (y guardar cada 10 s)

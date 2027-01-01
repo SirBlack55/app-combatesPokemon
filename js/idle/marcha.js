@@ -53,15 +53,17 @@ function monta(cv,o){const g=cv.getContext('2d'),DPR=window.devicePixelRatio||1;
  function equipo(L){eq=L;for(const p of L){trae(p.e);est(p.u)}pide()}
  function mide(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;const z=Math.max(2,Math.min(Math.round(h/CFG.alto),Math.floor(w/200))),e=Math.max(1,Math.round(z*DPR));zz=e/DPR;const a=Math.ceil(w/zz),b=Math.ceil(h/zz),q=Paisajes.hora(),k=[a,b,q,zona.id].join();
   if(k===Q)return true;Q=k;W=cv.width=a;H=cv.height=b;g.imageSmoothingEnabled=false;K=prepara(zona,W,H,q);return true}
+ // Cada uno en su sitio, encima de su chapa. A los muy anchos (Gyarados, Onix…) no se les corta la cabeza en los bordes
+ const sitio=(p,i,n)=>{const S=SP.get(p.e),A_=S&&S.anims&&(S.anims.Walk||S.anims.Idle),m=A_?Math.round(A_.fw*.38):12;return Math.max(m,Math.min(W-m,Math.round(W-(i+.5)*W/n)))};
  function pokemon(){const n=Math.max(6,eq.length),py=H-Math.max(6,Math.round((H-K.y)*.34)),q=quieto();
   // Los grandes, detrás. El suelo de una casilla de PMD está siempre 4 píxeles por debajo de su mitad
-  eq.map((p,i)=>[p,i]).sort((a,b)=>alto(b[0].e)-alto(a[0].e)).forEach(([p,i])=>{const s=est(p.u),X=Math.round(W-(i+.5)*W/n),h=(t-s.s-s.d*.25)/.42,salto=h>0&&h<1?Math.round(Math.sin(h*Math.PI)*(s.alto||7)):0;elipse(g,X,py+1,8,2,'rgba(20,14,34,.26)');
+  eq.map((p,i)=>[p,i]).sort((a,b)=>alto(b[0].e)-alto(a[0].e)).forEach(([p,i])=>{const s=est(p.u),X=sitio(p,i,n),h=(t-s.s-s.d*.25)/.42,salto=h>0&&h<1?Math.round(Math.sin(h*Math.PI)*(s.alto||7)):0;elipse(g,X,py+1,8,2,'rgba(20,14,34,.26)');
    if(s.ko){pieza(g,'poke'+(q?0:Math.floor(t*9+s.d*8)%8),X,py+2);return}
    const S=SP.get(p.e);if(!S){pieza(g,'poke0',X,py+2);return}
    if(S.i)g.drawImage(S.i,X-24,py-44-Math.round(Math.abs(Math.sin(t*6+s.d*6))*2)-salto,48,48);
    else{const F=SpritesMD.fotograma(S,'Walk',2,q?0:t*1.05+s.d,true);if(F)g.drawImage(F.im,F.sx,F.sy,F.fw,F.fh,X-(F.fw>>1),py-(F.fh>>1)-4-salto,F.fw,F.fh)}
    if(p.sh&&!q){const k=Math.floor(t*1.3+s.d),a=(t*1.3+s.d)%1,x=X+Math.round(Math.cos(k*2.4)*10),y=py-6-(k*7)%18;if(a<.5){g.fillStyle='#fff6b0';g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}});
-  eq.forEach((p,i)=>{if(!est(p.u).act)return;const X=Math.round(W-(i+.5)*W/n),y=Math.max(2,py-alto(p.e)-7)-(q?0:Math.round(Math.abs(Math.sin(t*3.4))*2));for(const[c,d]of[[O,1],['#ffcb3d',0]]){g.fillStyle=c;for(let k=0;k<4;k++)g.fillRect(X-3+k-d,y+k-d,7-2*k+2*d,1+2*d)}})}
+  eq.forEach((p,i)=>{if(!est(p.u).act)return;const X=sitio(p,i,n),y=Math.max(2,py-alto(p.e)-7)-(q?0:Math.round(Math.abs(Math.sin(t*3.4))*2));for(const[c,d]of[[O,1],['#ffcb3d',0]]){g.fillStyle=c;for(let k=0;k<4;k++)g.fillRect(X-3+k-d,y+k-d,7-2*k+2*d,1+2*d)}})}
  function pinta(){if(!mide())return;g.drawImage(K.fijo,0,0);const pon=(c,v)=>{for(let X=-(Math.round(x*v)%A);X<W;X+=A)g.drawImage(c,X,0)};for(const[c,v]of K.capas)pon(c,v);
   const vela=c=>{if(!c)return;g.globalCompositeOperation='multiply';g.fillStyle=c;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'};vela(K.vela);pokemon();if(K.del)pon(K.del,1.25)}
  function cuadro(ms){raf=0;if(!vivo)return;if(!visto||!cv.isConnected||!cv.clientWidth){clearTimeout(rel);rel=setTimeout(pide,400);return}
