@@ -15,7 +15,9 @@ const DatosMD=(()=>{
   try{for(let i=1;i<AtaquesMD.VERSION;i++)localStorage.removeItem('md-datos-v'+i)}catch(e){}
   let C={esp:{},mov:{}};try{C=JSON.parse(localStorage.getItem(K))||C}catch(e){}
   let pend=null;const guardaCache=()=>{clearTimeout(pend);pend=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}},400)};
-  // Orden de preferencia para la lista de ataques por nivel (el primer juego que tenga datos de ese Pokémon)
+  // Qué ataques aprende y a qué nivel: js/datos/ataques-por-nivel.js. recuerda = los que no aprende solo, pero se pueden elegir en la base desde ese nivel.
+  // Lo que da la PokéAPI (VG: el primer juego que tenga su lista) solo se usa si es una forma que no está ahí
+  const conAtaques=e=>{const L=PorNivel.lista(e.id),par=r=>L.filter(a=>a.r===r).map(a=>[a.n,a.k]);return L.length?{...e,aprende:par(false),recuerda:par(true)}:e};
   const VG=['scarlet-violet','sword-shield','ultra-sun-ultra-moon','sun-moon','omega-ruby-alpha-sapphire','x-y','black-2-white-2','black-white','heartgold-soulsilver','platinum','diamond-pearl'];
 
   async function nombreEs(id){   // los de las 1.025 especies van en pokedex.js; si no está ahí, misma caché de nombres que el gacha y la aventura
@@ -28,7 +30,7 @@ const DatosMD=(()=>{
     return N[id];
   }
   async function especie(id){
-    if(C.esp[id])return C.esp[id];
+    if(C.esp[id])return conAtaques(C.esp[id]);
     const p=await jf(API+'pokemon/'+id),sm={};p.stats.forEach(x=>sm[x.stat.name]=x.base_stat);
     const porVG={};
     for(const m of p.moves)for(const d of m.version_group_details)if(d.move_learn_method.name==='level-up'&&d.level_learned_at>0)
@@ -38,7 +40,7 @@ const DatosMD=(()=>{
     C.esp[id]={id,nombre:await nombreEs(id).catch(()=>p.name),tipos:p.types.map(x=>TN[x.type.name]||'normal'),
       base:{hp:sm.hp,atk:sm.attack,def:sm.defense,spa:sm['special-attack'],spd:sm['special-defense'],spe:sm.speed},
       baseExp:p.base_experience||60,peso:(p.weight||500)/10,grupo:(typeof GRUPO_EXP!=='undefined'&&GRUPO_EXP[id])||'m',aprende};
-    guardaCache();return C.esp[id];
+    guardaCache();return conAtaques(C.esp[id]);
   }
   // Ataque de la PokéAPI → ataque de mazmorra (ataques-md.js). usable=false si depende de algo que aquí no existe.
   async function movimiento(key){
@@ -48,14 +50,15 @@ const DatosMD=(()=>{
     C.mov[key]=m;guardaCache();return m;
   }
   // Carga todo lo que necesita una expedición: especies del equipo y de la mazmorra y sus ataques hasta cierto nivel.
-  async function preparar(ids,nivelMax,progreso){
+  // suyos = los ataques que ya lleva tu equipo: si uno no carga, no se sale, porque al volver lo habría perdido
+  async function preparar(ids,nivelMax,progreso,suyos=[]){
     const D={esp:{},mov:{}};
     let hecho=0,total=0;const paso=()=>progreso&&progreso(++hecho,total);   // total = 0 mientras no se sabe cuántos ataques hay que mirar
     await Promise.all(ids.map(async id=>{D.esp[id]=await especie(id);paso()}));
-    const keys=new Set();
+    const keys=new Set(suyos);
     for(const id of ids)for(const[lv,k]of D.esp[id].aprende)if(lv<=(nivelMax[id]||100))keys.add(k);
     const lista=[...keys];total=ids.length+lista.length;
-    for(let i=0;i<lista.length;i+=8)await Promise.all(lista.slice(i,i+8).map(async k=>{try{D.mov[k]=await movimiento(k)}catch(e){}paso()}));
+    for(let i=0;i<lista.length;i+=8)await Promise.all(lista.slice(i,i+8).map(async k=>{try{D.mov[k]=await movimiento(k)}catch(e){if(suyos.includes(k))throw e}paso()}));
     return D;
   }
   return{especie,movimiento,preparar,nombreEs};

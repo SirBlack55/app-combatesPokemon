@@ -1,9 +1,10 @@
-// LA AVENTURA, ANTES Y DESPUÉS DE CADA COMBATE: el salvaje que te sale al paso, la presentación, el puente con el motor de combate, la captura, lo que se gana y las evoluciones.
+// LA AVENTURA, ANTES Y DESPUÉS DE CADA COMBATE: el salvaje que te sale al paso, la presentación, el puente con el motor de combate, la captura, lo que se gana, las evoluciones y los ataques nuevos.
 // M = lo que presta el armazón (js/modos/aventura.js): run, pon(pantalla), ir(pantalla,dato), guardar(), nm(id), ctx(), xpDe(p), barraXp(p), lugar(), region()
 //   lucha('salvaje' | 'e0' | 'gim') lo hace todo: presentación → combate → evoluciones → captura o resultado · captura() la de un salvaje ya vencido (run.pendCaptura)
-// Los combates usan el motor del Simulador: cada Pokémon se registra en TY con sus estadísticas de ese nivel (clave 'p25@12').
+// Los combates usan el motor del Simulador: cada Pokémon se registra en TY con sus estadísticas de ese nivel (clave 'p25@12'; los salvajes, algo más flojos, 'p25@12s') y lleva sus propios ataques.
+// Para transformarse hacen falta los objetos clave (Aventura.mecanicas): cada casilla del equipo dice en mec qué puede hacer (js/combate/permisos.js).
 const CombatesAV=M=>{
-const{esc,ic,cosa,obj,cuantos,dinero,medalla,retrato,persona,quien,pies,tipo,tono,genero,ventana,pregunta,avisa,suena,BOLA}=PiezasAV;
+const{esc,ic,cosa,obj,cuantos,dinero,medalla,retrato,persona,quien,pies,tipo,teratipo,tono,genero,ventana,pregunta,avisa,suena,BOLA,CLAVE,datosAtaque,ataque,cabeAtaque}=PiezasAV;
 const rapida=()=>Ajustes.valor('av-escenas')==='rapida';   // Ajustes → Aventura → Escenas
 const G=()=>document.getElementById('mm-aventura'),q=s=>M.cajon().querySelector(s),espera=ms=>new Promise(ok=>setTimeout(ok,ms)),quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Z=()=>innerWidth>=1850&&innerHeight>=900?4:innerWidth>=1200&&innerHeight>=600||innerWidth<=560&&innerHeight>=640||innerWidth>=600&&innerHeight>=900?3:2,tope=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),suave=t=>t*t*(3-2*t);   // Z: de cerca donde hay sitio (móvil de pie y monitores grandes)
@@ -11,10 +12,13 @@ const Z=()=>innerWidth>=1850&&innerHeight>=900?4:innerWidth>=1200&&innerHeight>=
 const{frente,posa,estrella,sombra}=Figuras;
 
 // ---------- El salvaje que te sale al paso: en su paisaje, dando botes. Al tocarlo, ataca ----------
+// Destellos del color del teratipo alrededor de uno que sale ya teracristalizado (w y h = lo que ocupa)
+const colTera=t=>(Pixel.TONO[t]||Pixel.TONO.normal);
+function brilla(g,x,y,w,h,t,c){for(let i=0;i<7;i++){const k=(t*.55+i*.37)%1,a=i*2.4+1;if(k>.72)continue;estrella(g,x+Math.cos(a)*w*.55,y-h*(.12+.86*((i*.41)%1)),i%3?c[1]:'#ffffff',k<.16||k>.56?1:2)}}
 function encuentro(cv,s,n,sem){
  let sp=null,F=null,a='Idle',t0=0;SpritesMD.cargar(s.id).then(x=>{sp=x;if(!x)frente(s.id).then(f=>F=f)});
  const P=Paisajes.vista(cv,{zona:n.zona,sem,hor:.40,pie:[.27,.74],base:24,vivo:()=>a!=='Idle',alPintar(g,e){const b=quieto()?0:Math.max(0,Math.sin(e.t*2.4))*((e.t*.38|0)%3?0:5),y=e.y-b;sombra(g,e,e.x,e.y,11-b*.6);
-  const A=sp&&SpritesMD.fotograma(sp,a,a==='Idle'?0:1,a==='Idle'?e.t:e.t-t0,a==='Idle');if(A){if(A.fin&&a!=='Idle')a='Idle';g.drawImage(A.im,A.sx,A.sy,A.fw,A.fh,Math.round(e.x-A.fw/2),Math.round(y-A.fh/2-5),A.fw,A.fh)}else if(F)posa(g,F,e.x,y,.6);P._t=e.t}});
+  const A=sp&&SpritesMD.fotograma(sp,a,a==='Idle'?0:1,a==='Idle'?e.t:e.t-t0,a==='Idle');if(A){if(A.fin&&a!=='Idle')a='Idle';g.drawImage(A.im,A.sx,A.sy,A.fw,A.fh,Math.round(e.x-A.fw/2),Math.round(y-A.fh/2-5),A.fw,A.fh)}else if(F)posa(g,F,e.x,y,.6);if(s.tera)brilla(g,e.x,y+4,34,34,quieto()?.3:e.t,colTera(s.tera));P._t=e.t}});
  return{para:P.para,salta(){a='Attack';t0=P._t||0;suena('pop',.4);P.ahora()}}}
 
 // ---------- El laboratorio: tres Poké Balls en la mesa. La elegida se abre y sale el Pokémon ----------
@@ -27,11 +31,18 @@ function laboratorio(cv,ids){
  return{para:P.para,elige(id){el=id;t0=ya;P.ahora()}}}
 
 // ---------- Registrar los Pokémon en el motor ----------
-const pide={};
-async function claveNivel(id,nv){   // una versión de la especie con las estadísticas de ese nivel
- const base=await(pide[id]=pide[id]||loadSp(id).catch(e=>{delete pide[id];throw e})),key=base+'@'+nv;if(!TY[key]){const b=TY[base],e=Aventura.escalar(b.st,b.H,nv);TY[key]={...b,st:e.st,H:e.H,n:b.n+' Nv '+nv,bst0:Aventura.bst(b.st)}}return key}
+const pide={},BOLSA={};   // BOLSA[id] = los ataques de una especie según se van usando: de ahí elige el motor (TY[…].pool), y cada casilla dice cuáles lleva con su posición
+const bolsa=id=>BOLSA[id]=BOLSA[id]||{k:[],mv:[]},indices=(id,L)=>L.map(k=>{const B=bolsa(id);let i=B.k.indexOf(k);if(i<0){i=B.k.push(k)-1;B.mv.push(datosAtaque(k))}return i});
+async function claveNivel(id,nv,sal){   // una versión de la especie con las estadísticas de ese nivel
+ const base=await(pide[id]=pide[id]||loadSp(id).catch(e=>{delete pide[id];throw e})),key=base+'@'+nv+(sal?'s':'');if(!TY[key]){const b=TY[base],e=Aventura.escalar(b.st,b.H,nv,undefined,!!sal);TY[key]={...b,st:{...e.st,spe:e.st.spe*Aventura.ritmo(nv)},H:e.H,n:b.n+' Nv '+nv,bst0:Aventura.bst(b.st),pool:bolsa(id).mv}}return key}
+// Una casilla del equipo. p = {id,nv,movs?}: sin movs lleva los que sabe a ese nivel. Quien no tiene ninguno que haga daño puede usar Forcejeo, como en los juegos
+async function casilla(p,mas={},sal){const t=await claveNivel(p.id,p.nv,sal),L=(p.movs||M.ctx().ataques.salvaje(p.id,p.nv)).slice(0,4);if(L.length<4&&!L.some(PorNivel.pega))L.push('struggle');if(mas.obj&&MEGA[mas.obj]){cargaForma(MEGA[mas.obj][1]);cargaForma(p.id)}return{t,s:indices(p.id,L),...mas}}
+// Los tuyos: con cada objeto clave, su mecánica. Contra los salvajes solo si lo manejas tú: el automático la gastaría en todos
+function mio(p,sal){const run=M.run,m=Aventura.mecanicas(run),mec={};for(const k in m)if(m[k])mec[k]=sal?'mano':1;return casilla({id:p.especieId,nv:p.nivel,movs:p.movs},{uid:p.uid,mec,obj:Aventura.megapiedra(run,p,M.ctx()),tera:p.tera})}
+// Los rivales: solo los que lo llevan puesto en regiones.js (mega, tera o dmx). Un salvaje no se transforma, pero el raro sale ya hecho cristal
+const suyo=(e,sal)=>casilla(e,sal?{mec:{},...(e.tera&&{teraOn:e.tera})}:{mec:{mega:e.mega?1:0,tera:e.tera?1:0,dmx:e.dmx?1:0},obj:e.mega,tera:e.tera},sal);
 // Mientras miras el mapa se va descargando lo que va a hacer falta: así el combate empieza antes
-function precarga(E){for(const p of Aventura.equipo(M.run)){claveNivel(p.especieId,p.nivel).catch(()=>{});frente(p.especieId,true)}for(const e of E){claveNivel(e.id,e.nv).catch(()=>{});frente(e.id)}}
+function precarga(E){for(const p of Aventura.equipo(M.run)){claveNivel(p.especieId,p.nivel).catch(()=>{});frente(p.especieId,true)}for(const e of E){claveNivel(e.id,e.nv,true).catch(()=>{});frente(e.id)}}
 
 // ---------- El combate ----------
 let ocupado=false,corta_=null,alContinuar=null;
@@ -42,7 +53,7 @@ function lanzar(eqJ,eqR,campo){return new Promise(res=>{let tm=0;
  const cierra=r=>{if(!corta_)return;corta_=null;clearTimeout(tm);alContinuar=null;alTerminarCombate=null;alSalirCombate=null;over=true;inGame=false;verEquipos(true);$('#ban').style.display='none';   // como toSetup(), para no romper el simulador
   document.body.classList.remove('av-combate');$('#rs').textContent='Equipos';res(r)};
  const huye=()=>cierra({ganaJugador:false,huyo:true,usados:[]});corta_=huye;
- alTerminarCombate=w=>{const r={ganaJugador:w===0,huyo:false,usados:team[0].filter(u=>u.used).map(u=>u.uid)};$('#ban').innerHTML=`${r.ganaJugador?'¡Victoria!':'Derrota'}<div style="margin-top:10px"><button id="av-ok">Continuar</button></div>`;alContinuar=()=>cierra(r);corta_=()=>cierra(r);tm=setTimeout(()=>cierra(r),rapida()?1300:3200)};
+ alTerminarCombate=w=>{const r={ganaJugador:w===0,huyo:false,usados:team[0].filter(u=>u.salio).map(u=>u.uid)};$('#ban').innerHTML=`${r.ganaJugador?'¡Victoria!':'Derrota'}<div style="margin-top:10px"><button id="av-ok">Continuar</button></div>`;alContinuar=()=>cierra(r);corta_=()=>cierra(r);tm=setTimeout(()=>cierra(r),rapida()?1300:3200)};
  alSalirCombate=ya=>{if(ya===true||confirm('¿Huir del combate?'))huye()};
  document.body.classList.add('av-combate');$('#rs').textContent='Huir';iniciarCombate([eqJ,eqR]);Campos.usa(campo)})}
 const corta=()=>{if(corta_)corta_();ocupado=false;for(const e of G().querySelectorAll('.av-evo'))e.remove()};
@@ -52,13 +63,12 @@ async function lucha(clave){
  const sal=a.tipo==='salvaje',gim=a.tipo==='gimnasio'?n.gimnasio:null,riv=sal?null:gim||n.entrenadores[+clave.slice(1)],mios=Aventura.equipo(run),yo0=mios[0],campo=campoDe(n,nodo,gim);ocupado=true;Campos.usa(campo);
  let P,listo;const visto=new Promise(ok=>listo=ok),nombre=esc(sal?M.nm(a.enemigos[0].id):a.titulo);
  const yo=M.pon({t:esc(n.nombre),c:'vs',solo:true,atras:()=>{ocupado=false;M.ir('mapa')},fin:()=>P&&P.para(),k:{salta:()=>listo()},h:`<canvas data-k="salta"></canvas>
-  <div class="av-pl riv"><b>${nombre}</b>${sal?`<span>Nivel ${a.enemigos[0].nv}</span>`:bolas(a.enemigos.length)}</div><div class="av-pl mio"><b>${esc(M.nm(yo0.especieId))}</b><span>Nivel ${yo0.nivel}</span>${mios.length>1?bolas(mios.length):''}</div>
-  <div class="av-txt" role="status"><p>${sal?`¡Un <b>${nombre}</b> salvaje!`:gim?`¡El líder <b>${esc(gim.nombre)}</b> acepta tu reto!`:`¡<b>${nombre}</b> quiere luchar!`}</p><i class="av-ba"></i></div>`});
+  <div class="av-pl riv"><b>${nombre}</b>${sal?`<span>Nivel ${a.enemigos[0].nv}</span>${a.enemigos[0].tera?teratipo(a.enemigos[0].tera):''}`:bolas(a.enemigos.length)}</div><div class="av-pl mio"><b>${esc(M.nm(yo0.especieId))}</b><span>Nivel ${yo0.nivel}</span>${mios.length>1?bolas(mios.length):''}</div>
+  <div class="av-txt" role="status"><p>${sal?`¡Un <b>${nombre}</b> ${a.enemigos[0].tera?'teracristalizado':'salvaje'}!`:gim?`¡El líder <b>${esc(gim.nombre)}</b> acepta tu reto!`:`¡<b>${nombre}</b> quiere luchar!`}</p><i class="av-ba"></i></div>`});
  {const c=q('canvas'),t=q('.av-txt');c._pie=c.clientHeight-t.offsetTop}
- P=presenta(q('canvas'),{n,nodo,gim,sal,rival:sal?a.enemigos[0].id:quien(riv),mio:yo0.especieId});suena(gim?'rugido':'sale',gim?.4:0);
+ P=presenta(q('canvas'),{n,nodo,gim,sal,rival:sal?a.enemigos[0].id:quien(riv),mio:yo0.especieId,tera:sal&&a.enemigos[0].tera});suena(gim?'rugido':'sale',gim?.4:0);
  setTimeout(listo,quieto()||rapida()?700:gim?2300:1700);let jug,ene;
- const carga=(L,f)=>Promise.all(L.map(async x=>{const o=f(x),t=await claveNivel(o.id,o.nv);return{t,s:[...TY[t].ds],...o.mas}}));
- try{[jug,ene]=await Promise.all([carga(mios,p=>({id:p.especieId,nv:p.nivel,mas:{uid:p.uid}})),carga(a.enemigos,e=>({id:e.id,nv:e.nv}))]);const c=q('.av-txt');if(M.vez===yo&&c)c.classList.add('ya');await visto}
+ try{[jug,ene]=await Promise.all([Promise.all(mios.map(p=>mio(p,sal))),Promise.all(a.enemigos.map(e=>suyo(e,sal)))]);const c=q('.av-txt');if(M.vez===yo&&c)c.classList.add('ya');await visto}
  catch(e){ocupado=false;if(M.vez===yo){M.ir('mapa');avisa(ERR,'mal')}return}
  if(M.vez!==yo){ocupado=false;return}
  q('.av-txt').remove();M.cajon().classList.add('va');await espera(quieto()?0:260);if(M.vez!==yo){ocupado=false;return}
@@ -74,17 +84,17 @@ function presenta(cv,o){
  const alto=innerHeight>innerWidth;
  const P=Paisajes.vista(cv,{z:Z(),zona:o.gim?'gimnasio':o.n.zona,tipo:o.gim&&o.gim.tipo,sem:o.nodo,hor:alto?.33:.34,pie:alto?[.68,.50]:[.70,.58],base:alto?48:58,alta:false,vivo:()=>true,alPintar(g,e){if(t0==null)t0=e.t;const t=e.t-t0,k=quieto()?0:1-suave(tope(t/.62)),X=alto?e.W*.31:e.W*.27,Y=e.H-(cv._pie||0)/P.z-(alto?4:8),dx=k*e.W*.8;
   e.elipse(X,Y,Math.min(e.W*.34,70)+2,17,'rgba(26,18,48,.28)');e.elipse(X,Y-1,Math.min(e.W*.34,70),15,'rgba(255,255,255,.30)');const b=k?0:Math.round(Math.sin(t*4)*.8);
-  sombra(g,e,e.x+dx,e.y+1,26);if(F)posa(g,F,e.x+dx,e.y+1-b,1);else if(T)g.drawImage(T,Math.round(e.x+dx-40),Math.round(e.y-77+pies(o.rival)),80,80);if(B)posa(g,B,X-dx,Y+4+b,1)}});return P}
+  sombra(g,e,e.x+dx,e.y+1,26);if(F){posa(g,F,e.x+dx,e.y+1-b,1,o.tera&&colTera(o.tera)[1],.42);if(o.tera)brilla(g,e.x+dx,e.y-b,F.w,F.h,t,colTera(o.tera))}else if(T)g.drawImage(T,Math.round(e.x+dx-40),Math.round(e.y-77+pies(o.rival)),80,80);if(B)posa(g,B,X-dx,Y+4+b,1)}});return P}
 
 // ---------- La captura ----------
 const FRASES={ini:['¡Está agotado! Lánzale una Poké Ball.','¡Ahora! Es tu oportunidad.'],suelta:['¡Se ha soltado! Vuelve a intentarlo.','¡Casi! Prueba otra vez antes de que escape.','¡Oh, no! ¡Ha roto la bola!']};
 async function captura(inf){
- const run=M.run,c=run.pendCaptura;if(!c)return M.ir('mapa');if(inf)await evoluciones(inf);
+ const run=M.run,c=run.pendCaptura;if(!c)return M.ir('mapa');if(inf)await cambios(inf);
  const n=M.lugar(),nom=esc(M.nm(c.id)),r=M.ctx().rz(c.id);let E=null,lanza=false;
  const botones=()=>Object.keys(BOLA).filter(k=>k!=='ultraball'||run.objetos[k]).map(k=>{const t=run.objetos[k]||0;return`<button class="rel ${t?'blan':'no'}" data-k="tira:${k}" ${t&&!lanza?'':'disabled'} aria-label="Lanzar ${esc(objetoNombre(k))}: ${Math.round(Aventura.probCaptura(r,k)*100)} por ciento, tienes ${t}">${obj(k)}<span><b>${esc(objetoNombre(k))}</b><small>Te quedan ${t}</small></span><em>${Math.round(Aventura.probCaptura(r,k)*100)} %</em></button>`}).join('');
  const hay=()=>Object.keys(BOLA).some(k=>run.objetos[k]>0),dice_=t=>{const p=q('.av-tir p');if(p)p.innerHTML=`<span>${t}</span>`};
  const pinta=()=>{q('.av-bot').innerHTML=botones();q('[data-k=deja]').disabled=lanza};
- const yo=M.pon({t:nom,c:'cap',solo:true,atras:()=>deja(),fin:()=>E&&E.para(),h:`<div class="av-esc"><canvas data-k="rapido"></canvas><div class="av-pl riv"><b>${nom}</b><span>Nivel ${c.nv}</span>${run.pokes.some(p=>p.especieId===c.id)?`<small>${cosa('poke0',1)} Ya tienes uno</small>`:''}</div>${inf?ganado(inf):''}</div>
+ const yo=M.pon({t:nom,c:'cap',solo:true,atras:()=>deja(),fin:()=>E&&E.para(),h:`<div class="av-esc"><canvas data-k="rapido"></canvas><div class="av-pl riv"><b>${nom}</b><span>Nivel ${c.nv}</span>${c.tera?teratipo(c.tera):''}${run.pokes.some(p=>p.especieId===c.id)?`<small>${cosa('poke0',1)} Ya tienes uno</small>`:''}</div>${inf?ganado(inf):''}</div>
   <footer class="av-tir"><p role="status"><span>${hay()?FRASES.ini[Math.random()*2|0]:'No te quedan bolas. En los Poké Mart puedes comprar más.'}</span></p><div class="av-bot"></div><button class="av-enl" data-k="deja">Dejarlo marchar</button></footer>`,k:{
   rapido:()=>E.corre(),deja:()=>deja(),async tira(k){if(lanza||!(run.objetos[k]>0))return;lanza=true;const x=Aventura.lanzarBola(run,M.ctx(),k);await M.guardar();if(M.vez!==yo)return;pinta();dice_(`¡Lanzas una ${esc(objetoNombre(k))}!`);await E.lanza(BOLA[k],x);if(M.vez!==yo)return;
    if(x.capturado)return pillado(x);
@@ -92,7 +102,7 @@ async function captura(inf){
    lanza=false;pinta();dice_(hay()?FRASES.suelta[Math.random()*3|0]:'¡Se ha soltado y no te quedan bolas!')}}});
  async function deja(){if(lanza)return;if(hay()&&!await pregunta('¿Dejarlo marchar?',`${nom} volverá a la naturaleza.`,'Dejarlo ir','azul'))return;if(M.vez!==yo)return;Aventura.soltarCaptura(run);await M.guardar();M.ir('mapa')}
  async function pillado(x){const p=x.poke;dice_(`¡Ya está! <b>${nom}</b> es tuyo.`);suena('tachan',0);
-  const v=await ventana({t:`¡${nom} capturado!`,c:'cen',b:[['ficha','Ver ficha'],['si','Seguir','oro']],h:`<div class="av-pil" style="${tono(DEX[c.id].t.find(t=>t!=='normal')||'normal')}">${PiezasAV.grande(c.id)}</div><div class="av-pid">${DEX[c.id].t.map(tipo).join('')}<b>Nivel ${p.nivel}</b>${genero(p.genero)}</div><p>${x.enEquipo?'Se une a tu equipo.':'Tu equipo está completo: te espera en la caja.'}</p>`});if(M.vez!==yo)return;if(v==='ficha')M.ir('equipo',p.uid);else M.ir('mapa')}
+  const v=await ventana({t:`¡${nom} capturado!`,c:'cen',b:[['ficha','Ver ficha'],['si','Seguir','oro']],h:`<div class="av-pil" style="${tono(DEX[c.id].t.find(t=>t!=='normal')||'normal')}">${PiezasAV.grande(c.id)}</div><div class="av-pid">${DEX[c.id].t.map(tipo).join('')}<b>Nivel ${p.nivel}</b>${genero(p.genero)}${p.tera?teratipo(p.tera):''}</div><p>${x.enEquipo?'Se une a tu equipo.':'Tu equipo está completo: te espera en la caja.'}</p>`});if(M.vez!==yo)return;if(v==='ficha')M.ir('equipo',p.uid);else M.ir('mapa')}
  pinta();E=escena(q('canvas'),n,run.nodo,c.id,q('.av-gan'));if(inf)animaXp()}
 // La escena: el Pokémon cansado, y el lanzamiento paso a paso
 function escena(cv,n,sem,id,tapa){   // tapa = lo que va por delante, abajo: el Pokémon se queda por encima
@@ -123,12 +133,19 @@ const filaXp=(s,xp)=>{const p=Aventura.poke(M.run,s.uid);if(!p)return'';const x=
  return`<div class="av-xp${sube?' sube':''}">${retrato(p.especieId,sube?'Joyous':'Normal')}<span><b>${esc(M.nm(p.especieId))}</b><i class="av-ba xp" data-q="${v.toFixed(4)}" style="--q:${de.toFixed(4)}"></i></span><em>${sube?`<span>Nv ${s.antes} ${Pixel.ic('der','#fff')}</span><b>${s.despues}</b>`:`Nv ${s.despues}`}</em></div>`};
 const ganado=inf=>`<div class="av-gan${inf.subidas.length>2?' var':''}"><header><span>+${inf.xp} de experiencia</span>${dinero('+'+inf.dinero)}</header>${inf.subidas.map(s=>filaXp(s,inf.xp)).join('')}</div>`;
 function animaXp(){const L=[...M.cajon().querySelectorAll('.av-ba[data-q]')];requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const b of L)b.style.setProperty('--q',b.dataset.q)}));if(q('.av-xp.sube'))setTimeout(()=>suena('nivel'),350)}
-async function evoluciones(inf){for(const s of inf.subidas||[])for(const e of s.evol)await evolucion(e.de,e.a)}
+async function cambios(inf){for(const s of inf.subidas||[])await novedades(Aventura.poke(M.run,s.uid),s.pasos)}
+// Lo que le pasa a uno al subir de nivel o al evolucionar, en orden (los pasos de Aventura.darXp): la escena de la evolución y cada ataque nuevo
+async function novedades(p,pasos){for(const x of pasos||[])if(x.a)await evolucion(x.de,x.a);else await nuevoAtaque(p,x)}
+async function nuevoAtaque(p,{k,hueco}){const nom=esc(M.nm(p.especieId)),n=esc(datosAtaque(k).n);suena('nivel');
+ if(hueco)return ventana({t:`¡${nom} aprende ${n}!`,c:'apr',alPoner:cabeAtaque,h:`<div class="av-apr">${retrato(p.especieId,'Joyous')}${ataque(k,{d:1})}</div>`,b:[['si','¡Genial!','oro']]});
+ if(!p.movs.includes(k)){const r=await ventana({t:`${nom} quiere aprender ${n}`,c:'apr',alPoner:cabeAtaque,b:[['','No aprenderlo']],h:`<div class="av-apr">${retrato(p.especieId)}${ataque(k,{d:1})}</div><p>Ya sabe cuatro ataques. ¿Cuál olvida?</p><div class="av-ats">${p.movs.map(q=>ataque(q,{at:`data-v="${q}"`})).join('')}</div><p class="av-nota">En su ficha puedes cambiarlos cuando quieras.</p>`});
+  if(r&&Aventura.olvida(p,r,k)){await M.guardar();suena('pop');avisa(`${nom} olvida ${esc(datosAtaque(r).n)} y aprende ${n}.`)}}}
 const PIERDE=['¡Vaya, qué fuerte es tu equipo!','No me lo puedo creer… ¡He perdido!','¡La próxima vez ganaré yo!','Tengo que entrenar mucho más…'],GANA=['¡Ja! Te falta mucho por aprender.','¡Buen combate! Vuelve cuando quieras.','¡Entrena un poco más y lo repetimos!'];
 async function resultado(r,inf,a,riv,gim,clave){
- const vic=r.ganaJugador;if(vic)await evoluciones(inf);const n=M.lugar(),fr=L=>L[(M.run.stats.combates+M.run.stats.derrotas)%L.length],P=Object.entries(inf.premio||{});
+ const vic=r.ganaJugador;if(vic)await cambios(inf);const n=M.lugar(),fr=L=>L[(M.run.stats.combates+M.run.stats.derrotas)%L.length],P=Object.entries(inf.premio||{}),[llave]=P.find(([k])=>CLAVE[k])||[];
  const yo=M.pon({t:esc(n.nombre),c:'fin',solo:true,atras:()=>M.ir('mapa'),h:`<div class="av-cu"><div class="av-res ${vic?'bien':'mal'}"${gim?` style="${tono(gim.tipo)}"`:''}>${riv?persona(quien(riv)):retrato(a.enemigos[0].id,'Happy')}<div><h3>${vic?'¡Victoria!':'Has perdido'}</h3><p>${riv?`«${esc(vic?riv.pierde||fr(PIERDE):riv.gana||fr(GANA))}»`:`${esc(M.nm(a.enemigos[0].id))} era demasiado fuerte.`}</p></div></div>
   ${inf.medalla?`<section class="av-hoja med"><div class="av-ray">${medalla(inf.medalla,Z()+3)}</div><h4>¡Medalla ${esc(inf.medalla)}!</h4><p>Ya tienes ${M.run.medallas.length===1?'tu primera medalla':M.run.medallas.length+' medallas'}. ${abre(inf.medalla)}</p></section>`:''}
+  ${llave?`<section class="av-hoja med cla"><div class="av-ray">${obj(llave,2)}</div><h4>¡${esc(objetoNombre(llave))}!</h4><p>${CLAVE[llave].g} Si manejas tú, toca su botón durante el combate; en automático lo hace solo, contra los entrenadores.</p></section>`:''}
   ${vic?`<section class="av-hoja"><h4>Tu equipo <small>+${inf.xp} de experiencia</small></h4>${inf.subidas.map(s=>filaXp(s,inf.xp)).join('')}</section><section class="av-hoja"><h4>Premio</h4><div class="av-gana"><span>${ic('dinero',4)}<b>+${inf.dinero}</b></span>${P.map(([k,v])=>`<span>${obj(k,2)}<b>${cuantos(k,v)}</b></span>`).join('')}</div></section>`
    :`<section class="av-hoja"><h4>Tu equipo se retira a descansar</h4><p>No pierdes nada: ya están como nuevos. Puedes subir de nivel con los Pokémon salvajes, dar caramelos o cambiar de equipo.</p></section><section class="av-hoja"><h4>${riv?'Su equipo':'El rival'}</h4>${M.caras(a.enemigos)}</section><section class="av-hoja"><h4>El tuyo <button class="av-enl" data-k="ir:equipo">Cambiar</button></h4>${M.caras(Aventura.equipo(M.run).map(p=>({id:p.especieId,nv:p.nivel})))}</section>`}</div>
   <footer class="av-pie">${vic?`<button class="rel oro" data-k="ir:mapa">Seguir</button>`:`<button class="rel azul" data-k="ir:mapa">Al mapa</button><button class="rel oro" data-k="lucha:${clave}">Otra vez</button>`}</footer>`});
@@ -143,5 +160,5 @@ function evolucion(de,a){return new Promise(ok=>{
  const cierra=()=>{if(!vivo)return;vivo=false;clearTimeout(tm);D.remove();ok()};D.onclick=e=>{e.stopPropagation();if(!hecho)acaba();else if(e.target.closest('button'))cierra()};
  D.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hecho?cierra():acaba()}});
  if(quieto())return acaba();let v=rapida()?120:520,otro=false;suena('carga',.6);const late=()=>{if(!D.isConnected)return ok();otro=!otro;D.classList.toggle('otro',otro);v*=.86;tm=setTimeout(v<55?acaba:late,Math.max(60,v))};tm=setTimeout(()=>{D.classList.add('sil');tm=setTimeout(late,500)},rapida()?300:900)})}
-return{encuentro,laboratorio,precarga,lucha,captura,evolucion,claveNivel,frente,posa,sombra,corta,get ocupado(){return ocupado}};
+return{encuentro,laboratorio,precarga,lucha,captura,evolucion,novedades,frente,posa,sombra,corta,get ocupado(){return ocupado}};
 };

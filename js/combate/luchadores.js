@@ -1,4 +1,4 @@
-// Creación de luchadores.
-function spawn(side,u){const t=u.t,x=side?AW-130*CAMPO_ESC:130*CAMPO_ESC,y=RS(150*CAMPO_ESC,310*CAMPO_ESC);u.used=true;duelT=0;sd=0;
+// Creación de luchadores. used = está o ha estado en el campo y no puede volver a salir (al ir al banquillo se quita: cambios.js) · salio = ha salido alguna vez
+function spawn(side,u){const t=u.t,x=side?AW-130*CAMPO_ESC:130*CAMPO_ESC,y=RS(150*CAMPO_ESC,310*CAMPO_ESC);u.used=u.salio=true;duelT=0;sd=0;
  mons.push({t,side,u,types:TY[t].types||[t],st:{...TY[t].st},stg:{atk:0,def:0,spa:0,spd:0,spe:0,acc:0,eva:0},mv:u.s.map(i=>mkmv(t,TY[t].pool[i])),mc:u.s.map(i=>mkmv(t,TY[t].pool[i]).u?3:0),x,y,a:side?PI:0,hp:MH(t),max:MH(t),kx:0,ky:0,cd:1.4,flash:0,say:0,lunge:0,ph:R(0,9),tx:x,ty:y,wt:0,tg:null,plan:null,dead:false,fade:1.2,enter:.7,dir:side?1:-1,hab:u.hab||null,obj:u.obj||null,spd:(55+Math.min(TY[t].st.spe,160)*.5)*RS(.95,1.05)});
  burst(x,y,'#fff',22,180,true);log(`${side?'🔴':'🔵'} ¡${tn(t)} entra al combate!`);aplicaHaz(mons[mons.length-1]);ui()}

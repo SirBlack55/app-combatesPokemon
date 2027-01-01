@@ -1,4 +1,4 @@
-# Lo que se mueve por el mapa de la Aventura (nubes), las Poké Balls, las medallas y las piezas de los paisajes. Deja img/aventura/cosas.png y js/aventura/cosas-datos.js
+# Lo que se mueve por el mapa de la Aventura (nubes), las Poké Balls, las medallas, los objetos clave y las piezas de los paisajes. Deja img/aventura/cosas.png y js/aventura/cosas-datos.js
 # (dónde cae cada una). Uso: python3 docs/dibujos/aventura.py
 from px import *
 from piezas import *
@@ -85,6 +85,48 @@ def medalla(k):
     if k in ('roca','cascada'): 
         for a,b in ((7,7),(8,6),(7,8),(9,6)): o.px(a if k=='roca' else a+1,b if k=='roca' else b+6,'#ffffff')
     return o
+# ---------- Objetos clave: la Megapulsera, el Orbe Teracristal y la Maximuñequera ----------
+ARCO=['#ff5d6c','#ffa23c','#ffe052','#5fd96a','#4fb4ea','#8a6cf0','#f078c8']
+def aro(o,cx,cy,rx,ry,al,P,dentro):   # una pulsera ancha, vista algo desde arriba: por detrás se le ve la cara de dentro
+    for i in range(o.w):
+        x=(i+.5-cx)/rx
+        if abs(x)>=1: continue
+        s=math.sqrt(1-x*x)*ry
+        for j in range(o.h):
+            y=j+.5
+            if cy-s-al*.72<=y<=cy+s-al+1: o.px(i,j,tono(dentro,.18+.7*(x+1)/2))
+            if cy+s-al<=y<=cy+s: o.px(i,j,tono(P,max(.03,min(.97,.62-.40*x-(0 if y<cy+s-1.2 else .22)+(.24 if y<cy+s-al+1 else 0)))))
+def gema(o,cx,cy,r,f): o.circ(cx,cy,r+1,NEG); o.circ(cx,cy,r,f)
+def megapulsera():
+    o=L(22,20); aro(o,11,9.5,9.6,4.6,6.4,['#3a3560','#575190','#7f7ac0','#aaa8e0','#dcdcfa'],['#1f1a3a','#2c2650','#3a3366']); contorno(o)
+    def arco(dx,dy,d):
+        if d<1.5: return '#ffffff'
+        c=ARCO[int((math.atan2(dy,dx)/(2*math.pi)+.5+d*.055)%1*7)%7]; return mez(c,'#ffffff',.45) if dx+dy<-2.4 else mez(c,NEG,.18) if dx+dy>3.2 else c
+    gema(o,11,12.2,4.3,arco); o.px(9,10,'#ffffff'); o.px(10,9,'#ffffff'); return o
+def orbe():
+    o=L(21,21); A=['#0f3f78','#1f6fb8','#3fa4e8','#86d8ff','#d8f6ff']; B=['#3a3a78','#5b5fb0','#8a92dc','#bcc6f8','#eef2ff']; C='#1b2340'
+    def f(dx,dy,d):
+        if d>7.8: return NEG
+        if abs(dy)<1.3 and d>3.2 or 3.0<=d<3.9: return C
+        if d<3.0: return ['#ffffff','#bff2ff','#ffd6f4','#fff3b0','#c8ffd8','#d9ccff'][int((math.atan2(dy,dx)/(2*math.pi)+.5)*6)%6] if d>1.1 else '#ffffff'
+        k=math.floor((math.atan2(dy,dx)+math.pi)/(math.pi/5)); g=(k+.5)*math.pi/5-math.pi   # tallado en facetas
+        return tono(A if dy<0 else B,max(.03,min(.97,.50-.40*(math.cos(g)*.6+math.sin(g)*.7)+(.16 if k%2 else -.10))))
+    o.circ(10.5,10.5,8.8,f)
+    for x,y in ((17,2),(3,17)):
+        for a,b in ((1,0),(-1,0),(0,1),(0,-1)): o.px(x+a,y+b,'#bff2ff')
+        o.px(x,y,'#ffffff')
+    return o
+def maximunequera():
+    o=L(22,20); aro(o,11,9.5,9.6,4.6,6.4,['#5a1230','#96203c','#d23a4a','#f2646a','#ffb0a8'],['#260d1c','#3a1426','#521c34']); v=None
+    for i in range(22):   # una raya blanca a lo largo de la tira
+        x=(i+.5-11)/9.6
+        if abs(x)<1:
+            y=int(9.5+math.sqrt(1-x*x)*4.6-3.2)
+            for q in range(min(y,v if v is not None else y),max(y,v if v is not None else y)+1): o.px(i,q,tono(['#b9b4cc','#e6e2f0','#ffffff'],.75-.5*x))
+            v=y
+    contorno(o); gema(o,11,12.2,4.3,lambda dx,dy,d: tono(['#a01860','#e0308c','#ff5fb0','#ff9ed0','#ffe0f2'],max(.03,min(.97,.58-.42*(dx*.6+dy*.9)/4.2))))
+    for a,b in ((11,9),(11,10),(10,11),(11,11),(12,11),(9,12),(10,12),(11,12),(12,12),(13,12),(10,13),(11,13),(12,13),(10,14),(12,14)): o.px(a,b,'#fff6fb')
+    return o
 # ---------- Piezas de los paisajes ----------
 GR=['#2c7a2c','#3f9a35','#5bb843','#86d65a','#b6f07e']
 def mechon(sem,w,h,P=GR):   # hierba alta: hojas en abanico, dos fotogramas (se mece)
@@ -114,6 +156,7 @@ CUE=['#241a3a','#382b58','#524478','#74659c','#9c8ec2']; VIO=['#3a2a8a','#5a4ad0
 L_=[('nube0',nube(58,31,3)),('nube1',nube(44,25,8)),('nube2',nube(72,37,14)),('nube3',nube(30,17,21))]
 for t in BOLAS: L_+=[(f'{t}{k}',bola(t,k*math.pi/4)) for k in range(8)]+[(f'{t}I',bola(t,-.42)),(f'{t}D',bola(t,.42)),(f'{t}A',abierta(t))]
 L_+=[('m_'+k,medalla(k)) for k in MED]
+L_+=[('o_mega',megapulsera()),('o_tera',orbe()),('o_dmx',maximunequera())]
 L_+=[('arbol0',arbol(3,11.5)),('arbol1',arbol(8,13.5)),('arbol2',arbol(12,10)),('pino0',pino(4,34)),('pino1',pino(9,27)),('mata',mata())]
 L_+=[('roca0',None),('rocon',None),('casa0',casa(ROJO,24,.3)),('casa1',casa(CIAN,24,.7)),('casa2',casa(VERD,22,.5)),('casa3',casa(NARA,24,.5)),('tienda',tienda(AZUL)),('gimR',gimnasio(GRIS,('#9a7a4c','#e8cf94'))),('gimA',gimnasio(CIAN,('#2f83ea','#a9e4ff')))]
 ROC=['#5b5468','#8d86a0','#b9b3c8','#e3deee']
@@ -128,5 +171,5 @@ for n,o in sorted(L_,key=lambda t:-t[1].h):
     if x+o.w>ANCHO: x=0; y+=alto+1; alto=0
     hoja.pega(o,x,y); pos[n]=[x,y,o.w,o.h]; x+=o.w+1; alto=max(alto,o.h)
 hoja.im=hoja.im.crop((0,0,ANCHO,y+alto)); sal=os.path.join(IMG,'aventura','cosas.png'); hoja.im.save(sal,optimize=True)
-open(os.path.join(IMG,'..','js','aventura','cosas-datos.js'),'w').write('// DÓNDE CAE CADA DIBUJO en img/aventura/cosas.png: [x, y, ancho, alto]. Generado por docs/dibujos/aventura.py: no se cambia a mano.\n//  · poke0…7 la Poké Ball girando, pokeI y pokeD inclinada, pokeA abierta (también super y ultra) · m_ medallas · lo demás, para los paisajes y el mapa\nconst COSAS_AV={w:%d,h:%d,'%(ANCHO,y+alto)+','.join(f"{n}:[{','.join(map(str,v))}]" for n,v in sorted(pos.items()))+'};\n')
+open(os.path.join(IMG,'..','js','aventura','cosas-datos.js'),'w').write('// DÓNDE CAE CADA DIBUJO en img/aventura/cosas.png: [x, y, ancho, alto]. Generado por docs/dibujos/aventura.py: no se cambia a mano.\n//  · poke0…7 la Poké Ball girando, pokeI y pokeD inclinada, pokeA abierta (también super y ultra) · m_ medallas · o_ objetos clave · lo demás, para los paisajes y el mapa\nconst COSAS_AV={w:%d,h:%d,'%(ANCHO,y+alto)+','.join(f"{n}:[{','.join(map(str,v))}]" for n,v in sorted(pos.items()))+'};\n')
 print(hoja.im.size,os.path.getsize(sal),'bytes',len(pos),'piezas')

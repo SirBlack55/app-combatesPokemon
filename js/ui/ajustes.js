@@ -211,6 +211,7 @@ for(const[k,boton,n,d]of[['ver','Ver','🧪 Ver una tirada','Diez cápsulas de e
 // Mundo Misterioso
 Ajustes.añade('aventura',{id:'av-escenas',n:'Escenas',d:'La presentación de cada combate, el lanzamiento de la Poké Ball y las evoluciones. Siempre se pueden adelantar tocando.',tipo:'lista',op:{entera:'Enteras',rapida:'Rápidas'},def:'entera',pon:()=>{}});
 Ajustes.añade('aventura',{id:'av-manual',n:'Control manual',d:'En los combates, manejas tú al Pokémon. Es el mismo ajuste del Simulador.',tipo:'si',lee:()=>modoManual,pon:v=>ponManual(v)});
+Ajustes.añade('aventura',{id:'av-claves',n:'🧪 Objetos clave',d:'La Megapulsera, el Orbe Teracristal, la Maximuñequera y todas las megapiedras para esta partida, sin ganarlos.',boton:'Dar',tipo:'accion',pon:()=>ModoAventura.prueba()});
 Ajustes.añade('mazmorra',{id:'md-zoom',n:'Tamaño del mapa',d:'De cerca se ven menos casillas y más grandes.',tipo:'lista',op:{cerca:'Cerca',normal:'Normal',lejos:'Lejos'},def:'normal',pon:()=>{}});
 Ajustes.añade('mazmorra',{id:'md-casillas',n:'Casillas siempre a la vista',d:'Dibuja la cuadrícula y a quién llegan tus ataques. En el ordenador también se quita y se pone con la G.',tipo:'si',def:false,pon:v=>ExpedicionMD.casillas(!!v)});
 Ajustes.añade('mazmorra',{id:'md-test',n:'🧪 Test de personalidad',d:'El que sale al empezar una partida. Puedes hacerlo las veces que quieras: la tuya no cambia.',boton:'Hacer',tipo:'accion',pon:()=>ModoMazmorra.prueba('test')});

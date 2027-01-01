@@ -152,7 +152,7 @@ const ModoMazmorra=(()=>{
   if(maz.jefe)nivelMax[maz.jefe.id]=Math.max(nivelMax[maz.jefe.id]||0,maz.jefe.nivel+25);   // +25: por si se une al equipo y sube de nivel
   for(const p of eq)nivelMax[p.id]=Math.max(nivelMax[p.id]||0,p.nivel+25);
   const{yo,va}=espera(esc(maz.nombre),vuelve,eq.map(p=>p.id));let D;const sp={};
-  try{D=await DatosMD.preparar(ids,nivelMax,(n,t)=>va(.04+.7*n/(t||ids.length*6)));let k=0;
+  try{D=await DatosMD.preparar(ids,nivelMax,(n,t)=>va(.04+.7*n/(t||ids.length*6)),eq.flatMap(p=>p.movs||[]));let k=0;
    await Promise.all([TilesMD.imagen(maz.tileset),...ids.map(async i=>{sp[i]=await SpritesMD.cargar(i);va(.74+.26*++k/ids.length)})]);await nombres(ids)}catch(e){return falla(yo,vuelve)}
   if(vez!==yo)return;
   juega(MotorMD.nuevaExpedicion({maz,D,equipo:eq,mochila:partida.mochila,misiones:partida.gremio.activas.filter(m=>m.maz===maz.id)}),sp,fin)}

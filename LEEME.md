@@ -28,10 +28,10 @@ js/
                         efectos (partículas, ondas, explosiones), dibujo (canvas), bucle (paso fijo 1/60 s)
   datos/                tipos (colores, tabla de efectividad), iconos, movimientos genéricos,
                         estadisticas (TY = Pokémon cargados), pokeapi (carga), conversor (ataque API → ataque del juego),
-                        pokedex (DEX: nombre, tipos y región de los 1.025), ataques-datos (los datos de todos los ataques), formas-nombres
-                        y estadisticas-base (las seis de cada especie)
+                        pokedex (DEX: nombre, tipos y región de los 1.025), ataques-datos (los datos de todos los ataques),
+                        ataques-por-nivel (cuáles aprende cada Pokémon y a qué nivel), formas-nombres y estadisticas-base (las seis de cada especie)
   combate/              luchadores (spawn), ia (elige ataque), movimiento (cada paso), ataque, dano,
-                        estados (curar/subir stats), entidades (proyectiles, rayos, ondas…)
+                        estados (curar/subir stats), entidades (proyectiles, rayos, ondas…), permisos (quién puede transformarse)
   ataques/              _ayudas.js (registro CUSTOM + ayudas) y UN archivo por ataque con animación propia
                         _plantilla.js = modelos para copiar (no se carga)
   ui/                   hud (el registro del combate), consola (pantalla de combate), seleccion (qué hay en cada equipo),
@@ -44,6 +44,7 @@ js/
   inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista), pixel.js (iconos) y ventanas.js (ventanas y avisos para las pantallas nuevas)
   principal.js          arranque
 docs/guia-animaciones.md   guía para crear ataques
+docs/datos/             el programa (Python) que saca qué ataques aprende cada Pokémon y a qué nivel
 docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso, la máquina y el salón del Gacha, el mapa y los paisajes de la Aventura, los sellos del Idle, los castillos y campos de Duelo de Torres y los iconos del laboratorio
 ```
 
@@ -54,6 +55,11 @@ docs/dibujos/           los programas (Python) que pintan las imágenes propias:
    (antes de `ui/hud.js`).
 4. Ábrelo, entra en el **Simulador** y pulsa el matraz: es el **Laboratorio**. Busca tu ataque por su nombre o por su ID y tócalo.
 Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
+
+## Ataques por nivel
+`js/datos/ataques-por-nivel.js` dice qué aprende cada uno de los 1.025 y a qué nivel, como en el último juego principal en el que sale cada uno. Lo usan la **Aventura** y **Mundo Misterioso**; en el Simulador y el Gacha se sigue eligiendo.
+* Lo genera `docs/datos/ataques-por-nivel.py`, así que no se cambia a mano: las funciones están en `ataques-por-nivel.plantilla.js` y las correcciones (ataques fuertes que los juegos dan «a nivel 1» solo para recordarlos), en el `.py`.
+* `PorNivel.salvaje(id,nivel)`: los cuatro con los que sale uno salvaje o de un entrenador. `mejores`: los cuatro que más le convienen. `sabe`: todos los que ya ha aprendido. `siguiente`: el próximo.
 
 ## En el móvil
 `css/movil.css` y `js/nucleo/movil.js`, para todos los modos. Dos tamaños: vertical (hasta 560 px de ancho) y horizontal (hasta 520 px de alto).
@@ -117,6 +123,7 @@ Un campamento en un claro del bosque: cada sitio se toca y lleva a su pantalla. 
 * `piezas-md.js`: iconos, retratos, objetos y ventanas. Los objetos, estados y trampas están en `img/mazmorras/objetos.png` (casillas de 20 × 20; `HOJA` dice el orden; lo pinta `docs/dibujos/objetos-mazmorra.py`). Un emoji sin dibujo se pasa solo a píxeles.
 * **Una mazmorra nueva** es una entrada en `MAZMORRAS` (`datos-mazmorras.js`): sale sola en el campamento, en la lista y en las misiones. **Un objeto nuevo** va en `objetos-md.js`; su dibujo, en una casilla libre de `objetos.png` y su nombre en `HOJA`.
 * El mapa se dibuja siempre a un número entero de píxeles (`escala`), para que todos salgan iguales. Las formas (anillos, sombras, rayos) se pintan a píxeles con `anillo`, `aro`, `disco` y `sombra`: nada de `arc()`.
+* Los ataques se aprenden por nivel (arriba, su apartado): los enemigos salen con los de su nivel y los tuyos se cambian en la ficha. Aquí no hay megaevolución, teracristalización ni Dinamax.
 * Subir de rango sin jugar está en Ajustes → Mundo Misterioso.
 
 ## Aventura
@@ -127,6 +134,11 @@ Kanto visto desde arriba, con el primero de tu equipo andando de un lugar a otro
 * `combates-av.js`: presentación, puente con el motor de combate, captura, experiencia, resultado y evoluciones. `pantallas-av.js`: equipo y caja, ficha, mochila, tienda y tarjeta de entrenador. `piezas-av.js`: iconos, medallas, caras, sprites de entrenador y ventanas.
 * **Un lugar nuevo** es una entrada en `nodos`: `zona` le da su paisaje, su icono y su campo de batalla. Toda Kanto está ya dibujada: si su nombre está en `N` de `docs/dibujos/kanto.py`, cae en su sitio y las nubes se apartan. Si no, sale al lado de su vecino, o donde diga `pos`.
 * **Un entrenador nuevo**: su sprite sale de la primera palabra del nombre (`CLASES`, en `piezas-av.js`) o de `sprite`. Si al luchar parece que flota, apunta en `PIES` (mismo archivo) cuántos píxeles vacíos tiene su sprite por debajo de los pies.
+* **Ataques**: cada Pokémon lleva los suyos, de uno a cuatro (`movs`), y aprende por nivel (arriba, su apartado). Si ya tiene cuatro, el juego pregunta cuál olvida; en su ficha se cambian cuando se quiera.
+* **Objetos clave**: nadie se transforma sin el suyo. La Megapulsera (y la megapiedra de ese Pokémon), el Orbe Teracristal y la Maximuñequera son premios de entrenadores (`premio`), y las demás megapiedras se compran cuando ya se tiene la pulsera (`si`, en la tienda). Contra los salvajes, los tuyos solo se transforman si los manejas tú.
+* **Un rival que se transforma**: en `regiones.js`, a uno de su equipo se le pone `mega:'beedrillite'`, `tera:'water'` o `dmx:1`. El mapa lo avisa encima de su cara. Los salvajes no se transforman; con el Orbe, alguno raro sale ya teracristalizado (`CFG.tera`).
+* **La dificultad** está en `CFG`, al principio de `aventura.js`: `escala` (características y PS según el nivel), `salvaje` (cuánto más flojos son los salvajes) y `ritmo` (cada cuánto atacan a niveles bajos).
+* Para probar las transformaciones sin ganárselas: Ajustes → Aventura → Objetos clave.
 * `mapa-kanto.js` y `cosas-datos.js` los generan `docs/dibujos/kanto.py` y `docs/dibujos/aventura.py`: no se cambian a mano.
 * Para que las escenas vayan más rápido: Ajustes → Aventura.
 

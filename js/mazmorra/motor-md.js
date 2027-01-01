@@ -26,9 +26,9 @@ const MotorMD=(()=>{
   const efic=(t,tipos)=>t&&typeof tEff==='function'?tEff(t,tipos):1;
   const xpTotal=(g,n)=>typeof Experiencia!=='undefined'?Experiencia.xpTotal(g,n):Math.floor(n**3);
   const nivelPorXp=(g,xp)=>{if(typeof Experiencia!=='undefined')return Experiencia.nivelPorXp(g,xp);let n=1;while(n<100&&xpTotal(g,n+1)<=xp)n++;return n};
-  function movsIniciales(D,id,nivel){   // los 4 últimos ataques aprendidos por nivel (como un Pokémon salvaje de los juegos)
-    const k=[];for(const[lv,key]of D.esp[id].aprende)if(lv<=nivel&&D.mov[key]&&D.mov[key].usable&&!k.includes(key))k.push(key);
-    return k.slice(-4);
+  function movsIniciales(D,id,nivel){   // los 4 últimos ataques aprendidos por nivel (como un Pokémon salvaje de los juegos), sin perder nunca el que más pega (js/datos/ataques-por-nivel.js)
+    const vale=k=>!!(D.mov[k]&&D.mov[k].usable);if(PorNivel.lista(id).length)return PorNivel.salvaje(id,nivel,vale);
+    return[...new Set(D.esp[id].aprende.filter(([lv,k])=>lv<=nivel&&vale(k)).map(([,k])=>k))].slice(-4);
   }
 
   // ---- mapa ----

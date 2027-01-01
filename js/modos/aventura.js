@@ -6,13 +6,18 @@
 //  · Una pantalla se pinta con pon({t:'Título', h:'<html>', k:{acción:f}, atras:f}); lo que se toca lleva data-k="acción:dato".
 //  · Un lugar, un entrenador o una región nuevos solo son datos en regiones.js: aquí no hay que tocar nada.
 const ModoAventura=(()=>{
- const{esc,ic,zona,cosa,obj,cuantos,dinero,medalla,retrato,persona,quien,dice,tono,barra,ventana,avisa,suena}=PiezasAV;
+ const{esc,ic,zona,cosa,obj,cuantos,dinero,medalla,retrato,persona,quien,dice,tono,barra,ventana,avisa,suena,CLAVE,mecanica}=PiezasAV;
  const G=()=>document.getElementById('mm-aventura'),ANCHO=matchMedia('(min-width:900px) and (min-height:521px)'),GIRADO=matchMedia('(orientation:landscape) and (max-height:520px)');
  let salir,run=null,montado=false,CUE,NAV,TIT,DIN,ACC={},ATRAS=null,alSalir=null,vez=0;   // vez = cuántas pantallas van: lo que termina de cargar tarde mira si sigue siendo la suya
 
  // ---------- Datos ----------
  const nm=id=>(DEX[id]||{}).n||'Nº '+id,rz=id=>(typeof RAREZA_POR_ESPECIE!=='undefined'&&RAREZA_POR_ESPECIE[id]||['N'])[0],grupoDe=id=>(typeof GRUPO_EXP!=='undefined'&&GRUPO_EXP[id])||'m';
- const ctx=()=>({Experiencia,grupoDe,EVOLUCIONES:typeof EVOLUCIONES!=='undefined'?EVOLUCIONES:{},rateDe:id=>typeof GENERO_RATE!=='undefined'?GENERO_RATE[id]:undefined,rz});
+ // Ataques por nivel, menos los que aquí no harían nada: los que dependen de habilidades, de objetos equipados o de un compañero (EFX, en ataques-especiales.js). Salpicadura sí: es la gracia de Magikarp
+ const SIN=new Set(['fling','natural-gift','belch','poltergeist']),vale=k=>{const e=EFX[k];return!SIN.has(k)&&!(e&&(e.hb||e.ob||e.nada&&k!=='splash'))};
+ // Los que salen ya con ataques puestos (salvajes y rivales) no llevan los que se doblan en cada golpe: la máquina los encadena y acaban tumbando a cualquiera. Los tuyos sí los aprenden
+ const CRECE=new Set(['rollout','ice-ball']);
+ const ataques={salvaje:(id,n)=>PorNivel.salvaje(id,n,k=>vale(k)&&!CRECE.has(k)),mejores:(id,n)=>PorNivel.mejores(id,n,vale),sabe:(id,n)=>PorNivel.sabe(id,n,vale),nuevos:(id,a,b)=>PorNivel.nuevos(id,a,b,vale),alEvolucionar:id=>PorNivel.alEvolucionar(id,vale),siguiente:(id,n)=>PorNivel.siguiente(id,n,vale)};
+ const ctx=()=>({Experiencia,grupoDe,EVOLUCIONES:typeof EVOLUCIONES!=='undefined'?EVOLUCIONES:{},rateDe:id=>typeof GENERO_RATE!=='undefined'?GENERO_RATE[id]:undefined,rz,ataques,piedras:id=>Object.keys(MEGA).filter(k=>MEGA[k][0]===id)});
  const region=()=>REGIONES[run.region],lugar=(id=run.nodo)=>region().nodos[id];
  async function guardar(){try{await GuardadoAventura.guardar(run)}catch(e){ventana({t:'No se ha podido guardar',h:'<p>El navegador no tiene sitio. Borra datos de otras páginas para no perder lo que hagas.</p>'})}}
  // Cuánta experiencia lleva para el siguiente nivel: [lleva, hace falta]. En el nivel máximo, null
@@ -22,7 +27,7 @@ const ModoAventura=(()=>{
  // ---------- Armazón ----------
  const MENU=[['mapa','Mapa',()=>ic('mapa')],['equipo','Equipo',()=>cosa('poke0',2)],['mochila','Mochila',()=>ic('mochila')],['entrenador','Entrenador',()=>Pixel.perfil]];
  const M={get run(){return run},get vez(){return vez},pon,ir:(a,v)=>IR[a](v),guardar,nm,ctx,xpDe,barraXp,region,lugar,refresca,ANCHO,GIRADO,cajon:()=>CUE,grupoDe};
- let PANT,COMB;const pant=()=>PANT||(comb(),PANT=PantallasAV(M)),comb=()=>{if(!COMB){COMB=CombatesAV(M);for(const k of['evolucion','claveNivel','frente','posa','sombra'])M[k]=COMB[k]}return COMB};
+ let PANT,COMB;const pant=()=>PANT||(comb(),PANT=PantallasAV(M)),comb=()=>{if(!COMB){COMB=CombatesAV(M);for(const k of['evolucion','novedades','frente','posa','sombra'])M[k]=COMB[k]}return COMB};
  const IR={mapa:v=>mapa(v),equipo:v=>pant().equipo(v),mochila:()=>pant().mochila(),tienda:()=>pant().tienda(),entrenador:()=>pant().entrenador(),inicial:()=>inicial()};
  const COMUN={ir:v=>{const[a,...r]=v.split('/');if(IR[a])IR[a](r.join('/'))},ficha:v=>pant().ficha(v),lucha:v=>comb().lucha(v),atras:()=>atras(),ajustes:()=>Ajustes.abre('aventura')};
  function monta(){
@@ -76,14 +81,14 @@ const ModoAventura=(()=>{
   // ----- Lo que hay en el lugar donde estás -----
   function pinta(){
    if(P){P.para();P=null}const R=region(),n=lugar(),acc=Aventura.acciones(run,R),sal=acc.find(a=>a.tipo==='salvaje'),gim=acc.find(a=>a.tipo==='gimnasio'),ent=acc.filter(a=>a.tipo==='entrenador'),hechos=ent.filter(a=>a.hecho);
-   const riv=(a,i)=>{const t=n.entrenadores[i];return`<article class="av-ent">${persona(quien(t))}<div class="tx"><b>${esc(a.titulo)}</b>${caras(a.enemigos)}<span class="pr">Premio ${dinero(t.dinero??a.enemigos.reduce((s,e)=>s+e.nv,0)*Aventura.CFG.dinero.entrenador)}</span></div><button class="rel rojo" data-k="lucha:${a.clave}" aria-label="Retar a ${esc(a.titulo)}">Retar</button></article>`};
+   const riv=(a,i)=>{const t=n.entrenadores[i];return`<article class="av-ent">${persona(quien(t))}<div class="tx"><b>${esc(a.titulo)}</b>${caras(a.enemigos)}<span class="pr">Premio ${dinero(t.dinero??a.enemigos.reduce((s,e)=>s+e.nv,0)*Aventura.CFG.dinero.entrenador)}${claves(t)}</span></div><button class="rel rojo" data-k="lucha:${a.clave}" aria-label="Retar a ${esc(a.titulo)}">Retar</button></article>`};
    const vec=Aventura.vecinos(R,run.nodo),q=n.encuentros?n.encuentros.map(e=>e.id):[],tengo=id=>run.pokes.some(p=>p.especieId===id);
    L.innerHTML=`<header><i class="hu">${zona(n)}</i><div><h3>${esc(n.nombre)}</h3><p>${esc(n.desc||'')}</p></div></header><div class="av-cu">
-    ${sal?`<section class="av-enc"><canvas data-k="salta"></canvas><div class="tx"><small>Te sale al paso</small><b>${esc(nm(sal.enemigos[0].id))}</b><em>Nivel ${sal.enemigos[0].nv}</em></div><button class="rel oro" data-k="lucha:salvaje">¡Luchar!</button></section>`:''}
+    ${sal?`<section class="av-enc"><canvas data-k="salta"></canvas><div class="tx"><small>${sal.enemigos[0].tera?'¡Uno muy raro!':'Te sale al paso'}</small><b>${esc(nm(sal.enemigos[0].id))}</b><em>Nivel ${sal.enemigos[0].nv}</em></div>${sal.enemigos[0].tera?PiezasAV.teratipo(sal.enemigos[0].tera):''}<button class="rel oro" data-k="lucha:salvaje">¡Luchar!</button></section>`:''}
     ${gim?gimnasio(n,gim):''}
     ${ent.length>hechos.length?`<section><h4>Entrenadores</h4>${ent.map((a,i)=>a.hecho?'':riv(a,i)).join('')}</section>`:''}
     ${n.hallazgo&&!run.hallazgos[run.nodo]?`<article class="av-fila"><i class="hu">${Pixel.ic('lupa','#8a5a2c')}</i><span><b>Algo brilla por aquí…</b><small>Puede que sea un objeto</small></span><button class="rel azul" data-k="busca">Buscar</button></article>`:''}
-    ${n.tienda?`<article class="av-fila"><i class="hu lib">${cosa('tienda',2)}</i><span><b>Poké Mart</b><small>${n.tienda.some(x=>/-stone$/.test(x.o))?'Bolas, caramelos y piedras':'Bolas y caramelos'}</small></span><button class="rel azul" data-k="ir:tienda">Entrar</button></article>`:''}
+    ${n.tienda?`<article class="av-fila"><i class="hu lib">${cosa('tienda',2)}</i><span><b>Poké Mart</b><small>${n.tienda.some(x=>x.si&&run.objetos[x.si])?'Bolas, caramelos, piedras y megapiedras':n.tienda.some(x=>/-stone$/.test(x.o))?'Bolas, caramelos y piedras':'Bolas y caramelos'}</small></span><button class="rel azul" data-k="ir:tienda">Entrar</button></article>`:''}
     ${q.length?`<section><h4>Viven aquí <small>tienes ${q.filter(tengo).length} de ${q.length}</small></h4><div class="av-viv">${n.encuentros.map(e=>`<span title="${tengo(e.id)?esc(nm(e.id)):'Todavía no lo tienes'}">${tengo(e.id)?retrato(e.id):'<i>?</i>'}</span>`).join('')}</div></section>`:''}
     ${hechos.length?`<section><h4>Ya les has ganado</h4><div class="av-hec">${ent.map((a,i)=>a.hecho?`<span>${Pixel.ic('listo','#3fa650')}${esc(a.titulo)}</span>`:'').join('')}</div></section>`:''}
     <section><h4>Caminos</h4><div class="av-cam">${vec.map(camino).join('')}</div></section></div>`;
@@ -109,11 +114,14 @@ const ModoAventura=(()=>{
     return`<button class="av-ir ${q}" ${q==='aqui'?'disabled':`data-v="${id}"`}><i class="hu">${zona(n)}</i><span><b>${esc(n.nombre)}</b><small>${q==='aqui'?'Estás aquí':q==='nuevo'?'¡Nuevo! Todavía no has ido':q==='no'?esc(cierre(id)):q==='pronto'?'Próximamente':p.length?p.join(' · '):n.tienda?'Poké Mart':n.encuentros?'Pokémon salvajes':esc(n.desc||'')}</small></span>${v?ic('alas'):q==='no'||q==='pronto'?ic('candado'):q==='aqui'?'':Pixel.ic('der','#a9804a')}</button>`};
    const v=await ventana({t:'¿A dónde vamos?',c:'lis',b:[],h:`${vr.length?`<p class="av-nota">${ic('alas',1)} A los pueblos y ciudades donde ya has estado se vuelve volando.</p>`:''}<div class="av-irs">${Object.keys(R.nodos).map(fila).join('')}</div>`});if(v&&vez===yo)ve(v,true)}
   pinta();if(aviso===true)senal(false);else if(typeof aviso==='string'&&aviso)avisa(aviso);return yo}
- const caras=L=>`<span class="av-cas">${L.map(e=>`<span title="${esc(nm(e.id))}">${retrato(e.id)}<b>${e.nv}</b></span>`).join('')}</span>`;
+ const insignia=(k,t)=>`<i class="av-me" title="${esc(t)}" aria-label="${esc(t)}">${cosa('o_'+CLAVE[k].k,1)}</i>`;   // un objeto clave, en pequeño
+ // Las caras de un equipo, con su nivel. El que se transforma en combate lleva encima el objeto con el que lo hace
+ const caras=L=>`<span class="av-cas">${L.map(e=>{const m=mecanica(e),c=m&&CLAVE[m];return`<span ${c?'class="tr" ':''}title="${esc(nm(e.id))}${c?'. '+c.hace:''}">${retrato(e.id)}<b>${e.nv}</b>${c?insignia(m,c.hace):''}</span>`}).join('')}</span>`;
+ const claves=t=>Object.keys(t.premio||{}).filter(k=>CLAVE[k]&&!run.objetos[k]).map(k=>insignia(k,objetoNombre(k))).join('');   // lo que da además del dinero, si es un objeto clave que no tienes
  M.caras=caras;
  // El cartel de un gimnasio, con el color de su tipo
  function gimnasio(n,a){const g=n.gimnasio,ya=a.hecho;
-  return`<section class="av-gim${ya?' ya':''}" style="${tono(g.tipo||'normal')}"><div class="foto">${persona(quien(g))}</div><div class="tx"><small>Gimnasio de ${esc(n.nombre)}</small><b>${esc(a.titulo)}</b>${ya?`<p>${medalla(g.medalla,2)}<span>Tienes la medalla ${esc(g.medalla)}</span></p>`:`${caras(a.enemigos)}<p>${medalla(g.medalla,1)}<span>Medalla ${esc(g.medalla)}</span></p>`}</div>${ya?'':`<button class="rel oro" data-k="lucha:gim">¡Retar al gimnasio!</button>`}</section>`}
+  return`<section class="av-gim${ya?' ya':''}" style="${tono(g.tipo||'normal')}"><div class="foto">${persona(quien(g))}</div><div class="tx"><small>Gimnasio de ${esc(n.nombre)}</small><b>${esc(a.titulo)}</b>${ya?`<p>${medalla(g.medalla,2)}<span>Tienes la medalla ${esc(g.medalla)}</span></p>`:`${caras(a.enemigos)}<p>${medalla(g.medalla,1)}<span>Medalla ${esc(g.medalla)}</span>${claves(g)}</p>`}</div>${ya?'':`<button class="rel oro" data-k="lucha:gim">¡Retar al gimnasio!</button>`}</section>`}
  function camino(id){const n=lugar(id),q=ESTADO(id);
   return`<button class="${q}" data-k="ve:${id}"><i class="hu">${zona(n)}</i><span><b>${esc(n.nombre)}</b><small>${q==='nuevo'?'¡Nuevo!':q==='pronto'?'Próximamente':q==='no'?esc(cierre(id)):pendiente(id)[0]||'Ya has estado'}</small></span>${q==='no'||q==='pronto'?ic('candado',1.5):''}</button>`}
 
@@ -131,9 +139,13 @@ const ModoAventura=(()=>{
 
  // ---------- Entrar y salir del modo ----------
  async function entra(){run=await GuardadoAventura.cargar();if(document.body.dataset.modo!=='aventura')return;
-  if(!run||!REGIONES[run.region])return inicial();if(!run.stats)run.stats={combates:0,capturas:0,derrotas:0};if(!region().nodos[run.nodo])run.nodo=region().inicio;mapa()}
+  if(!run||!REGIONES[run.region])return inicial();if(!region().nodos[run.nodo])run.nodo=region().inicio;
+  const debe=Aventura.alDia(run,region(),ctx());mapa();
+  if(debe.length){await guardar();ventana({t:debe.length>1?'¡Tienes regalos!':'¡Tienes un regalo!',c:'cen',h:`<p>Te lo mandan los rivales a los que ya habías ganado.</p><div class="av-gana">${debe.map(k=>`<span>${obj(k,2)}<b>${cuantos(k,1)}</b></span>`).join('')}</div>${debe.map(k=>`<p class="av-nota">${CLAVE[k].g}</p>`).join('')}`,b:[['si','A la mochila','oro']]})}}
  function abrir(c,s){salir=s;monta();run=null;entra()}
  function cerrar(){PiezasAV.cierraVentanas();comb().corta();if(alSalir){const f=alSalir;alSalir=null;f()}vez++}
  async function borra(){await GuardadoAventura.borrar();run=null;inicial()}M.borra=borra;
- return{abrir,cerrar};
+ // Para probar (Ajustes → Aventura): los tres objetos clave y todas las megapiedras, sin ganárselos
+ async function prueba(){if(!run)return avisa('Empieza antes una partida.','mal');for(const k of[...Object.keys(CLAVE),...Object.keys(MEGA)])run.objetos[k]=run.objetos[k]||1;await guardar();avisa('Ya tienes los objetos clave y todas las megapiedras.')}
+ return{abrir,cerrar,prueba};
 })();
