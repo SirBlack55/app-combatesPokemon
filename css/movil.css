@@ -9,7 +9,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{touch-action:pan-x pan-y}
 @media(pointer:coarse){
  /* Al tocar un campo con letra de menos de 16 px, el iPhone acerca la pantalla él solo */
- :is(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=file]),select,textarea):not(.pf *,#setup *,#mm-gacha *,#mm-mazmorra *){font-size:16px!important}
+ :is(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=file]),select,textarea):not(.pf *,#setup *,#mm-gacha *,#mm-mazmorra *,#mm-idle *){font-size:16px!important}
  /* Mantener pulsado no selecciona textos ni saca el menú de las imágenes */
  body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
  :is(input,textarea,pre,code){-webkit-user-select:text;user-select:text}
@@ -20,9 +20,7 @@ html:has(>body[data-modo]:not([data-modo="menu"])),body[data-modo]:not([data-mod
 body{background-color:#0b1220}
 /* En horizontal, la muesca queda a un lado */
 main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
-body[data-modo="idle"].idle-on main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
 body #mm-volver{left:max(10px,env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-@media(orientation:landscape) and (max-height:520px) and (min-width:640px){body .id-nav{right:max(10px,env(safe-area-inset-right,0px))}}
 
 /* ---- Nada más ancho que la pantalla (si algo se sale, el móvil encoge la página entera) ---- */
 .mp{min-width:0}

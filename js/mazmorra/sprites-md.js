@@ -8,9 +8,10 @@ const SpritesMD=(()=>{
   const num=id=>String(id).padStart(4,'0');
   const cache={};
   const cargaImg=src=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
-  function cargar(id){
-    if(cache[id])return cache[id];
-    return cache[id]=(async()=>{
+  // solo='Walk' baja nada más esa animación (la marcha del Idle lleva seis Pokémon a la vez)
+  function cargar(id,solo){
+    const clave=solo&&!cache[id]?id+solo:id;if(cache[clave])return cache[clave];
+    return cache[clave]=(async()=>{
       const r=await fetch(BASE+'sprite/'+num(id)+'/AnimData.xml');if(!r.ok)throw new Error(r.status);
       const xml=new DOMParser().parseFromString(await r.text(),'text/xml'),anims={},copia={};
       for(const a of xml.querySelectorAll('Anim')){
@@ -21,7 +22,7 @@ const SpritesMD=(()=>{
       }
       for(const[k,v]of Object.entries(copia))if(anims[v])anims[k]={...anims[v],src:anims[v].src||v};
       const sp={id,anims,img:{}};
-      await Promise.all(ANIMS.filter(k=>anims[k]).map(async k=>{sp.img[k]=await cargaImg(BASE+'sprite/'+num(id)+'/'+(anims[k].src||k)+'-Anim.png')}));
+      await Promise.all((solo&&anims[solo]?[solo]:ANIMS).filter(k=>anims[k]).map(async k=>{sp.img[k]=await cargaImg(BASE+'sprite/'+num(id)+'/'+(anims[k].src||k)+'-Anim.png')}));
       if(!sp.img.Walk&&!sp.img.Idle)throw new Error('sin imágenes');
       return sp;
     })().catch(()=>null);

@@ -1,8 +1,8 @@
-// PANTALLA DE COMBATE del Simulador, los eventos del Gacha y la Aventura. Tiene tres repartos (rep), según la ventana:
+// PANTALLA DE COMBATE del Simulador, los eventos del Gacha, la Aventura y los gimnasios y jefes del Idle. Tiene tres repartos (rep), según la ventana:
 //  · 'v' = móvil de pie: marcador con las caras, el campo a todo lo ancho y, debajo, una «consola» del color del modo con los mandos (css/combate.css).
 //  · 'h' = móvil girado: el campo llena la pantalla y los mandos van encima (css/combate.css, al final).
 //  · 'pc' = ordenador: también llena la pantalla, con los dos equipos a los lados, los ataques de los dos en las esquinas y las teclas a la vista (css/combate-pc.css).
-// En el Idle y en el Laboratorio siguen hud.js y manual.js.
+// En el Laboratorio siguen hud.js y manual.js. En las rutas del Idle no está puesta, pero Consola.letra = 'v' | 'h' | 'pc' le da al campo la misma letra ('' = la de siempre).
 //  · No decide nada del combate: cada 120 ms (cuelga de pintaManual) mira cómo va el motor, y los botones llaman a lo de siempre (pideAtaque, cambiarA, ponManual…).
 //  · La palanca y los botones de Mega, Z, Tera y Dinamax son los de siempre: aquí solo cambian de sitio y de ropa.
 //  · Los botones del final (Revancha, Continuar…) salen de los que cada modo pone en #ban: un modo nuevo no tiene que hacer nada.
@@ -12,7 +12,7 @@ const Consola=(()=>{
 const G=$('#game'),CW=$('.cw'),CU=document.body;
 const GIRADO=matchMedia('(orientation:landscape) and (max-height:520px)'),ANCHA=matchMedia('(min-aspect-ratio:1/1) and (min-width:561px) and (min-height:521px)');
 const cual=()=>GIRADO.matches?'h':ANCHA.matches?'pc':'v';
-let on=false,rep='v',gir=false,pc=false,U=2,N=null,combate=null,esc=false;   // U = píxeles de pantalla por cada píxel de los dibujos (en el ordenador depende del monitor: --u en combate-pc.css)
+let on=false,rep='v',letra='',gir=false,pc=false,U=2,N=null,combate=null,esc=false;   // U = píxeles de pantalla por cada píxel de los dibujos (en el ordenador depende del monitor: --u en combate-pc.css)
 
 // Dibujos, colores y ayudas que comparte con la pantalla de equipos (js/inicio/pixel.js)
 const{ic,bola,OSC,mez,lienzo,trama,talla,tinta,TONO}=Pixel;
@@ -30,10 +30,10 @@ const html=(e,s)=>{if(e._h!==s){e._h=s;e.innerHTML=s;return true}},texto=(e,s)=>
 const pon=(e,k,v)=>{const q='$'+k;if(e[q]!==v){e[q]=v;e.style.setProperty(k,v)}};
 const reloj=()=>performance.now();
 // Qué modo ha montado el combate: el Gacha usa la pantalla del Simulador, pero sus cartas llevan claves propias (eventos-pantallas.js)
-const modo=()=>CU.dataset.modo==='aventura'?'aventura':(team[0]||[]).some(u=>/^ev-/.test(u.t))?'gacha':'simulador';
+const modo=()=>/^(aventura|idle)$/.test(CU.dataset.modo)?CU.dataset.modo:(team[0]||[]).some(u=>/^ev-/.test(u.t))?'gacha':'simulador';
 
 // ---------- Encender y apagar ----------
-const toca=()=>{const m=CU.dataset.modo;return G.style.display==='block'&&!lab&&!G.classList.contains('lab')&&(m==='simulador'||m==='aventura'&&CU.classList.contains('av-combate'))};
+const toca=()=>{const m=CU.dataset.modo;return G.style.display==='block'&&!lab&&!G.classList.contains('lab')&&(m==='simulador'||m==='aventura'&&CU.classList.contains('av-combate')||m==='idle'&&CU.classList.contains('idle-reto'))};
 function revisa(){const v=toca();if(v!==on){on=v;clase(CU,'consola',v);v?enciende():apaga()}
  if(on&&(rep!==cual()||!CU.classList.contains('cb-'+rep))){reparte();coloca()}}
 function reparte(){rep=cual();gir=rep==='h';pc=rep==='pc';for(const r of['v','h','pc'])clase(CU,'cb-'+r,r===rep);for(const e of N.r.querySelectorAll('.tras'))e.classList.remove('tras')}
@@ -112,7 +112,7 @@ function opcion(k,x){
  if(k==='huir'){if(reloj()-huye<3000){huye=0;paused=false;if(alSalirCombate)alSalirCombate(true);return}huye=reloj();return pinta()}}
 function pintaMenu(){const c=modo(),s=huye&&reloj()-huye<3000,b=(k,i,t,cl='azul')=>`<button class="rel ${cl}" data-o="${k}">${i}${t}</button>`;
  html(N.menu,`<div>${b('seguir',ic('seguir',OSC),'Seguir','oro')}</div><div>${[.5,1,2,3].map(v=>`<button class="rel azul${v===spd?' on':''}" data-v="${v}" aria-pressed="${v===spd}">x${String(v).replace('.',',')}</button>`).join('')}</div>
- <div>${c==='simulador'?b('equipos',bola(1),'Equipos'):c==='aventura'?b('huir',ic('salir'),s?'¿Seguro?':'Huir',s?'rojo':'azul'):''}${b('ajustes',Pixel.ajustes,'Ajustes')}${c==='aventura'?'':b('modos',ic('casa'),'Modos')}</div>${pc?`<div>${b('ataques',ic('ojo'),showMv?'Ocultar los ataques':'Enseñar los ataques')}</div>`:''}`);
+ <div>${c==='simulador'?b('equipos',bola(1),'Equipos'):c==='aventura'||c==='idle'?b('huir',ic('salir'),s?'¿Seguro?':c==='idle'?'Rendirse':'Huir',s?'rojo':'azul'):''}${b('ajustes',Pixel.ajustes,'Ajustes')}${c==='aventura'||c==='idle'?'':b('modos',ic('casa'),'Modos')}</div>${pc?`<div>${b('ataques',ic('ojo'),showMv?'Ocultar los ataques':'Enseñar los ataques')}</div>`:''}`);
  const A=foco(0),R=foco(1),f=(m,k)=>{if(!m)return'';const g=m.stg[k],F=g?`<span class="${g>0?'su':'ba'}">${g>0?'+':'−'}${Math.abs(g)}</span>`:'',n=Math.round(stat(m,k));return[n,F]};
  html(N.inf,`<h3>Pausa</h3><table>${pc?`<tr><th>${A?nombreDe(A):''}</th><td></td><th>${R?nombreDe(R):''}</th></tr>`:''}${[['atk','Ataque'],['def','Defensa'],['spa','At. especial'],['spd','Def. especial'],['spe','Velocidad']].map(([k,n])=>{const a=f(A,k),r=f(R,k);return`<tr><td>${a?a[1]+' '+a[0]:''}</td><td>${n}</td><td>${r?r[0]+' '+r[1]:''}</td></tr>`}).join('')}</table>${pc?`<ul>${logs.slice(0,5).map(l=>`<li>${limpia(l)}</li>`).join('')}</ul>`:''}<small>Caras: PMD Sprite Repository (PMDCollab)</small>`)}
 
@@ -150,7 +150,7 @@ const NOMBRE={tox:'Tóxico'};
 function estados(m){const l=[];if(m.ail)l.push([NOMBRE[m.ail.k]||EST[m.ail.k].n,EST[m.ail.k].tag,EST[m.ail.k].c]);const V=Object.keys(m.vol||{}).filter(k=>VOL[k]).sort((a,b)=>(b==='cnf')-(a==='cnf'));for(const k of V)l.push([VOL[k].n,VOL[k].tag,VOL[k].c]);return l}
 function nombreDe(m){const s=TY[m.t].n.replace(/ Nv \d+$/,'');return/^\S+\. \S+$/.test(s)?s:TRF.nombre(m)}
 function pintaFicha(F,m,s){const y=TY[m.t],q=Math.max(0,Math.min(1,m.hp/m.max)),n=reloj(),dos=dob(),peq=dos&&!pc;
- if(F.m!==m){F.m=m;F.hp=m.hp;F.duele=0;F.nm=null;F.src=null;const nv=/ Nv (\d+)$/.exec(y.n);texto(F.niv,nv?'Nv'+nv[1]:'');const R=datosCara(m);if(R)for(const g of['normal','ataca','dolor','apuro'])trae(Retratos.url(R,g))}
+ if(F.m!==m){F.m=m;F.hp=m.hp;F.duele=0;F.nm=null;F.src=null;const nv=y.nv||(/ Nv (\d+)$/.exec(y.n)||[])[1];texto(F.niv,nv?'Nv'+nv:'');const R=datosCara(m);if(R)for(const g of['normal','ataca','dolor','apuro'])trae(Retratos.url(R,g))}
  if(pc&&html(F.tip,m.types.map(t=>`<span style="--k:${(TONO[t]||TONO.normal)[0]}"><img alt="" src="${ICO[t]}">${dos?'':NT[t]}</span>`).join('')))F.nm=null;
  if(!F.nm){F.nm=nombreDe(m);texto(F.nom,F.nm);F.nom.style.fontSize=talla(F.nm,F.nom.parentNode.clientWidth-(pc?F.tip.offsetWidth+16*U:gir&&!dos?70:0),pc?mide([30,26,22,20,18,16]):dos?[18,16,14,12]:[25,22,20,18,16,14])+'px'}
  if(m.hp<F.hp-m.max*.015){F.duele=n+620;F.e.classList.remove('cb-golpe');void F.e.offsetWidth;F.e.classList.add('cb-golpe')}F.hp=m.hp;
@@ -240,8 +240,8 @@ function aparta(p){const L=pc?[...N.lad,...N.eq,...N.aut,N.bis,N.mano]:p==='mano
 
 // ---------- Letra del campo: la del juego y más grande (en vertical el campo mide la mitad que en el ordenador) ----------
 {const P=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font'),V=new Map();
- Object.defineProperty(cx,'font',{configurable:true,get(){return P.get.call(this)},set(v){if(!on)return P.set.call(this,v);const k=rep+v;let f=V.get(k);
-  if(!f){const m=/([\d.]+)px/.exec(v),n=m?+m[1]:0;f=n?(n*(pc?1.2:n<20&&!gir?1.8:1.36)).toFixed(1)+'px "Jersey 10",system-ui,sans-serif':v;if(V.size>400)V.clear();V.set(k,f)}P.set.call(this,f)}})}
+ Object.defineProperty(cx,'font',{configurable:true,get(){return P.get.call(this)},set(v){const R=on?rep:letra;if(!R)return P.set.call(this,v);const k=R+v;let f=V.get(k);
+  if(!f){const m=/([\d.]+)px/.exec(v),n=m?+m[1]:0;f=n?(n*(R==='pc'?1.2:n<20&&R==='v'?1.8:1.36)).toFixed(1)+'px "Jersey 10",system-ui,sans-serif':v;if(V.size>400)V.clear();V.set(k,f)}P.set.call(this,f)}})}
 
 revisa();
-return{get on(){return on},get vertical(){return on&&!gir},pinta,avisa}})();
+return{get on(){return on},get vertical(){return on&&!gir},set letra(v){letra=v},pinta,avisa}})();

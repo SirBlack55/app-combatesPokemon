@@ -6,7 +6,7 @@ if('ontouchstart' in window){
  // Safari solo hunde los botones al tocarlos (:active) si la página escucha los toques.
  document.addEventListener('touchstart',()=>{},{passive:true});
 }
-// ¿Está puesta la pantalla de combate (js/ui/consola.js)? Con ella no se dibujan los cuadros y botones de hud.js y manual.js, que siguen en el Idle y el Laboratorio.
+// ¿Está puesta la pantalla de combate (js/ui/consola.js)? Con ella no se dibujan los cuadros y botones de hud.js y manual.js, que siguen en el Laboratorio.
 const enConsola=()=>typeof Consola!=='undefined'&&Consola.on;
-// El color de la barra de arriba del navegador: en la pantalla de equipos, en el Gacha, en Mundo Misterioso y en la de combate, el de su cabecera (en el iPhone también cuenta el fondo de la página: está en el CSS de cada una)
-function pintaBarra(){const m=document.querySelector('meta[name=theme-color]');const mo=document.body.dataset.modo;if(m)m.content=mo==='mazmorra'?'#1f2658':enConsola()||mo==='gacha'||typeof Equipos!=='undefined'&&Equipos.visible()?'#2b2149':'#0b1220'}
+// El color de la barra de arriba del navegador: en la pantalla de equipos, en el Gacha, en Mundo Misterioso, en el Idle y en la de combate, el de su cabecera (en el iPhone también cuenta el fondo de la página: está en el CSS de cada una)
+function pintaBarra(){const m=document.querySelector('meta[name=theme-color]');const mo=document.body.dataset.modo;if(m)m.content=mo==='mazmorra'?'#1f2658':mo==='idle'&&!enConsola()?'#2f6a24':enConsola()||mo==='gacha'||typeof Equipos!=='undefined'&&Equipos.visible()?'#2b2149':'#0b1220'}

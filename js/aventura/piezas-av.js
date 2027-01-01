@@ -183,7 +183,7 @@ const tono=PiezasMD.tono,genero=(g,z=2)=>Piezas.genero(g,z);
 // Primera palabra del nombre → su sprite en entrenadores.js
 const CLASES={Cazabichos:'bugcatcher',Joven:'youngster',Excursionista:'hiker',Chica:'lass',Recluta:'rocketgrunt',Marinero:'sailor',Pescador:'fisherman',Motorista:'biker',Luchador:'blackbelt',Nadador:'swimmer',Nadadora:'swimmerf',Dominguera:'picnicker',Dominguero:'camper',Caballero:'gentleman',Científico:'scientist',Entrenador:'acetrainer',Entrenadora:'acetrainerf',Pokémaníaco:'pokemaniac',Mecánico:'worker',Médium:'medium',Ornitólogo:'birdkeeper'};
 // Píxeles vacíos que tienen por debajo de los pies (los sprites son de 80 × 80): así todos pisan el suelo
-const PIES={brock:15,rocketgrunt:7,bugcatcher:5,misty:3},pies=n=>PIES[n]??1;
+const PIES={brock:15,rocketgrunt:7,bugcatcher:5,misty:3,koga:8,ltsurge:0,blaine:0,giovanni:0,bruno:5,lance:2,'lorelei-gen3':9,'agatha-gen3':11},pies=n=>PIES[n]??1;
 const quien=t=>t.sprite||CLASES[String(t.nombre||'').split(' ')[0]]||'acetrainer';
 const persona=(n,c='')=>`<img class="av-pe ${c}" alt="" style="--pie:${pies(n)}" src="${ENTRENADORES.url(n)}" onerror="this.onerror=null;this.src='${asset('img/inicio/silueta.png')}'">`;
 const dice=(n,h,c='')=>`<div class="av-dice ${c}">${persona(n)}<p>${h}</p></div>`;

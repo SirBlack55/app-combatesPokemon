@@ -3,6 +3,8 @@
 //  · ruta()    combates seguidos contra los salvajes de P.zona. Los PS de tu equipo se conservan; quien cae descansa y, si caen los seis, van al
 //              Centro Pokémon. Entre combate y combate se tira todo lo del anterior menos la animación del último golpe.
 //  · reta(r)   gimnasio o jefe, r = {eq:[Pokémon], vida, atq (multiplican sus PS y lo que pega), campo}: motor completo (transformaciones, anuncios, velocidad normal) y, si quieres, manual.
+//              Se ve en la pantalla de combate de siempre (js/ui/consola.js). Al acabar sigue solo a los pocos segundos, o con «Continuar».
+//  · oculta(v) con el campo tapado (en el móvil, las demás pestañas) el combate sigue igual, pero no se dibuja: gasta mucho menos
 //  · cambia()  hay que llamarla si cambia el equipo o sus ataques; con true empieza un combate nuevo ya (al viajar).
 // Los Pokémon del Idle se registran en TY con claves propias (i1, g1, w0, l0…), sin pisar los de otros modos.
 // Va DESPUÉS de reglas.js y ANTES de js/modos/idle.js.
@@ -11,10 +13,12 @@ const CFG={
  espera:.35,esperaCompleto:1.3,   // s entre que cae un salvaje y sale el siguiente (sin / con transformaciones)
  centro:4,                        // s en el Centro Pokémon cuando caen los seis
  vuelve:.5,                       // quien ha caído vuelve a luchar cuando recupera esta parte de sus PS
- atasco:60};                      // s: un combate en ruta que dure más se salta y no cuenta
-// Avisos: salvaje(w) al salir uno · gana(w) (devuelve true si lo atrapas) · pierde() si caen los seis · vuelve() del Centro Pokémon · fin(ganas) de un reto
-const on={salvaje(){},gana(){},pierde(){},vuelve(){},fin(){}};
-let P=null,vivo=false,modo='ruta',mano=false,ligero=false,transf=false,vel=1;
+ atasco:60,                       // s: un combate en ruta que dure más se salta y no cuenta
+ final:3200};                     // ms que se ve el resultado de un reto antes de seguir solo
+// Avisos: salvaje(w) al salir uno · gana(w) (devuelve true si lo atrapas) · pierde() si caen los seis · vuelve() del Centro Pokémon · fin(ganas) de un reto · rinde() si te rindes ·
+//   mano(v) si en un reto tomas o sueltas el mando
+const on={salvaje(){},gana(){},pierde(){},vuelve(){},fin(){},rinde(){},mano(){}};
+let P=null,vivo=false,modo='ruta',mano=false,ligero=false,transf=false,vel=1,tapado=false,seguir=null;
 let w=null,espera=null,sigue=null,dur=0,real=0,sucio=false,turnoW=0;
 const PS=new Map(),KO=new Set();      // en la ruta: PS de cada uno de los tuyos (de 0 a 1) y quién está descansando
 const seguido=()=>LIGERO.on||!RUTAS.transf;
@@ -54,7 +58,7 @@ function curaTodo(){PS.clear();KO.clear()}
 function prepara(){if(cayeron())curaTodo();w=Idle.salvaje(P);w.mv=Idle.ataquesSalvaje(w);const S=Idle.CFG.salvaje;
  team=[Idle.equipo(P).map(mio),[casilla('w'+(turnoW=(turnoW+1)%4),w,{ps:S.ps,atq:S.atq})]];send=[1e9,1e9];sucio=false;
  const s=team[0].find(u=>u.uid===sigue&&!u.dead);if(s)s.used=true;else sigue=null}
-function fin(g){$('#ban').style.display='none';if(modo==='reto'){on.fin(g===0);return}
+function fin(g){if(modo==='reto'){let tm=0;$('#ban').innerHTML='<button id="id-ok">Continuar</button>';seguir=()=>{clearTimeout(tm);seguir=null;on.fin(g===0)};tm=setTimeout(()=>{if(seguir)seguir()},CFG.final);return}$('#ban').style.display='none';
  over=false;recoge();Idle.apuntaRitmo(P,real,g===0);P.total.tiempo+=real;real=0;let centro=false;
  if(g===0){const m=mons.find(x=>x.side===0&&!x.dead);sigue=m?m.u.uid:null;descansa();const t=mons.find(x=>x.side===1);if(on.gana(w)&&t)lanza(m||t,t)}
  else{sigue=null;Idle.derrota(P);centro=true;on.pierde()}
@@ -78,34 +82,35 @@ function paso(dt){real+=dt/spd;if(seguido())CAM.m0=mons[0];   // la cámara no d
  espera.t-=dt;if(espera.t>0)return;const m=mons.find(x=>x.side===0&&!x.dead);if(m&&!suelto(m)&&espera.t>-1.5)return;const c=espera.centro;nuevo(c);if(c)on.vuelve()}
 
 // ---------- Gimnasios y jefes ----------
-function reta(r){if(r.campo)Campos.usa(r.campo);recoge();if(!espera){sigue=null;real=0}espera=null;modo='reto';ponLigero(false);RUTAS.on=false;RUTAS.transf=true;aplicaRendi();ponTope();ponVelocidad(RENDI.vel);
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='id-ok'&&seguir)seguir()});
+function reta(r){alSalirCombate=()=>{seguir=null;on.rinde()};if(r.campo)Campos.usa(r.campo);recoge();if(!espera){sigue=null;real=0}espera=null;modo='reto';ponLigero(false);RUTAS.on=false;RUTAS.transf=true;aplicaRendi();ponTope();ponVelocidad(RENDI.vel);
  const G=Idle.CFG.lider.ps;team=[Idle.equipo(P).map(p=>casilla('g'+p.u,p,{mv:Idle.ataques(P,p),ps:G,obj:Idle.megapiedra(P,p),tera:Idle.teratipo(P,p,r.eq)})),r.eq.map((p,i)=>casilla('l'+i,p,{ps:G*(r.vida||1),atq:r.atq||1,obj:p.obj}))];
  mons=[];ents=[];limpia(true);ESPV.marcas=[];ESPV.inicio=true;modoManual=mano;paused=false;$('#ban').style.display='none';spawn(0,team[0][0]);spawn(1,team[1][0]);ui()}
-function ruta(corte=true){modo='ruta';modoManual=false;RUTAS.on=true;RUTAS.transf=transf;ponLigero(ligero);aplicaRendi();ponTope();ponVelocidad(vel);$('#ban').style.display='none';sigue=null;sucio=true;paused=false;if(corte){mons=[];ents=[]}nuevo(true);if(typeof pintaManual==='function')pintaManual()}
-// Control manual, solo en los retos y sin tocar el ajuste del simulador
+function ruta(corte=true){modo='ruta';alSalirCombate=null;seguir=null;modoManual=false;RUTAS.on=true;RUTAS.transf=transf;ponLigero(ligero);aplicaRendi();ponTope();ponVelocidad(vel);$('#ban').style.display='none';sigue=null;sucio=true;paused=false;if(corte){mons=[];ents=[]}nuevo(true);if(typeof pintaManual==='function')pintaManual()}
+// Control manual, solo en los retos y sin tocar el ajuste del simulador: ahí, los botones de tomar y soltar el mando llaman aquí
+{const p0=ponManual;ponManual=function(v){if(!vivo)return p0(v);if(modo==='reto'){ponMano(v);on.mano(mano)}}}
 function ponMano(v){mano=!!v;if(modo!=='reto')return;modoManual=mano;for(const m of mons)if(m.side===0){m.ctrl=mano?'jugador':'ia';if(!mano)m.plan=null}JUG.menu=false;pintaManual()}
 
 // ---------- Para las barras de la pantalla ----------
-// como(u) = cómo está ahora el Pokémon u de tu equipo: v = PS de 0 a 1 · ko · act = está en el campo. rival(i) = lo mismo para los de un líder
+// como(u) = cómo está ahora el Pokémon u de tu equipo: v = PS de 0 a 1 · ko · act = está en el campo
 function como(u){const m=mons.find(x=>x.side===0&&!x.dead&&x.u.uid===u);if(modo==='ruta')return{v:m&&!espera?Math.max(0,m.hp)/m.max:vida(u),ko:KO.has(u),act:!!m};
  const c=(team[0]||[]).find(x=>x.uid===u);return c?{v:m?Math.max(0,m.hp)/m.max:c.dead?0:c.vida?Math.max(0,c.vida.hp)/MH(c.t):1,ko:!!c.dead,act:!!m}:{v:1,ko:false,act:false}}
-const rival=i=>{const c=(team[1]||[])[i];return{ko:!!(c&&c.dead),act:!!c&&mons.some(m=>m.u===c&&!m.dead)}};
 
 // ---------- Se engancha al motor ----------
+const oculta=v=>{tapado=!!v};
+{const d0=draw;draw=function(){if(vivo&&tapado&&modo==='ruta')return;return d0.apply(this,arguments)}}
 {const s0=step;step=function(dt){s0(dt);if(vivo&&modo==='ruta')paso(dt)}}
 {const p0=spawn;spawn=function(side,u){const r=p0.apply(this,arguments);if(vivo&&!(side===0&&modoManual))mons[mons.length-1].ctrl='ia';return r}}
 // Mientras hay alguien luchando no hace falta preguntar quién sería el siguiente (en manual abriría el menú de cambio)
 {const s0=siguienteDe;siguienteDe=function(s){return vivo&&mons.some(m=>m.side===s&&!m.dead)?null:s0(s)}}
-// El nivel, junto al nombre de cada uno. En las rutas, el cuadro del que acaba de caer se queda a cero hasta que sale el siguiente
-{const v0=mvui;mvui=function(){if(vivo&&modo==='ruta'&&espera){for(const s of[0,1]){const h=$('#h'+s),m=h._m;if(!m||mons.some(x=>x.side===s&&!x.dead))continue;const b=h.querySelector('.hbar i'),t=h.querySelector('.hv');if(b)b.style.width='0%';if(t)t.textContent='0 / '+m.max}return}
- const r=v0.apply(this,arguments);if(vivo)for(const s of[0,1]){const h=$('#h'+s),m=h._m;if(!m||h._nv===m)continue;const n=h.querySelector('.hn b');if(!n)continue;h._nv=m;
- n.insertAdjacentHTML('afterend',`<em class="id-nv">Nv.${TY[m.t].nv||''}</em>`+(m.u.sh?'✨':''))}return r}}
+// El marcador de las rutas lo pinta js/modos/idle.js; el de siempre (hud.js) no hace falta
+{const v0=mvui;mvui=function(){if(!vivo||modo==='reto')return v0.apply(this,arguments)}}
 
 // ---------- Poké Ball y brillo de los shiny ----------
 // La bola va de tu Pokémon al que acaba de caer, lo absorbe, se menea dos veces y se cierra. Va aparte del combate: el siguiente salvaje no espera
 CUSTOM['_bola']={mv:{},fallback:()=>null,start(){},run(){return true},
  eup(e,dt){e.t+=dt;const t=e.t;if(!e.ab&&t>=.3){e.ab=1;e.tg.fade=0;ring(e.x1,e.y1-26,'#fecaca',46,.35);burst(e.x1,e.y1-26,'#fff',10,150,true)}
-  if(!e.fin&&t>=1.25){e.fin=1;for(let i=0;i<3;i++)pt({x:e.x1,y:e.y1-8,vx:(i-1)*70,vy:-110,gy:260,l:.55,c:'#fde047',s:5,g:1,sh:'s'});txt.push({x:e.x1,y:e.y1-24,s:e.sh?'✨ ¡Shiny atrapado!':'¡Atrapado!',c:e.sh?'#fde047':'#fff',l:1.1,sm:1})}
+  if(!e.fin&&t>=1.25){e.fin=1;for(let i=0;i<3;i++)pt({x:e.x1,y:e.y1-8,vx:(i-1)*70,vy:-110,gy:260,l:.55,c:'#fde047',s:5,g:1,sh:'s'});txt.push({x:e.x1,y:e.y1-24,s:e.sh?'¡Shiny atrapado!':'¡Atrapado!',c:e.sh?'#fde047':'#fff',l:1.1,sm:1})}
   e.life=1.5-t},
  edraw(e){const t=e.t,v=clamp01(t/.3),c=clamp01((t-.42)/.2);let x=lerp(e.x0,e.x1,v),y=lerp(e.y0-30,e.y1-26,v)-Math.sin(v*PI)*70,g=v*9;
   if(t>.42){y=e.y1-26+c*c*20;const m=(t-.68)/.52;g=m>0&&m<1?Math.sin(m*PI*4)*.55:0}
@@ -113,7 +118,7 @@ CUSTOM['_bola']={mv:{},fallback:()=>null,start(){},run(){return true},
   cx.translate(x,y);cx.rotate(g);const r=14;cx.lineWidth=3;cx.strokeStyle='#111827';cx.fillStyle='#f8fafc';cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();cx.fillStyle=e.fin?'#b91c1c':'#ef4444';cx.beginPath();cx.arc(0,0,r,PI,0);cx.fill();
   cx.beginPath();cx.arc(0,0,r,0,7);cx.moveTo(-r,0);cx.lineTo(r,0);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,4.5,0,7);cx.fill();cx.stroke();cx.restore()}};
 function lanza(de,a){if(LIGERO.on)return;nuevaFx('_bola',de,a,{x0:de.x,y0:de.y,x1:a.x,y1:a.y,sh:w.sh,deco:true,life:1.5})}
-function brilla(m){txt.push({x:m.x,y:m.y-66,s:'✨ ¡Es shiny!',c:'#fde047',l:2,sm:1});for(let i=0;i<14;i++)pt({x:m.x+R(-34,34),y:m.y-R(0,64),vy:-R(10,40),l:R(.5,1.2),c:i%2?'#fde047':'#fff',s:R(3,6),g:1,sh:'s'})}
+function brilla(m){txt.push({x:m.x,y:m.y-66,s:'¡Es shiny!',c:'#fde047',l:2,sm:1});for(let i=0;i<14;i++)pt({x:m.x+R(-34,34),y:m.y-R(0,64),vy:-R(10,40),l:R(.5,1.2),c:i%2?'#fde047':'#fff',s:R(3,6),g:1,sh:'s'})}
 
 // ---------- Entrar y salir ----------
 function entra(partida,o={}){P=partida;vivo=true;({ligero=ligero,transf=transf,vel=vel}=o);if(typeof enDobles!=='undefined')enDobles=false;curaTodo();espera=null;real=0;mons=[];ents=[];team=[[],[]];
@@ -123,6 +128,6 @@ function sale(){if(!vivo)return;vivo=false;espera=null;RUTAS.on=false;RUTAS.tran
  try{modoManual=localStorage.getItem('combate-manual')==='1'}catch(e){}toSetup()}
 function cambia(ya){sucio=true;if(vivo&&modo==='ruta'&&(ya||espera))if(ya){recoge();sigue=null;nuevo(true)}else prepara()}
 function opcion(k,v){if(k==='vel'){vel=v;if(vivo&&modo==='ruta')ponVelocidad(v)}else{if(k==='ligero')ligero=v;else transf=v;if(vivo&&modo==='ruta'){recoge();ruta(false)}}}
-return{CFG,on,entra,sale,ruta,reta,cambia,opcion,ponMano,precarga,como,rival,
+return{CFG,on,entra,sale,ruta,reta,cambia,opcion,oculta,ponMano,precarga,como,
  estado:()=>({vivo,modo,mano,w,espera,dur,vel,activo:(mons.find(m=>m.side===0&&!m.dead)||{u:{}}).u.uid,pausa:!!(espera&&espera.centro)})};
 })();

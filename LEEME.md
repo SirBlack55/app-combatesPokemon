@@ -33,16 +33,17 @@ js/
                         estados (curar/subir stats), entidades (proyectiles, rayos, ondas…)
   ataques/              _ayudas.js (registro CUSTOM + ayudas) y UN archivo por ataque con animación propia
                         _plantilla.js = modelos para copiar (no se carga)
-  ui/                   hud (cuadros de vida y ataques del Idle y del laboratorio), consola (pantalla de combate), seleccion (qué hay en cada equipo),
+  ui/                   hud (cuadros de vida y ataques del laboratorio), consola (pantalla de combate), seleccion (qué hay en cada equipo),
                         equipos (la pantalla para elegirlos), ficha (cada Pokémon del equipo), laboratorio
   modos/                un archivo por modo, y menu-modos.js: la lista MODOS y el paso de uno a otro
   gacha/                las piezas del modo Gacha (abajo, su apartado)
   mazmorra/             las piezas de Mundo Misterioso (abajo, su apartado)
   aventura/             las piezas de la Aventura (abajo, su apartado)
+  idle/                 las piezas del Idle (abajo, su apartado)
   inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista), pixel.js (iconos) y ventanas.js (ventanas y avisos para las pantallas nuevas)
   principal.js          arranque
 docs/guia-animaciones.md   guía para crear ataques
-docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso, la máquina y el salón del Gacha y el mapa y los paisajes de la Aventura
+docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso, la máquina y el salón del Gacha, el mapa y los paisajes de la Aventura y los sellos del Idle
 ```
 
 ## Añadir un ataque con animación propia
@@ -57,8 +58,8 @@ Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
 `css/movil.css` y `js/nucleo/movil.js`, para todos los modos. Dos tamaños: vertical (hasta 560 px de ancho) y horizontal (hasta 520 px de alto).
 * **Sin zoom**: ni pellizco ni doble toque. No usar `touch-action:manipulation` (deja pellizcar): `pan-x pan-y`, o `none` en palancas y mapas.
 * **Nada más ancho que la pantalla**: si algo se sale, el móvil encoge la página entera. En rejillas, `minmax(0,1fr)` en vez de `1fr`.
-* **Combate** (Simulador, eventos del Gacha y Aventura): pantalla propia, abajo.
-* **Gacha, Mundo Misterioso y Aventura**: pantallas propias, con su CSS. Los márgenes de la muesca van en las variables `--st --sb --sl --sr`.
+* **Combate** (Simulador, eventos del Gacha, Aventura y gimnasios del Idle): pantalla propia, abajo.
+* **Gacha, Mundo Misterioso, Aventura e Idle**: pantallas propias, con su CSS. Los márgenes de la muesca van en las variables `--st --sb --sl --sr`.
 
 ## Pantalla de combate
 `js/ui/consola.js`, con `css/combate.css` y `css/combate-pc.css`. Tiene tres repartos, según la ventana, y `<body>` lleva la clase del que toca:
@@ -108,12 +109,21 @@ Un campamento en un claro del bosque: cada sitio se toca y lleva a su pantalla. 
 Kanto visto desde arriba, con el primero de tu equipo andando de un lugar a otro. `js/modos/aventura.js` es el armazón (el mismo que en los otros modos: `pon({t,h,k,atras})` y `data-k="acción:dato"`), el mapa con lo que hay en cada lugar y la elección del primer Pokémon. En `js/aventura/`:
 * `regiones.js`: los lugares, encuentros, entrenadores, gimnasios y tiendas. Solo datos. `aventura.js`: las reglas (no dibuja nada). `guardado-aventura.js`: la partida.
 * `mapa.js`: el mapa (lienzo de píxeles que se arrastra, con los nombres como botones de verdad). Las nubes tapan solas lo que todavía no existe en `regiones.js`. De noche se oscurece y se encienden las ventanas.
-* `paisajes.js`: los fondos de encuentros, combates, capturas y fichas, uno por zona, pintados a la medida del hueco. `Paisajes.vista(lienzo,{zona,sem,pie})`.
+* `paisajes.js`: los fondos de encuentros, combates, capturas y fichas, uno por zona, pintados a la medida del hueco. `Paisajes.vista(lienzo,{zona,sem,pie})`. `figuras.js`: los Pokémon de los juegos puestos encima, con los pies en el suelo. El Idle usa los dos.
 * `combates-av.js`: presentación, puente con el motor de combate, captura, experiencia, resultado y evoluciones. `pantallas-av.js`: equipo y caja, ficha, mochila, tienda y tarjeta de entrenador. `piezas-av.js`: iconos, medallas, caras, sprites de entrenador y ventanas.
 * **Un lugar nuevo** es una entrada en `nodos`: `zona` le da su paisaje, su icono y su campo de batalla. Toda Kanto está ya dibujada: si su nombre está en `N` de `docs/dibujos/kanto.py`, cae en su sitio y las nubes se apartan. Si no, sale al lado de su vecino, o donde diga `pos`.
 * **Un entrenador nuevo**: su sprite sale de la primera palabra del nombre (`CLASES`, en `piezas-av.js`) o de `sprite`. Si al luchar parece que flota, apunta en `PIES` (mismo archivo) cuántos píxeles vacíos tiene su sprite por debajo de los pies.
 * `mapa-kanto.js` y `cosas-datos.js` los generan `docs/dibujos/kanto.py` y `docs/dibujos/aventura.py`: no se cambian a mano.
 * Para que las escenas vayan más rápido: Ajustes → Aventura.
+
+## Idle
+Un cuaderno de viaje: arriba (o en la página de la izquierda), el combate y el equipo andando; debajo (o a la derecha), las páginas. `js/modos/idle.js` es el armazón: pasa las páginas, responde a los botones (`data-a` = acción, `data-x` = dato) y refresca los números. En `js/idle/`:
+* `kanto.js`: zonas, líderes, jefes, tienda y mejoras. Solo datos: casi todo lo que se quiera cambiar del juego está aquí. `reglas.js`: las cuentas (no dibuja nada). `kanto-datos.js`: los 151 y sus ataques. `guardado-idle.js`: la partida.
+* `arena.js`: los combates en el motor de siempre. En las rutas, seguidos; los gimnasios y los jefes usan la pantalla de combate de los demás modos.
+* `pantallas.js`: el dibujo de cada página. `piezas-idle.js`: iconos, sellos, fotos y botones. `marcha.js`: el equipo andando por la zona; el paisaje sale de la `b` de cada zona (`AMB`).
+* **Una zona nueva** es una entrada en `zonas` (`kanto.js`). Su sello se pinta en `docs/dibujos/sellos.py`, que genera `img/idle/sellos.png` y `sellos-datos.js`.
+* **Una página nueva** es una entrada en `PAG` (`js/modos/idle.js`) y se abre con `ve('nombre',{x:…})`.
+* Por la noche el papel se oscurece (Ajustes → Idle → Papel del cuaderno). En el móvil, con otra pestaña delante, el combate sigue pero no se dibuja: gasta mucho menos.
 
 ## Campos de batalla
 20 campos en `js/nucleo/campos.js` (imágenes en `img/campos/`, la Pradera en `img/campo.jpg`). Son solo visuales. Cómo añadir otro: arriba en ese archivo.

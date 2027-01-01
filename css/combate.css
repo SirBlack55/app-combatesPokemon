@@ -1,4 +1,4 @@
-/* PANTALLA DE COMBATE (Simulador, eventos del Gacha y Aventura): lo común y el móvil. El ordenador va detrás, en combate-pc.css. La monta js/ui/consola.js, que pone en <body>:
+/* PANTALLA DE COMBATE (Simulador, eventos del Gacha, Aventura y gimnasios del Idle): lo común y el móvil. El ordenador va detrás, en combate-pc.css. La monta js/ui/consola.js, que pone en <body>:
      consola encendida · cb-v en vertical · cb-h con el móvil girado · cb-pc en el ordenador · cb-esc mientras dura una escena de transformación
    y en #game data-pant = mano | auto | banco | pausa | fin: lo que enseña la consola.
    Todo a 2 px por píxel. .rel = botón con relieve (--a color, --b luz, --c sombra). --m1…--m4 son los colores del modo (MODOS en menu-modos.js). */

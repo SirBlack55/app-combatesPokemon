@@ -196,6 +196,7 @@ Ajustes.añade('idle',{id:'idle-ligero',n:'Modo ligero',d:'Todo al mínimo solo 
  S('evo',true,'Evolucionar solos','Al llegar al nivel, si aún no tienes al siguiente. Las evoluciones con objeto las eliges siempre tú.');
  S('escena',true,'Escena al evolucionar','El combate espera unos segundos para verla.');
  S('bola',true,'Poké Ball al atrapar','Se ve la bola cuando atrapas a un salvaje.');
+ Ajustes.añade('idle',{id:'idle-papel',n:'Papel del cuaderno',d:'Con «Según la hora», se pone oscuro por la noche.',tipo:'lista',op:{hora:'Según la hora',claro:'Claro',oscuro:'Oscuro'},def:'hora',pon:v=>ModoIdle.ajusta('papel',v)});
  S('luz',false,'No apagar la pantalla','Mientras estés en este modo. Si se apaga no pierdes nada: cuenta como tiempo fuera.');
  A('copia','Guardar copia','Copia de la partida','Descarga un archivo con tu partida, para tenerla a salvo o llevarla a otro aparato.');
  A('recupera','Elegir archivo','Recuperar una copia','Sustituye la partida de este aparato por la del archivo.');
