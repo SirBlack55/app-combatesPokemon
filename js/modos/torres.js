@@ -68,7 +68,7 @@ async function jugar(tipo){limpia();para();if(HERO){HERO.para();HERO=null;const 
  const a=K.arena(G.max),R=tipo==='torneo'?K.rivalTorneo(G):K.rival(tipo==='liga'?G.copas:G.max),yo=P={pausa:true,carga:true,tipo,a};
  if(tipo==='amistoso'){R.v=G.nivel;const N=G.mazo.map(k=>G.cartas[k].n);R.nivel=Math.max(1,Math.round(N.reduce((a,b)=>a+b)/8))}
  const leg=tipo==='torneo'&&R.ronda===K.CFG.torneo.rondas?G.torneo.leg:null,reyes=[TORRES_CFG.rey.id,leg?CARTA[leg].id:TORRES_CFG.rey.id],tema=ARENAS[a-1].tema;
- const D=yo.D={tipo,tema,nivel:R.nivel,copas:G.copas,arena:ARENAS[a-1].n,rival:rivalDe(a,leg),yo:{s:Perfil.avatar,n:Perfil.nombre},sub:tipo==='torneo'?leg?'¡La final!':'Ronda '+R.ronda:tipo==='amistoso'?'Entrenamiento':ARENAS[a-1].n};
+ const D=yo.D={tipo,tema,nivel:R.nivel,dif:G.nivel,copas:G.copas,arena:ARENAS[a-1].n,rival:rivalDe(a,leg),yo:{s:Perfil.avatar,n:Perfil.nombre},sub:tipo==='torneo'?leg?'¡La final!':'Ronda '+R.ronda:tipo==='amistoso'?'Entrenamiento':ARENAS[a-1].n};
  const el=yo.el=document.createElement('div');el.className='to-juego';el.innerHTML=V.partida(D);c.append(el);CU.classList.add('to-on');pintaBarra();for(const e of el.querySelectorAll('.to-pre .la b'))if(!e.closest('.to-cop'))encaja(e,ANCHA.matches?[52,46,40,34,28]:[38,34,30,26,23,20]);if(ANCHA.matches)for(const e of el.querySelectorAll('.to-lad b'))encaja(e,[28,25,22,20]);X.suena('clac',.5);const t0=performance.now();
  const mazos=[G.mazo,R.mazo],ids=[...new Set([...mazos.flat().map(k=>CARTA[k].id).filter(Boolean),TORRES_CFG.torre.id,...reyes])];
  let n=0;const ya=()=>{if(P===yo&&yo.carga){const p=J('.to-pre .car i');if(p)p.style.setProperty('--q',(++n/(ids.length+1)).toFixed(3))}};

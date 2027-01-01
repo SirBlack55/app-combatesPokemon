@@ -2,7 +2,7 @@
 //   const P=Paisajes.vista(lienzo,{zona,sem,pie,actor,alPintar});  lo deja en marcha (nubes, hierba que se mece…) · P.para() lo para · P.ahora() repinta
 //    · zona: 'hierba' | 'bosque' | 'monte' | 'cueva' | 'mar' | 'ciudad' | 'torre' | 'nieve' | 'lava' | 'metal' | 'laboratorio' | 'centro' (Pokémon) | 'puerto' | 'jardin' | 'urbe' | 'meseta' (siempre de noche) | 'gimnasio' (con tipo:'rock' para el color) · sem: número o texto; el mismo da siempre el mismo paisaje
 //    · pie:[.5,.72] dónde se posa el Pokémon (partes del ancho y del alto) · alPintar(g,{t,x,y,W,H}) dibuja encima del suelo y por detrás de la hierba de delante
-//    · z: píxeles de pantalla por cada píxel del dibujo (2 si no se dice nada) · alta:false = sin hierba alta delante · base:0 = sin el claro redondo del suelo
+//    · z: píxeles de pantalla por cada píxel del dibujo (2 si no se dice nada) · alta:false = sin hierba alta delante · base:0 = sin el claro redondo del suelo · tapa:78 = sin rocas, cajas ni faroles a menos de 78 píxeles del centro (ahí hay algo grande delante)
 // Una zona nueva: su función en ZONAS. Las piezas (árboles, rocas, casas…) salen de img/aventura/cosas.png: ver COSAS_AV en cosas-datos.js.
 const Paisajes=(()=>{
 const H0=COSAS_AV,lienzo=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,8 +26,9 @@ const PROPIAS={
  barco(g,x,y){caja(g,x-22,y-9,44,9,'#d8574a','#ff8a7a','#a83a38');caja(g,x-18,y-17,30,8,'#fff8ea','#ffffff','#cfc6d8');g.fillStyle='#4d9df2';for(let i=0;i<5;i++)g.fillRect(x-15+i*6,y-14,3,3);caja(g,x-6,y-27,7,10,'#f2c24a','#ffe28a','#b8862a');g.fillStyle=O;g.fillRect(x-6,y-26,7,3)},
  farol(g,x,y){g.fillStyle=O;g.fillRect(x-2,y-30,4,30);g.fillStyle='#7a74a8';g.fillRect(x-1,y-30,1,29);elipse(g,x,y-32,10,10,'rgba(255,220,130,.16)');caja(g,x-4,y-38,8,8,'#ffe08a','#fffbe0','#f0b84a')},
  luzR(g,x,y){caja(g,x-3,y-26,6,26,'#5a6480','#8a94b0','#3e4660');elipse(g,x,y-28,9,9,'rgba(255,90,80,.18)');caja(g,x-4,y-32,8,6,'#ff5e54','#ffb0a4','#c03a3a')}};
-// Una pieza con los pies en x,y
-function pieza(g,k,x,y,ez=false){if(PROPIAS[k])return PROPIAS[k](g,Math.round(x),Math.round(y));const h=H0[k];if(!IMG||!h)return;x=Math.round(x-h[2]/2);y=Math.round(y-h[3]);if(!ez)return g.drawImage(IMG,...h,x,y,h[2],h[3]);g.save();g.translate(x+h[2],y);g.scale(-1,1);g.drawImage(IMG,...h,0,0,h[2],h[3]);g.restore()}
+// Una pieza con los pies en x,y. TAPA = [centro, a cuánto]: donde no se ponen las sueltas, porque asomarían por detrás de lo que hay delante
+let TAPA=null;const SUELTAS={roca0:14,roca1:14,caja:9,palmera:10,farol:5,columna:7,ruina:17,brasa:13};
+function pieza(g,k,x,y,ez=false){if(TAPA&&SUELTAS[k]&&Math.abs(x-TAPA[0])<TAPA[1]+SUELTAS[k])return;if(PROPIAS[k])return PROPIAS[k](g,Math.round(x),Math.round(y));const h=H0[k];if(!IMG||!h)return;x=Math.round(x-h[2]/2);y=Math.round(y-h[3]);if(!ez)return g.drawImage(IMG,...h,x,y,h[2],h[3]);g.save();g.translate(x+h[2],y);g.scale(-1,1);g.drawImage(IMG,...h,0,0,h[2],h[3]);g.restore()}
 const elipse=(g,x,y,rx,ry,c)=>{g.fillStyle=c;for(let j=-Math.floor(ry);j<=ry;j++){const m=Math.round(rx*Math.sqrt(Math.max(0,1-(j/(ry+.4))**2)));g.fillRect(Math.round(x-m),Math.round(y+j),2*m,1)}};
 // Franjas de color con el borde punteado
 function franjas(g,W,y0,y1,C){const n=C.length,a=(y1-y0)/n;C.forEach((c,i)=>{const y=Math.round(y0+a*i);g.fillStyle=c;g.fillRect(0,y,W,Math.ceil(a)+1);if(i)for(let x=i%2;x<W;x+=2)g.fillRect(x,y-1,1,1)})}
@@ -88,7 +89,7 @@ gimnasio(g,W,H,y,r,q,o){const T=Pixel.TONO[o.tipo]||Pixel.TONO.normal,m=Pixel.me
 function vista(cv,o){
  const g=cv.getContext('2d'),z=o.z||2,DPR=window.devicePixelRatio||1,e=Math.max(1,Math.round(z*DPR)),zz=e/DPR;let W=0,H=0,F=null,S=null,D=[],K=null,NU=[],vivo=true,raf=0,ant=0,t=0,ult=0,qq='dia',X=0,Y=0;
  function monta(){const w=Math.ceil(cv.clientWidth/zz),h=Math.ceil(cv.clientHeight/zz);if(!w||!h||!IMG)return false;if(w===W&&h===H&&F)return true;W=cv.width=w;H=cv.height=h;g.imageSmoothingEnabled=false;
-  const r=semilla((o.sem||'')+o.zona),y=Math.round(H*(o.hor||.44)),q=lienzo(W,H).getContext('2d');qq=hora();CL=lienzo(W,H).getContext('2d');S=CL.canvas;X=Math.round(W*(o.pie?o.pie[0]:.5));Y=Math.round(H*(o.pie?o.pie[1]:.74));K=(ZONAS[o.zona]||ZONAS.hierba)(q,W,H,y,r,qq,o);F=q.canvas;
+  const r=semilla((o.sem||'')+o.zona),y=Math.round(H*(o.hor||.44)),q=lienzo(W,H).getContext('2d');qq=hora();CL=lienzo(W,H).getContext('2d');S=CL.canvas;X=Math.round(W*(o.pie?o.pie[0]:.5));Y=Math.round(H*(o.pie?o.pie[1]:.74));TAPA=o.tapa?[X,o.tapa]:null;K=(ZONAS[o.zona]||ZONAS.hierba)(q,W,H,y,r,qq,o);TAPA=null;F=q.canvas;
   const a=Math.min(W*.34,o.base||46),b=Math.max(4,a*.27);if(o.base!==0){elipse(q,X,Y+2,a+2,b+2,K.c[1]);elipse(q,X,Y,a,b,K.c[0])}
   D=[];if(K.m.length&&o.alta!==false){const M=K.m;for(let k=0,x=-6;x<W+10;k++){const lado=Math.abs(x-X)/(W/2);D.push([M[k%M.length],x,Math.round(H+3-(lado<.35?0:lado*3)+r()*3),r()*6]);x+=15+r()*9}
    for(let k=-2;k<=2;k++)if(k)D.push([M[1],X+k*a*.42+(r()-.5)*4,Y+b*.75+3-Math.abs(k)*1.5,r()*6])}

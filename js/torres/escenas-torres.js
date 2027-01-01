@@ -28,12 +28,12 @@ function portada(cv,o){const tema=ARENAS[o.a-1].tema;let L=[],ult=0,an=0;carga()
  function mueve(p,e,dt){p.t+=dt;if(p.x==null||an!==e.W)sitio(p,e);if(p.modo==='Walk'){const d=p.fx-p.x;if(Math.abs(d)<.6){p.modo='Idle';p.dir=0;p.t=0;p.hasta=1.5+Math.random()*4}else p.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(11+p.i))}
   else if(p.t>p.hasta){p.t=0;const r=Math.random();if(r<.28&&p.modo==='Idle'){p.modo=TORRES_SPR[p.id].Attack?'Attack':'Shoot';p.hasta=dura(p.id,p.modo);p.dir=p.s>0?6:2}else if(p.modo!=='Idle'){p.modo='Idle';p.dir=0;p.hasta=1+Math.random()*3}
    else{const lim=e.W/2-14;let fx=p.x+(Math.random()<.5?-1:1)*(14+Math.random()*34);const d=Math.max(22,Math.min(lim,Math.abs(fx-e.x)));p.fx=e.x+p.s*d;p.modo='Walk';p.dir=p.fx>p.x?2:6}}}
- const v=Paisajes.vista(cv,{z:o.z||2,zona:PAISAJE[tema],sem:'torres'+o.a,base:0,hor:o.hor||.5,alta:false,alPintar(g,e){e={...e,y:e.H-Math.max(14,Math.min(SUELO,e.H-120))};const dt=Math.min(.1,Math.max(0,e.t-ult));ult=e.t;castillo(g,e,tema,e.t);if(!quieto()||!an)for(const p of L)mueve(p,e,dt);an=e.W;
+ const v=Paisajes.vista(cv,{z:o.z||2,zona:PAISAJE[tema],sem:'torres'+o.a,base:0,tapa:78,hor:o.hor||.5,alta:false,alPintar(g,e){e={...e,y:e.H-Math.max(14,Math.min(SUELO,e.H-120))};const dt=Math.min(.1,Math.max(0,e.t-ult));ult=e.t;castillo(g,e,tema,e.t);if(!quieto()||!an)for(const p of L)mueve(p,e,dt);an=e.W;
   for(const p of[...L].sort((a,b)=>a.y-b.y)){const u=VUELA.has(p.id)?9+Math.sin(e.t*3+p.i)*2:0;e.elipse(p.x,p.y,9,3,'rgba(26,18,48,.30)');poke(g,p.id,p.modo,p.dir,p.t+(p.modo==='Idle'?p.i*.3:0),p.modo==='Idle'||p.modo==='Walk',p.x,p.y-u)}}});
  return Object.assign(v,{pide:o.z||2,mazo(m){pon(m)}})}
 // El castillo de una arena, para la lista. Se dibuja una vez (viva:true lo deja en marcha)
 function postal(cv,a,viva){const tema=ARENAS[a-1].tema;let v,n=0;carga();SpritesTorres.cargar(RE);SpritesTorres.cargar(GU);const baja=34;
- v=Paisajes.vista(cv,{zona:PAISAJE[tema],sem:'torres'+a,base:0,hor:.74,pie:[.5,1],alta:false,alPintar(g,e){castillo(g,{...e,y:e.H+baja},tema,e.t)}});
+ v=Paisajes.vista(cv,{zona:PAISAJE[tema],sem:'torres'+a,base:0,tapa:78,hor:.74,pie:[.5,1],alta:false,alPintar(g,e){castillo(g,{...e,y:e.H+baja},tema,e.t)}});
  if(!viva)Promise.all([carga(),Paisajes.carga(),SpritesTorres.cargar(RE),SpritesTorres.cargar(GU)]).then(()=>setTimeout(()=>{v.ahora();setTimeout(()=>v.para(),300)},120));return v}
 // ---------- Un lienzo pequeño con su propio reloj ----------
 function bucle(cv,z,pinta,fps=30){const g=cv.getContext('2d'),D=window.devicePixelRatio||1,e=Math.max(1,Math.round(z*D)),zz=e/D;let vivo=true,raf=0,ant=0,t=0,W=0,Hh=0;
