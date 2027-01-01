@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#1d1530">
 <title>Arena Aérea</title>
 <link rel="stylesheet" href="css/estilo.css">
 <link rel="stylesheet" href="css/idle.css">
@@ -12,28 +12,25 @@
 <link rel="stylesheet" href="css/combate.css">
 <link rel="stylesheet" href="css/combate-pc.css">
 <link rel="stylesheet" href="css/equipos.css">
+<link rel="stylesheet" href="css/laboratorio.css">
 <link rel="stylesheet" href="css/gacha.css">
 <link rel="stylesheet" href="css/mazmorra.css">
 <link rel="stylesheet" href="css/aventura.css">
 <script>
 // VERSIÓN DEL JUEGO (sale en el menú de modos). Al subir una nueva: cambia el número y pon en CAMBIADOS los .js y .css que ya existían y han cambiado.
 // El navegador guarda los archivos hasta 10 minutos: quien acabe de jugar mezclaría viejos y nuevos. Con esto los vuelve a bajar y recarga, una vez por versión.
-const VERSION_JUEGO='1.0.103';
-(()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js','js/mazmorra/animaciones/_base.js','js/mazmorra/golpes-md.js','js/mazmorra/animaciones/chispazo.js','js/mazmorra/mundo-pruebas.js','js/mazmorra/panel-pruebas.js','js/mazmorra/datos-mazmorras.js','js/modos/simulador.js','js/ui/manual.js','js/nucleo/base.js','js/combate/alterados.js','js/combate/efectos-ataques.js','js/datos/ataques-especiales.js','js/datos/choques-tiempos.js','js/ataques/_ultimos.js','js/ataques/leafitobombas.js','js/ataques/clorofilaser.js','js/ataques/cabeza-sorpresa.js','js/idle/kanto.js','js/ui/ajustes.js','js/modos/aventura.js','js/modos/menu-modos.js','js/sonido/enganche.js','js/torres/cartas.js','js/torres/motor-torres.js','js/torres/ia-torres.js','js/torres/dibujo-torres.js','js/modos/torres.js','css/torres.css','css/inicio.css','js/inicio/inicio.js','js/inicio/perfil.js','css/estilo.css','css/idle.css','js/transformaciones/_escena.js','js/combate/dinamax.js','js/combate/megas.js','js/combate/movimientos-z.js','js/combate/teracristal.js','js/combate/ataques-restantes.js','js/combate/campo.js','js/combate/dobles.js','js/combate/modo-ligero.js','js/combate/objetos-ataques.js','js/nucleo/camara.js','js/nucleo/dibujo.js','js/nucleo/estado.js','js/nucleo/movil.js','js/ui/hud.js','css/movil.css','css/combate.css','js/combate/movimientos-z-exclusivos.js','js/datos/pokeapi.js','js/inicio/pixel.js','js/ui/campos-selector.js','js/ui/consola.js','js/ui/dobles-simulador.js','js/ui/formas-simulador.js','js/ui/laboratorio-transformaciones.js','js/ui/laboratorio.js','js/ui/seleccion.js','css/equipos.css','js/ui/equipos.js','js/ui/ficha.js','js/nucleo/bucle.js','js/nucleo/calidad.js','css/combate-pc.css','js/gacha/celebraciones-datos.js','js/gacha/eventos-pantallas.js','js/gacha/guardado.js','js/gacha/misiones.js','js/modos/gacha.js','css/gacha.css','css/mazmorra.css','js/mazmorra/pantallas-md.js','js/mazmorra/expedicion.js','js/mazmorra/campamento.js','js/aventura/aventura.js','js/aventura/regiones.js','css/aventura.css','js/aventura/combates-av.js','js/aventura/mapa.js','js/aventura/piezas-av.js','js/aventura/paisajes.js','js/idle/arena.js','js/idle/pantallas.js','js/mazmorra/sprites-md.js','js/modos/idle.js','js/idle/marcha.js','js/torres/escenas-torres.js','js/torres/pantallas-torres.js','js/torres/piezas-torres.js'],K='arena-version';
+const VERSION_JUEGO='1.0.104';
+(()=>{const CAMBIADOS=['js/mazmorra/motor-md.js','js/modos/mazmorra.js','js/mazmorra/animaciones/_base.js','js/mazmorra/golpes-md.js','js/mazmorra/animaciones/chispazo.js','js/mazmorra/mundo-pruebas.js','js/mazmorra/panel-pruebas.js','js/mazmorra/datos-mazmorras.js','js/modos/simulador.js','js/ui/manual.js','js/nucleo/base.js','js/combate/alterados.js','js/combate/efectos-ataques.js','js/datos/ataques-especiales.js','js/datos/choques-tiempos.js','js/ataques/_ultimos.js','js/ataques/leafitobombas.js','js/ataques/clorofilaser.js','js/ataques/cabeza-sorpresa.js','js/idle/kanto.js','js/ui/ajustes.js','js/modos/aventura.js','js/modos/menu-modos.js','js/sonido/enganche.js','js/torres/cartas.js','js/torres/motor-torres.js','js/torres/ia-torres.js','js/torres/dibujo-torres.js','js/modos/torres.js','css/torres.css','css/inicio.css','js/inicio/inicio.js','js/inicio/perfil.js','css/estilo.css','css/idle.css','js/transformaciones/_escena.js','js/combate/dinamax.js','js/combate/megas.js','js/combate/movimientos-z.js','js/combate/teracristal.js','js/combate/ataques-restantes.js','js/combate/campo.js','js/combate/dobles.js','js/combate/modo-ligero.js','js/combate/objetos-ataques.js','js/nucleo/camara.js','js/nucleo/dibujo.js','js/nucleo/estado.js','js/nucleo/movil.js','js/ui/hud.js','css/movil.css','css/combate.css','js/combate/movimientos-z-exclusivos.js','js/datos/pokeapi.js','js/inicio/pixel.js','js/ui/campos-selector.js','js/ui/consola.js','js/ui/dobles-simulador.js','js/ui/formas-simulador.js','js/ui/laboratorio-transformaciones.js','js/ui/laboratorio.js','js/ui/seleccion.js','css/equipos.css','js/ui/equipos.js','js/ui/ficha.js','js/nucleo/bucle.js','js/nucleo/calidad.js','css/combate-pc.css','js/gacha/celebraciones-datos.js','js/gacha/eventos-pantallas.js','js/gacha/guardado.js','js/gacha/misiones.js','js/modos/gacha.js','css/gacha.css','css/mazmorra.css','js/mazmorra/pantallas-md.js','js/mazmorra/expedicion.js','js/mazmorra/campamento.js','js/aventura/aventura.js','js/aventura/regiones.js','css/aventura.css','js/aventura/combates-av.js','js/aventura/mapa.js','js/aventura/piezas-av.js','js/aventura/paisajes.js','js/idle/arena.js','js/idle/pantallas.js','js/mazmorra/sprites-md.js','js/modos/idle.js','js/idle/marcha.js','js/torres/escenas-torres.js','js/torres/pantallas-torres.js','js/torres/piezas-torres.js','css/ajustes.css','js/nucleo/terreno.js','js/ui/choque-random.js'],K='arena-version';
  try{if(!/^http/.test(location.protocol)||localStorage.getItem(K)===VERSION_JUEGO)return;const nuevo=!localStorage.length,ya=()=>localStorage.setItem(K,VERSION_JUEGO);
   if(nuevo){ya();return}   // primera visita: no hay nada viejo que cambiar
   Promise.all(CAMBIADOS.map(u=>fetch(u,{cache:'reload'}))).then(()=>{ya();const m=document.body&&document.body.dataset.modo;if(!m||m==='menu')location.reload()}).catch(()=>{})}catch(e){}})();
 </script>
 </head><body><main>
-<h1>🌿 Arena Aérea · Combates por equipos</h1>
+<!-- Lo que se ve mientras se carga el juego. Se quita solo al abrirse el inicio (css/inicio.css) -->
+<div id="carga"><b><span>Arena</span> Aérea</b><i></i></div>
 <!-- Pantalla de equipos del simulador: la dibuja js/ui/equipos.js -->
 <section id="setup"></section>
 <section id="game" style="display:none">
-<div id="labui"><div class="col" style="margin-bottom:6px"><b>🧪 Laboratorio de ataques</b> <small>Pokémon de prueba que no mueren (2 o, en modo 2v2, 4)</small>
-<div class="lr"><label>Atacante # <input id="la" type="number" value="18"></label><label>Rival # <input id="lb" type="number" value="143"></label><label>🔵2 # <input id="la2" type="number" value="6"></label><label>🔴2 # <input id="lb2" type="number" value="9"></label><button id="lsw">Atacante: 🔵</button><button id="ltg">Objetivo</button><button id="l2v2">👥 2v2: no</button></div>
-<div class="lr"><input id="lm" value="fly" placeholder="ID del ataque en inglés (fly, flamethrower…)"><button id="lgo">▶ Probar</button></div>
-<div class="lr"><input id="lm2" placeholder="Ataque del rival para choques (vacío = el mismo)"><button id="lchq">💥 Choque</button></div>
-<div class="lr" id="lq"></div><div class="lr"><button id="lauto">🔁 Auto: sí</button><button id="lslow">Velocidad x1</button><button id="lex">← Volver</button></div><div id="lst" style="font-size:12px;min-height:16px"></div></div></div>
 <div id="bar"><button id="sp">Velocidad x1</button><button id="pa">Pausa</button><button id="tg">Ocultar ataques</button><button id="rs">Equipos</button></div>
 <div id="hud"><div class="hb" id="h0"></div><div class="hb" id="h1"></div></div><div class="cw"><canvas id="cv"></canvas><div id="ban"></div></div><div id="mvp"><div class="mp" id="mv0"></div><div class="mp" id="mv1"></div></div>
 <div id="log"></div></section>
@@ -1219,6 +1216,7 @@ const VERSION_JUEGO='1.0.103';
 <script src="js/ui/ficha.js"></script>
 <script src="js/datos/choques-tiempos.js"></script>
 <script src="js/ui/choque-random.js"></script>
+<script src="js/ui/laboratorio-pantalla.js"></script>
 <script src="js/sonido/motor.js"></script>
 <script src="js/sonido/efectos.js"></script>
 <script src="js/sonido/onomatopeyas.js"></script>

@@ -14,10 +14,11 @@ index.html              pantallas y lista de scripts (el ORDEN importa)
 construir.py            junta todo en un único archivo
 css/estilo.css          estilos (tema oscuro)
 css/movil.css           arreglos para el móvil, comunes a todos los modos
-css/ajustes.css         ventana de Ajustes y su botón flotante
+css/ajustes.css         ventana de Ajustes
 css/combate.css         pantalla de combate (lo común y el móvil)
 css/combate-pc.css      pantalla de combate en el ordenador
 css/equipos.css         pantalla de equipos del simulador
+css/laboratorio.css     el laboratorio de ataques
 css/gacha.css           el modo Gacha
 css/mazmorra.css        el modo Mundo Misterioso
 css/aventura.css        el modo Aventura (va la última)
@@ -33,8 +34,8 @@ js/
                         estados (curar/subir stats), entidades (proyectiles, rayos, ondas…)
   ataques/              _ayudas.js (registro CUSTOM + ayudas) y UN archivo por ataque con animación propia
                         _plantilla.js = modelos para copiar (no se carga)
-  ui/                   hud (cuadros de vida y ataques del laboratorio), consola (pantalla de combate), seleccion (qué hay en cada equipo),
-                        equipos (la pantalla para elegirlos), ficha (cada Pokémon del equipo), laboratorio
+  ui/                   hud (el registro del combate), consola (pantalla de combate), seleccion (qué hay en cada equipo),
+                        equipos (la pantalla para elegirlos), ficha (cada Pokémon del equipo) y laboratorio (abajo, su apartado)
   modos/                un archivo por modo, y menu-modos.js: la lista MODOS y el paso de uno a otro
   gacha/                las piezas del modo Gacha (abajo, su apartado)
   mazmorra/             las piezas de Mundo Misterioso (abajo, su apartado)
@@ -43,7 +44,7 @@ js/
   inicio/               pantalla de inicio: inicio.js, perfil.js (nombre y entrenador), entrenadores.js (lista), pixel.js (iconos) y ventanas.js (ventanas y avisos para las pantallas nuevas)
   principal.js          arranque
 docs/guia-animaciones.md   guía para crear ataques
-docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso, la máquina y el salón del Gacha, el mapa y los paisajes de la Aventura, los sellos del Idle y los castillos y campos de Duelo de Torres
+docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso, la máquina y el salón del Gacha, el mapa y los paisajes de la Aventura, los sellos del Idle, los castillos y campos de Duelo de Torres y los iconos del laboratorio
 ```
 
 ## Añadir un ataque con animación propia
@@ -51,7 +52,7 @@ docs/dibujos/           los programas (Python) que pintan las imágenes propias:
 2. Cambia el ID (el nombre del ataque en la PokéAPI, en inglés y con guiones) y escribe tu animación.
 3. Añade `<script src="js/ataques/bote.js"></script>` en `index.html`, junto a los demás ataques
    (antes de `ui/hud.js`).
-4. Ábrelo, entra en **🧪 Laboratorio**, escribe el ID y pulsa **▶ Probar**.
+4. Ábrelo, entra en el **Simulador** y pulsa el matraz: es el **Laboratorio**. Busca tu ataque por su nombre o por su ID y tócalo.
 Detalles, trucos y errores típicos: `docs/guia-animaciones.md`.
 
 ## En el móvil
@@ -80,6 +81,15 @@ Como la de elegir luchador en un juego de pelea: los dos equipos arriba y las ca
 * Los equipos y los filtros se recuerdan en el navegador (`equipos-puestos-v1` y `equipos-v1`).
 * `pokedex.js`, `ataques-datos.js` y `formas-nombres.js` están generados con los datos de la PokéAPI. Al elegir un Pokémon solo se descargan sus estadísticas y qué ataques aprende.
 * `verEquipos(true)` enseña esta pantalla y `verEquipos(false)`, el combate.
+
+## Laboratorio de ataques
+Se entra con el matraz de la pantalla de equipos. El campo se ve siempre; debajo (o al lado, en el ordenador y con el móvil girado) están los Pokémon, los mandos y cuatro páginas: Ataques, Choques, Transformar y Campo. Cuelga de `#game.lab`, con sus estilos en `css/laboratorio.css`.
+* Lo que hace y lo que se ve van aparte. `js/ui/laboratorio.js` pone a los Pokémon y lanza los ataques, `laboratorio-transformaciones.js` las Mega, Dinamax, Tera y demás, y `choque-random.js` los choques al azar. `laboratorio-pantalla.js` dibuja y avisa de lo que se toca.
+* Para probar desde la consola del navegador: `labPrueba('fly')`, `labPon(0,'p25')` (0 azul, 1 rojo), `LabTransf.haz('tera')`, `ChoqueAzar.nuevo()`.
+* «Últimos» sale de `js/ataques/_ultimos.js`; «Todos», de los ataques con animación propia más los pocos que aún no la tienen.
+* Lo último que se ha probado se recuerda en el navegador (`lab-v1`).
+* `medirChoques()`, con el laboratorio abierto, mide los ataques nuevos para que salgan en los choques al azar (`js/datos/choques-tiempos.js`).
+* Los iconos están en `img/lab/iconos.png` (casillas de 18 × 18). Los pinta `docs/dibujos/laboratorio.py`, y su orden está en `HOJA`, en `laboratorio-pantalla.js`.
 
 ## Pantalla de inicio
 Tu entrenador en el centro de un campo (cambia cada vez) y el botón «Modos», del que salen los botones. Cada botón se define en su entrada de `MODOS` (`js/modos/menu-modos.js`): `dib` es su dibujo (`img/inicio/`, 45 píxeles de alto) y `col` sus cuatro colores. Estilos en `css/inicio.css`.

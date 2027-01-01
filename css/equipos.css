@@ -7,7 +7,6 @@
  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #setup[hidden]{display:none!important}
 body[data-modo="simulador"]:has(>main>#setup:not([hidden])){overflow:hidden;background:#2b2149}
-body[data-modo="simulador"]:has(>main>#setup:not([hidden])) :is(#mm-volver,#aj-b,h1){display:none!important}
 #setup button{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer}
 #setup button:active{transform:none}
 #setup button:focus-visible{outline:4px solid #fff;outline-offset:4px;z-index:2}

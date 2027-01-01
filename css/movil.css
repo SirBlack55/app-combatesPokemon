@@ -20,7 +20,6 @@ html:has(>body[data-modo]:not([data-modo="menu"])),body[data-modo]:not([data-mod
 body{background-color:#0b1220}
 /* En horizontal, la muesca queda a un lado */
 main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
-body #mm-volver{left:max(10px,env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 
 /* ---- Nada más ancho que la pantalla (si algo se sale, el móvil encoge la página entera) ---- */
 .mp{min-width:0}
@@ -29,11 +28,7 @@ body #mm-volver{left:max(10px,env(safe-area-inset-left,0px));bottom:calc(10px + 
 .cw #ban{z-index:6}   /* el cartel del final, por encima de la palanca: tapaba «Revancha» */
 .ge-row button.mn{justify-content:center}
 
-/* ---- Simulador en vertical, y combates del Idle y del Laboratorio (la pantalla de combate de los demás modos es css/combate.css) ---- */
-@media(max-width:560px){
- h1{font-size:14.5px;letter-spacing:.5px;margin:6px 0 8px;white-space:nowrap}
- main:has(>#game[style*="block"])>h1{display:none}
-}
+/* ---- Simulador en vertical, y combates del Idle (la pantalla de combate de los demás modos es css/combate.css; la del Laboratorio, css/laboratorio.css) ---- */
 @media(max-width:560px),(orientation:landscape) and (max-height:520px){
  /* Control manual: los botones de transformar caben dentro del campo y no tapan el banquillo */
  .cw #megaBtn,.cw #zBtn,.cw #teraBtn,.cw #dmxBtn{right:8px;font-size:12px;letter-spacing:.5px;border-width:2px;min-height:36px;padding:5px 11px}
@@ -44,7 +39,3 @@ body #mm-volver{left:max(10px,env(safe-area-inset-left,0px));bottom:calc(10px + 
  .cw #banq button{min-width:0;min-height:36px;padding:2px 8px}.cw #banq img{width:32px;height:32px}
  .cw #banq button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 }
-
-/* Laboratorio con el móvil girado: el campo entero en la pantalla */
-@media(orientation:landscape) and (max-height:520px) and (min-width:560px){#game.lab>.cw{max-width:calc((100vh - 24px)*1.7778);margin:0 auto}}
-

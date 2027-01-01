@@ -174,6 +174,33 @@ seguir:`xx.......
  xxxxxx...
  xxxx.....
  xx.......`,
+bucle:`...xxxxx.xx
+ ..xxxxxxxxx
+ .xxx...xxxx
+ xxx...xxxxx
+ xx.........
+ xx.........
+ .........xx
+ .........xx
+ xxxxx...xxx
+ xxxx...xxx.
+ xxxxxxxxx..
+ xx.xxxxx...`,
+paso:`xx.....xx
+ xxxx...xx
+ xxxxxx.xx
+ xxxxxxxxx
+ xxxxxxxxx
+ xxxxxx.xx
+ xxxx...xx
+ xx.....xx`,
+flecha:`......xx....
+ ......xxxx..
+ xxxxxxxxxxx.
+ xxxxxxxxxxxx
+ xxxxxxxxxxx.
+ ......xxxx..
+ ......xx....`,
 salir:`xxxxxxx.....
  x.....x.....
  x.....x..x..

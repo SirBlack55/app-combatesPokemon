@@ -5,7 +5,7 @@
 #cb{display:none}
 body.consola{overflow:hidden;background:#2b2149}
 body.consola #cb{display:contents}
-body.consola :is(#mm-volver,#aj-b),body.consola #game>:is(#bar,#hud,#mvp,#log,#ctl,#labui),body.consola .cw>:is(#ban,#banq,#megaBtn,#zBtn,#teraBtn,#dmxBtn,#joy){display:none!important}
+body.consola #game>:is(#bar,#hud,#mvp,#log,#ctl),body.consola .cw>:is(#ban,#banq,#megaBtn,#zBtn,#teraBtn,#dmxBtn,#joy){display:none!important}
 body.consola[data-modo] main>section#game{--o:#1d1530;--px:"Jersey 10",system-ui,sans-serif;
  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
  --marco:0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o);--vh:100vh;

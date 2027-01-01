@@ -1,10 +1,6 @@
 /* VENTANA DE AJUSTES (js/ui/ajustes.js). Se abre desde todos los modos, así que no lleva los colores de ninguno: solo la pestaña y el título toman el del modo.
    --a color, --b luz, --c sombra. La letra Jersey 10 viene de idle.css.
    .c cabecera · .t pestañas · .q lista de la pestaña elegida: .s su título y .a cada ajuste, con .si (interruptor), .o (varios botones) o .r (botón) */
-main{padding-bottom:66px}   /* sitio para el botón flotante en los modos que lo usan */
-#aj-b{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(9px + env(safe-area-inset-bottom,0px));z-index:9990;display:grid;place-items:center;width:44px;height:44px;padding:0 0 2px;border:0;border-radius:0;background:#4a58bd;box-shadow:inset 0 4px 0 #8b98f0,inset 4px 0 0 #8b98f0,inset -4px 0 0 #333f94,inset 0 -6px 0 #333f94,0 -4px 0 #1d1530,0 4px 0 #1d1530,-4px 0 0 #1d1530,4px 0 0 #1d1530}
-#aj-b:active{transform:none;translate:0 4px}#aj-b svg{display:block}
-
 #aj{--o:#1d1530;--ma:0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
  position:fixed;inset:0;z-index:9995;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) calc(var(--sr) + 14px) calc(env(safe-area-inset-bottom,0px) + 18px) calc(var(--sl) + 14px);
  background:rgba(20,12,40,.78);color:#fff;font:400 20px/1 "Jersey 10",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}

@@ -23,7 +23,7 @@ function guarda(){if(!P)return;P.hora=Date.now();guardado=performance.now();cons
 function viste(){V=PantallasIdle;X=PiezasIdle;if(CU.style.getPropertyValue('--tela'))return;const C=MODOS.find(m=>m.id==='idle').col,S=CU.style;for(const[k,u]of Object.entries(X.fondos()))S.setProperty(k,u);
  C.forEach((c,i)=>S.setProperty('--im'+(i+1),c));S.setProperty('--sellos',`url(${new URL(asset('img/idle/sellos.png'),document.baseURI).href})`);S.setProperty('--sello-w',SELLOS.an+'px');S.setProperty('--sello-h',SELLOS.al+'px');S.setProperty('--sello-n',String(SELLOS.col));
  S.setProperty('--cosas',`url(${new URL(asset('img/aventura/cosas.png'),document.baseURI).href})`);S.setProperty('--hoja',COSAS_AV.w+'px')}
-async function abrir(c,v){viste();cont=c;volver=v;const yo=++turno;if(typeof lab!=='undefined'&&lab)$('#lex').onclick();cont.onclick=toca;cont.onchange=elegidoEnLista;P=null;noche();pintaBarra();
+async function abrir(c,v){viste();cont=c;volver=v;const yo=++turno;labSale();cont.onclick=toca;cont.onchange=elegidoEnLista;P=null;noche();pintaBarra();
  const p=await GuardadoIdle.cargar();if(yo!==turno)return;if(p){P=p;entra()}else{elegido=0;nuevo()}}
 const nuevo=()=>{cont.innerHTML=V.inicio(elegido,Perfil.nombre,X.persona(Perfil.avatar));paisajes(cont)};
 function entra(){vivo=true;tab='ruta';pila=[];postal=null;D=[];reto=null;flojera=desdeCaida=0;const seg=(Date.now()-P.hora)/1000,R=seg>0?Idle.fuera(P,seg,{auto:OP.evo}):null;

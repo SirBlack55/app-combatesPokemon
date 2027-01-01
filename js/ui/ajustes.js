@@ -120,9 +120,8 @@ torres:I(`kkkk.kkkk.kkkk
  kwwwwwwwwwsssk
  kkkkkkkkkkkkkk`,{r:'#ff6b78',R:'#c4304f',s:'#c3b8e6'})};
 const COL=['#6a57b8','#a797ec','#45367f'];   // el color de las pestañas que no son de un modo; las de un modo llevan el suyo
-const b=document.createElement('button');b.id='aj-b';b.innerHTML=Pixel.ajustes;b.title='Ajustes';b.setAttribute('aria-label','Ajustes');
 const f=document.createElement('div');f.id='aj';f.innerHTML=`<div class="v" role="dialog" aria-modal="true" aria-label="Ajustes"><div class="c">Ajustes<button class="r" data-x="1" aria-label="Cerrar">${Pixel.x}</button></div><div class="t" role="tablist"></div><div class="q"></div></div>`;
-document.body.append(b,f);
+document.body.append(f);
 
 const pestañas=()=>[{id:'general',nombre:'General'},{id:'sonido',nombre:'Sonido'},{id:'rendimiento',nombre:'Rendimiento'},...(typeof MODOS!=='undefined'?MODOS:[]),...(L.some(a=>a.p==='herramientas')?[{id:'herramientas',nombre:'Herramientas'}]:[])];
 const icono=t=>ICONO[t.id]||Pixel.ic('mando'),tono=t=>{const[a,b,c]=t.col||COL;return`--a:${a};--b:${b};--c:${c}`};
@@ -145,7 +144,6 @@ function abre(p){if(abierto)return;abierto=true;foco=document.activeElement;pest
  f.classList.add('on');pinta();const s=f.querySelector('.t [aria-selected=true]');if(s){s.focus();s.scrollIntoView({block:'nearest',inline:'center'})}}
 const va=p=>{pest=p;pinta();f.querySelector('.q').scrollTop=0};   // cada pestaña empieza por arriba
 function cierra(){if(!abierto)return;abierto=false;f.classList.remove('on');if(pausado)paused=false;pausado=false;if(foco&&foco.focus)foco.focus()}
-b.onclick=()=>abre();
 f.onclick=e=>{const x=e.target.closest('button');if(e.target===f||(x&&x.dataset.x))return cierra();if(!x)return;
  if(x.dataset.p){va(x.dataset.p)}else if(x.dataset.a){const a=busca(x.dataset.a);if(a.tipo==='accion'){cierra();a.pon();return}pon(a.id,a.tipo==='si'?!valor(a.id):x.dataset.v)}};
 // Con la ventana abierta el teclado es solo suyo (si no, las flechas moverían al Pokémon o al de la mazmorra)
@@ -185,9 +183,8 @@ Ajustes.añade('general',{id:'temblor',n:'Temblor de pantalla',d:'Cuánto se mue
  R('restos',{n:'Restos de los ataques',d:'Fuego, hielo o charcos que se quedan en el campo.',tipo:'si',def:true});
  R('fogonazos',{n:'Fogonazos',d:'Destellos de los golpes fuertes a pantalla completa.',tipo:'si',def:true});
  R('fps',{n:'Fotogramas por segundo',d:'Con 30 se gasta menos batería. En el modo Idle nunca pasa de 60.',tipo:'lista',op:{'0':'Sin tope','60':'60','30':'30'},def:'0',num:1});
- // El botón de velocidad del simulador es el mismo ajuste; el laboratorio lleva la suya (empieza en x1: ver equipos.js)
- $('#bar').addEventListener('click',e=>{if(e.target.id==='sp')Ajustes.pon('r-vel',String(spd))});
- $('#lex').addEventListener('click',()=>ponVelocidad(RENDI.vel))}
+ // El botón de velocidad del simulador es el mismo ajuste; el laboratorio lleva la suya (empieza en x1: labEntra, en laboratorio.js)
+ $('#bar').addEventListener('click',e=>{if(e.target.id==='sp')Ajustes.pon('r-vel',String(spd))})}
 // ---- Idle ----
 Ajustes.añade('idle',{id:'idle-vel',n:'Velocidad en las rutas',d:'Se recuerda la última que elijas.',tipo:'lista',op:{'1':'x1','2':'x2','3':'x3'},def:'1',pon:v=>ModoIdle.ajusta('vel',+v)});
 Ajustes.añade('idle',{id:'idle-transf',n:'Transformaciones en las rutas',d:'Mega, Tera, Dinamax y movimientos Z contra salvajes. Los combates duran más.',tipo:'si',def:false,pon:v=>ModoIdle.ajusta('transf',!!v)});
@@ -225,9 +222,6 @@ for(const[k,boton,n,d]of[['copas','Sumar','🧪 200 copas y 500 monedas','Para l
 Ajustes.añade('simulador',{id:'manual',n:'Control manual',d:'Manejas tú al Pokémon azul. También vale en los combates de la aventura.',tipo:'si',lee:()=>modoManual,pon:v=>ponManual(v)});
 Ajustes.añade('simulador',{id:'dobles',n:'Combates 2 contra 2',d:'Cada equipo necesita al menos 2 Pokémon. Se aplica en el próximo combate.',tipo:'si',lee:()=>modoDobles,pon:v=>ponDobles(!!v)});
 Ajustes.añade('simulador',{id:'campo',n:'Campo de batalla',d:'Al azar o siempre el mismo. Vale también para los eventos del gacha.',tipo:'accion',boton:'Elegir',pon:()=>EligeCampo.abre()});
-// ---- Botón del laboratorio: es el mismo ajuste ----
-{const l=document.querySelector('#lauto');if(l){const n=document.createElement('button');n.id='lpix';const p=()=>{n.textContent='🟪 Estilo píxel: '+(Ajustes.valor('pixel')?'sí':'no')};n.title='Compara con y sin pixel art: cambia a la vez las cuatro opciones de ⚙️ General';
- n.onclick=()=>{const v=!Ajustes.valor('pixel');for(const k of ['pixel','px-max','px-z','px-transf'])Ajustes.pon(k,v)};Ajustes.alCambiar(p);p();(document.querySelector('#lter')||l).after(n)}}
 // ---- Herramientas de desarrollo (js/gacha/herramienta-*.js) ----
 // Cada una crea su botón flotante; aquí se recogen todos en una pestaña para que no estorben. Al acabar el juego basta con borrar esos archivos y sus
 // <script> de index.html: la pestaña desaparece sola cuando no queda ninguna.

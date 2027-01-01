@@ -6,7 +6,6 @@
 body[data-modo="aventura"] #mm-aventura.mm{position:fixed;inset:0;z-index:50;margin:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;isolation:isolate;background:#bfe6f7;color:var(--tinta);font:400 20px/1 var(--px);
  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body[data-modo="aventura"]{overflow:hidden;background:#1a7cab}
-body[data-modo="aventura"] :is(#mm-volver,#aj-b){display:none!important}
 #mm-aventura button{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:inherit}
 #mm-aventura button:active{transform:none}#mm-aventura button:disabled{cursor:default}
 #mm-aventura :is(button,input,a):focus-visible{outline:4px solid #fff;outline-offset:3px;z-index:2}#mm-aventura :is(.av-lug,.av-hoja,.av-v,.av-lis) :is(button,a):focus-visible{outline-color:#e5344a}

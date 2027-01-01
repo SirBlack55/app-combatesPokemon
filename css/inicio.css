@@ -10,6 +10,11 @@
 #mm-menu .rel:active{translate:0 4px;box-shadow:inset 0 4px 0 var(--b),inset 4px 0 0 var(--b),inset -4px 0 0 var(--c),inset 0 -6px 0 var(--c),0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o),0 6px 0 rgba(15,10,32,.7)}
 #mm-menu svg{display:block;flex:none}
 
+/* ---- Mientras se carga el juego (#carga, en index.html): <body> no tiene modo hasta que está todo ---- */
+#carga{position:fixed;inset:0;z-index:70;display:grid;place-content:center;justify-items:center;gap:36px;background:#1d1530;color:#fff;font:400 clamp(40px,13.5vw,64px)/1 "Jersey 10",system-ui,sans-serif;text-shadow:0 6px 0 #0c0717;user-select:none;-webkit-user-select:none}
+#carga b{font-weight:400}#carga span{color:#ffcb3d}#carga i{width:184px;height:12px;background:linear-gradient(#fff3b8 4px,#ffcb3d 4px) 0 0/40px 100% no-repeat #33284f;box-shadow:0 -4px 0 #6a55b8,0 4px 0 #6a55b8,-4px 0 0 #6a55b8,4px 0 0 #6a55b8;animation:carga .9s steps(9) infinite alternate}
+@keyframes carga{to{background-position:100% 0}}body[data-modo] #carga{display:none}
+
 /* ---- Fondo: uno de los campos de batalla, con sus luces y lo que flota en el aire ---- */
 .in-campo{position:absolute;left:50%;top:50%;width:max(100%,177.78vh);aspect-ratio:16/9;translate:-50% -50%;background:center/100% 100% no-repeat;transform-origin:50% 51%;opacity:0;transition:opacity .45s;animation:in-aire 16s ease-in-out infinite alternate}
 .in-campo.ya{opacity:1}

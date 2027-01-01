@@ -26,7 +26,7 @@ Cada ataque con animación propia vive en **su propio archivo** dentro de `js/at
 
 ## Probarlo
 
-En la pantalla de selección pulsa **🧪 Laboratorio**, escribe el ID del ataque y pulsa **▶ Probar**. Usa **Velocidad x0.25** para verlo en cámara lenta y **Auto** para que se repita solo.
+En la pantalla de equipos del Simulador pulsa el matraz (**Laboratorio**), busca el ataque por su nombre o su ID y tócalo. Con **x1** cambias la velocidad (x0,25 es cámara lenta), con las flechas en círculo se repite solo y al tocar el campo se para; entonces puedes avanzar fotograma a fotograma.
 
 ---
 
@@ -128,7 +128,7 @@ Mantén `ps.length < 900` para no ralentizar.
 * Cada paso de `run` tiene un tiempo; pon un indicador (`s.h=1`) para que el golpe se haga **una sola vez**.
 * Comprueba siempre `tg.dead` y `o.dead`: si el rival o el atacante caen a media animación, termina.
 * Si el ataque tiene varios golpes, divide el poder entre ellos (`p.p/golpes`) para no hacer demasiado daño.
-* Prueba con **Velocidad x0.25** y con los Pokémon muy pegados (cambia los números de atacante y rival en el laboratorio).
+* Pruébalo a **x0,25** y con Pokémon grandes y pequeños (en el laboratorio, toca la cara de cada uno para cambiarlo).
 
 ## Errores típicos (todos vistos de verdad)
 

@@ -1,4 +1,4 @@
-// ELEGIR CAMPO DE BATALLA (campos.js): una ventana con las miniaturas. La abren la pantalla de equipos (js/ui/equipos.js), los Ajustes y el botón del laboratorio.
+// ELEGIR CAMPO DE BATALLA (campos.js): una ventana con las miniaturas. La abren la pantalla de equipos (js/ui/equipos.js), los Ajustes y el laboratorio (js/ui/laboratorio-pantalla.js).
 // Va DESPUÉS de dobles-simulador.js y de js/inicio/pixel.js. El campo elegido vale para los combates del simulador y los eventos del gacha; el modo Idle pone el de cada ruta.
 const EligeCampo=(()=>{
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
@@ -15,21 +15,19 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
  #cps .g button[aria-pressed=true]{background:#ffcb3d;color:#2a1c3c}#cps .g button[aria-pressed=true]::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #ffcb3d}
  #cps button:focus-visible{outline:4px solid #fff;outline-offset:4px}`}));
 const v=document.createElement('div');v.id='cps';v.innerHTML=`<div class="v" role="dialog" aria-modal="true" aria-label="Campo de batalla"><div class="c">Campo de batalla<button data-x="1" aria-label="Cerrar">${Pixel.x}</button></div><div class="g"></div></div>`;document.body.append(v);
-const l=document.createElement('button');l.id='lcpo';($('#lter')||$('#lauto')).after(l);
-function pinta(){l.textContent='🏟️ '+Campos.act.n;l.title='Cambiar el campo de batalla';rend()}
+const cambia=()=>{rend();labPinta()};
 let foco=null,pausado=false;
 function abre(){foco=document.activeElement;pausado=inGame&&!paused;if(pausado)paused=true;const m=`url("${asset('img/campos/_miniaturas.webp')}")`;
  v.querySelector('.g').innerHTML=`<button class="az" data-c="azar" aria-pressed="${Campos.elegido==='azar'}"><i>?</i><span>Al azar</span></button>`+CAMPOS.map((c,i)=>`<button data-c="${c.id}" aria-pressed="${Campos.elegido===c.id}"><i data-i="${i}"></i><span>${c.n}</span></button>`).join('');
  for(const e of v.querySelectorAll('[data-i]')){const i=+e.dataset.i;e.style.backgroundImage=m;e.style.backgroundPosition=`${i%4/3*100}% ${(i>>2)/4*100}%`}
  v.classList.add('on');v.querySelector('[aria-pressed=true]').focus()}
 function cierra(){v.classList.remove('on');if(pausado)paused=false;pausado=false;if(foco&&foco.focus)foco.focus({preventScroll:true})}
-l.onclick=abre;
-v.onclick=e=>{const x=e.target.closest('button');if(e.target===v||x&&x.dataset.x)return cierra();if(!x)return;Campos.elige(x.dataset.c);if(lab)Campos.combate();pinta();cierra()};
+v.onclick=e=>{const x=e.target.closest('button');if(e.target===v||x&&x.dataset.x)return cierra();if(!x)return;Campos.elige(x.dataset.c);if(lab)Campos.combate();cambia();cierra()};
 addEventListener('keydown',e=>{if(!v.classList.contains('on'))return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();cierra()}
  else if(e.key==='Tab'){const B=[...v.querySelectorAll('button')],i=B.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===B.length-1||i<0){e.preventDefault();B[e.shiftKey?B.length-1:0].focus()}}},true);
 {const s0=start;start=function(){Campos.combate();s0.apply(this,arguments)}}
-{const s0=labStart;labStart=function(){if(!lab)Campos.combate();return s0.apply(this,arguments)};$('#la').onchange=$('#lb').onchange=()=>labStart()}
-Campos.alCambiar(()=>{pinta();setTimeout(()=>Campos.prepara(),4000)});pinta();
+{const s0=labStart;labStart=function(){if(!lab)Campos.combate();return s0.apply(this,arguments)}}
+Campos.alCambiar(()=>{cambia();setTimeout(()=>Campos.prepara(),4000)});
 addEventListener('load',()=>setTimeout(()=>Campos.prepara(),1500));   // deja descargado el del próximo combate
 return{abre};
 })();

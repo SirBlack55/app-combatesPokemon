@@ -184,5 +184,3 @@ marcaSuelo=function(x,y,t,k){Terreno.impacto(x,y,t,((k||1)-.62)*1.35)};
 {const h0=hit;hit=function(tg,dm,t,o,e){const hp=tg?tg.hp:0,r=h0.apply(this,arguments);if(!tg||!o||tg.hp>=hp)return r;const v=o.last||{},P=Math.max(dm||0,v.p||0);
  if(P<45&&(tg._tfT==null||T-tg._tfT>.1)){tg._tfT=T;Terreno.impacto(tg.x+R(-9,9),tg.y+8,t,.3+P/130)}
  if(v.cat!=='sta'&&o!==tg&&(v.est==='area'||(typeof AREA_TODOS!=='undefined'&&AREA_TODOS.has(v.key)))&&(o._taT==null||T-o._taT>1.2)){o._taT=T;Terreno.area(o,tg,t,P)}return r}}
-// Laboratorio: botón para dejar el campo como nuevo
-{const b=typeof document!=='undefined'&&document.querySelector('#lauto');if(b){const n=document.createElement('button');n.id='lter';n.textContent='🧹 Reparar campo';n.title='Borra los destrozos del suelo';n.onclick=()=>Terreno.limpia();b.after(n)}}

@@ -9,7 +9,6 @@ body[data-modo="idle"]{--o:#1f2b1c;--px:"Jersey 10",system-ui,sans-serif;--st:en
  --papel:#fbf8ec;--rayas:var(--pauta);--raya:#d3dccb;--hueco:#eceee0;--tinta:#2f3a34;--flojo:#66735f;--foto:#ffffff;--hoja2:#e2ddc8;--enlace:#2c6f24;--mal:#a82a3c;--bien:#2c7a24;
  overflow:hidden;background:#2f6a24}
 body[data-modo="idle"].id-noche{--papel:#26323b;--rayas:var(--pautaN);--raya:#3e4f5b;--hueco:#1d272f;--tinta:#f2efe2;--flojo:#a9b8b4;--foto:#e9e6da;--hoja2:#1b242b;--enlace:#a5e47a;--mal:#ff9a94;--bien:#9ce87e;background:#1c3d18}
-body[data-modo="idle"] :is(#mm-volver,#aj-b){display:none!important}
 /* ---- Reparto ---- */
 body[data-modo="idle"] main{max-width:none}
 body[data-modo="idle"].idle-on main,body[data-modo="idle"]:not(.idle-on) #mm-idle{position:fixed;inset:0;z-index:50;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;isolation:isolate;
@@ -20,7 +19,7 @@ body[data-modo="idle"] main::-webkit-scrollbar,#mm-idle::-webkit-scrollbar,.id-h
 body[data-modo="idle"].idle-on #mm-idle{display:contents}
 body.idle-reto[data-modo="idle"] :is(#mm-idle,.id-enc){display:none!important}
 body[data-modo="idle"].idle-on:not(.idle-reto) main>#game{display:block!important;grid-area:are;min-width:0;margin:0;background:var(--o)}
-body[data-modo="idle"]:not(.consola) :is(#bar,#labui,#mvp,#log,#hud,#ctl,#ban,#joy,#megaBtn,#zBtn,#teraBtn,#dmxBtn,#banq){display:none!important}
+body[data-modo="idle"]:not(.consola) :is(#bar,#mvp,#log,#hud,#ctl,#ban,#joy,#megaBtn,#zBtn,#teraBtn,#dmxBtn,#banq){display:none!important}
 body[data-modo="idle"]:not(.consola) .cw{margin:0;max-width:none}body[data-modo="idle"]:not(.consola) #cv{width:100%;max-width:none;border:0;border-radius:0}body[data-modo="idle"] #cv{image-rendering:auto}
 .id-izq,.id-lom{display:none}
 /* ---- Base ---- */

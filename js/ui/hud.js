@@ -2,7 +2,7 @@
 function log(s){logs.unshift(s);logs.length=Math.min(logs.length,6);$('#log').innerHTML=logs.join('<br>')||'Esperando el primer combate...'}
 function ui(){mvui()}
 let lu=0,showMv=true;
-function mvui(){if(enConsola())return;for(let s=0;s<2;s++){const m=mons.find(x=>x.side==s&&!x.dead),h=$('#h'+s),el=$('#mv'+s),balls=team[s].map(u=>`<span class="pb ${u.dead?'d':u.used?'a':''}"></span>`).join('');
+function mvui(){if(lab||enConsola())return;for(let s=0;s<2;s++){const m=mons.find(x=>x.side==s&&!x.dead),h=$('#h'+s),el=$('#mv'+s),balls=team[s].map(u=>`<span class="pb ${u.dead?'d':u.used?'a':''}"></span>`).join('');
  h.style.setProperty('--c',s?'#ef4444':'#3b82f6');
  if(!m){if(h._m!==0){h._m=0;h.innerHTML=`<div class="hi"><div class="hn"><b>${s?'🔴':'🔵'} Equipo ${s+1}</b></div><div class="hv">Esperando relevo…</div><div class="balls"></div></div>`}h.querySelector('.balls').innerHTML=balls;el.innerHTML='';continue}
  const y=TY[m.t],q=Math.max(0,m.hp)/m.max;

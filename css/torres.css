@@ -6,7 +6,6 @@ body[data-modo="torres"]{--o:#2a1526;--px:"Jersey 10",system-ui,sans-serif;--st:
  --marco:0 -4px 0 var(--o),0 4px 0 var(--o),-4px 0 0 var(--o),4px 0 0 var(--o);--fino:0 0 0 3px var(--o);--tinta:#fff4dc;--flojo:#e0c6ae;--sol:#ffcb3d;
  --rc:#cfc8e0;--rr:#ff9d3c;--re:#c684ff;--rl:#5fe6d0;overflow:hidden;background:#8a2038}
 body[data-modo="torres"].to-on{background:#1c1026}
-body[data-modo="torres"] :is(#mm-volver,#aj-b){display:none!important}
 body[data-modo="torres"] main{max-width:none}
 body[data-modo="torres"] main #mm-torres{position:fixed;inset:0;z-index:50;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"cab" "hoj" "nav";overflow:hidden;isolation:isolate;
  color:var(--tinta);font:400 20px/1 var(--px);background:var(--muro) 0 0/64px;image-rendering:pixelated;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}

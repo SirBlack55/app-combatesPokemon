@@ -17,11 +17,11 @@ try{const g=JSON.parse(localStorage.getItem(K)||'{}');if(g.reg==='t'||NOM_REGION
 function filtra(q){Object.assign(F,q);try{localStorage.setItem(K,JSON.stringify({reg:F.reg,num:F.num}))}catch(e){}cambia()}
 const vale=d=>(F.reg==='t'||d.g===F.reg)&&(!F.tipos.size||(F.modo==='puro'?d.t.length===1&&F.tipos.has(d.t[0]):F.modo==='todos'?[...F.tipos].every(t=>d.t.includes(t)):d.t.some(t=>F.tipos.has(t))));
 const lista=()=>DEX.filter(vale);
-// Buscar por nombre (en español o en inglés) o por número, entre todos. Primero, los que empiezan por lo escrito
+// Buscar por nombre (en español o en inglés) o por número, entre todos. Primero, el que se llama justo así (Mew antes que Mewtwo) y los que empiezan por lo escrito
 const llano=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9♀♂]/g,'');
 const NOMBRES=DEX.map(d=>[llano(d.n),llano(d.en)]);
 function busca(q){q=llano(q);if(!q)return lista();if(/^\d+$/.test(q))return DEX.filter(d=>d.id===+q).concat(DEX.filter(d=>d.id!==+q&&String(d.id).startsWith(q)));
- const R=[[],[]];DEX.forEach(d=>{const N=NOMBRES[d.id];if(N.some(n=>n.startsWith(q)))R[0].push(d);else if(N.some(n=>n.includes(q)))R[1].push(d)});return R.flat()}
+ const R=[[],[],[]];DEX.forEach(d=>{const N=NOMBRES[d.id];if(N.includes(q))R[0].push(d);else if(N.some(n=>n.startsWith(q)))R[1].push(d);else if(N.some(n=>n.includes(q)))R[2].push(d)});return R.flat()}
 
 // ---------- Poner, quitar y sortear ----------
 const cuantos=s=>TM[s].length+viene[s].length,casilla=t=>({t,s:[...TY[t].ds]});

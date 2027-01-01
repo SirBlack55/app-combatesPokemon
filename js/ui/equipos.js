@@ -118,7 +118,7 @@ let foco=null;
 function filtros(v){if(v===abierto)return;abierto=v;clase(FIL,'on',v);if(v){foco=document.activeElement;pintaFiltros();if(foco.matches(':focus-visible'))FIL.querySelector('.eq-hc .rel').focus({preventScroll:true})}else if(foco&&foco.focus)foco.focus({preventScroll:true})}
 
 // ---------- Botones ----------
-const HACE={modos:()=>irA('menu'),lab:()=>{spd=1;labStart()},ajustes:()=>Ajustes.abre('simulador'),dados:()=>Selec.sortea([0,1]),dadosf:()=>{filtros(false);Selec.sortea([0,1])},dado:()=>Selec.sortea([Selec.lado]),vacia:()=>Selec.puedeDeshacer?Selec.deshaz():Selec.vacia(Selec.lado),
+const HACE={modos:()=>irA('menu'),lab:()=>labEntra(),ajustes:()=>Ajustes.abre('simulador'),dados:()=>Selec.sortea([0,1]),dadosf:()=>{filtros(false);Selec.sortea([0,1])},dado:()=>Selec.sortea([Selec.lado]),vacia:()=>Selec.puedeDeshacer?Selec.deshaz():Selec.vacia(Selec.lado),
  antes:()=>pasa(-1),despues:()=>pasa(1),buscar:()=>busca(true),nobuscar:()=>busca(false),filtros:()=>filtros(true),cierra:()=>filtros(false),limpia:()=>{F.tipos.clear();Selec.filtra({reg:'t',modo:'uno'})},
  dobles:()=>ponDobles(!modoDobles),campo:()=>EligeCampo.abre()};
 function combate(){const f=Selec.falta();if(!f)return start();dice(f.t,1);if(f.lado!=null)Selec.lado=f.lado;if(f.foto)tiembla(EQ[f.foto[0]].c[f.foto[1]]);else if(f.lado!=null)tiembla(EQ[f.lado].e)}

@@ -21,7 +21,6 @@ body.cb-pc #game button.rel:hover{filter:brightness(1.1)}
 .cb-pc .tactil kbd,body.consola.cb-pc #game.tactil #cb .cb-tr>button::before{display:none}
 
 /* ---- El campo ---- */
-body.cb-pc main>h1{display:none}
 body.consola.cb-pc .cw{position:absolute;inset:0;aspect-ratio:auto;background:transparent;transition:background-color 0s .3s}
 body.consola.cb-pc .cw #cv{position:absolute;left:50%;top:50%;translate:-50% -50%;transition:scale .28s}
 body.consola.cb-pc.cb-esc .cw{background:#000;transition-delay:0s}

@@ -2,7 +2,7 @@
 //  · 'v' = móvil de pie: marcador con las caras, el campo a todo lo ancho y, debajo, una «consola» del color del modo con los mandos (css/combate.css).
 //  · 'h' = móvil girado: el campo llena la pantalla y los mandos van encima (css/combate.css, al final).
 //  · 'pc' = ordenador: también llena la pantalla, con los dos equipos a los lados, los ataques de los dos en las esquinas y las teclas a la vista (css/combate-pc.css).
-// En el Laboratorio siguen hud.js y manual.js. En las rutas del Idle no está puesta, pero Consola.letra = 'v' | 'h' | 'pc' le da al campo la misma letra ('' = la de siempre).
+// En el Laboratorio (js/ui/laboratorio-pantalla.js) y en las rutas del Idle no está puesta, pero Consola.letra = 'v' | 'h' | 'pc' le da al campo la misma letra ('' = la de siempre).
 //  · No decide nada del combate: cada 120 ms (cuelga de pintaManual) mira cómo va el motor, y los botones llaman a lo de siempre (pideAtaque, cambiarA, ponManual…).
 //  · La palanca y los botones de Mega, Z, Tera y Dinamax son los de siempre: aquí solo cambian de sitio y de ropa.
 //  · Los botones del final (Revancha, Continuar…) salen de los que cada modo pone en #ban: un modo nuevo no tiene que hacer nada.

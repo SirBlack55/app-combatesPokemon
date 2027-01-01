@@ -6,7 +6,6 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
 main{width:100%;max-width:900px;padding:10px}
-h1{font-size:19px;margin:4px 0 8px;text-align:center}
 #bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
 button{padding:9px 12px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--fg);font-weight:700;font-size:14px;cursor:pointer}
 button:active{transform:scale(.96)}
@@ -17,7 +16,6 @@ canvas{width:100%;display:block;border-radius:14px;border:3px solid var(--bd);ba
 .col{flex:1;min-width:150px;background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:8px}
 #mvp{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.mp{flex:1;min-width:150px;background:var(--card);border:2px solid var(--bd);border-radius:10px;padding:6px;font-size:12px}
 body{background:radial-gradient(circle at 50% -10%,#1e3a8a 0,#0b1220 55%) fixed}
-h1{font-size:22px;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(90deg,#60a5fa,#f87171);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0 12px}
 .mc{text-align:left;padding:8px;border-radius:10px;border:2px solid var(--t);background:rgba(15,23,42,.8);color:var(--fg);opacity:.6;font-weight:400}.mc.on{opacity:1;background:#1e293b;box-shadow:0 0 8px var(--t)}
 .mt{display:flex;align-items:center;gap:6px;font-size:13px}.mt b{flex:1}.ck{color:#4ade80;font-weight:900}
 .mm{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:11px;margin-top:4px}.ul{color:#fbbf24;font-weight:700}.ef{font-size:11px;margin-top:3px;color:#a7f3d0}
@@ -36,10 +34,4 @@ h1{font-size:22px;letter-spacing:2px;text-transform:uppercase;background:linear-
 .pst{display:flex;gap:3px}.pst span{background:#0b1220;border-radius:6px;padding:1px 5px;text-align:center;font-size:12px;font-weight:700}.pst small{display:block;font-size:8px;color:#94a3b8;font-weight:600}.pst .up{color:#4ade80}.pst .dn{color:#f87171}
 .pm{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mv{border:2px solid var(--t);border-radius:8px;padding:5px 6px;background:#0b1220;opacity:.75}.mv.rd{opacity:1;box-shadow:0 0 8px #22c55e88;border-color:#22c55e}.mv.pl{outline:2px solid #fbbf24}
 .mn{display:flex;align-items:center;gap:4px;font-size:11px}.mn b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cb{height:5px;background:#1e293b;border-radius:3px;margin:3px 0;overflow:hidden}.cb i{display:block;height:100%;background:var(--t)}.mv.rd .cb i{background:#22c55e}.cs{font-size:11px;font-weight:700;text-align:right}.mv.rd .cs{color:#4ade80}
-#labui{display:none}#game.lab #labui{display:block}#game.lab #hud,#game.lab #mvp,#game.lab #log,#game.lab #bar{display:none!important}
-.lr{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center;font-size:13px}.lr input[type=number]{width:72px}#lm{flex:1;min-width:170px}
-#labui input{padding:8px;border-radius:8px;border:2px solid var(--bd);background:var(--card);color:var(--fg);font-size:13px}
 .tg{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
-/* Laboratorio: pestañas de ataques con animación propia (Últimos / Todos) */
-#lq{display:block}.lqp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.lqp button.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
-#lqf{flex:1;min-width:150px}#lqb{max-height:150px;overflow-y:auto;margin:0}

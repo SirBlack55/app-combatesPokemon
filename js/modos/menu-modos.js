@@ -31,22 +31,17 @@ const MODOS=[
     .mm{display:none}
     body[data-modo="menu"] #mm-menu{display:block}
     ${conAbrir.map(m=>`body[data-modo="${m.id}"] #mm-${m.id}`).join(',')}{display:block}
-    body[data-modo="simulador"] #mm-volver{display:block}
-    #mm-volver{position:fixed;left:10px;bottom:10px;z-index:9990;opacity:.9}
     /* Combate dentro de la aventura: se oculta el mapa y se enseña la arena del simulador */
     body[data-modo="aventura"].av-combate #mm-aventura{display:none!important}
     body[data-modo="aventura"].av-combate main>#game{display:block!important}
-    body[data-modo="menu"]{overflow:hidden}body[data-modo="menu"] #aj-b{display:none}`}));   /* el inicio tiene su propio botón de ajustes */
+    body[data-modo="menu"]{overflow:hidden}`}));
 
   const menu=document.createElement('div');menu.id='mm-menu';menu.className='mm';
   Inicio.monta(menu,MODOS,id=>irA(id));
 
   const conts={};   // un contenedor por cada modo con pantallas propias
   for(const m of conAbrir){const d=document.createElement('div');d.id='mm-'+m.id;d.className='mm';conts[m.id]=d}
-  const volver=document.createElement('button');volver.id='mm-volver';volver.textContent='⌂ Modos';
-  volver.onclick=()=>irA('menu');
-  volver.className='mm';   // solo se ve en el laboratorio del simulador (lo controla el CSS de arriba y el de cada pantalla)
-  main.append(menu,...Object.values(conts),volver);
+  main.append(menu,...Object.values(conts));
 
   window.irA=id=>{
     const antes=MODOS.find(x=>x.id===document.body.dataset.modo);

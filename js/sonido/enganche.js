@@ -55,7 +55,7 @@ const MD={ataque:e=>{tipoMD=e.t||'normal';e.cat==='sta'?SFX.barrera(0):SFX.lanza
  piso:()=>{jefeMD=false;SFX.escalera()},desliza:()=>SFX.arrastra(.3),vuelve:()=>SFX.cura(0),forma:()=>SFX.brillo(.3)};
 function md(e){enMD=true;const f=MD[e.k];if(f&&on()&&deja('md'+e.k,e.k==='dano'?45:90))seguro(()=>f(e))}
 // ---------- Menús ----------
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role=button],select,summary');if(!b||b.disabled||!Snd.activo('menus')||!deja('clic',40))return;seguro(()=>SFX[b.id==='go'||b.id==='aj-b'||/^mm/.test(b.className||'')?'abre':'clic']())},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role=button],select,summary');if(!b||b.disabled||!Snd.activo('menus')||!deja('clic',40))return;seguro(()=>SFX[b.id==='go'||/^mm/.test(b.className||'')?'abre':'clic']())},true);
 // ---------- Qué música toca ----------
 function cual(){const modo=document.body.dataset.modo;
  if(modo==='menu')return'menu';

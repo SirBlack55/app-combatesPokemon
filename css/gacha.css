@@ -6,7 +6,6 @@
 body[data-modo="gacha"] #mm-gacha.mm{position:fixed;inset:0;z-index:50;margin:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;isolation:isolate;background:#150c2e;color:#fff;font:400 20px/1 var(--px);
  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body[data-modo="gacha"]{overflow:hidden;background:#2b2149}
-body[data-modo="gacha"] :is(#mm-volver,#aj-b){display:none!important}
 #mm-gacha button{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:inherit}
 #mm-gacha button:active{transform:none}
 #mm-gacha button:disabled{cursor:default}

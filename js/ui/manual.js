@@ -120,7 +120,7 @@ function montaManual(){if(manualListo||!$('#bar'))return;manualListo=true;
  bq.addEventListener('pointerdown',e=>{const x=e.target.closest('[data-u]');if(x){const u=(team[0]||[])[+x.dataset.u];if(u)eligeBanquillo(u)}else if(e.target.dataset.x!=null){JUG.menu=false;pintaManual()}});
  // teclado
  const enCampo=e=>!(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName));
- addEventListener('keydown',e=>{if(!inGame||!modoManual||!enCampo(e))return;const q=e.key.toLowerCase();
+ addEventListener('keydown',e=>{if(!inGame||!modoManual||lab||!enCampo(e))return;const q=e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(q)){JUG.tec[q]=1;e.preventDefault();return}
   if(JUG.menu){if(q==='escape'||q==='c'){JUG.menu=false;pintaManual();return}const n=+q;if(n>=1){const L=libres(0);if(L[n-1])eligeBanquillo(L[n-1])}return}
   if(q>='1'&&q<='4'){pideAtaque(+q-1);return}
