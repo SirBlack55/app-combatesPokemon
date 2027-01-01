@@ -111,7 +111,7 @@ Kanto visto desde arriba, con el primero de tu equipo andando de un lugar a otro
 * `paisajes.js`: los fondos de encuentros, combates, capturas y fichas, uno por zona, pintados a la medida del hueco. `Paisajes.vista(lienzo,{zona,sem,pie})`.
 * `combates-av.js`: presentación, puente con el motor de combate, captura, experiencia, resultado y evoluciones. `pantallas-av.js`: equipo y caja, ficha, mochila, tienda y tarjeta de entrenador. `piezas-av.js`: iconos, medallas, caras, sprites de entrenador y ventanas.
 * **Un lugar nuevo** es una entrada en `nodos`: `zona` le da su paisaje, su icono y su campo de batalla. Toda Kanto está ya dibujada: si su nombre está en `N` de `docs/dibujos/kanto.py`, cae en su sitio y las nubes se apartan. Si no, sale al lado de su vecino, o donde diga `pos`.
-* **Un entrenador nuevo**: su sprite sale de la primera palabra del nombre (`CLASES`, en `piezas-av.js`) o de `sprite`.
+* **Un entrenador nuevo**: su sprite sale de la primera palabra del nombre (`CLASES`, en `piezas-av.js`) o de `sprite`. Si al luchar parece que flota, apunta en `PIES` (mismo archivo) cuántos píxeles vacíos tiene su sprite por debajo de los pies.
 * `mapa-kanto.js` y `cosas-datos.js` los generan `docs/dibujos/kanto.py` y `docs/dibujos/aventura.py`: no se cambian a mano.
 * Para que las escenas vayan más rápido: Ajustes → Aventura.
 
