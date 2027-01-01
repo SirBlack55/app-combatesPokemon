@@ -83,7 +83,8 @@ function monta(){pared();const C=ChoqueAzar.CLASE;
   e.addEventListener('keydown',x=>{if(x.key==='Escape'){x.stopPropagation();busca(false)}else if(x.key==='Enter'){const b=(f===FA?N.g:N.gp).querySelector('button');if(f.q&&b)b.click();else e.blur()}})}
  // Con ratón, los botones no se quedan con el teclado: la barra espaciadora siempre lanza el ataque
  G.addEventListener('mousedown',e=>{if(visible()&&e.target.closest('.lb button'))e.preventDefault()});
- if(window.ResizeObserver){new ResizeObserver(mide).observe(CW);new ResizeObserver(()=>{ancho()}).observe(N.pan);new ResizeObserver(()=>ancho()).observe(N.pk)}
+ // Al girar el móvil o volver a una lista que estaba escondida, los nombres se vuelven a ajustar a su botón
+ if(window.ResizeObserver){new ResizeObserver(mide).observe(CW);const o=new ResizeObserver(()=>ancho());for(const e of[N.pan,N.lis,N.pk])o.observe(e)}
  if(document.fonts&&document.fonts.load)document.fonts.load('20px "Jersey 10"').then(()=>{LA.w=LP.w=0;ancho();N.lcd._t=null;guia()}).catch(()=>{})}
 
 // El campo llena su monitor: la letra, según lo grande que se ve
@@ -128,7 +129,7 @@ function llena(l,caja,lis,L,v,nada){if(l.v===v)return false;l.v=v;l.L=L;l.n=0;l.
 function mas(l){const n=l.n;l.n=Math.min(l.L.length,n+(n?40:60));l.caja.insertAdjacentHTML('beforeend',l.L.slice(n,l.n).map(l.de).join(''));letras(l,[...l.caja.children].slice(n));l.marca()}
 function sigue(l){if(!l.lis)return;while(l.n<l.L.length&&l.lis.clientHeight&&l.lis.scrollTop+l.lis.clientHeight>l.lis.scrollHeight-600)mas(l);if(l===LP)clase(N.cre,'ya',l.n>=l.L.length)}
 function letras(l,E){const b=E[0]&&E[0].querySelector('b');if(!b)return;const w=b.clientWidth;if(!w)return;l.w=w;const T=l===LA?[20,18,17,16,15,14,13,12]:w>90?[20,18,17,16]:[16,15,14,13,12];for(const e of E){const x=e.querySelector('b');if(x){const t=talla(x.textContent,w,T);x.style.fontSize=t===T[0]?'':t+'px'}}}
-function ancho(){for(const l of[LA,LP]){if(!l.caja)continue;const b=l.caja.querySelector('b');if(b&&b.clientWidth&&b.clientWidth!==l.w)letras(l,[...l.caja.children]);sigue(l)}if(N&&visible())pintaMandos()}
+function ancho(){for(const l of[LA,LP]){if(!l.caja)continue;const b=l.caja.querySelector('b');if(b&&b.clientWidth&&b.clientWidth!==l.w)letras(l,[...l.caja.children]);sigue(l)}if(N)pinta()}
 
 // ---------- Página de ataques ----------
 LA.de=a=>`<button class="rel lb-a" data-a="${a.k}" style="${tono(a.t)}" title="${[a.n,CAT[a.cat].toLowerCase(),a.p?'potencia '+a.p:'',a.d,a.propia?'':'sin animación propia'].filter(Boolean).join(' · ')}">${tipo(a.t)}<span><b>${a.n}</b><small>${!a.propia?'Sin animación propia':CAT[a.cat]+(a.p?' · '+a.p:'')}</small></span></button>`;
@@ -152,7 +153,7 @@ if(VV)VV.addEventListener('resize',()=>{if(N)alto()});
 const lado=()=>mons[labSide]?mons[labSide].side:labSide%2,del=s=>s===lado()?labMv:labMv2;
 function pintaChoques(){const V=ChoqueAzar.ve;
  N.hue.forEach((e,s)=>{const a=V?(s?V.rojo:V.azul).mv:del(s),c=V&&(s?V.rojo:V.azul).c;e.style.cssText=a?tono(a.t):'';clase(e,'sin',!a);
-  if(html(e,a?`<span class="c">${c?co(c,2):tipo(a.t)}</span><b>${a.n}</b><small>${CAT[a.cat]||CAT.spe}${a.p?' · '+Math.round(a.p):''}</small>`:`<span class="c">${ic('mas','#ffffff',2)}</span><b>${s!==lado()&&labMv?'El mismo':'Elegir'}</b><small>Cambiar</small>`)||e._w!==e.clientWidth){e._w=e.clientWidth;const b=e.children[1];b.style.fontSize=talla(b.textContent,b.clientWidth,[22,20,18,16,15,14,13])+'px'}
+  if(html(e,a?`<span class="c">${c?co(c,2):tipo(a.t)}</span><b>${a.n}</b><small>${CAT[a.cat]||CAT.spe}${a.p?' · '+Math.round(a.p):''}</small>`:`<span class="c">${ic('mas','#ffffff',2)}</span><b>${s!==lado()&&labMv?'El mismo':'Elegir'}</b><small>${s!==lado()&&labMv?'Cambiar':'Un ataque'}</small>`)||e._w!==e.clientWidth){e._w=e.clientWidth;const b=e.children[1];b.style.fontSize=talla(b.textContent,b.clientWidth,[22,20,18,16,15,14,13])+'px'}
   e.setAttribute('aria-label',`Ataque del ${s?'rojo':'azul'}: ${a?a.n:'sin elegir'}. Cambiarlo`)});
  const F=ChoqueAzar.F;for(const e of N.cla){const[l,c]=e.dataset.c.split(':');e.setAttribute('aria-pressed',F[l]===c)}for(const e of N.cat)e.setAttribute('aria-pressed',F.cat===e.dataset.t);
  clase(N.rep,'on',ChoqueAzar.fijo);N.rep.setAttribute('aria-checked',ChoqueAzar.fijo);N.rep.disabled=!V}

@@ -200,6 +200,7 @@ body[data-modo="simulador"] main>section#game.lab{--o:#16243a;--px:"Jersey 10",s
  .lb-v{max-height:calc(100% - 8px)}
 }
 @media(orientation:landscape) and (max-height:520px) and (max-width:800px){#game.lab .lb-man.dos{--cara:34px;gap:5px 0;padding-top:8px;padding-bottom:12px}#game.lab .lb-man.dos>:is(.lb-vel,.lb-aut,.lb-lan){height:36px}#game.lab .lb-man.dos>.lb-fle{height:34px}#game.lab .lb-man.dos>.lb-aut svg{height:18px;width:auto}#game.lab .lb-man.dos>.lb-aut i{bottom:7px}#game.lab .lb-man.dos>.lb-aut{padding-bottom:7px}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:720px){#game.lab .lb-pes button{font-size:16px}}
 @media(orientation:landscape) and (max-height:520px) and (max-width:620px){body[data-modo="simulador"] main>section#game.lab{--cara:38px;--lado:10px;--sep:12px;--bot:36px;--lanza:42px}#game.lab .lb .lb-fle{width:28px;height:36px}#game.lab .lb :is(.lb-vel,.lb-aut){margin-right:9px}}
 @supports(height:100dvh){@media(orientation:landscape) and (max-height:520px){body[data-modo="simulador"] main>section#game.lab{--vh:100dvh}}}
 /* ==== La página, cuando es estrecha (móviles pequeños y móviles girados) ==== */
