@@ -63,13 +63,15 @@ function cierraBola(otra){const A=AB;if(!A)return;AB=null;A.esc.para();A.d.remov
 // ---------- Partida ----------
 const J=s=>P&&P.el?P.el.querySelector(s):null;
 function rivalDe(a,leg){if(leg){const[s,n,cl]=FINAL_TO[leg];return{s,c:cl,n}}const L=RIVALES_TO[a-1],[s,cl,g]=L[Math.random()*L.length|0],N=NOMBRES_TO[g];return{s,c:cl,n:N[Math.random()*N.length|0]}}
+// Con la partida puesta, lo de detrás no se puede tocar ni con el teclado
+const detras=si=>{for(const e of c.children)if(!P||e!==P.el)e.inert=si};
 // tipo: 'liga' (copas y Poké Balls), 'torneo' o 'amistoso' (no cuenta)
 async function jugar(tipo){limpia();para();if(HERO){HERO.para();HERO=null;const h=q('.to-hero');if(h)h.dataset.a=0}
  const a=K.arena(G.max),R=tipo==='torneo'?K.rivalTorneo(G):K.rival(tipo==='liga'?G.copas:G.max),yo=P={pausa:true,carga:true,tipo,a};
  if(tipo==='amistoso'){R.v=G.nivel;const N=G.mazo.map(k=>G.cartas[k].n);R.nivel=Math.max(1,Math.round(N.reduce((a,b)=>a+b)/8))}
  const leg=tipo==='torneo'&&R.ronda===K.CFG.torneo.rondas?G.torneo.leg:null,reyes=[TORRES_CFG.rey.id,leg?CARTA[leg].id:TORRES_CFG.rey.id],tema=ARENAS[a-1].tema;
  const D=yo.D={tipo,tema,nivel:R.nivel,dif:G.nivel,copas:G.copas,arena:ARENAS[a-1].n,rival:rivalDe(a,leg),yo:{s:Perfil.avatar,n:Perfil.nombre},sub:tipo==='torneo'?leg?'¡La final!':'Ronda '+R.ronda:tipo==='amistoso'?'Entrenamiento':ARENAS[a-1].n};
- const el=yo.el=document.createElement('div');el.className='to-juego';el.innerHTML=V.partida(D);c.append(el);CU.classList.add('to-on');pintaBarra();for(const e of el.querySelectorAll('.to-pre .la b'))if(!e.closest('.to-cop'))encaja(e,ANCHA.matches?[52,46,40,34,28]:[38,34,30,26,23,20]);if(ANCHA.matches)for(const e of el.querySelectorAll('.to-lad b'))encaja(e,[28,25,22,20]);X.suena('clac',.5);const t0=performance.now();
+ const el=yo.el=document.createElement('div');el.className='to-juego';el.innerHTML=V.partida(D);c.append(el);if(document.activeElement)document.activeElement.blur();detras(true);CU.classList.add('to-on');pintaBarra();for(const e of el.querySelectorAll('.to-pre .la b'))if(!e.closest('.to-cop'))encaja(e,ANCHA.matches?[52,46,40,34,28]:[38,34,30,26,23,20]);if(ANCHA.matches)for(const e of el.querySelectorAll('.to-lad b'))encaja(e,[28,25,22,20]);X.suena('clac',.5);const t0=performance.now();
  const mazos=[G.mazo,R.mazo],ids=[...new Set([...mazos.flat().map(k=>CARTA[k].id).filter(Boolean),TORRES_CFG.torre.id,...reyes])];
  let n=0;const ya=()=>{if(P===yo&&yo.carga){const p=J('.to-pre .car i');if(p)p.style.setProperty('--q',(++n/(ids.length+1)).toFixed(3))}};
  await Promise.race([Promise.all([DibujoTorres.carga(tema).then(ya),...ids.map(i=>SpritesTorres.cargar(i).then(ya))]),new Promise(r=>setTimeout(r,15000))]);
@@ -82,7 +84,7 @@ async function jugar(tipo){limpia();para();if(HERO){HERO.para();HERO=null;const 
 // Lo que tapan los mandos por cada lado del campo
 function margen(){const j=J('.to-j'),b=J('.to-baj'),l=J('.to-lad'),st=parseFloat(getComputedStyle(j).getPropertyValue('--st'))||0;if(!lado())return{t:st,r:0,b:b.offsetHeight,l:0};
  const r=b.offsetWidth+(ANCHA.matches?28:8),i=Math.max(l.offsetWidth+(ANCHA.matches?28:8),J('.to-sup').offsetWidth+6),w=j.clientWidth,f=(j.clientHeight-st)*288/464,par=w-2*Math.max(r,i)>=f-4;return{t:st,b:4,r:par?Math.max(r,i):r,l:par?Math.max(r,i):i}}
-function limpia(){if(!P)return;if(P.raf)cancelAnimationFrame(P.raf);if(P.quita)P.quita();if(P.ojo)P.ojo.disconnect();clearTimeout(P.tA);if(P.esc)P.esc.para();if(P.el)P.el.remove();P=null;CU.classList.remove('to-on');pintaBarra()}
+function limpia(){if(!P)return;if(P.raf)cancelAnimationFrame(P.raf);if(P.quita)P.quita();if(P.ojo)P.ojo.disconnect();clearTimeout(P.tA);if(P.esc)P.esc.para();if(P.el)P.el.remove();P=null;detras(false);CU.classList.remove('to-on');pintaBarra()}
 function velo(h,cl=''){const v=J('.to-velo');if(!v)return;if(P.esc){P.esc.para();P.esc=null}v.innerHTML=h;v.className='to-velo '+cl+(h?' on':'')}
 function aviso(t,t2='',s=1.8,cl=''){const a=J('.to-avj');if(!a)return;clearTimeout(P.tA);a.className='to-avj';void a.offsetWidth;a.innerHTML=`<b>${t}</b>${t2?`<small>${t2}</small>`:''}`;a.className='to-avj on '+cl;const b=a.firstChild;if(!/chi/.test(cl))b.style.fontSize=Pixel.talla(t,Math.min(a.clientWidth-64,620),ANCHA.matches?[64,56,48,42,36]:[44,40,36,32,28])+'px';P.tA=setTimeout(()=>{a.className='to-avj'},s*1000)}
 const ajustesAbiertos=()=>{const a=document.querySelector('#aj');return!!a&&a.classList.contains('on')};
@@ -127,7 +129,7 @@ const HACE={salir:()=>salir(),ajustes:()=>Ajustes.abre('torres'),pestana:x=>ve(x
  sorteo:()=>X.ventana({t:'Qué sale en las Poké Balls',h:V.sorteo(G),b:[['','Vale','oro']],c:'sor'}),ayuda:()=>X.ventana({t:'Cómo se juega',h:V.ayuda(),b:[['','Entendido','oro']],c:'ayu'}),
  pausa(){if(P&&P.carga){limpia();pinta()}else pausa()},rendirse(){apunta(P.tipo,1);limpia();pinta()},otra(){jugar(P.tipo)},volver(){limpia();pinta(0)},premio(){limpia();tab='jugar';pinta(0);abreBola(G.bolas.length-1)},
  seguir(){const p=P;if(p&&p.r)velo(V.final({gana:p.E.fin.gana,f:p.E.fin,r:{...p.r,arena:null},G,tipo:p.tipo}),'res')},abrir:()=>sigueBola(),saltar:()=>sigueBola(true),otrabola:()=>cierraBola(true)};
-function toca(e){if(e.target.closest('.to-ven'))return;const b=e.target.closest('[data-a]');if(AB&&!(b&&AB.d.contains(b)))return AB.fase===2?sigueBola():undefined;if(!b||b.disabled)return;if(!P&&!AB)X.suena('clic');HACE[b.dataset.a](b.dataset.x,b)}
+function toca(e){if(e.target.closest('.to-ven'))return;const b=e.target.closest('[data-a]');if(AB&&!(b&&AB.d.contains(b)))return AB.fase===2?sigueBola():undefined;if(!b||b.disabled||P&&!P.el.contains(b))return;if(!P&&!AB)X.suena('clic');HACE[b.dataset.a](b.dataset.x,b)}
 function elige(e){const s=e.target.closest('[data-c=orden]');if(s){F.orden=s.value;pinta()}}
 function teclas(e){if(!c||!c.isConnected||CU.dataset.modo!=='torres'||P||ajustesAbiertos()||X.hayVentana())return;if(AB){if((e.key===' '||e.key==='Enter')&&AB.fase===2){e.preventDefault();sigueBola()}else if(e.key==='Escape')sigueBola(AB.fase===2);return}if(e.key==='Escape'&&F.cambio)cancela()}
 addEventListener('keydown',teclas);
