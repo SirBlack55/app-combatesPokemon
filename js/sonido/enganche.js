@@ -60,7 +60,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function cual(){const modo=document.body.dataset.modo;
  if(modo==='menu')return'menu';
  if(modo==='torres')return ModoTorres.musica();
- if(modo==='mazmorra')return enMD?jefeMD?'jefe':'cueva':'menu';
+ if(modo==='mazmorra')return enMD?jefeMD?'jefe':'cueva':document.getElementById('mm-mazmorra').dataset.p==='test'?'calma':'menu';
  if(inGame&&!over||lab&&inGame){if(modo==='idle')return RUTAS.on?'calma':'jefe';if(modo==='aventura'&&Sonido.jefe)return'jefe';return'combate'}
  return modo==='menu'||modo==='simulador'||!modo?'menu':'calma'}
 setInterval(()=>{if(!document.hidden)seguro(()=>Musica.pon(cual()))},350);

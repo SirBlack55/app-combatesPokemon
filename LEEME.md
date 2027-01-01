@@ -110,6 +110,10 @@ Un campamento en un claro del bosque: cada sitio se toca y lleva a su pantalla. 
 * `campamento.js`: el dibujo de la base (lienzo de píxeles). Usa la hora del jugador: de noche se oscurece y el equipo duerme. Devuelve dónde ha caído cada cosa para poner los botones encima.
 * `pantallas-md.js`: equipo y box, ficha, ataques, tienda, mochila y almacén, y gremio. `gremio.js`: rangos y misiones (solo cuentas).
 * `expedicion.js`: dentro de la mazmorra (marcador, mandos, reproducción de lo que pasa y dibujo). Las reglas están en `motor-md.js`, que no dibuja nada: deja una lista de eventos y `empezar(e)` los enseña uno a uno.
+* `test-md.js`, `pantalla-test.js` y `aura-md.js`: el **test de personalidad** con el que empieza una partida nueva. `test-md.js` tiene los 8 caracteres, las 28 preguntas y los 56 Pokémon que pueden salir, con las cuentas (no dibuja nada); `pantalla-test.js`, lo que se lee y se toca; `aura-md.js`, el fondo, la esfera y el Pokémon que sale (lienzo de píxeles).
+  * **Cambiar un Pokémon**: su número y su frase en `QUIEN`. Hay uno por cada pareja de carácter y toque; son también los que se pueden elegir a mano y los que pueden ser tu compañero.
+  * **Una pregunta nueva**: una entrada en `PREGUNTAS` con sus cuatro respuestas, copiando los cuatro caracteres de otra.
+  * Para hacerlo sin tocar tu partida: Ajustes → Mundo Misterioso → Test de personalidad.
 * `piezas-md.js`: iconos, retratos, objetos y ventanas. Los objetos, estados y trampas están en `img/mazmorras/objetos.png` (casillas de 20 × 20; `HOJA` dice el orden; lo pinta `docs/dibujos/objetos-mazmorra.py`). Un emoji sin dibujo se pasa solo a píxeles.
 * **Una mazmorra nueva** es una entrada en `MAZMORRAS` (`datos-mazmorras.js`): sale sola en el campamento, en la lista y en las misiones. **Un objeto nuevo** va en `objetos-md.js`; su dibujo, en una casilla libre de `objetos.png` y su nombre en `HOJA`.
 * El mapa se dibuja siempre a un número entero de píxeles (`escala`), para que todos salgan iguales. Las formas (anillos, sombras, rayos) se pintan a píxeles con `anillo`, `aro`, `disco` y `sombra`: nada de `arc()`.

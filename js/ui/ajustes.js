@@ -213,6 +213,7 @@ Ajustes.añade('aventura',{id:'av-escenas',n:'Escenas',d:'La presentación de ca
 Ajustes.añade('aventura',{id:'av-manual',n:'Control manual',d:'En los combates, manejas tú al Pokémon. Es el mismo ajuste del Simulador.',tipo:'si',lee:()=>modoManual,pon:v=>ponManual(v)});
 Ajustes.añade('mazmorra',{id:'md-zoom',n:'Tamaño del mapa',d:'De cerca se ven menos casillas y más grandes.',tipo:'lista',op:{cerca:'Cerca',normal:'Normal',lejos:'Lejos'},def:'normal',pon:()=>{}});
 Ajustes.añade('mazmorra',{id:'md-casillas',n:'Casillas siempre a la vista',d:'Dibuja la cuadrícula y a quién llegan tus ataques. En el ordenador también se quita y se pone con la G.',tipo:'si',def:false,pon:v=>ExpedicionMD.casillas(!!v)});
+Ajustes.añade('mazmorra',{id:'md-test',n:'🧪 Test de personalidad',d:'El que sale al empezar una partida. Puedes hacerlo las veces que quieras: la tuya no cambia.',boton:'Hacer',tipo:'accion',pon:()=>ModoMazmorra.prueba('test')});
 Ajustes.añade('mazmorra',{id:'md-rango',n:'🧪 Subir de rango',d:'Tu equipo pasa al siguiente rango del gremio.',boton:'Subir',tipo:'accion',pon:()=>ModoMazmorra.prueba('rango')});
 Ajustes.añade('torres',{id:'torres-num',n:'Números de daño',d:'El daño de cada golpe y la vida de las torres. En amarillo, los que son eficaces.',tipo:'si',def:true,pon:v=>ModoTorres.ajusta('num',!!v)});
 // Para probar sin esperar: cuando esté equilibrado se pueden borrar las dos primeras

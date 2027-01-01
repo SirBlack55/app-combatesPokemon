@@ -1,6 +1,7 @@
 // MODO MUNDO MISTERIOSO: el campamento de tu equipo. Aquí están el armazón (cabecera, menú de abajo y paso de una pantalla a otra) y las pantallas de la base,
 // elegir mazmorra, empezar la partida, y lo que has conseguido al volver. Lo demás, en js/mazmorra:
 //   campamento.js (el dibujo de la base) · pantallas-md.js (equipo, fichas, tienda, mochila y gremio) · expedicion.js (dentro de la mazmorra) · gremio.js (rangos y misiones)
+//   test-md.js, pantalla-test.js y aura-md.js (el test de personalidad con el que empieza la partida)
 //   piezas-md.js (iconos, objetos y ventanas) · motor-md.js (las reglas) · mundo-pruebas.js y panel-pruebas.js (el Mundo de Pruebas)
 // Estilos: css/mazmorra.css. Todo cuelga de #mm-mazmorra.
 //  · Una pantalla se pinta con pon({t:'Título', h:'<html>', k:{acción:f}, atras:f}); lo que se toca lleva data-k="acción:dato".
@@ -11,7 +12,7 @@ const ModoMazmorra=(()=>{
 
  // ---------- Datos ----------
  const NOM={};let leidos=false;
- function nm(id){if(!leidos){leidos=true;try{Object.assign(NOM,JSON.parse(localStorage.getItem('nombres-es-v1')||'{}'))}catch(e){}}return NOM[id]||'Nº '+id}
+ function nm(id){if(!leidos){leidos=true;try{Object.assign(NOM,JSON.parse(localStorage.getItem('nombres-es-v1')||'{}'))}catch(e){}}return NOM[id]||(DEX[id]||{}).n||'Nº '+id}
  const nombres=ids=>Promise.all([...new Set(ids)].map(async id=>{try{NOM[id]=await DatosMD.nombreEs(id)}catch(e){}}));
  const pokeDe=uid=>partida.pokes.find(p=>p.uid===uid),equipo=()=>partida.equipo.map(pokeDe).filter(Boolean);
  async function guardar(){try{await GuardadoMazmorra.guardar(partida)}catch(e){ventana({t:'No se ha podido guardar',h:'<p>El navegador no tiene sitio. Borra datos de otras páginas para no perder lo que hagas.</p>'})}}
@@ -44,14 +45,15 @@ const ModoMazmorra=(()=>{
  // o: {t título, h html, k acciones, atras (nada = salir del modo), n cuál del menú se enciende, c clase de la pantalla, solo (sin el menú), fin (al irse de ella)}
  function pon(o){
   if(alSalir){const f=alSalir;alSalir=null;f()}
-  const c=G();vez++;ACC=o.k||{};ATRAS=o.atras||null;c.dataset.p=o.c||'';c.classList.toggle('solo',!!o.solo||!partida);
-  
-  const b=c.querySelector('.md-cab [data-k=atras]');b.innerHTML=Pixel.ic(o.atras?'izq':'casa');b.setAttribute('aria-label',o.atras?'Volver':'Volver a los modos');
+  const c=G();vez++;ACC=o.k||{};c.dataset.p=o.c||'';c.classList.toggle('solo',!!o.solo||!partida);
   CUE.className='md-cue md-p-'+(o.c||'');CUE.innerHTML=o.h;CUE.scrollTop=0;
   for(const x of NAV.children){if(x.dataset.n===o.n)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')}
   if(partida)refresca();else DIN.hidden=true;
-  TIT.innerHTML=o.t;TIT.style.fontSize='';const w=TIT.clientWidth;if(w&&TIT.scrollWidth>w)TIT.style.fontSize=Pixel.talla(TIT.textContent,w,[28,26,24,22,20,18,16])+'px';
-  alSalir=o.fin||null;return vez}
+  cab(o);alSalir=o.fin||null;return vez}
+ // Solo la cabecera: el título y adónde lleva la flecha. Para las pantallas que cambian por dentro sin volver a pintarse
+ function cab(o){
+  ATRAS=o.atras||null;const b=G().querySelector('.md-cab [data-k=atras]');b.innerHTML=Pixel.ic(o.atras?'izq':'casa');b.setAttribute('aria-label',o.atras?'Volver':'Volver a los modos');
+  TIT.innerHTML=o.t;TIT.style.fontSize='';const w=TIT.clientWidth;if(w&&TIT.scrollWidth>w)TIT.style.fontSize=Pixel.talla(TIT.textContent,w,[28,26,24,22,20,18,16])+'px'}
 
  // ---------- La base ----------
  const SITIOS=[['gremio','Gremio','gremio'],['tienda','Tienda','tienda'],['almacen','Almacén','mochila/almacen'],['carpa','Equipo','equipo'],['poste','Mazmorras','mazmorras'],['muneco','Pruebas','pruebas']];
@@ -63,7 +65,7 @@ const ModoMazmorra=(()=>{
    ${ok?n?`<em>Superada ${veces(n)}</em>`:'<em class="nue">¡Nueva!</em>':`<i class="can">${ic('candado')}</i>`}${mis?`<u aria-label="${mis===1?'1 misión':mis+' misiones'}">${mis}</u>`:''}</button>`}
  const miembro=(p,i)=>`<button class="md-mie" data-k="ficha:${p.uid}">${retrato(p.id)}<span><b>${esc(nm(p.id))}</b><small>Nivel ${p.nivel}</small></span>${i===0?obj('lider',1.5):''}</button>`;
  async function base(){
-  if(!partida&&!(await cargaPartida()))return inicial();
+  if(!partida&&!(await cargaPartida()))return prologo();
   const eq=equipo();let V=null;
   const lados=()=>`<h3>Tu equipo</h3>${eq.map(miembro).join('')}<h3>Misiones aceptadas</h3>${partida.gremio.activas.length?partida.gremio.activas.map(m=>pant().carta(m,'ver')).join(''):'<p class="md-nota">Ninguna todavía. El gremio pone misiones nuevas cada día.</p>'}<button class="rel azul md-an" data-k="ir:gremio">Ir al gremio</button>`;
   const yo=pon({t:'Campamento',c:'base',n:'base',fin:()=>V&&V.para(),k:{mision:()=>IR.gremio()},h:`<canvas class="md-cam"></canvas><div class="md-sit">${SITIOS.map(([k,n,a])=>`<button data-s="${k}" data-k="ir:${a}" aria-label="${n}" hidden><span>${n}</span></button>`).join('')}${eq.map((p,i)=>`<button data-s="e${i}" data-k="ficha:${p.uid}" aria-label="${esc(nm(p.id))}" hidden></button>`).join('')}</div>
@@ -97,32 +99,36 @@ const ModoMazmorra=(()=>{
   const yo=pon(ancho?{t:'Mazmorras',c:'mazs',n:'base',atras:base,h:`<div class="md-lis">${lista}</div><article class="md-det">${detalle(ver)}</article>`}:m?{t:esc(m.nombre),c:'maz',n:'base',atras:()=>mazmorras(),h:`<article class="md-det">${detalle(m)}</article>`}:{t:'Mazmorras',c:'mazs',n:'base',atras:base,h:`<div class="md-lis">${lista}</div>`});
   if(ver)nombres([...ver.enemigos.map(([i])=>i),...misionesEn(ver).map(x=>x.cliente)]).then(()=>{if(vez===yo){const a=CUE.querySelector('.md-det .md-cu'),t=a&&a.scrollTop;CUE.querySelector('.md-det').innerHTML=detalle(ver);if(t)CUE.querySelector('.md-det .md-cu').scrollTop=t}})}
 
- // ---------- Empezar: elegir líder y compañero ----------
- function inicial(){
-  let lider=null,comp=null,cargando=false;
-  const hueco=(id,t,k)=>`<button class="md-hue${id?'':' vac'}" data-k="quita:${k}" ${id?'':'disabled'}>${id?retrato(id):`<i>${k==='lider'?1:2}</i>`}<span><small>${t}</small><b>${id?esc(nm(id)):'Por elegir'}</b></span></button>`;
-  const habla=()=>dice(441,!lider?'¡Bienvenido al campamento! ¿Con quién quieres explorar? Será el líder y lo moverás tú.':!comp?`¡${esc(nm(lider))}, buena elección! Ahora elige a su compañero: peleará a tu lado él solo.`:`¡${esc(nm(lider))} y ${esc(nm(comp))}! Vais a formar un gran equipo. ¿Empezamos?`);
+ // ---------- Empezar: el test de personalidad dice qué Pokémon eres y luego eliges compañero. También se pueden elegir los dos a mano ----------
+ let TEST;const test=o=>(TEST||(TEST=PantallaTest({pon,cab,get vez(){return vez},nm,cajon:()=>CUE,ANCHO}))).abre(o);
+ const prologo=ficha=>test({...ficha,alElegir:(id,caracter,ficha)=>inicial({id,caracter,ficha}),aMano:()=>inicial()});   // ficha = volver a la de un resultado ya sacado
+ // tu = el que ha salido en el test {id,caracter,ficha}: ya es el líder y solo falta el compañero
+ function inicial(tu){
+  let lider=tu?tu.id:null,comp=null,cargando=false;const lista=TestMD.LISTA.filter(id=>!tu||id!==tu.id);
+  const hueco=(id,t,k)=>`<button class="md-hue${id?'':' vac'}" data-k="quita:${k}" ${id&&!(tu&&k==='lider')?'':'disabled'}>${id?retrato(id):`<i>${k==='lider'?1:2}</i>`}<span><small>${t}</small><b>${id?esc(nm(id)):'Por elegir'}</b></span></button>`;
+  const habla=()=>dice(441,!lider?'¿Con quién quieres explorar? Será el líder y lo moverás tú.':!comp?(tu?`¡${esc(nm(lider))}! Se te nota la ${TestMD.CARACTER[tu.caracter.c].n.toLowerCase()}. Ahora elige a tu compañero: peleará a tu lado él solo.`:`¡${esc(nm(lider))}, buena elección! Ahora elige a su compañero: peleará a tu lado él solo.`):`¡${esc(nm(lider))} y ${esc(nm(comp))}! Vais a formar un gran equipo. ¿Empezamos?`);
   const pinta=()=>{CUE.querySelector('.md-dh').innerHTML=habla();CUE.querySelector('.md-hues').innerHTML=hueco(lider,'Líder','lider')+hueco(comp,'Compañero','comp');CUE.querySelector('[data-k=empieza]').disabled=!(lider&&comp)||cargando;
    for(const c of CUE.querySelectorAll('.md-c')){const id=+c.dataset.id;c.classList.toggle('lid',id===lider);c.classList.toggle('eq',id===comp);c.setAttribute('aria-pressed',id===lider||id===comp)}};
-  const cartas=()=>INICIALES_MD.map(id=>`<button class="md-c" data-k="elige:${id}" data-id="${id}">${retrato(id)}<b>${esc(nm(id))}</b></button>`).join('');
-  const yo=pon({t:'Mundo Misterioso',c:'inicial',solo:true,h:`<div class="md-dh"></div><div class="md-lis"><div class="md-g">${cartas()}</div><button class="md-enl md-ap" data-k="ir:pruebas">Probar antes en el Mundo de Pruebas</button></div><footer class="md-pie"><div class="md-hues"></div><button class="rel oro" data-k="empieza">Empezar</button></footer>`,k:{
+  const cartas=()=>lista.map(id=>`<button class="md-c" data-k="elige:${id}" data-id="${id}">${retrato(id)}<b>${esc(nm(id))}</b></button>`).join('');
+  const yo=pon({t:tu?'Tu compañero':'Elige tu equipo',c:'inicial',solo:true,atras:()=>prologo(tu&&tu.ficha),h:`<div class="md-dh"></div><div class="md-lis"><div class="md-g">${cartas()}</div>${tu?'':'<button class="md-enl md-ap" data-k="ir:pruebas">Probar antes en el Mundo de Pruebas</button>'}</div><footer class="md-pie"><div class="md-hues"></div><button class="rel oro" data-k="empieza">Empezar</button></footer>`,k:{
    elige:v=>{const id=+v;if(cargando)return;if(id===lider)lider=null;else if(id===comp)comp=null;else if(!lider)lider=id;else comp=id;pinta()},
    quita:v=>{if(cargando)return;if(v==='lider')lider=null;else comp=null;pinta()},
    async empieza(_,b){
     cargando=true;b.disabled=true;b.textContent='Preparando…';
     try{const D=await DatosMD.preparar([lider,comp],{[lider]:5,[comp]:5}),nuevo=(uid,id)=>({uid,id,nivel:5,xp:MotorMD.xpTotal(D.esp[id].grupo,5),movs:MotorMD.movsIniciales(D,id,5)});
      if(vez!==yo)return;
-     partida={version:1,pokes:[nuevo(1,lider),nuevo(2,comp)],equipo:[1,2],completadas:{},sigUid:3,mochila:['manzana','manzana','aranja'],dinero:300,almacen:[],gremio:{puntos:0,activas:[],tablon:null,hechas:0}};
+     partida={version:1,pokes:[nuevo(1,lider),nuevo(2,comp)],equipo:[1,2],completadas:{},sigUid:3,mochila:['manzana','manzana','aranja'],dinero:300,almacen:[],gremio:{puntos:0,activas:[],tablon:null,hechas:0},...(tu?{caracter:tu.caracter}:{})};
      await guardar();suena('tachan',0);base();avisa('¡Tu equipo ya tiene campamento! Pulsa «¡Explorar!» para salir.')}
     catch(e){if(vez===yo){cargando=false;b.textContent='Empezar';pinta();avisa(ERR,'mal')}}}}});
-  pinta();pant().cabe();nombres(INICIALES_MD).then(()=>{if(vez===yo){CUE.querySelector('.md-g').innerHTML=cartas();pinta();pant().cabe()}})}
+  pinta();pant().cabe()}
 
  // ---------- Partida ----------
+ const caracter=()=>{const k=partida.caracter,C=TestMD.CARACTER;return k&&C[k.c]&&C[k.m]?`<p>Tu carácter: ${C[k.c].n.toLowerCase()} con un toque de ${C[k.m].n.toLowerCase()}.</p>`:''};
  async function pPartida(){
   const G=partida.gremio,s=Object.values(partida.completadas).reduce((a,b)=>a+b,0),n=(v,t)=>`<span><b>${v}</b><small>${t}</small></span>`;
-  const r=await ventana({t:'Tu partida',b:[],h:`<div class="md-dat">${n(partida.pokes.length,'Pokémon')}${n(s,s===1?'expedición superada':'expediciones superadas')}${n(G.hechas,G.hechas===1?'misión cumplida':'misiones cumplidas')}</div><button class="rel azul md-an" data-v="creditos">Créditos de los gráficos</button><button class="rel rojo md-an" data-v="borrar">Borrar la partida</button>`});
+  const r=await ventana({t:'Tu partida',b:[],h:`<div class="md-dat">${n(partida.pokes.length,'Pokémon')}${n(s,s===1?'expedición superada':'expediciones superadas')}${n(G.hechas,G.hechas===1?'misión cumplida':'misiones cumplidas')}</div>${caracter()}<button class="rel azul md-an" data-v="creditos">Créditos de los gráficos</button><button class="rel rojo md-an" data-v="borrar">Borrar la partida</button>`});
   if(r==='creditos')return creditos();
-  if(r==='borrar'&&await pregunta('¿Borrar la partida?','Pierdes tus Pokémon, el dinero, los objetos y el rango del gremio. No se puede deshacer.','Borrar','rojo')){await GuardadoMazmorra.borrar();partida=null;inicial()}}
+  if(r==='borrar'&&await pregunta('¿Borrar la partida?','Pierdes tus Pokémon, el dinero, los objetos y el rango del gremio. No se puede deshacer.','Borrar','rojo')){await GuardadoMazmorra.borrar();partida=null;prologo()}}
  const creditos=()=>ventana({t:'Créditos',c:'cre',h:`<p><b>Sprites y retratos</b>PMD Sprite Repository (PMDCollab) y sus artistas: <a href="https://sprites.pmdcollab.org/" target="_blank" rel="noopener">sprites.pmdcollab.org</a></p>
   <p><b>Suelos y paredes de las mazmorras</b>Pokémon Mundo Misterioso: Exploradores del Cielo. El de Valle Yermo, sacado por SilverDeoxys563 (The Spriters Resource)</p>
   <p><b>Imagen de la entrada</b>Sacada por Ecasol (The Spriters Resource)</p><p><b>Datos de los Pokémon</b>PokéAPI</p>
@@ -192,6 +198,7 @@ const ModoMazmorra=(()=>{
  function cerrar(){PiezasMD.cierraVentanas();if(alSalir){const f=alSalir;alSalir=null;f()}vez++;ExpedicionMD.para()}
  // Ajustes → Mundo Misterioso → herramientas de prueba
  async function prueba(k){
+  if(k==='test'){if(document.body.dataset.modo!=='mazmorra')return avisaAjustes('Entra en Mundo Misterioso y púlsalo desde allí.');if(ExpedicionMD.activa)return avisa('Primero termina la expedición.');return test({libre:true,sale:()=>base()})}   // hacerlo sin tocar la partida
   if(!partida&&!(await cargaPartida()))return avisaAjustes('Primero empieza una partida.');
   if(k==='rango'){const s=GremioMD.rango(partida.gremio.puntos).sig;if(!s)return avisaAjustes('Ya tienes el rango más alto.');partida.gremio.puntos=s.p;await guardar();avisaAjustes(`Rango ${s.n}.`);if(document.body.dataset.modo==='mazmorra'&&!ExpedicionMD.activa)base()}}
  const avisaAjustes=t=>{if(document.body.dataset.modo==='mazmorra')avisa(t);else alert(t)};

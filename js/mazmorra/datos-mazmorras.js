@@ -1,4 +1,4 @@
-// MUNDO MISTERIOSO · Mazmorras, iniciales y carga de datos de la PokéAPI (con caché en el navegador).
+// MUNDO MISTERIOSO · Mazmorras y carga de datos de la PokéAPI (con caché en el navegador). Los Pokémon con los que se empieza están en test-md.js.
 // Para añadir una mazmorra: nueva entrada en MAZMORRAS (tileset de TilesMD.TILESETS e imagen de entrada opcional).
 //   enemigos: [número de Pokédex, piso desde el que aparece] · niveles: [nivel en el piso 1, nivel en el último piso]
 const MAZMORRAS=[
@@ -9,8 +9,6 @@ const MAZMORRAS=[
    niveles:[8,14],agua:.5,enemigos:[[43,1],[69,1],[46,1],[187,1],[165,2],[48,2],[273,2],[191,3],[167,3],[285,4],[406,4],[415,5],[672,5]],
    jefe:{id:251,nivel:18,vida:4,recluta:.35,texto:'¡Un Pokémon legendario protege la pradera!'}},
 ];
-// Iniciales que se pueden elegir al empezar (todas las generaciones + Pikachu y Eevee, como en Exploradores)
-const INICIALES_MD=[1,4,7,25,133,152,155,158,252,255,258,387,390,393,495,498,501,650,653,656,722,725,728,810,813,816,906,909,912];
 
 const DatosMD=(()=>{
   const K='md-datos-v'+AtaquesMD.VERSION;   // al cambiar lo que hace un ataque, sube VERSION en ataques-md.js
@@ -20,7 +18,8 @@ const DatosMD=(()=>{
   // Orden de preferencia para la lista de ataques por nivel (el primer juego que tenga datos de ese Pokémon)
   const VG=['scarlet-violet','sword-shield','ultra-sun-ultra-moon','sun-moon','omega-ruby-alpha-sapphire','x-y','black-2-white-2','black-white','heartgold-soulsilver','platinum','diamond-pearl'];
 
-  async function nombreEs(id){   // misma caché de nombres que el gacha y la aventura
+  async function nombreEs(id){   // los de las 1.025 especies van en pokedex.js; si no está ahí, misma caché de nombres que el gacha y la aventura
+    if(typeof DEX!=='undefined'&&DEX[id])return DEX[id].n;
     let N={};try{N=JSON.parse(localStorage.getItem('nombres-es-v1')||'{}')}catch(e){}
     if(N[id])return N[id];
     const s=await jf(API+'pokemon-species/'+id+'/');
