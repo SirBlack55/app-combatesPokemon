@@ -35,10 +35,14 @@ const MotorMD=(()=>{
   const celda=(E,x,y)=>x<0||y<0||x>=E.mapa.ancho||y>=E.mapa.alto?0:E.mapa.c[y*E.mapa.ancho+x];
   const salaDe=(E,x,y)=>E.mapa.sala[y*E.mapa.ancho+x];
   const pisable=(u,E,x,y)=>{const c=celda(E,x,y);return c===1||(c===2&&(u.tipos.includes('water')||u.tipos.includes('flying')))};
-  const diagOk=(E,x,y,d)=>{const[dx,dy]=DIRS[d];return!(dx&&dy)||(celda(E,x+dx,y)!==0&&celda(E,x,y+dy)!==0)};   // no se cortan esquinas de muro
+  const diagOk=(E,x,y,d)=>{const[dx,dy]=DIRS[d];return!(dx&&dy)||(celda(E,x+dx,y)!==0&&celda(E,x,y+dy)!==0)};   // ni al andar ni al golpear de cerca se cortan esquinas de muro
+  const esquinaOk=(E,x,y,d)=>{const[dx,dy]=DIRS[d];return!(dx&&dy)||celda(E,x+dx,y)!==0||celda(E,x,y+dy)!==0};   // los ataques a distancia sí, salvo entre dos muros que se tocan
   const ocupante=(E,x,y)=>E.unidades.find(u=>u.vivo&&u.x===x&&u.y===y);
   const cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
-  const visible=(E,a,b)=>{const ra=salaDe(E,a.x,a.y);return(ra>=0&&ra===salaDe(E,b.x,b.y))||cheb(a,b)<=2};
+  // ¿Se tienen a la vista? En la misma sala o a dos pasos sin un muro por medio: desde otro pasillo no vale
+  const pasoLibre=(E,x,y,d)=>celda(E,x+DIRS[d][0],y+DIRS[d][1])!==0&&esquinaOk(E,x,y,d);
+  const visible=(E,a,b)=>{const ra=salaDe(E,a.x,a.y);if(ra>=0&&ra===salaDe(E,b.x,b.y)||a.x===b.x&&a.y===b.y)return true;if(cheb(a,b)>2)return false;
+    return DIRS.some(([p,q],d)=>{if(!pasoLibre(E,a.x,a.y,d))return false;const x=a.x+p,y=a.y+q;return x===b.x&&y===b.y||DIRS.some(([r,s],e)=>x+r===b.x&&y+s===b.y&&pasoLibre(E,x,y,e))})};
   // Lo que ve alguien desde su casilla: la sala entera con su borde o, en un pasillo, dos casillas alrededor. Lo usan la niebla, el minimapa y lo de abajo
   const seVe=(E,a,x,y)=>{const r=E.mapa.salas[salaDe(E,a.x,a.y)];return r?x>=r.x-1&&y>=r.y-1&&x<=r.x+r.w&&y<=r.y+r.h:Math.abs(a.x-x)<=2&&Math.abs(a.y-y)<=2};
   // Con niebla (E.niebla) nadie ataca por su cuenta a quien no está a la vista. Manda lo que ve el de tu equipo: así no te pegan desde donde no puedes ver
@@ -202,10 +206,10 @@ const MotorMD=(()=>{
   // ---- ataques ----
   // Recorrido de un ataque en línea: casillas que cruza, rival al que da (o null) y si lo corta una pared. m.soloVe = como si los que tapa la niebla no estuvieran
   function trayecto(E,u,m,dir){
-    const[dx,dy]=DIRS[dir],max=m.rng?m.rng:m.alc==='frente'?1:ALCANCE[m.alc]||1,casillas=[];
+    const[dx,dy]=DIRS[dir],max=m.rng?m.rng:m.alc==='frente'?1:ALCANCE[m.alc]||1,dobla=m.alc==='proyectil'||m.alc==='rayo'?esquinaOk:diagOk,casillas=[];
     let x=u.x,y=u.y;
     for(let k=1;k<=max;k++){
-      if(!diagOk(E,x,y,dir)||celda(E,x+dx,y+dy)===0)return{casillas,obj:null,pared:true};
+      if(!dobla(E,x,y,dir)||celda(E,x+dx,y+dy)===0)return{casillas,obj:null,pared:true};
       x+=dx;y+=dy;casillas.push([x,y]);
       const o=ocupante(E,x,y);if(o&&o.vivo&&rival(u,o)&&(!m.soloVe||aLaVista(E,u,o)))return{casillas,obj:o,pared:false};   // los proyectiles atraviesan a los aliados
     }
@@ -531,7 +535,7 @@ const MotorMD=(()=>{
       if(b&&X.mala(E,u,o.m,b))continue;
       if(b)cands.push({d,i:o.i,m:o.m,b,v:o.m.cat==='sta'?8:valor(o.m,b)});
     }
-    for(const o of ops)if(o.m.alc==='sala'){const bs=objetivosDir(E,u,o.m,u.dir).filter(b=>aLaVista(E,u,b));if(bs.length&&!X.mala(E,u,o.m,bs[0]))cands.push({d:u.dir,i:o.i,m:o.m,b:bs[0],v:o.m.cat==='sta'?6:bs.reduce((s,b)=>s+valor(o.m,b),0)})}
+    for(const o of ops)if(o.m.alc==='sala'){const bs=objetivosDir(E,u,o.m,u.dir).filter(b=>aLaVista(E,u,b)),b0=bs.find(b=>!X.mala(E,u,o.m,b));if(b0)cands.push({d:u.dir,i:o.i,m:o.m,b:b0,v:o.m.cat==='sta'?6:bs.reduce((s,b)=>s+valor(o.m,b),0)})}
     const foco=cands.filter(c=>X.v(c.b,'foco'));if(foco.length)cands.splice(0,cands.length,...foco);   // Señuelo
     if(!cands.length)return false;
     let c;

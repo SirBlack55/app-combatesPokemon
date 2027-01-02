@@ -543,7 +543,7 @@ const EfectosMD=M=>{
     if(b&&e.v&&v(b,e.v)||e.v==='nmare'&&!(b&&b.est&&b.est.k==='slp')||e.v==='seed'&&b&&b.tipos.includes('leaf'))return true;
     if((e.v==='encore'||e.v==='disable'||e.sp||e.cp||e.mi)&&!(b&&b.ult))return true;
     if(e.pd&&b&&b.hp<=u.hp||e.sx==='trans'&&!u.est||e.siVeneno&&!(b&&b.est&&/psn|tox/.test(b.est.k))||e.tf&&u.forma||e.todos&&e.v==='perish')return true;
-    if(e.o&&b&&Object.entries(e.o).every(([k,n])=>n<0&&(b.et[k]||0)<=-3))return true;
+    if(e.o&&b&&Object.entries(e.o).every(([k,n])=>n<0&&(b.et[k]||0)<0))return true;   // Gruñido y parecidos: una vez por rival, que repetirlos cansa
     return false;
   }
   function valorFijo(E,u,b,m){const f=m.fx||{};return f.k==='mitad'?b.hp/2:f.k==='ohko'?25:f.k==='igualar'?b.hp-u.hp:f.k==='fijo'?u.nivel*2:null}
