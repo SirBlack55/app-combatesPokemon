@@ -181,10 +181,10 @@ const cosa=(k,z=2,c='',m='')=>{const h=COSAS_AV[k];return h?`<i class="av-co ${c
 // ---------- Objetos ----------
 if(typeof OBJETOS!=='undefined'){OBJETOS.pokeball=OBJETOS.pokeball||['Poké Ball','⚪'];OBJETOS.superball=OBJETOS.superball||['Super Ball','🔵'];OBJETOS.ultraball=OBJETOS.ultraball||['Ultra Ball','🟡']}
 const BOLA={pokeball:'poke',superball:'super',ultraball:'ultra'};
-// Objetos clave: lo que hace falta para transformarse en combate. k = la mecánica (js/combate/permisos.js) · hace = lo que dice de un rival que la usa · d = para qué sirve · g = cómo se usa
-const CLAVE={megapulsera:{k:'mega',hace:'Megaevoluciona',d:'Uno de tus Pokémon megaevoluciona en combate si llevas su megapiedra',g:'En cada combate puede megaevolucionar uno de los tuyos, si llevas su megapiedra.'},
- 'orbe-tera':{k:'tera',hace:'Se teracristaliza',d:'Uno de tus Pokémon se teracristaliza en cada combate',g:'En cada combate puede teracristalizarse uno de los tuyos: su teratipo pega mucho más fuerte.'},
- maximunequera:{k:'dmx',hace:'Se dinamaxiza',d:'Uno de tus Pokémon se dinamaxiza en cada combate',g:'En cada combate puede dinamaxizarse uno de los tuyos: durante tres ataques es gigante y tiene el doble de PS.'}};
+// Objetos clave: lo que hace falta para transformarse en combate. k = la mecánica (js/combate/permisos.js) · de = la región donde se dará · hace = lo que dice de un rival que la usa · d = para qué sirve · g = cómo se usa
+const CLAVE={megapulsera:{k:'mega',de:'Kalos',hace:'Megaevoluciona',d:'Uno de tus Pokémon megaevoluciona en combate si llevas su megapiedra',g:'En cada combate puede megaevolucionar uno de los tuyos, si llevas su megapiedra.'},
+ 'orbe-tera':{k:'tera',de:'Paldea',hace:'Se teracristaliza',d:'Uno de tus Pokémon se teracristaliza en cada combate',g:'En cada combate puede teracristalizarse uno de los tuyos: su teratipo pega mucho más fuerte.'},
+ maximunequera:{k:'dmx',de:'Galar',hace:'Se dinamaxiza',d:'Uno de tus Pokémon se dinamaxiza en cada combate',g:'En cada combate puede dinamaxizarse uno de los tuyos: durante tres ataques es gigante y tiene el doble de PS.'}};
 if(typeof OBJETOS!=='undefined'){OBJETOS.megapulsera=['Megapulsera','💠'];OBJETOS['orbe-tera']=['Orbe Teracristal','🔮'];OBJETOS.maximunequera=['Maximuñequera','🔴'];for(const k in MEGA)if(!OBJETOS[k])OBJETOS[k]=[MEGA[k][2],'💎']}
 const mecanica=e=>e.mega?'megapulsera':e.tera?'orbe-tera':e.dmx?'maximunequera':null;
 // Una megapiedra, con los colores de los tipos de su Pokémon. Las que son dos (X e Y) se distinguen por el remolino

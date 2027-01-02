@@ -3,6 +3,7 @@
 //  · el material debe ser de la misma especie que la base o de una etapa ANTERIOR de su camino evolutivo
 //    (Eevee sirve para cualquier eeveelución; Vaporeon no sirve para Flareon; Charmander sirve para Charmeleon);
 //  · mismo arquetipo y carta no bloqueada;
+//  · una Carta Mega, Giga o Tera (tr, ver cartas-tr.js) solo sirve para otra igual, para que no se pierda en una normal. Al revés sí: una normal le da su estrella a una de ellas;
 //  · si en esa línea el sexo decide una evolución (Kirlia→Gallade, Salandit→Salazzle...), mismo sexo: una copia que
 //    nunca podría llegar a esa especie no cuenta; en el resto de líneas el sexo no importa.
 // Estrellas: una carta de N estrellas equivale a N+1 copias, así que base + material = base + material + 1 (máx. 5).
@@ -38,6 +39,7 @@ const Fusion=(()=>{
     if(mat.bloqueado)return{ok:false,motivo:'Está bloqueada'};
     if(!mismaLinea(base,mat,EV))return{ok:false,motivo:'Es de otra línea evolutiva'};
     if(!ancestros(base.especieId,EV).has(mat.especieId))return{ok:false,motivo:'No es una etapa anterior de esta evolución'};
+    if(mat.tr&&!CartaTr.igual(mat.tr,base.tr))return{ok:false,motivo:'Es una '+CartaTr.nombre(mat.tr)+(base.tr&&CartaTr.clase(base.tr)===CartaTr.clase(mat.tr)?' distinta':'')};
     if(mat.arquetipo!==base.arquetipo)return{ok:false,motivo:'Distinto arquetipo'};
     if(generoDecide(base.especieId,EV)&&mat.genero!==base.genero)return{ok:false,motivo:'En esta línea el sexo decide una evolución: hace falta el mismo sexo'};
     return{ok:true};

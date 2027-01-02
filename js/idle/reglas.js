@@ -6,6 +6,7 @@
 //    objetos:{}, mt:{}, mejoras:{}, ritmo:{zona:{c,s}}, avisos:{id:1}, total:{…}}
 //   de cada Pokémon: u = su número · e = especie · n = nivel · x = experiencia total · iv = 0–31 [PS, atq, def, ate, dfe, vel] · est = estrellas ·
 //   sh = shiny · g = género · hab/slot = habilidad y su hueco · mv = ataques elegidos a mano (null = automático) · obj = megapiedra elegida
+//   Los rivales llevan además tr: cómo se transforman, si lo hacen (js/gacha/cartas-tr.js)
 // Las funciones que hacen cosas devuelven una lista de sucesos para la pantalla: {k:'nivel'|'evo'|'puede'|'cap'|'zona'|'lider'|'medalla'|'mt'|…}
 // Va DESPUÉS de kanto-datos.js y kanto.js. Usa Experiencia, GRUPO_EXP, EVOLUCIONES, GENERO_RATE y HabCarta (carpeta gacha) y la tabla de tipos CH,
 // solo como datos y fórmulas.
@@ -120,8 +121,8 @@ function salvaje(P,rng=Math.random){const z=zona(P.zona),e=sortea(z.enc,rng)[0],
 // Sus ataques: los últimos de daño que ha aprendido
 function ataquesSalvaje(w){const S=sabe(null,w);return mejores(w,(S.filter(a=>MOV[IX[a[0]]][6]>0).sort((a,b)=>b[1]-a[1]).slice(0,4)).concat(S.filter(a=>a[0]==='transform')).map(a=>a[0]))}
 const inicialRival=P=>({1:6,4:9,7:3})[P.inicial]||6;                          // el campeón lleva el inicial que le gana al tuyo
-const equipoLider=(P,l)=>l.eq.map(([e,n,mt,obj])=>{const p={e:e==='inicial'?inicialRival(P):e,n,iv:[20,20,20,20,20,20],est:0,g:'N'};p.mv=mejores(p,sabe(null,p).map(a=>a[0]),mt||undefined);p.hab=habilidad(p.e,()=>.5).hab;p.obj=obj||(e==='inicial'?{6:'charizardite-x',9:'blastoisinite',3:'venusaurite'}[p.e]:null);return p});
-const equipoJefe=j=>{const p={e:j.e,n:j.nv,iv:[31,31,31,31,31,31],est:0,g:'N'};p.mv=j.mv||mejores(p,sabe(null,p).map(a=>a[0]));p.hab=habilidad(j.e,()=>.5).hab;return[p]};
+const equipoLider=(P,l)=>l.eq.map(([e,n,mt,tr])=>{const p={e:e==='inicial'?inicialRival(P):e,n,iv:[20,20,20,20,20,20],est:0,g:'N'};p.mv=mejores(p,sabe(null,p).map(a=>a[0]),mt||undefined);p.hab=habilidad(p.e,()=>.5).hab;p.tr=tr||(e==='inicial'?{mega:{6:'charizardite-x',9:'blastoisinite',3:'venusaurite'}[p.e]}:null);return p});
+const equipoJefe=j=>{const p={e:j.e,n:j.nv,iv:[31,31,31,31,31,31],est:0,g:'N'};p.mv=j.mv||mejores(p,sabe(null,p).map(a=>a[0]));p.hab=habilidad(j.e,()=>.5).hab;p.tr=j.tr||null;return[p]};
 
 // ---------- Capturas ----------
 const bolas=P=>1+.5*mejora(P,'bola');
@@ -145,7 +146,8 @@ function victoria(P,w,o={}){const rng=o.rng||Math.random,ev=[],antes=abiertas(P)
  if(!o.rapido)nuevas(P,antes,ev);return r}
 function nuevas(P,antes,ev){for(const id of abiertas(P))if(!antes.includes(id))ev.push({k:'zona',id});
  const A=P.avisos;for(const l of K.lideres)if(!A[l.id]&&!P.vencidos[l.id]&&requisito(P,l).ok){A[l.id]=1;ev.push({k:'lider',id:l.id})}
- for(const j of K.jefes)if(!A[j.id]&&requisito(P,j).ok){A[j.id]=1;ev.push({k:'jefe',id:j.id})}}
+ for(const j of K.jefes)if(!A[j.id]&&requisito(P,j).ok){A[j.id]=1;ev.push({k:'jefe',id:j.id})}
+ for(const[o,med]of K.claves)if(!A[o]&&!objeto(P,o)&&P.medallas.length>=med){A[o]=1;ev.push({k:'clave',o})}}
 const derrota=P=>{P.total.derrotas++};
 // Vencer a un líder: medalla o paso del Alto Mando, dinero, MT, regalo y experiencia (la primera vez)
 function vence(P,id,o={}){const l=lider(id),rng=o.rng||Math.random,ev=[],antes=abiertas(P);if(P.vencidos[id])return{ev,repetido:true,xp:0,dinero:0};P.vencidos[id]=1;
@@ -180,9 +182,12 @@ function tienda(P){const M=P.medallas.length,campe=campeon(P),f=(med,liga)=>liga
  return{mejoras:K.mejoras.map(m=>({...m,nivel:mejora(P,m.id),precio:mejora(P,m.id)>=m.max?null:precioMejora(P,m),falta:f(m.med||0)})),
   objetos:K.objetos.map(([k,med,precio])=>({k,precio,tengo:objeto(P,k),falta:f(med)})),
   mts:K.mts.map(([k,med,precio])=>({k,precio,tengo:!!P.mt[k],falta:f(med)})),
+  claves:K.claves.map(([k,med,precio])=>({k,precio,tengo:!!objeto(P,k),falta:f(med)})),
   megas:K.megas.map(([k,e,med,precio])=>({k,e,precio,tengo:!!objeto(P,k),falta:f(med)}))}}
 function compra(P,tipo,id){const L=tienda(P)[tipo],a=L&&L.find(x=>(x.id||x.k)===id);if(!a||a.falta||a.precio==null||a.precio>P.dinero||(tipo!=='objetos'&&tipo!=='mejoras'&&a.tengo))return false;P.dinero-=a.precio;
  if(tipo==='mejoras')P.mejoras[id]=mejora(P,id)+1;else if(tipo==='mts')P.mt[id]=1;else P.objetos[id]=objeto(P,id)+1;return true}
+// Cómo puede transformarse uno de los tuyos (permisos del motor, js/combate/permisos.js): con su megapiedra, y los seis con el Orbe Teracristal y la Maximuñequera
+const permisos=(P,p)=>({mega:megapiedra(P,p)?1:0,tera:objeto(P,'orbe-tera')?1:0,dmx:objeto(P,'maximunequera')?1:0});
 // Megapiedra que lleva puesta: la elegida o la primera que tengas de su especie
 const megapiedra=(P,p)=>{const L=K.megas.filter(m=>m[1]===p.e&&objeto(P,m[0])).map(m=>m[0]);return L.includes(p.obj)?p.obj:L[0]||null};
 
@@ -214,6 +219,6 @@ function objetivo(P){const l=K.lideres.find(x=>!P.vencidos[x.id]);if(!l){const j
 const donde=e=>K.zonas.filter(z=>z.enc.some(x=>x[0]===e)).map(z=>({id:z.id,n:z.n,p:Math.round(z.enc.find(x=>x[0]===e)[1]/z.enc.reduce((a,b)=>a+b[1],0)*100)}));
 return{CFG,IX,OHKO,ANTES,linea,zona,lider,jefe,nombre,poke,equipo,mejora,objeto,campeon,especies,nuevoPoke,nueva,stats,potencial,sabe,proximo,mejores,ataques,ponAtaque,poder,poderEquipo,cura,xpNivel,xpDe,dineroDe,bonoDex,bonoDinero,
  evoluciones,evoluciona,sube,puedeEstrella,subeEstrella,requisito,abiertas,viaja,salvaje,ataquesSalvaje,equipoLider,equipoJefe,probCaptura,captura,victoria,derrota,vence,probJefe,venceJefe,apuntaRitmo,ritmo,fuera,
- tienda,compra,megapiedra,alEquipo,aCaja,intercambia,equipoAuto,mejoresContra,equipoContra,ventaja,teratipo,transferible,transfiere,objetivo,donde};
+ tienda,compra,megapiedra,permisos,alEquipo,aCaja,intercambia,equipoAuto,mejoresContra,equipoContra,ventaja,teratipo,transferible,transfiere,objetivo,donde};
 })();
 if(typeof module!=='undefined')module.exports=Idle;

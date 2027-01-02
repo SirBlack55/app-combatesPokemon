@@ -42,16 +42,17 @@ function varianteMega(m,id,f){const L=MEGA_VARIANTES[id];if(!L)return f;const nb
   if(tk==='male'||tk==='female'){const g=/-female/.test(nb)?'F':m.genero;if(g&&g!=='N'&&(g==='M')===(tk==='male'))return v;continue}
   if(nb&&nb.includes(tk))return v}
  return f}
-function megaDe(m){if(!m)return null;const id=especieDe(m),k=m.obj,S=k&&MEGA[k];
+const piedraDe=m=>m.u&&m.u.piedra||m.obj;   // la megapiedra: la que lleva de objeto o, aparte, la de su carta (Gacha: js/gacha/cartas-tr.js)
+function megaDe(m){if(!m)return null;const id=especieDe(m),k=piedraDe(m),S=k&&MEGA[k];
  if(S&&S[0]===id){const f=varianteMega(m,id,S[1]);if(MEGA_REQ[f]&&!MEGA_REQ[f](m))return null;return f}
  if(id===384&&m.mv&&m.mv.some(v=>v.key==='dragon-ascent'))return'rayquaza-mega';
  return null}
 function puedeMega(m){syncMega();return!!(m&&!m.dead&&!m.lab&&!(m.enter>0)&&!m.megaYa&&!megaUsada[m.side]&&!over&&!MEGA_ANIM&&!m.sc&&!(m.lunge>0)&&megaDe(m))}
 function megaEvoluciona(m){if(!puedeMega(m))return false;const f=megaDe(m);
  megaUsada[m.side]=1;m.megaYa=1;if(m.u)m.u.mega=f;cargaForma(f);cargaForma(idPoke(m));
- MEGA_ANIM={m,f,t:0,dur:MEGA_CFG.dur,cambio:MEGA_CFG.cambio,hecho:false,tipo:'mega',piedra:(MEGA[m.obj]||[0,0,'Megapiedra'])[2],grietas:grietas(),pt:[]};
+ MEGA_ANIM={m,f,t:0,dur:MEGA_CFG.dur,cambio:MEGA_CFG.cambio,hecho:false,tipo:'mega',piedra:(MEGA[piedraDe(m)]||[0,0,'Megapiedra'])[2],grietas:grietas(),pt:[]};
  log(`${TY[m.t].n} megaevoluciona`);return true}
-function regresion(m){const P=PRIMAL[m.obj];if(!P||especieDe(m)!==P[0]||m.megaYa)return false;
+function regresion(m){const P=PRIMAL[piedraDe(m)];if(!P||especieDe(m)!==P[0]||m.megaYa)return false;
  m.megaYa=1;if(m.u)m.u.mega=P[1];cargaForma(P[1]);cargaForma(idPoke(m));
  MEGA_ANIM={m,f:P[1],t:0,dur:MEGA_CFG.dur-.3,cambio:MEGA_CFG.primal,hecho:false,tipo:'primal',piedra:P[2],col:P[3],grietas:grietas(),pt:[]};return true}
 const grietas=()=>Array.from({length:9},(_,i)=>{const a=i/9*PI*2+RS(-.2,.2),pts=[[0,0]];let r=0;while(r<130){r+=R(14,26);pts.push([Math.cos(a+RS(-.25,.25))*r,Math.sin(a+RS(-.25,.25))*r*.9])}return pts});
@@ -123,7 +124,7 @@ function dibujaMega(){const CY=-90,A=MEGA_ANIM,m=A.m,t=A.t,X0=W/2,Y0=H/2+16,pr=A
 
 // ---- Entrar: precarga, mantener la Mega al volver, Regresión Primigenia ----
 {const s0=spawn;spawn=function(side,u){s0(side,u);const m=mons[mons.length-1];if(!m||m.lab)return;
- const f=megaDe(m)||(PRIMAL[m.obj]&&PRIMAL[m.obj][0]===especieDe(m)&&PRIMAL[m.obj][1]);if(f){cargaForma(f);cargaForma(idPoke(m))}
+ const P=PRIMAL[piedraDe(m)],f=megaDe(m)||(P&&P[0]===especieDe(m)&&P[1]);if(f){cargaForma(f);cargaForma(idPoke(m))}
  if(u.mega){m.megaYa=1;aplicaMega(m,u.mega,true);if(u.megaHp!=null)m.hp=Math.max(1,Math.min(m.max,u.megaHp))}}}
 // Si la Mega cambia los PS (Mega Zygarde), al volver a entrar conserva los que tenía
 {const r0=retirar;retirar=function(m){const h=m.hp,ok=r0(m);if(ok&&m.megaF&&m.u)m.u.megaHp=h;return ok}}
@@ -133,7 +134,7 @@ function dibujaMega(){const CY=-90,A=MEGA_ANIM,m=A.m,t=A.t,X0=W/2,Y0=H/2+16,pr=A
  if(m.dead||m.lab)return;
  if(m.megaF&&!m.habMega)ponHabMega(m);
  if(MEGA_ANIM||m.enter>0||T-(m.entT||0)<MEGA_CFG.iaEspera)return;
- if(!m.megaYa&&PRIMAL[m.obj]&&PRIMAL[m.obj][0]===especieDe(m)){regresion(m);return}
+ {const P=PRIMAL[piedraDe(m)];if(!m.megaYa&&P&&P[0]===especieDe(m)){regresion(m);return}}
  if(m.ctrl!=='jugador'&&puedeMega(m))megaEvoluciona(m)}}
 
 // ---- Botón MEGA para el jugador (encima del campo) y tecla M ----

@@ -8,7 +8,8 @@
 // No sabe nada de la partida: recibe lo que ha salido y lo enseña. Estilos: css/gacha.css. Va después de pixel.js.
 const Maquina=(()=>{
 const{mez}=Pixel,O='#1d1530',V2=Math.PI*2,az=(a,b)=>a+Math.random()*(b-a),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-const COL={N:'#9aa3b8',R:'#4fc46a',SR:'#3f9bf0',SSR:'#a35cf0',UR:'#ffb92e',LR:'#ff5fa8'},ORD=Object.keys(COL),ARCO=['#ff5fa8','#ffb92e','#5fd96a','#3fb8f0','#a35cf0'];
+const COL={N:'#9aa3b8',R:'#4fc46a',SR:'#3f9bf0',SSR:'#a35cf0',UR:'#ffb92e',LR:'#ff5fa8',TR:'#efe4ff'},ORD=Object.keys(COL),ARCO=['#ff5fa8','#ffb92e','#5fd96a','#3fb8f0','#a35cf0'];
+const PERLA=['#ff8fce','#8fecff','#ffe27a','#b79cff','#ff8fce'];   // TR no es una rareza: es la cápsula de las Cartas Mega, Giga y Tera (cartas-tr.js), nacarada y con una estrella
 const suena=(k,n,x)=>{try{if(Snd.activo('efectos'))SFX[k](n==null?.4:n,x)}catch(e){}};
 const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tela=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g]};
@@ -30,9 +31,10 @@ const hechas=new Map();
 function capsula(d,r,k=0,parte=''){const K=[d,r,k,parte].join();let c=hechas.get(K);if(c)return c;let g;[c,g]=tela(d,d);
  const R=d/2,a=k*V2/12,ca=Math.cos(a),sa=Math.sin(a),n=Math.max(1,Math.round(d/17));
  for(let j=0;j<d;j++)for(let i=0;i<d;i++){const x=i+.5-R,y=j+.5-R,e=Math.hypot(x,y);if(e>R)continue;const v=-x*sa+y*ca;if(parte==='a'&&v>n||parte==='b'&&v<-n)continue;
-  const luz=-(x*.55+y*.83)/R,col=r==='LR'?ARCO[Math.min(4,(x*ca+y*sa+R)/d*5|0)]:COL[r];
+  const luz=-(x*.55+y*.83)/R,col=r==='LR'?ARCO[Math.min(4,(x*ca+y*sa+R)/d*5|0)]:r==='TR'?PERLA[Math.min(4,(x*ca+y*sa+R)/d*5|0)]:COL[r];
   g.fillStyle=e>R-n?mez(col,O,.62):Math.abs(v)<=n*.75?mez(col,O,.42):v<0?mez(col,'#ffffff',luz>.62?.9:luz>.2?.74:luz>-.3?.6:.46):luz>.25?mez(col,'#ffffff',.22):luz>-.35?col:mez(col,O,luz>-.68?.22:.38);g.fillRect(i,j,1,1)}
  g.fillStyle='#ffffff';const m=d/17;if(parte!=='b')for(const[x,y,w,h]of[[4,3,4,1],[3,4,3,2],[3,6,1,2]])g.fillRect(Math.round(x*m),Math.round(y*m),Math.round(w*m),Math.max(1,Math.round(h*m)));
+ if(r==='TR'&&parte!=='b'){const c0=Math.floor(d/2),u=Math.max(1,Math.round(d/15));for(const[t,a]of[[O,1],['#ffffff',0]]){g.fillStyle=t;for(const[w,h]of[[1,7],[3,3],[7,1]])g.fillRect(c0-(w>>1)*u-a*u,c0-(h>>1)*u-a*u,(w+2*a)*u,(h+2*a)*u)}}
  hechas.set(K,c);return c}
 const urls={};const icono=(r,d=11,z=2)=>{const u=urls[r+d]=urls[r+d]||capsula(d,r,0).toDataURL();return`<img class="gc-px" alt="" src="${u}" width="${d*z}" height="${d*z}">`};
 
@@ -46,6 +48,7 @@ function crea({mezcla,color,lineas,n=20,vacia}={}){
  const B=[];if(!vacia)for(let i=0;i<n;i++)B.push({x:VX+RB+(i%5)*(VW-2*RB)/4+az(-2,2),y:VY+VH-RB-(i/5|0)*16-az(0,3),px:0,py:0,vx:0,vy:0,a:az(0,V2),r:una()});
  // Alguna de las buenas, siempre a la vista
  const top=T.map(e=>e[0]).filter(r=>ORD.indexOf(r)>2);if(top.length&&B.length&&!B.some(b=>top.includes(b.r)))B[B.length-3].r=top[top.length-1];
+ if(top.includes('TR')&&B.length&&!B.some(b=>b.r==='TR'))B[B.length-4].r='TR';
  let calma=0;
  const M={B,giro:0,tapa:0,ritmo:.5,lineas:lineas||['',''],color,luz:null,tiembla:0,apagada:!!vacia,
   get viva(){return calma<20},
@@ -150,7 +153,7 @@ function abreEscena(nombre){const D=document.createElement('div');D.className='g
 const aro=(g,cx,cy,r,c,n=2)=>{g.fillStyle=c;const k=Math.max(12,r*5|0);for(let i=0;i<k;i++){const a=i*V2/k;g.fillRect(Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r),n,n)}};
 
 // ---------- La tirada ----------
-// cartas: [{id, r (rareza), nombre, sub, nueva, destacado}] · o: {mezcla, color, monedas, rapida}
+// cartas: [{id, r (rareza, o 'TR' si se transforma), rz (su rareza, si r no lo es), col (color de sus rayos), nombre, sub, nueva, destacado, tr (su chapa, ya en HTML)}] · o: {mezcla, color, monedas, rapida}
 async function tirada(cartas,o={}){carga();if(!cartas.length)return;const E=abreEscena('Tirada'),{g}=E,L=cartas.map((c,i)=>({...c,i})).sort((a,b)=>ORD.indexOf(a.r)-ORD.indexOf(b.r)||(a.destacado?1:0)-(b.destacado?1:0));
  const M=crea({mezcla:o.mezcla,color:o.color,lineas:['¡Suerte!']}),mejor=L[L.length-1].r,buena=ORD.indexOf(mejor)>2;let PA,SU,S,mx,my,caidas=[],monedas=[],cual=-1,zoom=0;
  const sp=L.map(c=>sprite(c.id));E.mide=()=>{S=Math.round(E.H*.79);PA=pared(E.W,S);SU=suelo(E.W,E.H-S);mx=Math.round(E.W/2-64);my=S+6-AL};E.mide();const mon=new Image();mon.src=asset(POKECOIN_IMG);
@@ -159,9 +162,9 @@ async function tirada(cartas,o={}){carga();if(!cartas.length)return;const E=abre
  E.pinta=(g,dt)=>{if(!F.b){sala();M.paso(dt);M.pinta(g,mx,my,E.t);for(const c of monedas)if(ya(mon)&&c.p>0&&c.p<1)g.drawImage(mon,0,0,50,50,Math.round(c.x-6),Math.round(c.y-6),13,13);
    for(const c of caidas)if(c.p>0){if(c.p>=1){g.fillStyle='rgba(12,6,30,.45)';g.fillRect(Math.round(c.x-7),Math.round(c.y+7),14,2)}g.drawImage(capsula(17,c.r,c.k),Math.round(c.x-8.5),Math.round(c.y-8.5))}
    return}
-  const f=F.b,cx=E.W/2,cy=Math.round(E.H*.42),C=COL[f.c.r],n=ORD.indexOf(f.c.r);
+  const f=F.b,cx=E.W/2,cy=Math.round(E.H*.42),C=f.luz&&f.c.col||COL[f.c.r],n=ORD.indexOf(f.c.r);
   const base=mez(C,'#160c30',f.luz?.55:.86),rayo=mez(C,'#160c30',f.luz?.3:.8);if(n>1||f.luz)E.rayos(cx,cy,base,rayo,n>2?.5:.2);else{g.fillStyle=base;g.fillRect(0,0,E.W,E.H)}
-  if(f.c.r==='LR'&&f.luz)for(let i=0;i<5;i++)aro(g,cx,cy,(E.t*60+i*24)%130,ARCO[i],2);
+  if(n>4&&f.luz)for(let i=0;i<5;i++)aro(g,cx,cy,(E.t*60+i*24)%130,(n>5?PERLA:ARCO)[i],2);
   // el círculo de luz donde se apoya
   g.fillStyle='rgba(12,6,30,.35)';for(let j=-6;j<=6;j++){const m=Math.round(46*Math.sqrt(1-j*j/40));g.fillRect(Math.round(cx-m),cy+48+j,2*m,1)}
   if(f.cap!=null){const d=61,k=((f.giro|0)%12+12)%12;g.drawImage(capsula(d,f.c.r,k),Math.round(cx-d/2+f.dx),Math.round(cy-d/2+14+f.cap))}
@@ -186,11 +189,11 @@ async function tirada(cartas,o={}){carga();if(!cartas.length)return;const E=abre
   for(let k=0;k<(gorda?3:1)&&!E.salta;k++){if(gorda)suena('tic',.6);await E.anima(gorda?230:130,p=>{f.dx=Math.round(Math.sin(p*V2)*(gorda?5:3));f.giro=Math.sin(p*V2)>.4?1:Math.sin(p*V2)<-.4?11:0})}f.dx=0;
   if(gorda){suena('carga',.15);await E.anima(420,p=>{f.dx=Math.random()<.5?1:-1;if(p>.5)f.luz=true})}
   f.s=await Promise.race([sp[cual],E.espera(1500,false).then(()=>null)])||f.s;if(E.salta)break;
-  f.cap=null;f.luz=true;E.blanco=gorda?1.5:.75;E.estalla(cx,cy+14,n===5?ARCO:[COL[c.r],mez(COL[c.r],'#ffffff',.5),'#ffffff'],gorda?60:18,gorda?1.5:.8);
+  f.cap=null;f.luz=true;E.blanco=gorda?1.5:.75;E.estalla(cx,cy+14,n>5?PERLA:n>4?ARCO:[COL[c.r],mez(COL[c.r],'#ffffff',.5),'#ffffff'],gorda?60:18,gorda?1.5:.8);
   suena('pop',.8);if(gorda){suena('boom',n>3?.7:.35);suena('brillo',1);suena('tachan',0)}else if(n===2)suena('campana',.2);else suena('brillo',.1);
   E.anima(520,p=>{f.abre=p});E.anima(190,p=>{f.sale=.55+.45*p});E.anima(gorda?520:260,p=>{f.bl=1-p});
-  E.texto.innerHTML=`<b class="gt-r gc-${c.r}">${c.r}</b><h3>${c.nombre}</h3><p>${c.sub||''}</p>${c.destacado||c.nueva?`<div>${c.destacado?'<i class="gc-et oro">Destacado</i>':''}${c.nueva?'<i class="gc-et ver">¡Nuevo!</i>':''}</div>`:''}`;E.texto.className='gt-t on'+(gorda?' gorda':'');
-  if(n>3)for(let k=0;k<5&&!E.salta;k++){await E.espera(260);E.estalla(az(.15,.85)*E.W,az(.1,.5)*E.H,ARCO,22,.8)}
+  E.texto.innerHTML=`<b class="gt-r gc-${c.rz||c.r}">${c.rz||c.r}</b><h3>${c.nombre}</h3><p>${c.sub||''}</p>${c.destacado||c.nueva||c.tr?`<div>${c.tr||(c.destacado?'<i class="gc-et oro">Destacado</i>':'')}${c.nueva?'<i class="gc-et ver">¡Nuevo!</i>':''}</div>`:''}`;E.texto.className='gt-t on'+(gorda?' gorda':'');
+  if(n>3)for(let k=0;k<5&&!E.salta;k++){await E.espera(260);E.estalla(az(.15,.85)*E.W,az(.1,.5)*E.H,n>5?PERLA:ARCO,22,.8)}
   await E.espera(gorda?2100:L.length>1?760:1300)}
  E.cierra()}
 

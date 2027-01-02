@@ -2,9 +2,10 @@
 // ZONAS (en orden de avance):
 //   id · n nombre · b suelo que se ve en el mapa (css/idle.css) · med medallas que hacen falta · tras:[zona, victorias] = hay que ganar tantas veces allí para abrirla
 //   nv:[mín,máx] niveles de los salvajes · enc:[[nº de Pokédex, peso]…] cuáles salen (más peso = más a menudo) · liga:1 = solo para campeones
-// LIDERES (también el Alto Mando): eq:[[nº, nivel, MT?, megapiedra?]…] · vida, atq = cuánto se multiplican
+// LIDERES (también el Alto Mando): eq:[[nº, nivel, MT?, tr?]…] · vida, atq = cuánto se multiplican
 //   los PS y los golpes de los suyos (así se ajusta lo difícil que es) · da:{dinero, mt, regalo}
 //   regalo:'inicial' = uno de los dos iniciales que no elegiste
+//   tr = cómo se transforma en combate, igual que en las cartas del Gacha (js/gacha/cartas-tr.js): {mega:'gengarite'} · {giga:1} · {tera:'psychic'}. Solo lo hacen los que lo llevan
 const KANTO={
  nombre:'Kanto',iniciales:[1,4,7],
  zonas:[
@@ -40,29 +41,29 @@ const KANTO={
   {id:'celeste',n:'Cueva Celeste',b:'cueva',med:8,liga:1,nv:[62,68],enc:[[82,14],[101,14],[26,8],[28,8],[40,8],[112,12],[113,4],[132,8],[47,10],[148,8],[105,6]]},
  ],
  lideres:[
-  {id:'brock',n:'Brock',c:'Ciudad Plateada',t:'rock',medalla:'Roca',tras:['bosque',20],vida:1.3,atq:1.4,eq:[[74,11],[95,13,'rock-tomb']],da:{dinero:1500,mt:'rock-tomb'}},
-  {id:'misty',n:'Misty',c:'Ciudad Celeste',t:'water',medalla:'Cascada',tras:['ruta24',25],vida:1.3,atq:1.7,eq:[[118,18],[120,19],[121,21,'water-pulse']],da:{dinero:4000,mt:'water-pulse',regalo:'inicial'}},
+  {id:'brock',n:'Brock',c:'Ciudad Plateada',t:'rock',medalla:'Roca',tras:['bosque',20],vida:1.3,atq:1.65,eq:[[74,11],[95,13,'rock-tomb']],da:{dinero:1500,mt:'rock-tomb'}},
+  {id:'misty',n:'Misty',c:'Ciudad Celeste',t:'water',medalla:'Cascada',tras:['ruta24',25],vida:1.2,atq:1.6,eq:[[118,18],[120,19],[121,21,'water-pulse']],da:{dinero:4000,mt:'water-pulse',regalo:'inicial'}},
   {id:'surge',n:'Lt. Surge',c:'Ciudad Carmín',t:'elec',medalla:'Trueno',tras:['ruta11',25],vida:1.8,atq:2.4,eq:[[100,23],[81,23],[25,24],[26,26,'shock-wave']],da:{dinero:7000,mt:'shock-wave'}},
-  {id:'erika',n:'Erika',c:'Ciudad Azulona',t:'leaf',medalla:'Arcoíris',tras:['ruta8',30],vida:1.4,atq:1.75,eq:[[70,30],[114,31],[71,32],[45,33,'giga-drain']],da:{dinero:12000,mt:'giga-drain',regalo:'inicial'}},
-  {id:'koga',n:'Koga',c:'Ciudad Fucsia',t:'poison',medalla:'Alma',tras:['safari',30],vida:1.25,atq:2.2,eq:[[24,38],[42,39],[49,39],[89,40],[110,42,'sludge-bomb']],da:{dinero:20000,mt:'sludge-bomb'}},
-  {id:'sabrina',n:'Sabrina',c:'Ciudad Azafrán',t:'psychic',medalla:'Pantano',tras:['central',30],vida:1.25,atq:2.0,eq:[[64,42],[97,42],[122,43],[80,44],[65,46,'psychic']],da:{dinero:28000,mt:'psychic'}},
-  {id:'blaine',n:'Blaine',c:'Isla Canela',t:'fire',medalla:'Volcán',tras:['mansion',30],vida:1.75,atq:3.5,eq:[[58,47],[77,47],[126,49],[78,50],[59,52,'fire-blast']],da:{dinero:38000,mt:'fire-blast'}},
-  {id:'giovanni',n:'Giovanni',c:'Ciudad Verde',t:'ground',medalla:'Tierra',tras:['rocket',30],vida:1.3,atq:1.67,eq:[[53,53],[51,53],[31,54],[34,55],[115,55],[112,57,'earthquake']],da:{dinero:50000,mt:'earthquake'}},
-  {id:'lorelei',n:'Lorelei',c:'Alto Mando',t:'ice',alto:1,tras:['victoria',40],vida:1.1,atq:2.0,eq:[[87,58],[91,58],[80,58],[124,59],[131,60,'blizzard']],da:{dinero:60000}},
-  {id:'bruno',n:'Bruno',c:'Alto Mando',t:'fighting',alto:1,antes:'lorelei',vida:1.3,atq:2.5,eq:[[95,59],[107,60],[106,60],[62,60],[68,61,'stone-edge']],da:{dinero:70000}},
-  {id:'agatha',n:'Agatha',c:'Alto Mando',t:'ghost',alto:1,antes:'bruno',vida:1.1,atq:2.05,eq:[[94,60],[42,60],[93,60],[24,61],[94,62,'shadow-ball','gengarite']],da:{dinero:80000}},
-  {id:'lance',n:'Lance',c:'Alto Mando',t:'dragon',alto:1,antes:'agatha',vida:1.2,atq:1.7,eq:[[130,61],[148,61],[148,61],[142,62],[149,64,'dragon-claw','dragoninite']],da:{dinero:90000}},
-  {id:'azul',n:'Azul',c:'Campeón de la Liga',t:'normal',alto:1,campeon:1,antes:'lance',vida:1.15,atq:1.4,eq:[[18,63],[65,63],[112,64],[103,63],[130,64],['inicial',67]],da:{dinero:150000}},
+  {id:'erika',n:'Erika',c:'Ciudad Azulona',t:'leaf',medalla:'Arcoíris',tras:['ruta8',30],vida:1.4,atq:1.75,eq:[[70,30],[114,31],[71,32],[45,33,'giga-drain',{giga:1}]],da:{dinero:12000,mt:'giga-drain',regalo:'inicial'}},
+  {id:'koga',n:'Koga',c:'Ciudad Fucsia',t:'poison',medalla:'Alma',tras:['safari',30],vida:1.35,atq:2.7,eq:[[24,38],[42,39],[49,39],[89,40],[110,42,'sludge-bomb']],da:{dinero:20000,mt:'sludge-bomb'}},
+  {id:'sabrina',n:'Sabrina',c:'Ciudad Azafrán',t:'psychic',medalla:'Pantano',tras:['central',30],vida:1.25,atq:2.0,eq:[[64,42],[97,42],[122,43],[80,44],[65,46,'psychic',{tera:'psychic'}]],da:{dinero:28000,mt:'psychic'}},
+  {id:'blaine',n:'Blaine',c:'Isla Canela',t:'fire',medalla:'Volcán',tras:['mansion',30],vida:1.75,atq:3.5,eq:[[58,47],[77,47],[126,49],[78,50],[59,52,'fire-blast',{giga:1}]],da:{dinero:38000,mt:'fire-blast'}},
+  {id:'giovanni',n:'Giovanni',c:'Ciudad Verde',t:'ground',medalla:'Tierra',tras:['rocket',30],vida:1.35,atq:1.75,eq:[[53,53],[51,53],[31,54],[34,55],[115,55],[112,57,'earthquake',{tera:'ground'}]],da:{dinero:50000,mt:'earthquake'}},
+  {id:'lorelei',n:'Lorelei',c:'Alto Mando',t:'ice',alto:1,tras:['victoria',40],vida:1.15,atq:2.1,eq:[[87,58],[91,58],[80,58],[124,59],[131,60,'blizzard',{giga:1}]],da:{dinero:60000}},
+  {id:'bruno',n:'Bruno',c:'Alto Mando',t:'fighting',alto:1,antes:'lorelei',vida:1.3,atq:2.5,eq:[[95,59],[107,60],[106,60],[62,60],[68,61,'stone-edge',{giga:1}]],da:{dinero:70000}},
+  {id:'agatha',n:'Agatha',c:'Alto Mando',t:'ghost',alto:1,antes:'bruno',vida:1.2,atq:2.4,eq:[[94,60],[42,60],[93,60],[24,61],[94,62,'shadow-ball',{mega:'gengarite'}]],da:{dinero:80000}},
+  {id:'lance',n:'Lance',c:'Alto Mando',t:'dragon',alto:1,antes:'agatha',vida:1.2,atq:1.7,eq:[[130,61],[148,61],[148,61],[142,62],[149,64,'dragon-claw',{mega:'dragoninite'}]],da:{dinero:90000}},
+  {id:'azul',n:'Azul',c:'Campeón de la Liga',t:'normal',alto:1,campeon:1,antes:'lance',vida:1.15,atq:1.45,eq:[[18,63],[65,63],[112,64],[103,63],[130,64,null,{tera:'water'}],['inicial',67]],da:{dinero:150000}},
  ],
  // Jefes: un solo Pokémon enorme (mv = sus ataques; mejor sin los que suben sus propias estadísticas, como Poder Pasado: en un combate tan largo
- // las sube tanto que ya da igual tu nivel). Al ganar hay una tirada de captura que mejora en cada intento.
+ // las sube tanto que ya da igual tu nivel). Al ganar hay una tirada de captura que mejora en cada intento. tr = cómo se transforma; prob = en cuántos combates lo hace.
  jefes:[
-  {id:'snorlax',b:'hierba',e:143,nv:40,vida:6,atq:1.4,med:4,tras:['ruta12',40],mv:['body-slam','earthquake','crunch','hyper-beam'],c:'Ruta 12',txt:'Duerme en mitad del camino y no deja pasar a nadie.'},
-  {id:'zapdos',b:'metal',e:145,nv:52,vida:6.4,atq:1.4,med:7,tras:['central',60],mv:['thunderbolt','drill-peck','heat-wave','hurricane'],c:'Central de Energía',txt:'El rugido de la tormenta sale de la sala de máquinas.'},
-  {id:'articuno',b:'nieve',e:144,nv:54,vida:8,atq:1.2,med:7,tras:['espuma',60],mv:['ice-beam','hurricane','freeze-dry','water-pulse'],c:'Islas Espuma',txt:'Donde aletea, el aire se congela.'},
-  {id:'moltres',b:'lava',e:146,nv:60,vida:8,atq:1.5,med:8,tras:['victoria',60],mv:['heat-wave','air-slash','solar-beam','sky-attack'],c:'Calle Victoria',txt:'Ilumina la cueva entera con sus alas.'},
-  {id:'mewtwo',b:'cueva',e:150,nv:75,vida:8,atq:0.8,med:8,liga:1,tras:['celeste',80],mv:['psystrike','aura-sphere','ice-beam','shadow-ball'],c:'Cueva Celeste',txt:'El Pokémon más fuerte jamás creado.'},
-  {id:'mew',b:'mar',e:151,nv:70,vida:6.4,atq:1.45,med:8,liga:1,dex:150,mv:['psychic','flamethrower','thunderbolt','ice-beam'],c:'Isla Suprema',txt:'Solo se deja ver ante quien ha atrapado a todos los demás.'},
+  {id:'snorlax',b:'hierba',e:143,nv:40,tr:{giga:1,prob:.5},vida:6,atq:1.4,med:4,tras:['ruta12',40],mv:['body-slam','earthquake','crunch','hyper-beam'],c:'Ruta 12',txt:'Duerme en mitad del camino y no deja pasar a nadie.'},
+  {id:'zapdos',b:'metal',e:145,nv:52,tr:{tera:'elec',prob:.5},vida:6.4,atq:1.4,med:7,tras:['central',60],mv:['thunderbolt','drill-peck','heat-wave','hurricane'],c:'Central de Energía',txt:'El rugido de la tormenta sale de la sala de máquinas.'},
+  {id:'articuno',b:'nieve',e:144,nv:54,tr:{tera:'ice',prob:.5},vida:8,atq:1.2,med:7,tras:['espuma',60],mv:['ice-beam','hurricane','freeze-dry','water-pulse'],c:'Islas Espuma',txt:'Donde aletea, el aire se congela.'},
+  {id:'moltres',b:'lava',e:146,nv:60,tr:{tera:'fire',prob:.5},vida:8,atq:1.5,med:8,tras:['victoria',60],mv:['heat-wave','air-slash','solar-beam','sky-attack'],c:'Calle Victoria',txt:'Ilumina la cueva entera con sus alas.'},
+  {id:'mewtwo',b:'cueva',e:150,nv:75,tr:{tera:'psychic',prob:.5},vida:8,atq:0.8,med:8,liga:1,tras:['celeste',80],mv:['psystrike','aura-sphere','ice-beam','shadow-ball'],c:'Cueva Celeste',txt:'El Pokémon más fuerte jamás creado.'},
+  {id:'mew',b:'mar',e:151,nv:70,tr:{tera:'psychic',prob:.5},vida:6.4,atq:1.45,med:8,liga:1,dex:150,mv:['psychic','flamethrower','thunderbolt','ice-beam'],c:'Isla Suprema',txt:'Solo se deja ver ante quien ha atrapado a todos los demás.'},
  ],
  // Tienda: med = medallas que hacen falta para que se venda
  // Mejoras (para siempre): max = niveles · precio = base · por^nivel
@@ -77,6 +78,8 @@ const KANTO={
  objetos:[['moon-stone',1,6000],['thunder-stone',2,9000],['water-stone',2,9000],['fire-stone',3,12000],['leaf-stone',3,12000],['cable-link',4,20000]],
  mts:[['brick-break',1,8000],['aerial-ace',2,10000],['dig',2,10000],['x-scissor',3,16000],['rock-slide',4,24000],['shadow-ball',4,28000],['dragon-claw',4,28000],['energy-ball',4,28000],['surf',5,36000],
   ['thunderbolt',5,40000],['ice-beam',5,40000],['flamethrower',5,40000],['poison-jab',5,34000],['dark-pulse',6,46000],['flash-cannon',6,46000],['focus-blast',7,60000],['stone-edge',7,60000],['hyper-beam',8,80000],['giga-impact',8,80000],['blizzard',8,80000],['thunder',8,80000]],
+ // Para dinamaxizarse y teracristalizar: [clave, medallas, precio]. Una sola compra vale para todo el equipo; en cada combate se usa una vez
+ claves:[['maximunequera',3,12000],['orbe-tera',5,30000]],
  // Megapiedras: [clave, especie, medallas, precio]. Solo se usan en gimnasios y jefes, y solo una por combate
  megas:[['venusaurite',3],['charizardite-x',6],['charizardite-y',6],['blastoisinite',9],['beedrillite',15],['pidgeotite',18],['raichunite-x',26],['raichunite-y',26],['clefablite',36],['alakazite',65],['victreebelite',71],
   ['slowbronite',80],['gengarite',94],['kangaskhanite',115],['starminite',121],['pinsirite',127],['gyaradosite',130],['aerodactylite',142],['dragoninite',149],['mewtwonite-x',150],['mewtwonite-y',150]].map(([k,e])=>[k,e,8,150000]),

@@ -45,4 +45,6 @@ const CARTAS_PRUEBA=[[4,14,'fisico'],[5,40,'fisico'],[133,5,'especial'],[82,30,'
 const CARTAS_PRUEBA_FUSION=[[4,1,'fisico'],[4,1,'fisico',null,2],[5,10,'fisico'],[133,1,'especial'],[133,1,'especial'],[134,20,'especial'],[136,20,'especial'],
   [280,1,'especial','M'],[280,1,'especial','F'],[281,1,'especial','M'],[281,1,'especial','F'],[475,30,'especial','M']];
 
-if(typeof module!=='undefined')module.exports={EVOLUCIONES,OBJETOS,OBJETOS_PRUEBA,CARTAS_PRUEBA,CARTAS_PRUEBA_FUSION};
+// Las que se transforman en combate (cartas-tr.js): dos Mega, dos Giga y dos Tera, ya a punto
+const CARTAS_PRUEBA_TR=[[6,45,'fisico',null,0,null,null,{mega:'charizardite-x'}],[359,45,'fisico',null,0,null,null,{mega:'absolite'}],[131,45,'especial',null,0,null,null,{giga:1}],[849,45,'especial',null,0,null,null,{giga:1}],[200,45,'especial',null,0,null,null,{tera:'elec'}],[959,45,'fisico',null,0,null,null,{tera:'steel'}]];
+if(typeof module!=='undefined')module.exports={EVOLUCIONES,OBJETOS,OBJETOS_PRUEBA,CARTAS_PRUEBA,CARTAS_PRUEBA_FUSION,CARTAS_PRUEBA_TR};

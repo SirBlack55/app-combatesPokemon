@@ -1,6 +1,7 @@
 // PIEZAS DE LAS PANTALLAS DEL GACHA: iconos en píxel, objetos, cartas, carteles, premios y ventanas. Devuelven HTML; los estilos están en css/gacha.css.
 //  · Piezas.ic('caja',2) un icono · Piezas.obj('fire-stone') un objeto del inventario · Piezas.premios({pokecoin:3}) una lista de premios
 //  · Piezas.carta(carta,{k:'carta:p1'}) una carta con su marco según la rareza · Piezas.cartel({t,s,ids}) un cartel con Pokémon grandes
+//  · Piezas.sello(tr) el sello de una Carta Mega, Giga o Tera · Piezas.chapa(tr) con su nombre · Piezas.panelTr(especie,tr) cómo se transforma, con su antes y su después (luego, Piezas.pintaTr(nodo))
 //  · await Piezas.ventana({t:'Título',h:'<p>…</p>',b:[['no','Cancelar'],['si','Sí','oro']]}) una ventana: devuelve lo que se pulsa ('' si se cierra)
 //  · Lo que se puede tocar lleva data-k="acción:dato": quien dibuja la pantalla decide qué hace.
 // Los iconos están escritos con letras (PAL dice el color de cada una). Los objetos, en img/gacha/objetos.png (30 × 30 cada uno, 8 por fila, en el orden de HOJA).
@@ -370,6 +371,37 @@ xxxxxx
 .xxxx.
 xxxxxx
 xx..xx`,
+mega:`...kkkkk...
+ .kkpppookk.
+ .kpwwpoooyk
+ kpwwkkoyyyk
+ kpppkwkyygk
+ kvppkwwkggk
+ kvvvykwkggk
+ kvvvbkkggck
+ .kvvbbbcck.
+ .kkvbbcckk.
+ ...kkkkk...`,
+giga:`..kk...kk..
+ .krrk.krrk.
+ .krpRkRprk.
+ ..kRprpRk..
+ .kkrpwprkk.
+ krppwwwpprk
+ .kkrpwprkk.
+ ..kRprpRk..
+ .krpRkRprk.
+ .krrk.krrk.
+ ..kk...kk..`,
+tera:`..kkkkkkk..
+ .kwwwaabbk.
+ kwwwaaabbbk
+ kkkkkkkkkkk
+ .kwaaabbck.
+ ..kwaabck..
+ ...kaabk...
+ ....kbk....
+ .....k.....`,
 flecha:`....xx....
 ....xxxx..
 xxxxxxxxxx
@@ -382,6 +414,11 @@ const GEN_={M:['macho','#5fb8ff','Macho'],F:['hembra','#ff86b8','Hembra']},gener
 // ---------- Colores ----------
 const tono=t=>{const T=TONO[t]||TONO.normal;return`--a:${T[0]};--b:${T[1]};--c:${T[2]};--d:${T[3]}`};
 const tipo=t=>`<span class="gc-ty" style="${tono(t)}">${NT[t]||t}</span>`,rareza=r=>`<em class="gc-ra gc-${r}">${r}</em>`;
+
+// El sello de las cartas que se transforman (cartas-tr.js): el de Tera, del color de su teratipo
+const TERA_C=t=>TONO[t]||['#a78bfa','#e9e0ff','#5b3fc4','#3a2789'];
+function sello(tr,z=2){const k=CartaTr.clase(tr),T=TERA_C(tr&&tr.tera);return!k?'':hechos[k+(tr.tera||'')+z]=hechos[k+(tr.tera||'')+z]||dib(DIB[k],k==='tera'?{k:PAL.k,w:'#ffffff',a:T[1],b:T[0],c:T[2]}:k==='giga'?{k:PAL.k,w:'#ffffff',r:'#ff3d6e',R:'#a8123f',p:'#ff8fb0'}:{...PAL,w:'#ffffff'},z)}
+const trClase=tr=>{const k=CartaTr.clase(tr);return k?`tr tr-${k}`:''},trColor=tr=>{const T=tr&&tr.tera&&TERA_C(tr.tera);return T?`;--t0:${T[0]};--t1:${T[1]};--t2:${T[2]}`:''};
 
 // ---------- Objetos ----------
 const HOJA='leaf-stone ice-stone fire-stone water-stone thunder-stone moon-stone sun-stone shiny-stone dusk-stone dawn-stone cable-link corona-iman corona-roca kings-rock metal-coat protector dragon-scale up-grade dubious-disc electirizer magmarizer reaper-cloth deep-sea-tooth deep-sea-scale sachet whipped-dream caramelo-s caramelo-m caramelo-l caramelo-xl black-augurite tart-apple sweet-apple syrupy-apple metal-alloy auspicious-armor malicious-armor'.split(' ');
@@ -399,10 +436,19 @@ const estrellas=(n,z=2)=>uno('est','#ffcb3d',z).repeat(n||0);
 const largos={},lapiz=document.createElement('canvas').getContext('2d');
 function largo(n){if(largos[n]!=null)return largos[n];lapiz.font='18px "Jersey 10"';const w=lapiz.measureText(n).width,l=w>76?2:w>67?1:0;if(!document.fonts||document.fonts.check('18px "Jersey 10"'))largos[n]=l;return l}
 // o.k = qué pasa al tocarla · o.et = etiqueta de encima ('Nuevo') · o.c = clases de más · o.pie = lo que va debajo del nombre en vez de su nivel
-function carta(c,o={}){const id=c.especieId,r=Cartas.rz(id),n=Cartas.nombre(id),e=o.k?'button':'div';
- return`<${e} class="gc-c gc-${r} ${o.c||''}"${o.k?` data-k="${o.k}"`:''} style="${tono(Cartas.tipos(id)[0])}" aria-label="${esc(n)}, ${r}${c.nivel?', nivel '+c.nivel:''}"><span class="f">${Equipos.cara(id)}</span><em>${r}</em>${GEN_[c.genero]?`<i class="g">${genero(c.genero)}</i>`:''}${c.arquetipo?`<i class="q" title="${esc(Cartas.nombreArq(c.arquetipo))}">${DIB[c.arquetipo]?ic(c.arquetipo):''}</i>`:''}${o.et?`<u>${o.et}</u>`:''}<b data-l="${largo(n)}">${esc(n)}</b><small>${o.pie!=null?o.pie:`Nv ${c.nivel}<span>${estrellas(c.estrellas,1)}</span>`}</small>${c.bloqueado?`<i class="b">${ic('candado',1)}</i>`:''}</${e}>`}
+function carta(c,o={}){const id=c.especieId,r=Cartas.rz(id),n=Cartas.nombre(id),e=o.k?'button':'div',T=c.tr;
+ return`<${e} class="gc-c gc-${r} ${trClase(T)} ${o.c||''}"${o.k?` data-k="${o.k}"`:''} style="${tono(Cartas.tipos(id)[0])}${trColor(T)}" aria-label="${esc(n)}, ${r}${T?', '+CartaTr.nombre(T):''}${c.nivel?', nivel '+c.nivel:''}"><span class="f">${Equipos.cara(id)}</span><em>${r}</em>${GEN_[c.genero]?`<i class="g">${genero(c.genero)}</i>`:''}${T?`<i class="t" title="${CartaTr.nombre(T)}">${sello(T)}</i>`:''}${c.arquetipo?`<i class="q" title="${esc(Cartas.nombreArq(c.arquetipo))}">${DIB[c.arquetipo]?ic(c.arquetipo):''}</i>`:''}${o.et?`<u>${o.et}</u>`:''}<b data-l="${largo(n)}">${esc(n)}</b><small>${o.pie!=null?o.pie:`Nv ${c.nivel}<span>${estrellas(c.estrellas,1)}</span>`}</small>${c.bloqueado?`<i class="b">${ic('candado',1)}</i>`:''}</${e}>`}
 // Un Pokémon grande, con los pies en el suelo de su hueco
 const grande=(id,c='')=>`<img class="gc-spr ${c}" alt="${esc(Cartas.nombre(id))}" src="${SPR+id}.png" data-id="${id}">`;
+// Cartas Mega, Giga y Tera: la chapa con su nombre, y el panel con su antes y su después. El dibujo de después lo pone pintaTr, porque hay que bajar su otra forma (o tallarlo en cristal)
+const chapa=(tr,c='')=>tr?`<span class="gc-trn ${trClase(tr)} ${c}" style="${trColor(tr)}">${sello(tr)}${CartaTr.corto(tr)}</span>`:'';
+function panelTr(id,tr){const d=CartaTr.dato(id,tr);return!d?'':`<section class="gc-pan gc-evo gc-tra ${trClase(tr)}" style="${tono(Cartas.tipos(d.de)[0])}${trColor(tr)}"><div class="de"><span>${grande(d.de)}<b>${esc(Cartas.nombre(d.de))}</b></span>${uno('flecha','#ffffff',3)}<span class="tras" data-de="${d.de}" data-forma="${d.forma||''}" data-tera="${tr.tera||''}">${grande(d.de,'som')}<b>${esc(tr.tera?'Tera '+(NT[tr.tera]||'Astral'):d.a)}</b></span></div><h4>${sello(tr)} ${CartaTr.nombre(tr)}</h4><p>${esc(CartaTr.explica(id,tr))}</p></section>`}
+async function pintaTr(D,apoya){for(const q of D.querySelectorAll('.gc-tra .tras')){const im=q.querySelector('img'),{de,forma,tera}=q.dataset;
+ try{if(tera){const s=await Maquina.sprite(+de);if(!s.caja)continue;const[x0,y0,x1,y1,w,h]=s.caja,f=192/w,L=document.createElement('canvas');L.width=192;L.height=288;const g=L.getContext('2d'),e=document.createElement('canvas');e.width=e.height=w;e._k='gacha-'+de;e.getContext('2d').drawImage(s.c,x0,y0);
+   const S=spriteTera(e,tera,-1),K=TeraCorona.spr(tera);if(S)g.drawImage(S,0,96);if(K)g.drawImage(K,(x0+x1)/2*f-44,96+y0*f-68,88,88);im.replaceWith(Object.assign(L,{className:'gc-spr cri'}));L.style.setProperty('--pie',((h-1-y1)/h).toFixed(4));L.style.setProperty('--lado',(((w-1-x1)-x0)/2/w).toFixed(4))}
+  else if(forma){const F=await cargaForma(forma);if(!F||!F.img||!im.isConnected)continue;im.classList.remove('som');im.src=F.img;im.dataset.id=F.img.startsWith(SPR)?F.img.slice(SPR.length,-4):''}
+  else im.classList.remove('som')}catch(e){im.classList.remove('som')}}
+ apoya(D)}
 // Cartel: título en grande, dos o tres Pokémon y rayos del color del primero
 function cartel(o){const T=o.tipo||(o.ids&&o.ids[0]?Cartas.tipos(o.ids[0])[0]:'psychic');
  return`<button class="gc-car ${o.c||''}" data-k="${o.k}" style="${tono(T)}"><i class="ra"></i><span class="ps">${(o.ids||[]).slice(0,3).map(id=>grande(id)).join('')}</span><span class="tx"><b>${esc(o.t)}</b>${o.s?`<small>${o.s}</small>`:''}</span>${o.cinta?`<em>${o.cinta}</em>`:''}${o.aviso?`<u>${o.aviso}</u>`:''}</button>`}
@@ -420,5 +466,5 @@ addEventListener('keydown',e=>{const W=abiertas[abiertas.length-1];if(!W||!W.V.i
 const pregunta=(t,h,si='Sí',c='oro')=>ventana({t,h:`<p>${h}</p>`,b:[['','Cancelar'],['si',si,c]]}).then(v=>v==='si');
 let tA;function avisa(h,c=''){let A=casa().querySelector('.gc-avi');if(!A){A=document.createElement('div');A.setAttribute('role','status');casa().append(A)}clearTimeout(tA);A.className='gc-avi';void A.offsetWidth;A.innerHTML=h;A.className='gc-avi on '+c;tA=setTimeout(()=>{A.className='gc-avi'},Math.max(2400,A.textContent.length*62))}
 const suena=(k,n)=>{try{if(Snd.activo('menus'))SFX[k](n)}catch(e){}};
-return{esc,ic,uno,genero,tono,tipo,rareza,obj,premios,lista,carta,estrellas,grande,cartel,barra,ventana,pregunta,avisa,suena,get abierta(){return abiertas.length>0}};
+return{esc,ic,uno,genero,tono,tipo,rareza,sello,trClase,trColor,chapa,panelTr,pintaTr,obj,premios,lista,carta,estrellas,grande,cartel,barra,ventana,pregunta,avisa,suena,get abierta(){return abiertas.length>0}};
 })();

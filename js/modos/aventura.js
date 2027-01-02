@@ -140,12 +140,13 @@ const ModoAventura=(()=>{
  // ---------- Entrar y salir del modo ----------
  async function entra(){run=await GuardadoAventura.cargar();if(document.body.dataset.modo!=='aventura')return;
   if(!run||!REGIONES[run.region])return inicial();if(!region().nodos[run.nodo])run.nodo=region().inicio;
-  const debe=Aventura.alDia(run,region(),ctx());mapa();
-  if(debe.length){await guardar();ventana({t:debe.length>1?'¡Tienes regalos!':'¡Tienes un regalo!',c:'cen',h:`<p>Te lo mandan los rivales a los que ya habías ganado.</p><div class="av-gana">${debe.map(k=>`<span>${obj(k,2)}<b>${cuantos(k,1)}</b></span>`).join('')}</div>${debe.map(k=>`<p class="av-nota">${CLAVE[k].g}</p>`).join('')}`,b:[['si','A la mochila','oro']]})}}
+  const{da,quita}=Aventura.alDia(run,Object.values(REGIONES),ctx()),fotos=L=>`<div class="av-gana">${L.map(k=>`<span>${obj(k,2)}<b>${cuantos(k,1)}</b></span>`).join('')}</div>`;mapa();if(da.length||quita.length)await guardar();
+  if(quita.length)await ventana({t:'Cada cosa, en su región',c:'cen',h:`<p>${quita.length>1?'Estos objetos ya no se consiguen':'Este objeto ya no se consigue'} en Kanto: ${quita.length>1?'volverán':'volverá'} cuando se pueda viajar a ${quita.map(k=>CLAVE[k].de).join(', ').replace(/, ([^,]*)$/,' y $1')}.</p>${fotos(quita)}`,b:[['si','Vale','oro']]});
+  if(da.length)ventana({t:da.length>1?'¡Tienes regalos!':'¡Tienes un regalo!',c:'cen',h:`<p>Te lo mandan los rivales a los que ya habías ganado.</p>${fotos(da)}${da.map(k=>`<p class="av-nota">${CLAVE[k].g}</p>`).join('')}`,b:[['si','A la mochila','oro']]})}
  function abrir(c,s){salir=s;monta();run=null;entra()}
  function cerrar(){PiezasAV.cierraVentanas();comb().corta();if(alSalir){const f=alSalir;alSalir=null;f()}vez++}
  async function borra(){await GuardadoAventura.borrar();run=null;inicial()}M.borra=borra;
- // Para probar (Ajustes → Aventura): los tres objetos clave y todas las megapiedras, sin ganárselos
- async function prueba(){if(!run)return avisa('Empieza antes una partida.','mal');for(const k of[...Object.keys(CLAVE),...Object.keys(MEGA)])run.objetos[k]=run.objetos[k]||1;await guardar();avisa('Ya tienes los objetos clave y todas las megapiedras.')}
+ // Para probar (Ajustes → Aventura): los tres objetos clave y todas las megapiedras, que en Kanto no se consiguen
+ async function prueba(){if(!run)return avisa('Empieza antes una partida.','mal');run.prueba=1;for(const k of[...Object.keys(CLAVE),...Object.keys(MEGA)])run.objetos[k]=run.objetos[k]||1;await guardar();avisa('Ya tienes los objetos clave y todas las megapiedras.')}
  return{abrir,cerrar,prueba};
 })();

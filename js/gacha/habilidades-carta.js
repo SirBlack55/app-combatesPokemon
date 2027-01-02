@@ -25,6 +25,7 @@ const HabCarta=(()=>{
  function dar(c,rng){
   let cambio=false;
   if(c.objeto===undefined){c.objeto=null;cambio=true}
+  if(CartaTr.esPiedra(c.objeto)){const t={mega:c.objeto};if(!c.tr&&CartaTr.dato(c.especieId,t).cuando!==null)c.tr=t;c.objeto=null;cambio=true}   // las megapiedras ya no se equipan: van en la carta (cartas-tr.js)
   if(!c.habilidad){const h=sortear(c.especieId,rng);if(h){c.habilidad=h.hab;c.habSlot=h.slot;cambio=true}}
   return cambio;
  }
@@ -35,10 +36,10 @@ const HabCarta=(()=>{
   return{n:I[0]||(H&&H.n)||cap(k),d:(H&&H.d)||I[1]||'',hecho:!!H};   // el nombre oficial de la PokéAPI manda; el de la tabla es de reserva
  };
  const infoObj=k=>{const O=typeof OBJ_EQ!=='undefined'&&OBJ_EQ[k];return O?{n:O.n,i:O.i||'📦',d:O.d||''}:{n:cap(k),i:'📦',d:''}};
- const objetosEquipables=()=>typeof OBJ_EQ!=='undefined'?Object.keys(OBJ_EQ):[];
+ const objetosEquipables=()=>typeof OBJ_EQ!=='undefined'?Object.keys(OBJ_EQ).filter(k=>!CartaTr.esPiedra(k)):[];   // las megapiedras no: solo megaevolucionan las Cartas Mega
  // Equipa el objeto k sacando 1 del inventario; el que llevaba la carta (si había) vuelve al inventario. Devuelve {ok, devuelto (el que había antes) | motivo}
  function equipar(p,c,k){
-  if(typeof OBJ_EQ==='undefined'||!OBJ_EQ[k])return{ok:false,motivo:'Ese objeto no se puede equipar'};
+  if(typeof OBJ_EQ==='undefined'||!OBJ_EQ[k]||CartaTr.esPiedra(k))return{ok:false,motivo:'Ese objeto no se puede equipar'};
   const o=p.objetos||(p.objetos={});
   if(!(o[k]>0))return{ok:false,motivo:'No te quedan'};
   o[k]--;if(o[k]<=0)delete o[k];

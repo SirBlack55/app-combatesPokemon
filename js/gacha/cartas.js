@@ -147,9 +147,9 @@ const Cartas=(()=>{
     si.sort((a,b)=>a.nivel-b.nivel||(a.estrellas||0)-(b.estrellas||0)||a.especieId-b.especieId);return{si,no};
   }
 
-  // [especie, nivel, arquetipo, género?, estrellas?, habilidad?, objeto?] → cartas de prueba en la box
+  // [especie, nivel, arquetipo, género?, estrellas?, habilidad?, objeto?, tr?] → cartas de prueba en la box
   function darPrueba(p,lista){
-    for(const[sp,nv,aq,gen,est,hab,obj]of lista){const c=Guardado.nuevaCarta(p,{especieId:sp,arquetipo:aq},'prueba');c.nivel=nv;if(gen)c.genero=gen;if(est)c.estrellas=est;
+    for(const[sp,nv,aq,gen,est,hab,obj,tr]of lista){const c=Guardado.nuevaCarta(p,{especieId:sp,arquetipo:aq,tr},'prueba');c.nivel=nv;if(gen)c.genero=gen;if(est)c.estrellas=est;
       if(hab){c.habilidad=hab;c.habSlot=HabCarta.slotDe(sp,hab)}if(obj)c.objeto=obj}
   }
   // La mejor de la box: la que acompaña al jugador en el inicio si no ha elegido compañero

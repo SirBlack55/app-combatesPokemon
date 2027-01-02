@@ -6,7 +6,7 @@
 //  · Una pantalla se pinta con pon({t:'Título', h:'<html>', k:{acción:f}, atras:f}); lo que se toca lleva data-k="acción:dato".
 //  · Lo que gasta o da algo guarda la partida ANTES de enseñar la escena: cerrar la página a media tirada no pierde nada.
 const Gacha=(()=>{
-  const{ic,esc,obj,premios,lista,carta,cartel,barra,ventana,pregunta,avisa,suena,tipo,rareza,grande}=Piezas,{rz,ORD}=Cartas,OSC=Pixel.OSC;
+  const{ic,esc,obj,premios,lista,carta,cartel,barra,ventana,pregunta,avisa,suena,tipo,rareza,grande,chapa}=Piezas,{rz,ORD}=Cartas,OSC=Pixel.OSC;
   const G=()=>document.getElementById('mm-gacha');
   let salir,perfil=null,partida=null,montado=false,CUE,NAV,TIT,DIN,ACC={},ATRAS=null,pantalla='',alSalir=null;
   const tengo=k=>Cartas.tengo(partida,k),hoy=()=>Misiones.fechaJuego(),plural=(n,s,p)=>n+' '+(n===1?s:p||s+'s');
@@ -49,7 +49,7 @@ const Gacha=(()=>{
     for(const x of NAV.children){const n=N[x.dataset.n]||0;let u=x.querySelector('u');if(!n){if(u)u.remove();continue}if(!u){u=document.createElement('u');x.append(u)}u.textContent=n>99?'99':n}
   }
   // Los sprites grandes traen hueco alrededor: se mide y se apoyan por los pies
-  function apoya(d){for(const i of d.querySelectorAll('img.gc-spr'))Maquina.sprite(+i.dataset.id).then(s=>{if(!s.caja)return;const[x0,y0,x1,y1,w,h]=s.caja;i.style.setProperty('--pie',((h-1-y1)/h).toFixed(4));i.style.setProperty('--lado',(((w-1-x1)-x0)/2/w).toFixed(4));i.style.setProperty('--arr',(y0/h).toFixed(4))},()=>{})}
+  function apoya(d){for(const i of d.querySelectorAll('img.gc-spr'))if(i.dataset.id)Maquina.sprite(i.dataset.id).then(s=>{if(!s.caja)return;const[x0,y0,x1,y1,w,h]=s.caja;i.style.setProperty('--pie',((h-1-y1)/h).toFixed(4));i.style.setProperty('--lado',(((w-1-x1)-x0)/2/w).toFixed(4));i.style.setProperty('--arr',(y0/h).toFixed(4))},()=>{})}
 
   // ---------- Celebraciones: qué hay abierto hoy ----------
   const activas=()=>Celebraciones.activas(CELEBRACIONES,partida,hoy()),estadoC=c=>Celebraciones.estado(c,partida,hoy());
@@ -60,12 +60,13 @@ const Gacha=(()=>{
     for(const c of activas())for(const b of c.banners||[])L.push({b,c});return L;
   }
   const mezcla=m=>m.gratis?{...m.b.relleno.prob}:BannersNormales.probabilidades(m.b,rz).porRareza;
-  const nuevaMaquina=m=>m?Maquina.crea({mezcla:mezcla(m),color:m.gratis?'#2f9e8f':m.b.color,lineas:m.gratis?['¡Gratis!']:[m.b.cartel||m.b.nombre.replace(/^Banner (de|del|de la) /,'').replace(/^./,x=>x.toUpperCase()),estadoC(m.c).quedan===1?'¡Último día!':estadoC(m.c).quedan+' días']}):Maquina.crea({vacia:true,lineas:['CERRADO']});
+  const mezclaM=m=>!m.gratis&&(m.b.destacados||[]).some(d=>d.tr)?{...mezcla(m),TR:m.b.aparte||3}:mezcla(m);   // con sus cápsulas nacaradas, si tiene cartas que se transforman
+  const nuevaMaquina=m=>m?Maquina.crea({mezcla:mezclaM(m),color:m.gratis?'#2f9e8f':m.b.color,lineas:m.gratis?['¡Gratis!']:[m.b.cartel||m.b.nombre.replace(/^Banner (de|del|de la) /,'').replace(/^./,x=>x.toUpperCase()),estadoC(m.c).quedan===1?'¡Último día!':estadoC(m.c).quedan+' días']}):Maquina.crea({vacia:true,lineas:['CERRADO']});
   const destacadosDe=m=>m.gratis?[4,7,1]:(m.b.destacados||[]).map(d=>d.id);
 
   // ---------- Inicio ----------
   function novedades(){
-    const L=maquinas().map(m=>({t:m.gratis?'Tu primera tirada':m.b.nombre,s:m.gratis?'Diez cápsulas gratis, con un inicial seguro':'Destacados: '+destacadosDe(m).map(Cartas.nombre).join(' y '),cinta:m.gratis?'¡Gratis!':quedan(m.c),ids:destacadosDe(m),k:'ir:maquina/'+m.b.id}));
+    const L=maquinas().map(m=>({t:m.gratis?'Tu primera tirada':m.b.nombre,s:m.gratis?'Diez cápsulas gratis, con un inicial seguro':(m.b.destacados.every(d=>d.tr&&CartaTr.clase(d.tr)===CartaTr.clase(m.b.destacados[0].tr))?`Cartas ${CartaTr.corto(m.b.destacados[0].tr)}: `:'Destacados: ')+destacadosDe(m).map(Cartas.nombre).join(' y '),cinta:m.gratis?'¡Gratis!':quedan(m.c),ids:destacadosDe(m),k:'ir:maquina/'+m.b.id}));
     for(const c of activas())if(!(c.banners||[]).length)L.push({t:c.nombre,s:'Su máquina llegará pronto',cinta:quedan(c),ids:c.portada||[6,9,3],k:'ir:fiesta'});
     for(const e of EVENTOS){const r=e.fases[e.fases.length-1].rivales.map(x=>x.esp);if(Eventos.disponible(e,hoy()))L.push({t:e.nombre.replace(/^Jefe de prueba: /,'Jefe: '),s:esc(Eventos.TIPOS[e.tipo].nombre),ids:r,k:'evento:'+e.id,aviso:Eventos.tieneMisiones(e)&&Eventos.misionesPendientes(partida,e,hoy())||''})}
     for(const c of Celebraciones.proximas(CELEBRACIONES,partida,hoy()))L.push({t:c.nombre,s:'Empieza el '+fecha(estadoC(c).inicio),cinta:'Pronto',ids:c.portada||[],k:'ir:fiesta'});
@@ -118,13 +119,13 @@ const Gacha=(()=>{
     const I=CUE.querySelector('.gc-inf'),P=CUE.querySelector('.gc-pie'),D=CUE.querySelector('.gc-des');I.classList.toggle('cerr',!m);
     if(!m){const X=Celebraciones.proximas(CELEBRACIONES,partida,hoy());D.innerHTML='';P.innerHTML='';
       I.innerHTML=`<h3>No hay máquinas abiertas</h3><p>Cada celebración trae la suya. ${X.length?`La siguiente es «${esc(X[0].nombre)}», el ${fecha(estadoC(X[0]).inicio)}.`:'La próxima todavía no tiene fecha.'}</p><button class="rel azul gc-an" data-k="ir:fiesta">Ver celebraciones</button>`;return}
-    const ids=destacadosDe(m);D.innerHTML=ids.slice(0,2).map(id=>`<button data-k="especie:${id}" aria-label="${esc(Cartas.nombre(id))}">${grande(id)}</button>`).join('');apoya(D);
+    const ids=destacadosDe(m);D.innerHTML=ids.slice(0,2).map((id,i)=>`<button data-k="especie:${id}" aria-label="${esc(Cartas.nombre(id))}">${grande(id)}${m.gratis?'':chapa(m.b.destacados[i].tr)}</button>`).join('');apoya(D);
     const pr=mezcla(m),tot=Object.values(pr).reduce((a,b)=>a+b,0),probs=`<button class="gc-prob" data-k="probs" aria-label="Probabilidades">${ORD.filter(r=>pr[r]>0).map(r=>`<span class="gc-${r}" style="flex:${Math.max(9,pr[r]/tot*100).toFixed(1)}"><b>${r}</b><small>${pc(pr[r]/tot*100)}</small></span>`).join('')}</button>`;
     if(m.gratis){
       I.innerHTML=`<h3>${esc(m.b.nombre)}</h3><p>Diez cápsulas: un inicial seguro y nueve Pokémon más. Si no te convencen, repite las veces que quieras.</p>${probs}<button class="rel azul gc-an" data-k="cartas">Ver cartas</button>${ANCHA.matches?`<div class="gc-todas">${todas(m)}</div>`:''}`;
       P.innerHTML='<button class="rel oro gc-x10" data-k="tira:10"><b>¡Tirada gratis!</b><small>10 cápsulas</small></button>';return}
     const b=m.b,n=(partida.pity&&partida.pity[b.id])||0,f=b.pity-n,pcs=tengo('pokecoin');
-    I.innerHTML=`<h3>${esc(b.nombre)}</h3><p class="gc-sub"><span>${esc(m.c.nombre)} · </span>${quedan(m.c)}</p><div class="gc-dos">${(b.destacados||[]).map(d=>carta({especieId:d.id,arquetipo:d.arq},{k:'especie:'+d.id,pie:'Destacado'})).join('')}
+    I.innerHTML=`<h3>${esc(b.nombre)}</h3><p class="gc-sub"><span>${esc(m.c.nombre)} · </span>${quedan(m.c)}</p><div class="gc-dos">${(b.destacados||[]).map(d=>carta({especieId:d.id,arquetipo:d.arq,tr:d.tr},{k:'especie:'+d.id,pie:'Destacado'})).join('')}
       ${b.pity&&ids.length?`<div class="gc-gar">${ic('escudo')}<span><b>${f<=1?'¡La próxima es un destacado seguro!':`Destacado seguro en ${f} tiradas o menos`}</b>${barra(n,b.pity,'pasos')}<small>${n} de ${b.pity}</small></span></div>`:''}</div>${probs}<button class="rel azul gc-an" data-k="cartas">Ver cartas</button>${ANCHA.matches?`<div class="gc-todas">${todas(m)}</div>`:''}`;
     I.querySelectorAll('.gc-ba.pasos').forEach(x=>x.style.setProperty('--n',b.pity));
     P.innerHTML=[[1,b.precio.una,'azul'],[10,b.precio.multi,'oro']].map(([k,p,c])=>`<button class="rel ${pcs<p?'no':c} gc-x${k}" data-k="tira:${k}"><b>${k===1?'1 tirada':'10 tiradas'}</b><small>${obj('pokecoin')}${p}${pcs<p?` · te faltan ${p-pcs}`:''}</small></button>`).join('');
@@ -138,19 +139,19 @@ const Gacha=(()=>{
   // Las cartas de una máquina. En el ordenador van en la propia pantalla (los destacados ya salen arriba); en el móvil, en una ventana
   function todas(m,ventana_){
     const b=m.b,D=m.gratis?b.garantizado.pool.map(e=>({id:e.id,d:1})):(b.destacados||[]).map(e=>({...e,d:1})),R=(m.gratis?b.relleno.pool:b.pool||[]).map(e=>({...e})),por=(a,c)=>ORD.indexOf(rz(c.id))-ORD.indexOf(rz(a.id))||a.id-c.id;
-    const g=(t,L)=>L.length?`<h4>${t} <small>${L.length}</small></h4><div class="gc-g">${L.sort(por).map(e=>carta({especieId:e.id,arquetipo:e.arq},{pie:e.arq?Cartas.nombreArq(e.arq):NT[Cartas.tipos(e.id)[0]]})).join('')}</div>`:'';
+    const g=(t,L)=>L.length?`<h4>${t} <small>${L.length}</small></h4><div class="gc-g">${L.sort(por).map(e=>carta({especieId:e.id,arquetipo:e.arq,tr:e.tr},{pie:e.arq?Cartas.nombreArq(e.arq):NT[Cartas.tipos(e.id)[0]]})).join('')}</div>`:'';
     return(m.gratis||ventana_?g(m.gratis?'Iniciales: uno seguro':'Destacados',D):'')+g(m.gratis?'Los demás':ventana_?'También pueden salir':'Otras que pueden salir',R);
   }
   const verCartas=m=>ventana({t:esc(m.b.nombre),c:'ancha',h:todas(m,true),b:[]});
   function verEspecie(m,id){
     const d=!m.gratis&&(m.b.destacados||[]).find(x=>x.id===id),r=rz(id),s=statsBase(id),E=Object.entries(Cartas.ST);
-    ventana({t:esc(Cartas.nombre(id)),h:`<div class="gc-esp" style="${Piezas.tono(Cartas.tipos(id)[0])}">${grande(id)}<div>${rareza(r)}${Cartas.tipos(id).map(tipo).join('')}</div></div>${d?`<p>Sale como <b>${esc(Cartas.nombreArq(d.arq))}</b> en esta máquina.</p>`:''}<div class="gc-sts">${E.map(([k,n])=>`<span>${n}</span>${barra(s[k],180)}<b>${s[k]}</b>`).join('')}</div>`,alPoner:apoya});
+    ventana({t:esc(Cartas.nombre(id)),h:`<div class="gc-esp" style="${Piezas.tono(Cartas.tipos(id)[0])}">${grande(id)}<div>${rareza(r)}${Cartas.tipos(id).map(tipo).join('')}</div></div>${d?`<p>Sale como <b>${esc(Cartas.nombreArq(d.arq))}</b> en esta máquina.</p>${Piezas.panelTr(id,d.tr)}`:''}<div class="gc-sts">${E.map(([k,n])=>`<span>${n}</span>${barra(s[k],180)}<b>${s[k]}</b>`).join('')}</div>`,alPoner:V=>{apoya(V);if(d&&d.tr)Piezas.pintaTr(V,apoya)}});
   }
 
   // ---------- Tirar ----------
   const COMO=()=>Ajustes.valor('gacha-tirada')||'entera';
   // Lo que enseña la escena de cada cápsula. Nueva = la primera de su especie en la caja
-  const paraEscena=(L,antes)=>L.map(t=>{const c=t.inst||t,n=!antes.has(c.especieId);antes.add(c.especieId);t.nueva=n;return{id:c.especieId,r:rz(c.especieId),nombre:esc(Cartas.nombre(c.especieId)),sub:Cartas.nombreArq(c.arquetipo),nueva:n,destacado:t.destacado}});
+  const paraEscena=(L,antes)=>L.map(t=>{const c=t.inst||t,n=!antes.has(c.especieId);antes.add(c.especieId);t.nueva=n;return{id:c.especieId,r:c.tr?'TR':rz(c.especieId),...(c.tr&&{rz:rz(c.especieId),tr:chapa(c.tr,'gr'),col:{mega:'#a06bff',giga:'#ff2d63'}[CartaTr.clase(c.tr)]||(Pixel.TONO[c.tr.tera]||['#a78bfa'])[0]}),nombre:esc(Cartas.nombre(c.especieId)),sub:Cartas.nombreArq(c.arquetipo),nueva:n,destacado:t.destacado}});
   async function tirar(b,c,veces){
     const precio=veces===1?b.precio.una:b.precio.multi,m={b,c};
     if(tengo('pokecoin')<precio){suena('nada');avisa(`Te faltan ${precio-tengo('pokecoin')} Pokécoin. Se ganan en las misiones, en los eventos y entrando cada día`,'mal');return}
@@ -160,7 +161,7 @@ const Gacha=(()=>{
     for(const t of r.cartas)t.inst=Guardado.nuevaCarta(partida,t,'banner:'+b.id);
     reg('tirada',veces);Cartas.asegurar(partida);await guardar();
     const E=paraEscena(r.cartas,antes),como=COMO(),M=nuevaMaquina(m);
-    if(como!=='no')await Maquina.tirada(E,{mezcla:mezcla(m),color:M.color,monedas:precio,rapida:como==='rapida'});
+    if(como!=='no')await Maquina.tirada(E,{mezcla:mezclaM(m),color:M.color,monedas:precio,rapida:como==='rapida'});
     resultado(m,r.cartas);
   }
   function resultado(m,L){
@@ -169,7 +170,7 @@ const Gacha=(()=>{
       <footer class="gc-pie">${[[1,b.precio.una,'azul'],[10,b.precio.multi,'oro']].map(([k,p,cl])=>`<button class="rel ${pcs<p?'no':cl}" data-k="tira:${k}"><b>${k===1?'Otra':'Otras 10'}</b><small>${obj('pokecoin')}${p}</small></button>`).join('')}<button class="rel azul" data-k="ir:caja"><b>Caja</b></button></footer>`,
       k:{tira:k=>tirar(b,c,+k),carta:id=>caja().ficha(id,()=>resultado(m,L))}});
   }
-  const premioMesa=(L,k=true)=>`<div class="gc-mesa n${L.length}">${[...L].sort((a,b)=>ORD.indexOf(rz((b.inst||b).especieId))-ORD.indexOf(rz((a.inst||a).especieId))).map((t,i)=>carta(t.inst||t,{k:k&&t.inst?'carta:'+t.inst.id:'',et:t.destacado?'Destacado':t.nueva&&k?'Nuevo':'',c:'sale',pie:t.inst?undefined:Cartas.nombreArq(t.arquetipo)}).replace('style="',`style="--i:${i};`)).join('')}</div>`;
+  const premioMesa=(L,k=true)=>`<div class="gc-mesa n${L.length}">${[...L].sort((a,b)=>!!b.tr-!!a.tr||ORD.indexOf(rz((b.inst||b).especieId))-ORD.indexOf(rz((a.inst||a).especieId))).map((t,i)=>carta(t.inst||t,{k:k&&t.inst?'carta:'+t.inst.id:'',et:t.tr?CartaTr.nombre(t.tr):t.destacado?'Destacado':t.nueva&&k?'Nuevo':'',c:'sale',pie:t.inst?undefined:Cartas.nombreArq(t.arquetipo)}).replace('style="',`style="--i:${i};`)).join('')}</div>`;
   // La máquina gratuita: se puede repetir hasta quedarse con una tirada. Hasta entonces no se guarda nada
   async function tiraGratis(b,veces=0){
     const t=tiradaInicial(b,rz),m={b,gratis:true},M=nuevaMaquina(m),como=COMO();
@@ -274,12 +275,12 @@ const Gacha=(()=>{
     if(document.body.dataset.modo!=='gacha')irA('gacha');await entrando;
     if(k==='ver'){
       const por={};for(let id=1;id<=1025;id++)(por[rz(id)]=por[rz(id)]||[]).push(id);
-      await Maquina.tirada(['N','N','R','R','R','SR','SR','SSR','UR','LR'].filter(r=>por[r]).map(r=>{const id=por[r][Math.random()*por[r].length|0];return{id,r,nombre:esc(Cartas.nombre(id)),nueva:true}}),{monedas:30});
+      await Maquina.tirada(['N','N','R','R','R','SR','SR','SSR','UR','LR'].filter(r=>por[r]).map(r=>{const id=por[r][Math.random()*por[r].length|0];return{id,r,nombre:esc(Cartas.nombre(id)),nueva:true}}).slice(1).concat(paraEscena([{especieId:359,arquetipo:'fisico',tr:{mega:'absolite'}}],new Set())),{monedas:30,mezcla:{N:20,R:35,SR:20,SSR:10,UR:5,LR:5,TR:5}});
       return avisa('Era de ejemplo: tu partida no ha cambiado')}
     if(!partida){ventana({t:'Primero, un perfil',h:'<p>Entra en el Gacha y elige quién juega.</p>'});return}
     const da=()=>{for(const[o,n]of Object.entries(OBJETOS_PRUEBA))partida.objetos[o]=tengo(o)+n};
     if(k==='fecha'){let f=hoy();const v=await ventana({t:'Fecha de prueba',h:`<p>Cambia el premio diario, las misiones diarias y las celebraciones.</p><input class="gc-in" type="date" value="${f}" aria-label="Fecha">`,b:[['real','La de hoy'],['si','Usar esta','oro']],alPoner:V=>{V.querySelector('input').onchange=e=>f=e.target.value}});if(!v)return;try{v==='real'?localStorage.removeItem('gacha-fecha-prueba'):localStorage.setItem('gacha-fecha-prueba',f)}catch(e){}return empieza()}
-    if(k==='evo'){Cartas.darPrueba(partida,CARTAS_PRUEBA);da()}else if(k==='objetos')da();else if(k==='fusion')Cartas.darPrueba(partida,CARTAS_PRUEBA_FUSION);else if(k==='hab')Cartas.darPrueba(partida,HabCarta.CARTAS_PRUEBA);
+    if(k==='evo'){Cartas.darPrueba(partida,CARTAS_PRUEBA);da()}else if(k==='objetos')da();else if(k==='fusion')Cartas.darPrueba(partida,CARTAS_PRUEBA_FUSION);else if(k==='hab')Cartas.darPrueba(partida,HabCarta.CARTAS_PRUEBA);else if(k==='tr')Cartas.darPrueba(partida,CARTAS_PRUEBA_TR);
     Cartas.asegurar(partida);await guardar();if(document.body.dataset.modo==='gacha')k==='objetos'?objetos():caja().abre();avisa('Añadido');
   }
   return{abrir,prueba,cerrar:()=>{if(alSalir){alSalir();alSalir=null}}};

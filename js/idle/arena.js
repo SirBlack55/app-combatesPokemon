@@ -3,6 +3,7 @@
 //  · ruta()    combates seguidos contra los salvajes de P.zona. Los PS de tu equipo se conservan; quien cae descansa y, si caen los seis, van al
 //              Centro Pokémon. Entre combate y combate se tira todo lo del anterior menos la animación del último golpe.
 //  · reta(r)   gimnasio o jefe, r = {eq:[Pokémon], vida, atq (multiplican sus PS y lo que pega), campo}: motor completo (transformaciones, anuncios, velocidad normal) y, si quieres, manual.
+//              Los tuyos se transforman con lo que hayas comprado (Idle.permisos); los rivales, solo los que llevan tr (js/gacha/cartas-tr.js).
 //              Se ve en la pantalla de combate de siempre (js/ui/consola.js). Al acabar sigue solo a los pocos segundos, o con «Continuar».
 //  · oculta(v) con el campo tapado (en el móvil, las demás pestañas) el combate sigue igual, pero no se dibuja: gasta mucho menos
 //  · cambia()  hay que llamarla si cambia el equipo o sus ataques; con true empieza un combate nuevo ya (al viajar).
@@ -39,16 +40,16 @@ const IMG={};
 function imagen(e,sh){const k=e+(sh?'s':'');if(IMG[k])return IMG[k];const s=sh?'shiny/':'',I=IMG[k]={src:SPR+s+e+'.png',f:new Image(),b:new Image()};I.f.src=I.src;I.b.src=SPR+'back/'+s+e+'.png';return I}
 const lista=I=>I.f.complete||new Promise(r=>{for(const s of['load','error'])I.f.addEventListener(s,r,{once:true});setTimeout(r,5000)});
 const precarga=L=>Promise.all(L.map(([e,sh])=>lista(imagen(e,sh))));
-// Registra un Pokémon con la clave dada y devuelve su casilla de equipo. o = {ps, atq (multiplicadores), vida (0–1), ko, mv}
+// Registra un Pokémon con la clave dada y devuelve su casilla de equipo. o = {ps, atq (multiplicadores), vida (0–1), ko, mv, obj, tera, gmax, piedra, mec (permisos.js)}
 function casilla(key,p,o={}){const e=p.e,E=KANTO_ESP[e],I=imagen(e,p.sh),s=Idle.stats(p,o),[a,b,c,d,f,g]=E.s,st={hp:a,atk:s.atk,def:s.def,spa:s.spa,spd:s.spd,spe:s.spe};
  TY[key]=Object.assign(TY[key]||{},{n:E.n,e:'',c:[TCOL[E.t[0]],'#fff','#334155'],st,H:s.ps,types:E.t,ds:[0],api:1,learn:{},img:I.src,fi:I.f,bi:I.b,idp:e,esp:e,nv:p.n});
  if(!FORMA_OK[e])FORMA_OK[e]={nombre:E.k,types:E.t,base:{hp:a,atk:b,def:c,spa:d,spd:f,spe:g},fi:imagen(e).f,bi:imagen(e).b,img:imagen(e).src,hab:null};   // así el motor no la descarga
  const i=indices(e,o.mv||p.mv);TY[key].pool=BOLSA[e].mv;const v=o.vida==null?1:o.vida;
- return{t:key,s:i,hab:p.hab||null,obj:o.obj||null,tera:o.tera,genero:p.g||'N',sh:p.sh,ctrl:'ia',used:false,dead:!!o.ko,uid:p.u,vida:v<1&&!o.ko?{hp:Math.max(1,Math.round(v*s.ps)),ail:null,obj:null,objPropio:false,objGK:null,objGDyo:false,mc:null,liv:0}:null}}
+ return{t:key,s:i,hab:p.hab||null,obj:o.obj||null,tera:o.tera,gmax:o.gmax,piedra:o.piedra,mec:o.mec||{},genero:p.g||'N',sh:p.sh,ctrl:'ia',used:false,dead:!!o.ko,uid:p.u,vida:v<1&&!o.ko?{hp:Math.max(1,Math.round(v*s.ps)),ail:null,obj:null,objPropio:false,objGK:null,objGDyo:false,mc:null,liv:0}:null}}
 
 // ---------- Rutas ----------
 const vida=u=>PS.has(u)?PS.get(u):1;
-const mio=p=>casilla('i'+p.u,p,{mv:Idle.ataques(P,p),vida:vida(p.u),ko:KO.has(p.u)});
+const mio=p=>casilla('i'+p.u,p,{mv:Idle.ataques(P,p),vida:vida(p.u),ko:KO.has(p.u),obj:transf?Idle.megapiedra(P,p):null,mec:Idle.permisos(P,p)});
 // Apunta cómo ha quedado cada uno de los tuyos
 function recoge(){for(const u of team[0]||[]){if(!u.uid)continue;const m=mons.find(x=>x.u===u&&!x.dead);if(m)PS.set(u.uid,Math.max(0,m.hp)/m.max);else if(u.dead){if(!KO.has(u.uid)){KO.add(u.uid);PS.set(u.uid,0)}}else if(u.vida)PS.set(u.uid,Math.max(0,u.vida.hp)/MH(u.t))}}
 function descansa(){const c=Idle.cura(P);for(const p of Idle.equipo(P)){const v=Math.min(1,vida(p.u)+c);PS.set(p.u,v);if(KO.has(p.u)&&v>=CFG.vuelve)KO.delete(p.u)}}
@@ -84,7 +85,7 @@ function paso(dt){real+=dt/spd;if(seguido())CAM.m0=mons[0];   // la cámara no d
 // ---------- Gimnasios y jefes ----------
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='id-ok'&&seguir)seguir()});
 function reta(r){alSalirCombate=()=>{seguir=null;on.rinde()};if(r.campo)Campos.usa(r.campo);recoge();if(!espera){sigue=null;real=0}espera=null;modo='reto';ponLigero(false);RUTAS.on=false;RUTAS.transf=true;aplicaRendi();ponTope();ponVelocidad(RENDI.vel);
- const G=Idle.CFG.lider.ps;team=[Idle.equipo(P).map(p=>casilla('g'+p.u,p,{mv:Idle.ataques(P,p),ps:G,obj:Idle.megapiedra(P,p),tera:Idle.teratipo(P,p,r.eq)})),r.eq.map((p,i)=>casilla('l'+i,p,{ps:G*(r.vida||1),atq:r.atq||1,obj:p.obj}))];
+ const G=Idle.CFG.lider.ps;team=[Idle.equipo(P).map(p=>casilla('g'+p.u,p,{mv:Idle.ataques(P,p),ps:G,obj:Idle.megapiedra(P,p),tera:Idle.teratipo(P,p,r.eq),mec:Idle.permisos(P,p)})),r.eq.map((p,i)=>casilla('l'+i,p,{ps:G*(r.vida||1),atq:r.atq||1,...CartaTr.casilla(p.tr,!p.tr||Math.random()<(p.tr.prob??1))}))];
  mons=[];ents=[];limpia(true);ESPV.marcas=[];ESPV.inicio=true;modoManual=mano;paused=false;$('#ban').style.display='none';spawn(0,team[0][0]);spawn(1,team[1][0]);ui()}
 function ruta(corte=true){modo='ruta';alSalirCombate=null;seguir=null;modoManual=false;RUTAS.on=true;RUTAS.transf=transf;ponLigero(ligero);aplicaRendi();ponTope();ponVelocidad(vel);$('#ban').style.display='none';sigue=null;sucio=true;paused=false;if(corte){mons=[];ents=[]}nuevo(true);if(typeof pintaManual==='function')pintaManual()}
 // Control manual, solo en los retos y sin tocar el ajuste del simulador: ahí, los botones de tomar y soltar el mando llaman aquí

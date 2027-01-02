@@ -109,6 +109,10 @@ Un salón de máquinas de cápsulas: cada banner es una máquina. `js/modos/gach
 * **Una pantalla** se pinta con `pon({t:'Título', h:'<html>', k:{acción:f}, atras:f})`; lo que se toca lleva `data-k="acción:dato"`.
 * **Un banner nuevo** va en `celebraciones-datos.js`, dentro de su celebración. `color` pinta la máquina y `cartel` es lo que pone arriba (corto). `portada`, en la celebración, son los Pokémon de su cartel.
 * Lo que gasta o da algo guarda la partida antes de enseñar la escena: si se cierra la página a media tirada, no se pierde nada.
+* **Cartas Mega, Giga y Tera** (`cartas-tr.js`): las únicas que se transforman en combate; las demás, nunca. Lo dice su campo `tr`: `{mega:'charizardite-x'}`, `{giga:1}` o `{tera:'elec'}`. Lo conservan al evolucionar, y al fusionar no se pueden gastar en una normal.
+  * Salen de los banners: se pone `tr` en la entrada de `destacados` (o de `pool`). Como casi todas empiezan siendo de rareza baja, el banner lleva `aparte:4`: un 4 % de que salga un destacado, sea cual sea su rareza.
+  * **Un rival que se transforma**: el mismo `tr` en `eventos-datos.js`, con `prob` (en cuántos combates lo hace). La pantalla del evento lo avisa.
+  * En pantalla no se llaman «especiales», porque Especial ya es un arquetipo.
 * Las herramientas de prueba (ver una tirada, objetos, cartas y fecha) están en Ajustes → Gacha.
 
 ## Mundo Misterioso
@@ -135,10 +139,10 @@ Kanto visto desde arriba, con el primero de tu equipo andando de un lugar a otro
 * **Un lugar nuevo** es una entrada en `nodos`: `zona` le da su paisaje, su icono y su campo de batalla. Toda Kanto está ya dibujada: si su nombre está en `N` de `docs/dibujos/kanto.py`, cae en su sitio y las nubes se apartan. Si no, sale al lado de su vecino, o donde diga `pos`.
 * **Un entrenador nuevo**: su sprite sale de la primera palabra del nombre (`CLASES`, en `piezas-av.js`) o de `sprite`. Si al luchar parece que flota, apunta en `PIES` (mismo archivo) cuántos píxeles vacíos tiene su sprite por debajo de los pies.
 * **Ataques**: cada Pokémon lleva los suyos, de uno a cuatro (`movs`), y aprende por nivel (arriba, su apartado). Si ya tiene cuatro, el juego pregunta cuál olvida; en su ficha se cambian cuando se quiera.
-* **Objetos clave**: nadie se transforma sin el suyo. La Megapulsera (y la megapiedra de ese Pokémon), el Orbe Teracristal y la Maximuñequera son premios de entrenadores (`premio`), y las demás megapiedras se compran cuando ya se tiene la pulsera (`si`, en la tienda). Contra los salvajes, los tuyos solo se transforman si los manejas tú.
+* **Objetos clave**: nadie se transforma sin el suyo, y cada uno se dará en la región donde nació: la Megapulsera en Kalos, la Maximuñequera en Galar y el Orbe Teracristal en Paldea (`de`, en `CLAVE`). **En Kanto no hay ninguno, ni rivales que se transformen.** El sistema está hecho para cuando existan esas regiones: un objeto clave es el `premio` de un entrenador, y las megapiedras se venden con `si:'megapulsera'`. Contra los salvajes, los tuyos solo se transforman si los manejas tú.
 * **Un rival que se transforma**: en `regiones.js`, a uno de su equipo se le pone `mega:'beedrillite'`, `tera:'water'` o `dmx:1`. El mapa lo avisa encima de su cara. Los salvajes no se transforman; con el Orbe, alguno raro sale ya teracristalizado (`CFG.tera`).
 * **La dificultad** está en `CFG`, al principio de `aventura.js`: `escala` (características y PS según el nivel), `salvaje` (cuánto más flojos son los salvajes) y `ritmo` (cada cuánto atacan a niveles bajos).
-* Para probar las transformaciones sin ganárselas: Ajustes → Aventura → Objetos clave.
+* Para probar las transformaciones, que aún no se consiguen: Ajustes → Aventura → Objetos clave.
 * `mapa-kanto.js` y `cosas-datos.js` los generan `docs/dibujos/kanto.py` y `docs/dibujos/aventura.py`: no se cambian a mano.
 * Para que las escenas vayan más rápido: Ajustes → Aventura.
 
@@ -147,6 +151,7 @@ Un cuaderno de viaje: arriba (o en la página de la izquierda), el combate y el 
 * `kanto.js`: zonas, líderes, jefes, tienda y mejoras. Solo datos: casi todo lo que se quiera cambiar del juego está aquí. `reglas.js`: las cuentas (no dibuja nada). `kanto-datos.js`: los 151 y sus ataques. `guardado-idle.js`: la partida.
 * `arena.js`: los combates en el motor de siempre. En las rutas, seguidos; los gimnasios y los jefes usan la pantalla de combate de los demás modos.
 * `pantallas.js`: el dibujo de cada página. `piezas-idle.js`: iconos, sellos, fotos y botones. `marcha.js`: el equipo andando por la zona; el paisaje sale de la `b` de cada zona (`AMB`).
+* **Transformaciones**: el Dinamax y la Tera se compran en la tienda (`claves`, en `kanto.js`: desde qué medalla y a qué precio), igual que las megapiedras. De los rivales, solo se transforman los que llevan `tr`, que se escribe como en las cartas del Gacha (`js/gacha/cartas-tr.js`).
 * **Una zona nueva** es una entrada en `zonas` (`kanto.js`). Su sello se pinta en `docs/dibujos/sellos.py`, que genera `img/idle/sellos.png` y `sellos-datos.js`.
 * **Una página nueva** es una entrada en `PAG` (`js/modos/idle.js`) y se abre con `ve('nombre',{x:…})`.
 * Por la noche el papel se oscurece (Ajustes → Idle → Papel del cuaderno). En el móvil, con otra pestaña delante, el combate sigue pero no se dibuja: gasta mucho menos.

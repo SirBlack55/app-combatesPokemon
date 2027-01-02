@@ -1,7 +1,7 @@
 // Modo simulador: combates automáticos por equipos.
 // Enseña la pantalla de equipos (true, js/ui/equipos.js) o la del combate (false)
 function verEquipos(v){$('#setup').hidden=!v;$('#game').style.display=v?'none':'block'}
-function start(){mons=[];ents=[];ps=[];txt=[];logs=[];rg=[];scars=[];campo=nuevoCampo();shk=0;sfl=0;over=false;paused=false;$('#pa').textContent='Pausa';send=[0,0];$('#ban').style.display='none';team=TM.map(a=>a.map(o=>({t:o.t,s:o.s,hab:o.hab,obj:o.obj,cid:o.cid,...(o.tera&&{tera:o.tera}),...(o.gmax&&{gmax:true}),...(o.mec&&{mec:o.mec}),...(o.teraOn&&{teraOn:o.teraOn}),used:false,dead:false})));
+function start(){mons=[];ents=[];ps=[];txt=[];logs=[];rg=[];scars=[];campo=nuevoCampo();shk=0;sfl=0;over=false;paused=false;$('#pa').textContent='Pausa';send=[0,0];$('#ban').style.display='none';team=TM.map(a=>a.map(o=>({t:o.t,s:o.s,hab:o.hab,obj:o.obj,cid:o.cid,...(o.tera&&{tera:o.tera}),...(o.gmax&&{gmax:true}),...(o.piedra&&{piedra:o.piedra}),...(o.mec&&{mec:o.mec}),...(o.teraOn&&{teraOn:o.teraOn}),used:false,dead:false})));
  verEquipos(false);if(window.scrollTo)scrollTo(0,0);inGame=true;rs();spawn(0,team[0][0]);spawn(1,team[1][0])}
 function toSetup(){verEquipos(true);over=true;inGame=false;rend()}
 $('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;

@@ -2,7 +2,7 @@
 // Tres tipos, como en Dokkan:  farmeo (recursos de entrenamiento) · historia (celebraciones) · desafio (combates difíciles).
 //   evento = { id, nombre, icono, desc, tipo, dias?:[0..6] (0 = domingo; sin 'dias' = siempre), desbloqueo?:'orden'|'libre', fases:[fase] }
 //   fase   = { id, nombre, desc?, equipo (cartas que puede llevar el jugador), intentosDia? (sin valor = ilimitado),
-//              rivales:[{esp, nivel, arq?}], drop:[{o, min, max, prob?}], primera?:{objeto:n} }
+//              rivales:[{esp, nivel, arq?, tr?}], drop:[{o, min, max, prob?}], primera?:{objeto:n} }
 //  · drop = tabla de recompensas por VICTORIA: cada línea se sortea por separado (prob 0..1, por defecto 1).
 //  · primera = premio extra que solo se da la primera vez que se supera la fase.
 //  · El intento se gasta al EMPEZAR el combate (se gane o se pierda). Los intentos diarios se reinician por fecha del juego.

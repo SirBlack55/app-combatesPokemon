@@ -2,7 +2,7 @@
 //  · En pantallas anchas la ficha está siempre al lado de la lista; en el móvil ocupa la pantalla.
 //  · Lo que se calcula de una carta está en cartas.js; aquí solo se dibuja y se guarda lo que se decide. Lo usa js/modos/gacha.js, que le pasa sus funciones (X).
 const GachaCaja=(()=>{
-  const{ic,uno,esc,obj,tono,tipo,rareza,carta,estrellas,grande,barra,ventana,pregunta,avisa,suena,genero}=Piezas,{ST,ORD,rz}=Cartas;
+  const{ic,uno,esc,obj,tono,tipo,rareza,carta,estrellas,grande,barra,ventana,pregunta,avisa,suena,genero,chapa}=Piezas,{ST,ORD,rz}=Cartas;
   const ANCHA=matchMedia('(min-width:1100px) and (min-height:521px)');
   const ORDENES={rareza:['Rareza',(a,b)=>ORD.indexOf(rz(b.especieId))-ORD.indexOf(rz(a.especieId))||b.estrellas-a.estrellas||b.nivel-a.nivel||a.especieId-b.especieId],nivel:['Nivel',(a,b)=>b.nivel-a.nivel||a.especieId-b.especieId],
     estrellas:['Estrellas',(a,b)=>b.estrellas-a.estrellas||b.nivel-a.nivel||a.especieId-b.especieId],numero:['Número',(a,b)=>a.especieId-b.especieId||b.nivel-a.nivel],nuevas:['Las últimas',(a,b)=>+b.id.slice(1)-+a.id.slice(1)]};
@@ -11,14 +11,14 @@ const GachaCaja=(()=>{
   function filtro(){return{orden:'rareza',r:new Set(),t:new Set(),solo:'',busca:''}}
   function aplica(L,F,p){
     return L.filter(c=>(!F.r.size||F.r.has(rz(c.especieId)))&&(!F.t.size||Cartas.tipos(c.especieId).some(t=>F.t.has(t)))&&(!F.busca||llano(Cartas.nombre(c.especieId)).includes(llano(F.busca))||String(c.especieId)===F.busca)
-      &&(!F.solo||(F.solo==='evo'?Cartas.puedeEvo(p,c):F.solo==='fus'?c.estrellas<Fusion.MAX_ESTRELLAS&&Cartas.copias(p,c).si.length>0:c.bloqueado))).sort(ORDENES[F.orden][1]);
+      &&(!F.solo||(F.solo==='evo'?Cartas.puedeEvo(p,c):F.solo==='fus'?c.estrellas<Fusion.MAX_ESTRELLAS&&Cartas.copias(p,c).si.length>0:F.solo==='tr'?!!c.tr:c.bloqueado))).sort(ORDENES[F.orden][1]);
   }
   const hayFiltro=F=>F.r.size||F.t.size||F.solo;
   // La ventana de ordenar y filtrar. Llama a cambia() con cada toque
   function ventanaFiltros(F,cambia){
     const h=()=>`<h4>Ordenar por</h4><div class="gc-chi">${Object.entries(ORDENES).map(([k,[n]])=>`<button data-k="orden:${k}" aria-pressed="${F.orden===k}">${n}</button>`).join('')}</div>
       <h4>Rareza</h4><div class="gc-chi">${ORD.map(r=>`<button class="gc-${r} r" data-k="r:${r}" aria-pressed="${F.r.has(r)}">${r}</button>`).join('')}</div>
-      <h4>Enseñar solo</h4><div class="gc-chi">${[['evo','Pueden evolucionar'],['fus','Se pueden fusionar'],['blo','Bloqueadas']].map(([k,n])=>`<button data-k="solo:${k}" aria-pressed="${F.solo===k}">${n}</button>`).join('')}</div>
+      <h4>Enseñar solo</h4><div class="gc-chi">${[['evo','Pueden evolucionar'],['fus','Se pueden fusionar'],['tr','Mega, Giga y Tera'],['blo','Bloqueadas']].map(([k,n])=>`<button data-k="solo:${k}" aria-pressed="${F.solo===k}">${n}</button>`).join('')}</div>
       <h4>Tipo</h4><div class="gc-tis">${Object.keys(Pixel.TONO).map(t=>`<button data-k="t:${t}" aria-pressed="${F.t.has(t)}" style="${tono(t)}"><img alt="" src="${ICO[t]}">${NT[t]}</button>`).join('')}</div>`;
     let V;const rep=()=>{V.querySelector('.gc-vq').innerHTML=h();cambia()},pon=(S,v)=>S.has(v)?S.delete(v):S.add(v);
     return ventana({t:'Ordenar y filtrar',h:h(),b:[['limpia','Quitar filtros'],['si','Listo','oro']],alPoner:v=>V=v,k:{orden:v=>{F.orden=v;rep()},r:v=>{pon(F.r,v);rep()},t:v=>{pon(F.t,v);rep()},solo:v=>{F.solo=F.solo===v?'':v;rep()}}}).then(v=>{if(v==='limpia'){F.r.clear();F.t.clear();F.solo='';cambia()}});
@@ -63,7 +63,7 @@ const GachaCaja=(()=>{
       const c=busca(act),Fi=C().querySelector('.gc-fic');if(!Fi)return;if(!c){Fi.innerHTML='';return}
       const r=rz(c.especieId),n=Cartas.nombre(c.especieId),cu=Fi.querySelector('.gc-cu'),y=cu&&!de0?cu.scrollTop:0,L=visibles(),i=L.findIndex(x=>x.id===c.id),av={evolucion:Cartas.puedeEvo(P(),c),fusion:c.estrellas<Fusion.MAX_ESTRELLAS&&Cartas.copias(P(),c).si.length>0};
       Fi.innerHTML=`<div class="gc-her gc-${r}" style="${tono(Cartas.tipos(c.especieId)[0])}"><div class="im"><i></i><img alt="${esc(n)}"></div>
-          <div class="da"><h3>${esc(n)}${c.bloqueado?ic('candado',1):''}${P().companero===c.id?ic('compa',1):''}</h3><div class="ti">${rareza(r)}${Cartas.tipos(c.especieId).map(tipo).join('')}</div><div class="ni"><b>Nv ${c.nivel}</b><span class="es">${estrellas(c.estrellas)}${uno('est','rgba(20,12,40,.45)').repeat(Fusion.MAX_ESTRELLAS-c.estrellas)}</span></div><div class="ar">${ic(c.arquetipo||'fisico')} ${esc(Cartas.nombreArq(c.arquetipo))}${genero(c.genero)}</div></div>
+          <div class="da"><h3>${esc(n)}${c.bloqueado?ic('candado',1):''}${P().companero===c.id?ic('compa',1):''}</h3><div class="ti">${rareza(r)}${Cartas.tipos(c.especieId).map(tipo).join('')}</div><div class="ni"><b>Nv ${c.nivel}</b><span class="es">${estrellas(c.estrellas)}${uno('est','rgba(20,12,40,.45)').repeat(Fusion.MAX_ESTRELLAS-c.estrellas)}</span></div><div class="ar">${ic(c.arquetipo||'fisico')} ${esc(Cartas.nombreArq(c.arquetipo))}${genero(c.genero)}</div></div>${chapa(c.tr)}
           ${!vuelve&&i>=0&&L.length>1?`<button class="ot a" data-k="otra:-1" aria-label="Carta anterior">${Pixel.ic('izq')}</button><button class="ot s" data-k="otra:1" aria-label="Carta siguiente">${Pixel.ic('der')}</button>`:''}</div>
         <div class="gc-pes fi" role="tablist">${PEST.map(([k,t])=>`<button role="tab" data-k="pes:${k}" aria-selected="${k===pest}">${ic(k)}<span>${t}</span>${av[k]?'<u></u>':''}</button>`).join('')}</div><div class="gc-cu"></div>`;
       // Sprite animado (Showdown, hasta la novena generación) a su tamaño; si no existe, el normal
@@ -94,13 +94,13 @@ const GachaCaja=(()=>{
     const origen=o=>{const m=/^banner:(.+)$/.exec(o||'');if(!m)return o==='prueba'?'carta de prueba':'';const b=[...BANNERS,...CELEBRACIONES.flatMap(c=>c.banners||[])].find(b=>b.id===m[1]);return b?b.nombre:'un banner'};
     function datos(c,B){
       const nat=Guardado.NATURALEZAS[c.naturaleza]||{n:c.naturaleza},iv=modoS==='iv',v=iv?c.ivs:Cartas.stats(c),a=HabCarta.infoHab(c.habilidad),o=c.objeto?HabCarta.infoObj(c.objeto):null,hay=HabCarta.objetosEquipables().some(k=>X.tengo(k)>0);
-      B.innerHTML=`<section class="gc-pan"><div class="gc-dos-b"><button data-k="modo:stats" aria-pressed="${!iv}">Estadísticas</button><button data-k="modo:iv" aria-pressed="${iv}">IVs</button></div><div class="hx"></div><p class="gc-nota">${iv?'Se sortean al conseguir la carta: de 0 a 31':'A nivel '+c.nivel}</p></section>
+      B.innerHTML=`${Piezas.panelTr(c.especieId,c.tr)}<section class="gc-pan"><div class="gc-dos-b"><button data-k="modo:stats" aria-pressed="${!iv}">Estadísticas</button><button data-k="modo:iv" aria-pressed="${iv}">IVs</button></div><div class="hx"></div><p class="gc-nota">${iv?'Se sortean al conseguir la carta: de 0 a 31':'A nivel '+c.nivel}</p></section>
         <section class="gc-pan gc-fil2"><div><small>Naturaleza</small><b>${esc(nat.n)}</b><p>${nat.u?`Más ${ST[nat.u].replace(/^A(?=t)/,'a').replace(/^[DV]/,x=>x.toLowerCase())}, menos ${ST[nat.d].replace(/^A(?=t)/,'a').replace(/^[DV]/,x=>x.toLowerCase())}`:'No cambia nada'}</p></div>
           <div><small>Habilidad${c.habSlot==='o'?' oculta':''}</small><b>${esc(a.n)}</b><p>${esc(a.d)}${a.hecho?'':' (todavía sin efecto)'}</p></div>
           <div class="ob">${o?obj(c.objeto,1):''}<div><small>Objeto</small><b>${o?esc(o.n):'Ninguno'}</b>${o?`<p>${esc(o.d)}</p>`:hay?'':'<p>No tienes objetos para equipar</p>'}</div><div class="bs">${hay?`<button class="rel azul" data-k="equipa">${o?'Cambiar':'Equipar'}</button>`:''}${o?'<button class="rel azul" data-k="quita">Quitar</button>':''}</div></div></section>
         <div class="gc-dos-r"><button class="rel azul" data-k="candado" aria-pressed="${!!c.bloqueado}">${ic(c.bloqueado?'candado':'abierto')} ${c.bloqueado?'Desbloquear':'Bloquear'}</button><button class="rel azul" data-k="compa" aria-pressed="${P().companero===c.id}">${P().companero===c.id?ic('compa'):uno('compaV','#c4cdf5')} Compañero</button></div>
         <p class="gc-nota">Conseguida el ${esc(c.obtenidoEn.split('-').reverse().map(Number).join('/'))}${origen(c.origen)?' · '+esc(origen(c.origen)):''}</p>`;
-      B.querySelector('.hx').append(hexagono(v,iv?31:Math.max(12,...EJES.map(k=>v[k]))*1.08,iv?'#5fd96a':'#5fb8ff',iv?{}:nat));
+      B.querySelector('.hx').append(hexagono(v,iv?31:Math.max(12,...EJES.map(k=>v[k]))*1.08,iv?'#5fd96a':'#5fb8ff',iv?{}:nat));if(c.tr){X.apoya(B);Piezas.pintaTr(B,X.apoya)}
     }
     async function equipar(c){
       const L=HabCarta.objetosEquipables().filter(k=>X.tengo(k)>0);

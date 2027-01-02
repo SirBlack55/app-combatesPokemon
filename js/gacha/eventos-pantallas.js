@@ -1,10 +1,11 @@
 // PANTALLAS DE EVENTOS del gacha: la lista por tipo, las fases de cada uno, sus misiones, la elección de equipo y el combate.
 // El combate usa el simulador: monta las cartas como Pokémon temporales (TY['ev-...']), cambia a su pantalla,
 // y al terminar (gancho alTerminarCombate) vuelve aquí, da el premio y guarda.
-// Cada evento puede tener misiones propias (el botón solo sale si Eventos.tieneMisiones(ev)). Un rival puede llevar hpMult (vida ×N, jefes).
+// Cada evento puede tener misiones propias (el botón solo sale si Eventos.tieneMisiones(ev)). Un rival puede llevar hpMult (vida ×N, jefes) y tr (se transforma, pero no siempre).
+// De los tuyos solo se transforman las Cartas Mega, Giga y Tera: cartas-tr.js dice qué puede hacer cada una.
 // Necesita: eventos.js + eventos-datos.js, piezas.js, cartas.js y caja-pantallas.js; js/modos/gacha.js le pasa sus funciones (X). Estilos: css/gacha.css.
 const GachaEventos=(()=>{
-  const{ic,esc,obj,premios,carta,cartel,barra,ventana,avisa,suena,tipo}=Piezas,{rz}=Cartas;
+  const{ic,esc,obj,premios,carta,cartel,barra,ventana,avisa,suena,tipo,sello,trClase,trColor}=Piezas,{rz}=Cartas;
   const DIB_TIPO={farmeo:'<i class="gc-ob" style="--x:3;--y:3;--z:1"></i>',historia:ic('datos'),desafio:ic('eventos')};
   function crear(X){
     const P=()=>X.partida(),C=()=>X.cue(),hoy=()=>X.hoy(),busca=id=>EVENTOS.find(e=>e.id===id),F=GachaCaja.filtro();F.orden='nivel';
@@ -23,14 +24,15 @@ const GachaEventos=(()=>{
 
     // ---------- Un evento y sus fases ----------
     const cuanto=d=>d.min===d.max?d.min:d.min+'-'+d.max,cosas=f=>`<span class="gc-prs">${(f.drop||[]).map(d=>`<span class="gc-pr" title="${esc(objetoNombre(d.o))}">${obj(d.o)}<b>${cuanto(d)}</b>${(d.prob??1)<1?`<small>${Math.round(d.prob*100)} %</small>`:''}</span>`).join('')}</span>`;
-    const rival=r=>`<span class="gc-riv" style="${Piezas.tono(Cartas.tipos(r.esp)[0])}"><span class="f">${Equipos.cara(r.esp)}</span><b>Nv ${r.nivel}</b>${r.hpMult>1?`<em>Vida ×${r.hpMult}</em>`:''}</span>`;
+    const marca=tr=>tr?`<i class="t" title="${esc(CartaTr.corto(tr))}">${sello(tr)}</i>`:'';
+    const rival=r=>`<span class="gc-riv ${trClase(r.tr)}" style="${Piezas.tono(Cartas.tipos(r.esp)[0])}${trColor(r.tr)}"><span class="f">${Equipos.cara(r.esp)}</span><b>Nv ${r.nivel}</b>${marca(r.tr)}${r.hpMult>1?`<em>Vida ×${r.hpMult}</em>`:''}</span>`;
     function evento(v,volver){
       const ev=typeof v==='string'?busca(v):v;if(!ev)return abrir();tipoActual=ev.tipo;const dis=Eventos.disponible(ev,hoy()),pend=Eventos.tieneMisiones(ev)?Eventos.misionesPendientes(P(),ev,hoy()):0;
       X.pon({t:esc(ev.nombre.replace(/^Jefe de prueba: /,'Jefe: ')),c:'fases',n:'eventos',atras:()=>abrir(),h:`<div class="gc-lis"><p class="gc-sub">${esc(ev.desc)}</p>${dis?'':`<p class="gc-nota mal">Hoy está cerrado. Abre: ${Eventos.diasTexto(ev)}</p>`}
         ${Eventos.tieneMisiones(ev)?`<button class="rel ${pend?'oro':'azul'} gc-an" data-k="misiones">${ic('misiones')} Misiones del evento${pend?` · ${pend} por reclamar`:''}</button>`:''}
         ${ev.fases.map((f,i)=>{const lock=!Eventos.desbloqueada(P(),ev,i,hoy()),rest=Eventos.intentosRestantes(P(),ev,f,hoy()),vic=Eventos.estado(P(),ev,hoy()).victorias[f.id]||0;
           return`<section class="gc-fase ${lock?'lock':''}"><header><i>${'<b></b>'.repeat(i+1)}</i><h3>${esc(f.nombre)}</h3>${vic?`<span class="hecho">${Piezas.uno('si','#7dff6a')} Superada</span>`:lock?`<span>${ic('candado',1)} Supera la anterior</span>`:''}</header>
-            <div class="r">${f.rivales.map(rival).join('')}</div><div class="p"><small>Premios</small>${cosas(f)}${!vic&&f.primera?`<small>La primera vez</small>${premios(f.primera)}`:''}</div>
+            <div class="r">${f.rivales.map(rival).join('')}</div>${f.rivales.filter(r=>r.tr).map(r=>`<p class="gc-trs">${esc(CartaTr.avisa(r.esp,r.tr))}</p>`).join('')}<div class="p"><small>Premios</small>${cosas(f)}${!vic&&f.primera?`<small>La primera vez</small>${premios(f.primera)}`:''}</div>
             <div class="b"><p>${f.equipo===1?'Va una carta':`Hasta ${f.equipo} cartas`}<br>${f.intentosDia==null?'Sin límite de intentos':rest?`Quedan ${rest} de ${f.intentosDia} hoy`:'Vuelve mañana'}</p><button class="rel ${lock||!dis||rest<=0?'no':'oro'}" data-k="equipo:${i}"${lock||!dis||rest<=0?' disabled':''}>¡Combatir!</button></div></section>`}).join('')}</div>`,
         k:{misiones:()=>misionesEv(ev),equipo:i=>equipo(ev,ev.fases[+i])}});
     }
@@ -52,7 +54,7 @@ const GachaEventos=(()=>{
           solo:()=>{ids=[...P().box].sort((a,b)=>b.nivel-a.nivel||Cartas.fuerza(b)-Cartas.fuerza(a)).slice(0,max).map(c=>c.id);upd()},ya:()=>{if(!ids.length){suena('nada');avisa('Elige al menos una carta','mal');return}ultimo[clave]=[...ids];combatir(ev,f,ids.map(id=>P().box.find(c=>c.id===id)))}}});
       const M=C().querySelector('.gc-frente .m'),Gr=C().querySelector('.gc-g'),i=C().querySelector('.gc-bus input');
       const lista=()=>{Gr.innerHTML=GachaCaja.aplica(P().box,F,P()).map(c=>carta(c,{k:'carta:'+c.id,c:ids.includes(c.id)?'sel':''})).join('')};
-      const upd=()=>{M.innerHTML=Array.from({length:max},(_,j)=>{const c=P().box.find(x=>x.id===ids[j]);return c?`<button class="gc-riv mio" data-k="carta:${c.id}" style="${Piezas.tono(Cartas.tipos(c.especieId)[0])}" aria-label="Quitar a ${esc(Cartas.nombre(c.especieId))}"><span class="f">${Equipos.cara(c.especieId)}</span><b>Nv ${c.nivel}</b></button>`:`<span class="gc-riv vacio">${Pixel.ic('mas','#8b7cc0')}</span>`}).join('');
+      const upd=()=>{M.innerHTML=Array.from({length:max},(_,j)=>{const c=P().box.find(x=>x.id===ids[j]);return c?`<button class="gc-riv mio ${trClase(c.tr)}" data-k="carta:${c.id}" style="${Piezas.tono(Cartas.tipos(c.especieId)[0])}${trColor(c.tr)}" aria-label="Quitar a ${esc(Cartas.nombre(c.especieId))}"><span class="f">${Equipos.cara(c.especieId)}</span><b>Nv ${c.nivel}</b>${marca(c.tr)}</button>`:`<span class="gc-riv vacio">${Pixel.ic('mas','#8b7cc0')}</span>`}).join('');
         for(const e of Gr.children)e.classList.toggle('sel',ids.includes(e.dataset.k.slice(6)));const b=C().querySelector('[data-k=ya]');b.classList.toggle('oro',!!ids.length);b.classList.toggle('no',!ids.length)};
       i.oninput=()=>{F.busca=i.value.trim();lista()};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};F.busca='';i.value='';lista();upd();
     }
@@ -70,11 +72,12 @@ const GachaEventos=(()=>{
     async function combatir(ev,f,cartas){
       if(!Eventos.gastarIntento(P(),ev,f,hoy())){evento(ev);return}
       await X.guardar();
-      X.pon({t:esc(f.nombre),c:'espera',n:'eventos',solo:true,atras:()=>{},h:`<div class="gc-frente gr"><div class="r">${f.rivales.map(rival).join('')}</div><b>VS</b><div class="m">${cartas.map(c=>rival({esp:c.especieId,nivel:c.nivel})).join('')}</div></div><div class="gc-car-g">${Maquina.icono('SSR',17,3)}<p>Preparando el combate…</p></div>`});
+      X.pon({t:esc(f.nombre),c:'espera',n:'eventos',solo:true,atras:()=>{},h:`<div class="gc-frente gr"><div class="r">${f.rivales.map(rival).join('')}</div><b>VS</b><div class="m">${cartas.map(c=>rival({esp:c.especieId,nivel:c.nivel,tr:c.tr})).join('')}</div></div><div class="gc-car-g">${Maquina.icono('SSR',17,3)}<p>Preparando el combate…</p></div>`});
       try{
         const mios=[],riv=[];
-        for(let i=0;i<cartas.length;i++){const c=cartas[i];mios.push({...await montar('ev-m'+i,c.especieId,c.nivel,c.ivs,c.naturaleza,c.arquetipo,1,c.habilidad||null,c.objeto||null),cid:c.id})}
-        for(let i=0;i<f.rivales.length;i++){const r=f.rivales[i];riv.push(await montar('ev-r'+i,r.esp,r.nivel,Eventos.IVS_RIVAL,null,r.arq,r.hpMult||1,r.hab||null,r.obj||null))}
+        for(let i=0;i<cartas.length;i++){const c=cartas[i];mios.push({...await montar('ev-m'+i,c.especieId,c.nivel,c.ivs,c.naturaleza,c.arquetipo,1,c.habilidad||null,c.objeto||null),...CartaTr.casilla(c.tr),cid:c.id})}
+        for(let i=0;i<f.rivales.length;i++){const r=f.rivales[i];riv.push({...await montar('ev-r'+i,r.esp,r.nivel,Eventos.IVS_RIVAL,null,r.arq,r.hpMult||1,r.hab||null,r.obj||null),...CartaTr.casillaRival(r.tr)})}
+        await Promise.all([...cartas.map(c=>[c.especieId,c.tr]),...f.rivales.map(r=>[r.esp,r.tr])].flatMap(([id,tr])=>{const d=CartaTr.dato(id,tr);return d&&d.forma&&!d.cuando?[cargaForma(d.forma),cargaForma(id)]:[]})).catch(()=>{});   // su otra forma, ya bajada
         const claves=new Set([...mios,...riv].map(x=>x.t));
         combate={ev,f,claves,ids:cartas.map(c=>c.id)};TM=[mios,riv];
         alTerminarCombate=w=>{

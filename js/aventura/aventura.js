@@ -2,7 +2,7 @@
 // Lo que se guarda (todo JSON):
 //   partida = {version:2, region, nombre, contador, pokes:[{uid,especieId,nivel,xp,genero,movs,tera?,obj?}], equipo:[uid...] (máx. 6),
 //              objetos:{pokeball:n,...}, dinero, medallas:[], nodo (dónde estás), visitados:{id:1}, vencidos:{'nodo:e0':1,'nodo:gim':1},
-//              hallazgos:{nodo:1}, enc:{id,nv,tera?} (salvaje en curso), pendCaptura:{id,nv,tera?}|null, stats:{combates,capturas,derrotas}}
+//              hallazgos:{nodo:1}, enc:{id,nv,tera?} (salvaje en curso), pendCaptura:{id,nv,tera?}|null, stats:{combates,capturas,derrotas}, prueba? (1 = con los objetos clave de prueba)}
 //   de cada Pokémon: movs = sus ataques (de uno a cuatro claves de la PokéAPI) · tera = su teratipo, si no es el primero de sus tipos · obj = la megapiedra elegida, si tiene varias
 // Las funciones que necesitan datos del juego reciben `ctx`:
 //   {Experiencia, grupoDe(id), EVOLUCIONES, rateDe(id), rz(id), ataques, piedras(id)}   (rz = rareza 'N'..'LR' · piedras = las megapiedras de una especie)
@@ -54,14 +54,17 @@ const Aventura=(()=>{
     return run;
   }
 
-  // Al abrir una partida: le pone al día lo que le falte si es de una versión anterior. Devuelve los objetos clave que se le deben (de los rivales a los que ya había ganado)
-  function alDia(run,R,ctx){
+  // Al abrir una partida: le pone al día lo que le falte si es de una versión anterior. regiones = todas. Devuelve los objetos clave que cambian: {da, quita}
+  //  · da: los de los rivales a los que ya había ganado · quita: los que no ha ganado a nadie (en las v1.0.107 y 1.0.108 los daba Kanto). Los de prueba (run.prueba) se quedan
+  function alDia(run,regiones,ctx){
     run.stats=run.stats||{combates:0,capturas:0,derrotas:0};
     for(const p of run.pokes)if(!Array.isArray(p.movs)||!p.movs.length)p.movs=ctx.ataques.mejores(p.especieId,p.nivel);   // antes todos llevaban los más fuertes, al nivel que fuera
-    const debe={};
-    for(const[id,n]of Object.entries(R.nodos))[...(n.entrenadores||[]).map((t,i)=>['e'+i,t]),...(n.gimnasio?[['gim',n.gimnasio]]:[])].forEach(([k,t])=>{
-      if(run.vencidos[id+':'+k])for(const o in t.premio||{})if(CFG.claves[o]&&!tengo(run,o)){debe[o]=1;dar(run,{[o]:1})}});
-    return Object.keys(debe);
+    const suyos=new Set();
+    for(const R of regiones)for(const[id,n]of Object.entries(R.nodos))[...(n.entrenadores||[]).map((t,i)=>['e'+i,t]),...(n.gimnasio?[['gim',n.gimnasio]]:[])].forEach(([k,t])=>{
+      if(run.vencidos[id+':'+k])for(const o in t.premio||{})if(CFG.claves[o])suyos.add(o)});
+    const da=[...suyos].filter(o=>!tengo(run,o)),quita=run.prueba?[]:Object.keys(CFG.claves).filter(o=>tengo(run,o)&&!suyos.has(o));
+    for(const o of da)dar(run,{[o]:1});for(const o of quita)delete run.objetos[o];
+    return{da,quita};
   }
 
   // ---------- Ataques ----------

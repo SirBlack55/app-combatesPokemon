@@ -70,7 +70,8 @@ function teraUtil(m){const t=teraDe(m),r=m.tg;if(esTerapagos(m)||esOgerpon(m))re
  if(m.dead||m.lab)return;
  if(m.teraOn==='stellar'&&esTerapagos(m)&&m.forma!=='terapagos-stellar'&&!m.formaPend)cambiaForma(m,'terapagos-stellar',{silencio:1});
  if(!TERA_CFG.ia||m.ctrl==='jugador'||MEGA_ANIM||!puedeTera(m))return;const e=T-(m.entT||0);if(e<TERA_CFG.iaEspera)return;
- if(teraUtil(m)>0||(e>TERA_CFG.iaTarde&&rnd()<.004))teracristaliza(m)}}
+ const q=teraUtil(m),ya=m.u&&m.u.mec&&m.u.mec.tera==='ya';   // 'ya' (permisos.js): es lo suyo, así que lo hace en cuanto puede salvo que le venga mal, y a los 4 s en cualquier caso
+ if(q>0||ya&&(q>-1||e>4)||(e>TERA_CFG.iaTarde&&rnd()<.004))teracristaliza(m)}}
 // ---- Lo que se ve (la escena, el sprite de cristal y las coronas) está en js/transformaciones/tera.js y tera-coronas.js ----
 let spriteTera=()=>null;   // spriteTera(imagen, tipo) → sprite de cristal
 // ---- Interfaz: estado en el HUD, botón TERA y tecla T ----
