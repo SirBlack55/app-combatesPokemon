@@ -8,7 +8,6 @@ const TilesMD=(()=>{
   const TILESETS={
     'valle-yermo':{src:'img/mazmorras/tilesets/valle-yermo.png',agua:24,m1:[1,100,102,201,101],m2:[1,100,102,201,101]},
     'pradera-celebi':{src:'img/mazmorras/tilesets/praderaCelebi.png',agua:21,m1:[1,103,100,102,201,101],m2:[101]},
-    'valle-nubes':{src:'img/mazmorras/tilesets/valle-nubes.png',agua:24,m1:[1,100,102,201,101],m2:[1,100,102,201,101]},   // a prueba: para quitarlo, borrar esta línea y su imagen
   };
   const X0=9,Y0=163,P=25,T=24;   // origen de la rejilla, paso y tamaño de cada tile en la hoja
   // Vecinos iguales (bits N=1 NE=2 E=4 SE=8 S=16 SO=32 O=64 NO=128) → columna*100+fila dentro del bloque de 3 columnas.
