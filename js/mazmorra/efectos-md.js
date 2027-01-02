@@ -112,7 +112,7 @@ const EfectosMD=M=>{
     return false;
   }
   function finFuria(E,u){const f=v(u,'furia');if(!f)return;quita(E,u,'furia');if(f.conf&&u.vivo&&!E.fin){msg(E,`${u.nombre} está agotado.`);M.ponEstado(E,u,'cnf',false)}}
-  function apunta(E,u,m){if(M.objetivosDir(E,u,m,u.dir).length)return;for(let d=0;d<8;d++)if(M.objetivosDir(E,u,m,d).length){u.dir=d;E.ev.push({k:'gira',u:u.uid,dir:d});return}}
+  function apunta(E,u,m){m={...m,soloVe:true};if(M.objetivosDir(E,u,m,u.dir).length)return;for(let d=0;d<8;d++)if(M.objetivosDir(E,u,m,d).length){u.dir=d;E.ev.push({k:'gira',u:u.uid,dir:d});return}}
   function noActua(E,u){   // enamorado: la mitad de las veces no ataca
     if(v(u,'inf')&&rnd(E)<.5){texto(E,u,'💕','#f9a8d4');msg(E,`${u.nombre} está enamorado y no ataca.`);return true}
     if(u.sinTurno){u.sinTurno=false;msg(E,`${u.nombre} pierde el turno.`);return true}

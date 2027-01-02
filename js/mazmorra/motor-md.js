@@ -39,6 +39,10 @@ const MotorMD=(()=>{
   const ocupante=(E,x,y)=>E.unidades.find(u=>u.vivo&&u.x===x&&u.y===y);
   const cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
   const visible=(E,a,b)=>{const ra=salaDe(E,a.x,a.y);return(ra>=0&&ra===salaDe(E,b.x,b.y))||cheb(a,b)<=2};
+  // Lo que ve alguien desde su casilla: la sala entera con su borde o, en un pasillo, dos casillas alrededor. Lo usan la niebla, el minimapa y lo de abajo
+  const seVe=(E,a,x,y)=>{const r=E.mapa.salas[salaDe(E,a.x,a.y)];return r?x>=r.x-1&&y>=r.y-1&&x<=r.x+r.w&&y<=r.y+r.h:Math.abs(a.x-x)<=2&&Math.abs(a.y-y)<=2};
+  // Con niebla (E.niebla) nadie ataca por su cuenta a quien no está a la vista. Manda lo que ve el de tu equipo: así no te pegan desde donde no puedes ver
+  const aLaVista=(E,a,b)=>!E.niebla||(a.bando==='eq'?seVe(E,a,b.x,b.y):seVe(E,b,a.x,a.y));
   const lider=E=>E.equipo.find(u=>u.lider);
   const rival=(a,b)=>a.bando!==b.bando&&a.bando!=='cliente'&&b.bando!=='cliente';   // los clientes de las misiones no luchan
   const vivos=(E,bando)=>E.unidades.filter(u=>u.vivo&&(!bando||u.bando===bando));
@@ -126,10 +130,9 @@ const MotorMD=(()=>{
     if(celda(E,x,y)!==1||(x===E.mapa.escalera.x&&y===E.mapa.escalera.y)||E.objetos.some(o=>o.x===x&&o.y===y)||E.trampas.some(o=>o.x===x&&o.y===y)||ocupante(E,x,y)||Math.max(Math.abs(x-L.x),Math.abs(y-L.y))<=2)return;
     E.trampas.push({x,y,k:ks[k],vista:false});
   }
-  function ver(E){   // casillas descubiertas (minimapa): la sala entera o 2 casillas alrededor en los pasillos
-    const L=lider(E),{ancho:W,salas}=E.mapa,s=salaDe(E,L.x,L.y);
-    const marca=(x0,y0,x1,y1)=>{for(let y=Math.max(0,y0);y<=Math.min(E.mapa.alto-1,y1);y++)for(let x=Math.max(0,x0);x<=Math.min(W-1,x1);x++)E.vistos[y*W+x]=1};
-    if(s>=0){const r=salas[s];marca(r.x-1,r.y-1,r.x+r.w,r.y+r.h)}else marca(L.x-2,L.y-2,L.x+2,L.y+2);
+  function ver(E){   // apunta en E.vistos las casillas que ve el líder (para la niebla y el minimapa)
+    const L=lider(E),{ancho:W,alto:H}=E.mapa;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!E.vistos[y*W+x]&&seVe(E,L,x,y))E.vistos[y*W+x]=1;
   }
 
   // ---- acción del jugador ----
@@ -197,14 +200,14 @@ const MotorMD=(()=>{
   }
 
   // ---- ataques ----
-  // Recorrido de un ataque en línea: casillas que cruza, rival al que da (o null) y si lo corta una pared
+  // Recorrido de un ataque en línea: casillas que cruza, rival al que da (o null) y si lo corta una pared. m.soloVe = como si los que tapa la niebla no estuvieran
   function trayecto(E,u,m,dir){
     const[dx,dy]=DIRS[dir],max=m.rng?m.rng:m.alc==='frente'?1:ALCANCE[m.alc]||1,casillas=[];
     let x=u.x,y=u.y;
     for(let k=1;k<=max;k++){
       if(!diagOk(E,x,y,dir)||celda(E,x+dx,y+dy)===0)return{casillas,obj:null,pared:true};
       x+=dx;y+=dy;casillas.push([x,y]);
-      const o=ocupante(E,x,y);if(o&&o.vivo&&rival(u,o))return{casillas,obj:o,pared:false};   // los proyectiles atraviesan a los aliados
+      const o=ocupante(E,x,y);if(o&&o.vivo&&rival(u,o)&&(!m.soloVe||aLaVista(E,u,o)))return{casillas,obj:o,pared:false};   // los proyectiles atraviesan a los aliados
     }
     return{casillas,obj:null,pared:false};
   }
@@ -214,16 +217,16 @@ const MotorMD=(()=>{
     if(m.alc==='sala')return E.unidades.filter(o=>riv(o)&&visible(E,u,o));
     const o=trayecto(E,u,m,dir).obj;return o?[o]:[];
   }
-  function apuntar(E,u,m){   // si delante no hay nadie, se gira solo hacia un rival al que pueda dar (apuntado automático)
-    if(m.alc==='yo'||m.alc==='sala'||objetivosDir(E,u,m,u.dir).length)return;
+  function apuntar(E,u,m){   // si delante no hay nadie a la vista, se gira solo hacia un rival al que pueda dar (apuntado automático)
+    const m2={...m,soloVe:true};if(m.alc==='yo'||m.alc==='sala'||objetivosDir(E,u,m2,u.dir).length)return;
     let mejor=-1,dist=99;
-    for(let d=0;d<8;d++){const o=objetivosDir(E,u,m,d)[0];if(o&&cheb(u,o)<dist){dist=cheb(u,o);mejor=d}}
+    for(let d=0;d<8;d++){const o=objetivosDir(E,u,m2,d)[0];if(o&&cheb(u,o)<dist){dist=cheb(u,o);mejor=d}}
     if(mejor>=0){u.dir=mejor;E.ev.push({k:'gira',u:u.uid,dir:mejor})}
   }
   // Eficacia de un ataque ANTES de usarlo: lista (sin repetir, de más a menos) de lo que haría a quien le daría ahora mismo,
-  // contando el apuntado automático. Vacía si no le daría a nadie o no es un ataque de daño.
+  // contando el apuntado automático. Vacía si no le daría a nadie (que se vea) o no es un ataque de daño.
   function prevision(E,u,m){
-    if(!m||m.cat==='sta'||m.alc==='yo')return[];
+    if(!m||m.cat==='sta'||m.alc==='yo')return[];m={...m,soloVe:true};
     let bs=objetivosDir(E,u,m,u.dir);
     if(!bs.length&&m.alc!=='sala'){let dist=99;for(let d=0;d<8;d++){const o=objetivosDir(E,u,m,d)[0];if(o&&cheb(u,o)<dist){dist=cheb(u,o);bs=[o]}}}
     const m2={...m,t:X.tipo(E,u,m)};return[...new Set(bs.map(b=>X.eficacia(E,u,b,m2)))].sort((a,b)=>b-a);
@@ -397,7 +400,7 @@ const MotorMD=(()=>{
     E.mochila.splice(i,1);E.ev.push({k:'mochila'});
     if(ef.lanzar){
       const m={alc:'rayo'};apuntar(E,u,m);const b=objetivosDir(E,u,m,u.dir)[0],[dx,dy]=DIRS[u.dir];
-      E.ev.push({k:'msg',s:`${u.nombre} lanza ${d.n}.`});E.ev.push({k:'lanza',u:u.uid,dir:u.dir,a:b?[b.x,b.y]:trayecto(E,u,{alc:'proyectil'},u.dir).casillas.pop()||[u.x+dx*.5,u.y+dy*.5],icono:d.icono});
+      E.ev.push({k:'msg',s:`${u.nombre} lanza ${d.n}.`});E.ev.push({k:'lanza',u:u.uid,dir:u.dir,a:b?[b.x,b.y]:trayecto(E,u,{alc:'proyectil'},u.dir).casillas.pop()||[u.x+dx*.5,u.y+dy*.5],icono:d.icono,da:b?b.uid:null});
       if(b){b.hp=Math.max(0,b.hp-ef.lanzar);E.ev.push({k:'dano',u:b.uid,d:ef.lanzar,hp:b.hp,ef:1});E.ev.push({k:'msg',s:`${b.nombre} recibe ${ef.lanzar} de daño.`});if(b.hp<=0)debilitar(E,b,u)}
       else E.ev.push({k:'msg',s:'No le ha dado a nadie.'});
       return true;
@@ -524,11 +527,11 @@ const MotorMD=(()=>{
     const cands=[];
     for(let d=0;d<8;d++)for(const o of [{i:-1,m:NORMAL},...ops]){
       if(o.m.alc==='yo'||o.m.alc==='sala')continue;
-      const b=objetivosDir(E,u,o.m,d)[0];if(b&&o.m.cat==='sta'&&o.m.ef&&o.m.ef.a&&!o.m.ef.o&&b.est)continue;   // no repite un estado que ya tiene
+      const b=objetivosDir(E,u,o.m,d)[0];if(b&&!aLaVista(E,u,b))continue;if(b&&o.m.cat==='sta'&&o.m.ef&&o.m.ef.a&&!o.m.ef.o&&b.est)continue;   // no repite un estado que ya tiene
       if(b&&X.mala(E,u,o.m,b))continue;
       if(b)cands.push({d,i:o.i,m:o.m,b,v:o.m.cat==='sta'?8:valor(o.m,b)});
     }
-    for(const o of ops)if(o.m.alc==='sala'){const bs=objetivosDir(E,u,o.m,u.dir);if(bs.length&&!X.mala(E,u,o.m,bs[0]))cands.push({d:u.dir,i:o.i,m:o.m,b:bs[0],v:o.m.cat==='sta'?6:bs.reduce((s,b)=>s+valor(o.m,b),0)})}
+    for(const o of ops)if(o.m.alc==='sala'){const bs=objetivosDir(E,u,o.m,u.dir).filter(b=>aLaVista(E,u,b));if(bs.length&&!X.mala(E,u,o.m,bs[0]))cands.push({d:u.dir,i:o.i,m:o.m,b:bs[0],v:o.m.cat==='sta'?6:bs.reduce((s,b)=>s+valor(o.m,b),0)})}
     const foco=cands.filter(c=>X.v(c.b,'foco'));if(foco.length)cands.splice(0,cands.length,...foco);   // Señuelo
     if(!cands.length)return false;
     let c;
@@ -563,7 +566,7 @@ const MotorMD=(()=>{
   const X=EfectosMD({DIRS,rnd,ri,elige,cheb,visible,rival,vivos,efic,ocupante,pisable,diagOk,celda,salaDe,lider,stat,mul,calcStats,nuevoMov,libreCerca,
     objetivosDir,etapas,curar,debilitar,ponEstado,curaEstado,golpear,golpeFijo,ejecuta,llega,teletransporta,ia});
 
-  const API={X,restaura:X.restaura,rival,nivelMov,USOS_NIVEL,DIRS,NORMAL,ALCANCE,MAX_EQUIPO,nuevaExpedicion,accion,lider,vivos,movsIniciales,calcStats,objetivosDir,trayecto,prevision,mejorEficacia,xpTotal,nivelPorXp,celda,crearUnidad,nuevoMov,libreCerca,ponEstado};
+  const API={X,restaura:X.restaura,rival,nivelMov,USOS_NIVEL,DIRS,NORMAL,ALCANCE,MAX_EQUIPO,nuevaExpedicion,accion,lider,vivos,seVe,ver,movsIniciales,calcStats,objetivosDir,trayecto,prevision,mejorEficacia,xpTotal,nivelPorXp,celda,crearUnidad,nuevoMov,libreCerca,ponEstado};
   return API;
 })();
 if(typeof module!=='undefined')module.exports=MotorMD;

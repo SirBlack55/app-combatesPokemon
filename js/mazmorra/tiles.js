@@ -6,9 +6,9 @@ const TilesMD=(()=>{
   // agua = primera columna del bloque de agua (24 si la hoja tiene la columna 'Unused ground', 21 si no la tiene)
   // m1/m2 = piezas de muro que tienen variante en "Wall Alt. 1" y "Wall Alt. 2" (las que están vacías en la hoja no se usan)
   const TILESETS={
-    'valle-yermo':{n:'Valle Yermo',src:'img/mazmorras/tilesets/valle-yermo.png',agua:24,m1:[1,100,102,201,101],m2:[1,100,102,201,101]},
-    'pradera-celebi':{n:'Pradera del Tiempo',src:'img/mazmorras/tilesets/praderaCelebi.png',agua:21,m1:[1,103,100,102,201,101],m2:[101]},
-    'central':{n:'Central Abandonada',src:'img/mazmorras/tilesets/central.png',capas:typeof TILES_CENTRAL!=='undefined'?TILES_CENTRAL:null},   // dibujado por nosotros: docs/dibujos/central.py
+    'valle-yermo':{n:'Valle Yermo',src:'img/mazmorras/tilesets/valle-yermo.png',agua:24,m1:[1,100,102,201,101],m2:[1,100,102,201,101],niebla:['#0a0919','#100f26','#181633','#28264c']},
+    'pradera-celebi':{n:'Pradera del Tiempo',src:'img/mazmorras/tilesets/praderaCelebi.png',agua:21,m1:[1,103,100,102,201,101],m2:[101],niebla:['#04121a','#071a22','#0b262f','#163a44']},
+    'central':{n:'Central Abandonada',src:'img/mazmorras/tilesets/central.png',capas:typeof TILES_CENTRAL!=='undefined'?TILES_CENTRAL:null,niebla:['#070b17','#0b1120','#121b2e','#213149']},   // dibujado por nosotros: docs/dibujos/central.py
   };
   const X0=9,Y0=163,P=25,T=24;   // origen de la rejilla, paso y tamaño de cada tile en la hoja
   // Vecinos iguales (bits N=1 NE=2 E=4 SE=8 S=16 SO=32 O=64 NO=128) → columna*100+fila dentro del bloque de 3 columnas.

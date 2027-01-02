@@ -16,7 +16,7 @@ const PanelPruebas=(()=>{
   }
   const guarda=()=>{try{localStorage.setItem(K,JSON.stringify({...cfg,ops:MundoPruebas.ops}))}catch(e){}};
 
-  const OPS=[['ppInf','PP infinitos'],['aciertan','Los ataques nunca fallan'],['criticos','Siempre críticos'],['sinHambre','Sin hambre'],['responden','Los muñecos atacan'],['reclutan','Reclutar siempre']];
+  const OPS=[['ppInf','PP infinitos'],['aciertan','Los ataques nunca fallan'],['criticos','Siempre críticos'],['sinHambre','Sin hambre'],['responden','Los muñecos atacan'],['reclutan','Reclutar siempre'],['niebla','Niebla']];
   // abre(ctx): ctx={E, raiz, listo(rehacer)} · listo() cierra el panel y vuelve a pintar el mapa con los cambios
   function abre({E,raiz,listo,cierra}){
     const{sinEmoji,tono,obj}=PiezasMD,M=MundoPruebas,L=MotorMD.lider(E),p=document.createElement('div');p.className='md-ven pp';
@@ -83,7 +83,7 @@ const PanelPruebas=(()=>{
       else if(a==='nivel')poke(L.id,+v);
       else if(a==='ir'){M.irA(E,v);hecho()}
       else if(a==='deco'){E.maz.tileset=cfg.deco=v;guarda();p.remove();listo('deco')}
-      else if(a==='op'){M.ops[v]=!M.ops[v];guarda();pinta()}
+      else if(a==='op'){M.ops[v]=!M.ops[v];if(v==='niebla')M.ponNiebla(E);guarda();pinta()}
       else if(a==='curar'){M.curar(E);hecho()}
       else if(a==='rival'){M.rival(E,MotorMD);hecho()}
       else if(a==='comp'){M.companero(E,MotorMD);hecho()}

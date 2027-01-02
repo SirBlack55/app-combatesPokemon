@@ -27,7 +27,7 @@ const MundoPruebas=(()=>{
   const rejilla=(z,i,dx=2,dy=2)=>{const n=Math.floor((z.w-1)/dx)+1;return[z.x+(i%n)*dx,z.y+Math.floor(i/n)*dy]};   // sitio i dentro de una sala
 
   // Opciones del panel (todas se pueden cambiar en mitad de la prueba)
-  const ops={ppInf:true,aciertan:false,criticos:false,sinHambre:true,responden:false,reclutan:false};
+  const ops={ppInf:true,aciertan:false,criticos:false,sinHambre:true,responden:false,reclutan:false,niebla:false};
 
   function mapa(){
     const c=new Uint8Array(W*H),sala=new Int16Array(W*H).fill(-1),letreros=[],marcas=[];
@@ -59,7 +59,7 @@ const MundoPruebas=(()=>{
     ponRivales(E,A);ponJefe(E,A);ponClientes(E,A);
     const ks=Object.keys(TRAMPAS_MD);ks.forEach((k,i)=>{const[x,y]=rejilla({...Z.trampas,x:Z.trampas.x+1,y:Z.trampas.y+1,w:Z.trampas.w-2},i,3,2);E.trampas.push({x,y,k,vista:true})});
     ponObjetos(E);
-    E.vistos.fill(1);
+    E.niebla=ops.niebla;if(!ops.niebla)E.vistos.fill(1);
   }
   const ponRivales=(E,A)=>RIVALES.slice(0,2).map((id,i)=>pon(E,A,id,39,13+i*4,'enem',{casa:iz('combate'),ring:true})).filter(Boolean);
   function ponJefe(E,A){const u=pon(E,A,JEFE,39,4,'enem',{casa:iz('jefe'),jefe:true});if(u){u.st={...u.st,hp:u.st.hp*4};u.hp=u.st.hp}return u}
@@ -93,7 +93,8 @@ const MundoPruebas=(()=>{
     u.hp=u.st.hp;u.et={};u.est=null;
     const[x,y]=MotorMD.celda(E,u.x,u.y)===2?(u.x=-9,MotorMD.libreCerca(E,33,25,u)):[u.x,u.y];u.x=x;u.y=y;   // si estaba en el agua y ya no nada, a la orilla
   }
-  function irA(E,k){const u=lider(E),[a,b]=ZONAS[k].a;u.x=-9;[u.x,u.y]=MotorMD.libreCerca(E,a,b,u);u.dir=k==='alcance'?2:u.dir;E.enEscalera=false}
+  function irA(E,k){const u=lider(E),[a,b]=ZONAS[k].a;u.x=-9;[u.x,u.y]=MotorMD.libreCerca(E,a,b,u);u.dir=k==='alcance'?2:u.dir;E.enEscalera=false;MotorMD.ver(E)}
+  function ponNiebla(E){E.niebla=ops.niebla;E.vistos.fill(ops.niebla?0:1);MotorMD.ver(E)}   // al encenderla se olvida lo visto: así se prueba desde el principio
   function curar(E){for(const u of E.unidades)if(u.vivo){u.hp=u.st.hp;u.et={};u.est=null;u.amedr=u.sinTurno=false;for(const k in u.vol)MotorMD.X.quita(E,u,k);for(const m of u.movs)m.pp=m.ppMax}E.barriga=BARRIGA_MAX}
   function companero(E,A,id=COMPANERO){   // lo pone o, si ya está, lo quita
     const c=E.equipo.filter(u=>!u.lider);
@@ -109,6 +110,6 @@ const MundoPruebas=(()=>{
   // La «mazmorra» que recibe el motor. pisos infinitos: la escalera solo cambia el decorado.
   const maz=(nivel,deco)=>({id:'pruebas',nombre:'Mundo de Pruebas',pisos:Infinity,tileset:TilesMD.TILESETS[deco]?deco:Object.keys(TilesMD.TILESETS)[0],enemigos:[],niveles:[nivel,nivel],nivel,mundo:MundoPruebas});
   function escalera(E){const l=Object.keys(TilesMD.TILESETS);E.maz.tileset=l[(l.indexOf(E.maz.tileset)+1)%l.length]}
-  return{W,H,ZONAS,POR_TIPO,POR_X4,ops,mapa,puebla,turno,escalera,ids,maz,ponAtaques,cambiaLider,irA,curar,companero,rival,cercano};
+  return{W,H,ZONAS,POR_TIPO,POR_X4,ops,mapa,puebla,turno,escalera,ids,maz,ponAtaques,cambiaLider,irA,ponNiebla,curar,companero,rival,cercano};
 })();
 if(typeof module!=='undefined')module.exports=MundoPruebas;
