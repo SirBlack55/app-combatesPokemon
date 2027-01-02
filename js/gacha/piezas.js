@@ -396,7 +396,7 @@ giga:`..kk...kk..
 tera:`..kkkkkkk..
  .kwwwaabbk.
  kwwwaaabbbk
- kkkkkkkkkkk
+ kccccccccck
  .kwaaabbck.
  ..kwaabck..
  ...kaabk...
