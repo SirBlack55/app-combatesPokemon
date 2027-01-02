@@ -1,4 +1,4 @@
-// MUNDO MISTERIOSO · LA NIEBLA: lo que no has visto está tapado, lo que ya has visto queda en penumbra y se ve bien la sala en la que estás o, en un pasillo, lo de alrededor.
+// MUNDO MISTERIOSO · LA NIEBLA: lo que no has visto se adivina debajo, lo que ya has visto queda en penumbra y se ve bien la sala en la que estás o, en un pasillo, lo de alrededor.
 // Qué se ve lo decide el motor (MotorMD.seVe y E.vistos); aquí solo se dibuja. Con píxeles del tamaño de los del mapa y tonos planos: el borde es irregular, no difuminado.
 //   const N=NieblaMD.crea(mapa,tonos)        tonos = cuatro colores, del más oscuro al más claro (TILESETS[…].niebla)
 //   N.avanza(dt,vistos,x,y,quieta)           x,y = casilla del líder, con decimales mientras anda · quieta = sin movimiento
@@ -10,7 +10,8 @@ const LUZ=[2.45,3.12];     // en los pasillos: hasta cuántas casillas se ve del
 const ONDA=26,SUBE=.2,BAJA=.45;   // casillas por segundo a las que se abre una sala · segundos en aclararse y en volver a oscurecerse
 const RIZO=.5;             // cuánto de irregular es el borde
 // Cuánto tapa según la luz que llega (de más a menos luz) y con qué tono. Las dos del medio son lo ya visto; por debajo de la última, niebla cerrada
-const NIVELES=[[.86,0,0],[.68,.24,1],[.5,.47,1],[.41,.57,1],[.22,.74,2],[.1,.9,3]];
+const NIVELES=[[.86,0,0],[.68,.18,1],[.5,.34,1],[.41,.42,1],[.22,.54,2],[.1,.64,2]];
+const CERRADA=.74;         // cuánto tapa lo que no has visto (1 = no se ve nada, como en la v1.0.115)
 
 // Ruido que se repite cada 256 píxeles sin que se note la junta, de 0 a 63 y repartido por igual. capas = [ancho de la mancha, alto, peso]
 const hechos={};
@@ -31,7 +32,7 @@ function tablas(C){
  for(let l=0;l<64;l++)for(let n=0;n<64;n++){
   const q=l/63,k=q+(n/63-.5)*RIZO*Math.min(1,4*q*(1-q))*(Math.abs(q-.5)<.03?.5:1),t=NIVELES.find(v=>k>=v[0]);   // los rizos mueven los bordes y hacen jirones en lo ya visto (menos, para que no se confunda con la luz)
   B[l<<6|n]=l===63?0:!l||!t?1:t[1]?color(C[t[2]],t[1]):0}
- return[B,Uint32Array.from({length:64},(_,n)=>color(C[n<30?0:n<40?1:n<48?2:1],1))]}
+ return[B,Uint32Array.from({length:64},(_,n)=>color(C[n<30?0:n<40?1:n<48?2:1],CERRADA))]}
 const S=Float32Array.from({length:T},(_,i)=>{const u=(i+.5)/T;return u*u*(3-2*u)});
 
 function crea(mapa,tonos){

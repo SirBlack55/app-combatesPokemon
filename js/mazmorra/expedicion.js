@@ -337,10 +337,11 @@ function dibujar(dt){
  const apunta=J.shift||J.girar||J.rejilla;J.reloj=(J.reloj||0)+dt;
  if(apunta)cuadricula(g,mx,my);
  if(E.mapa.letreros)letreros(g);
- const es=E.mapa.escalera;escalera(g,es.x*T,es.y*T);
- for(const t of E.trampas)if(J.trampas.has(t.x+','+t.y))pinta(g,'t-'+t.k,t.x*T+12,t.y*T+12);
- for(const[x,y,k,n]of J.puas||[])puas(g,x*T,y*T,k,n);
- for(const o of E.objetos){sombra(g,o.x*T+12,o.y*T+19,7,2,.32);pinta(g,o.k,o.x*T+12,o.y*T+11)}
+ // La niebla deja ver el suelo y las paredes, pero la escalera, los objetos y las trampas no salen hasta que se descubren
+ const es=E.mapa.escalera,visto=(x,y)=>!E.niebla||!!E.vistos[y*E.mapa.ancho+x];if(visto(es.x,es.y))escalera(g,es.x*T,es.y*T);
+ for(const t of E.trampas)if(J.trampas.has(t.x+','+t.y)&&visto(t.x,t.y))pinta(g,'t-'+t.k,t.x*T+12,t.y*T+12);
+ for(const[x,y,k,n]of J.puas||[])if(visto(x,y))puas(g,x*T,y*T,k,n);
+ for(const o of E.objetos)if(visto(o.x,o.y)){sombra(g,o.x*T+12,o.y*T+19,7,2,.32);pinta(g,o.k,o.x*T+12,o.y*T+11)}
  // Pokémon (ordenados por altura) y, encima, el tiempo y la niebla
  const N=niebla(dt,vl),cubre=()=>{tiempo(g,mx,my);if(N)N.pinta(g,-X0/zz,-Y0/zz,(w-X0)/zz,(h-Y0)/zz)};
  const lista=E.unidades.concat(E.equipo.filter(u=>!E.unidades.includes(u))).filter(u=>J.vis[u.uid]&&!J.vis[u.uid].muerto&&asoma(u,J.vis[u.uid],dt)).sort((a,b)=>J.vis[a.uid].y-J.vis[b.uid].y);

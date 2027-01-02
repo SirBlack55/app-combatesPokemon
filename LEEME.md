@@ -120,7 +120,7 @@ Un campamento en un claro del bosque: cada sitio se toca y lleva a su pantalla. 
 * `campamento.js`: el dibujo de la base (lienzo de píxeles). Usa la hora del jugador: de noche se oscurece y el equipo duerme. Devuelve dónde ha caído cada cosa para poner los botones encima.
 * `pantallas-md.js`: equipo y box, ficha, ataques, tienda, mochila y almacén, y gremio. `gremio.js`: rangos y misiones (solo cuentas).
 * `expedicion.js`: dentro de la mazmorra (marcador, mandos, reproducción de lo que pasa y dibujo). Las reglas están en `motor-md.js`, que no dibuja nada: deja una lista de eventos y `empezar(e)` los enseña uno a uno.
-* `niebla.js`: la **niebla**. Tapa lo que no has visto, deja en penumbra lo que ya has visto y descubre entera la sala al entrar.
+* `niebla.js`: la **niebla**. Deja adivinar el suelo y las paredes de lo que no has visto (`CERRADA` dice cuánto tapa), pero no la escalera, los objetos ni los rivales; deja en penumbra lo que ya has visto y descubre entera la sala al entrar.
   * Qué se ve lo decide el motor con `seVe`: la sala con su borde o, en un pasillo, dos casillas alrededor. Lo usan también el minimapa y los ataques: con niebla (`E.niebla`), un rival no dispara a quien no puede verle.
   * El color de cada mazmorra es `niebla` en `TILESETS` (`tiles.js`): cuatro tonos, del más oscuro al más claro.
   * Se quita en Ajustes → Mundo Misterioso → Niebla. En el Mundo de Pruebas está apagada; se enciende en Pruebas → Opciones.
