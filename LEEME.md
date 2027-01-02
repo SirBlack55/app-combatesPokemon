@@ -45,7 +45,7 @@ js/
   principal.js          arranque
 docs/guia-animaciones.md   guía para crear ataques
 docs/datos/             el programa (Python) que saca qué ataques aprende cada Pokémon y a qué nivel
-docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento y los objetos de Mundo Misterioso, la máquina y el salón del Gacha, el mapa y los paisajes de la Aventura, los sellos del Idle, los castillos y campos de Duelo de Torres y los iconos del laboratorio
+docs/dibujos/           los programas (Python) que pintan las imágenes propias: el campamento, los objetos y la Central Abandonada de Mundo Misterioso, la máquina y el salón del Gacha, el mapa y los paisajes de la Aventura, los sellos del Idle, los castillos y campos de Duelo de Torres y los iconos del laboratorio
 ```
 
 ## Añadir un ataque con animación propia
@@ -126,6 +126,10 @@ Un campamento en un claro del bosque: cada sitio se toca y lleva a su pantalla. 
   * Para hacerlo sin tocar tu partida: Ajustes → Mundo Misterioso → Test de personalidad.
 * `piezas-md.js`: iconos, retratos, objetos y ventanas. Los objetos, estados y trampas están en `img/mazmorras/objetos.png` (casillas de 20 × 20; `HOJA` dice el orden; lo pinta `docs/dibujos/objetos-mazmorra.py`). Un emoji sin dibujo se pasa solo a píxeles.
 * **Una mazmorra nueva** es una entrada en `MAZMORRAS` (`datos-mazmorras.js`): sale sola en el campamento, en la lista y en las misiones. **Un objeto nuevo** va en `objetos-md.js`; su dibujo, en una casilla libre de `objetos.png` y su nombre en `HOJA`.
+* **Un tileset nuevo** va en `img/mazmorras/tilesets/` con su línea en `TILESETS` (`tiles.js`). Los hay de dos clases:
+  * Hojas de 47 casillas por material, como las de Valle Yermo y la Pradera.
+  * **Por capas**, los dibujados por nosotros: `tiles-capas.js` los pinta y mueve el agua, los rayos, las luces y los ventiladores. El primero es la Central Abandonada: lo dibuja `docs/dibujos/central.py`, que escribe la hoja y `tiles-central.js` (dónde está cada pieza y qué se mueve). Ese archivo no se cambia a mano.
+  * Todos salen solos en el Mundo de Pruebas: botón Pruebas → Decorado.
 * El mapa se dibuja siempre a un número entero de píxeles (`escala`), para que todos salgan iguales. Las formas (anillos, sombras, rayos) se pintan a píxeles con `anillo`, `aro`, `disco` y `sombra`: nada de `arc()`.
 * Los ataques se aprenden por nivel (arriba, su apartado): los enemigos salen con los de su nivel y los tuyos se cambian en la ficha. Aquí no hay megaevolución, teracristalización ni Dinamax.
 * Subir de rango sin jugar está en Ajustes → Mundo Misterioso.

@@ -10,7 +10,7 @@ const PanelPruebas=(()=>{
   function config(){
     if(cfg)return cfg;
     let g={};try{g=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
-    cfg={id:+g.id||25,nivel:Math.max(1,Math.min(100,+g.nivel||20)),nv:Math.max(1,Math.min(5,+g.nv||1)),movs:Array.isArray(g.movs)&&g.movs.length?g.movs.slice(0,4):propias().slice(-4)};
+    cfg={id:+g.id||25,nivel:Math.max(1,Math.min(100,+g.nivel||20)),nv:Math.max(1,Math.min(5,+g.nv||1)),movs:Array.isArray(g.movs)&&g.movs.length?g.movs.slice(0,4):propias().slice(-4),deco:g.deco};
     for(const k in MundoPruebas.ops)if(g.ops&&typeof g.ops[k]==='boolean')MundoPruebas.ops[k]=g.ops[k];
     return cfg;
   }
@@ -39,6 +39,7 @@ const PanelPruebas=(()=>{
         ${lista('Nivel',[5,20,50,100].map(n=>chip(n,'nivel:'+n,n===L.nivel)).join(''))}
         <label class="md-bus">${Pixel.ic('lupa','#8a7550')}<input data-b="poke" type="search" placeholder="Cambiar: nombre o número" aria-label="Cambiar de Pokémon" autocomplete="off"></label><div class="pp-ch" data-r="poke"></div></section>
         <section><h4>Ir a</h4>${lista('',Object.entries(M.ZONAS).map(([k,z])=>chip(esc(sinEmoji(z.n)),'ir:'+k)).join(''))}</section>
+        <section><h4>Decorado</h4>${lista('',Object.entries(TilesMD.TILESETS).map(([k,t])=>chip(esc(t.n),'deco:'+k,k===E.maz.tileset)).join(''))}</section>
         <section><h4>Opciones</h4>${lista('',OPS.map(([k,n])=>chip(n,'op:'+k,M.ops[k])).join(''))}</section>
         <section><h4>Acciones</h4>${lista('',chip('Curar a todos','curar')+chip('Traer un rival','rival')+chip(E.equipo.length>1?'Quitar compañeros':'Poner compañero','comp')+chip('Vaciar mochila','vaciar')+chip('Reiniciar el mundo','reiniciar'))}</section>
         <section><h4>Poner un estado</h4>${lista('A quién',chip('A mí','quien:yo',quien==='yo')+chip('Al rival más cercano','quien:rival',quien==='rival'))}
@@ -81,6 +82,7 @@ const PanelPruebas=(()=>{
       else if(a==='poke')poke(+v,L.nivel);
       else if(a==='nivel')poke(L.id,+v);
       else if(a==='ir'){M.irA(E,v);hecho()}
+      else if(a==='deco'){E.maz.tileset=cfg.deco=v;guarda();p.remove();listo('deco')}
       else if(a==='op'){M.ops[v]=!M.ops[v];guarda();pinta()}
       else if(a==='curar'){M.curar(E);hecho()}
       else if(a==='rival'){M.rival(E,MotorMD);hecho()}

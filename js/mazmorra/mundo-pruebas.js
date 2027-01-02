@@ -40,6 +40,7 @@ const MundoPruebas=(()=>{
     Object.keys(POR_TIPO).forEach((t,i)=>{const[x,y]=sitioTipo(i);letreros.push({x,y:y+.72,s:t,tipo:t,p:1})});
     Object.keys(POR_X4).forEach((t,i)=>{const[x,y]=sitioX4(i);letreros.push({x,y:y+.72,s:t,tipo:t,p:1})});
     return{ancho:W,alto:H,c,sala,salas:IDS.map(k=>{const{x,y,w,h}=ZONAS[k];return{x,y,w,h}}),letreros,marcas,
+      emblema:[ZONAS.jefe.x+ZONAS.jefe.w/2,ZONAS.jefe.y+ZONAS.jefe.h/2],   // solo sale en los tilesets que lo tienen
       inicio:{x:23,y:15,sala:iz('plaza')},escalera:{x:28,y:18,sala:iz('plaza')}};
   }
   const sitioTipo=i=>[3+(i%6)*2,12+Math.floor(i/6)*3],sitioX4=i=>[16+(i%8)*2,33+Math.floor(i/8)*3];
@@ -106,7 +107,7 @@ const MundoPruebas=(()=>{
 
   const ids=()=>[...new Set([...Object.values(POR_TIPO),...Object.values(POR_X4),MUNECO,JEFE,...RIVALES,...CLIENTES,COMPANERO])];
   // La «mazmorra» que recibe el motor. pisos infinitos: la escalera solo cambia el decorado.
-  const maz=nivel=>({id:'pruebas',nombre:'Mundo de Pruebas',pisos:Infinity,tileset:Object.keys(TilesMD.TILESETS)[0],enemigos:[],niveles:[nivel,nivel],nivel,mundo:MundoPruebas});
+  const maz=(nivel,deco)=>({id:'pruebas',nombre:'Mundo de Pruebas',pisos:Infinity,tileset:TilesMD.TILESETS[deco]?deco:Object.keys(TilesMD.TILESETS)[0],enemigos:[],niveles:[nivel,nivel],nivel,mundo:MundoPruebas});
   function escalera(E){const l=Object.keys(TilesMD.TILESETS);E.maz.tileset=l[(l.indexOf(E.maz.tileset)+1)%l.length]}
   return{W,H,ZONAS,POR_TIPO,POR_X4,ops,mapa,puebla,turno,escalera,ids,maz,ponAtaques,cambiaLider,irA,curar,companero,rival,cercano};
 })();

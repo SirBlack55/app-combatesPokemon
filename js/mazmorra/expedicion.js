@@ -152,7 +152,7 @@ function abrePruebas(){
  if(!J||!J.activo||J.panel||PiezasMD.hayVentana())return;if(ocupado()){J.luego=abrePruebas;return}
  cierraPregunta();frena();pulsadas.clear();J.panel=true;const{E}=J,j=J;
  PanelPruebas.abre({E,raiz:CASA(),cierra:()=>{if(J===j){J.panel=false;botones()}},listo:otro=>{
-  if(J!==j)return;J.panel=false;if(otro){para();O.rehace();return}
+  if(J!==j)return;J.panel=false;if(otro==='deco')suelo();else if(otro){para();O.rehace();return}
   for(const u of E.unidades){faltaSprite(u.id);Object.assign(vis(u),{x:u.x,y:u.y,hp:u.hp,dir:u.dir,est:u.est?u.est.k:null,vol:u._vi||'',forma:u.forma||null})}
   J.cam=null;J.barriga=E.barriga;J.cola.push(...E.ev.splice(0));J.eqK='';hud();botones()}})}
 
@@ -164,13 +164,19 @@ function msg(s){if(!J)return;const e=emojis(s)[0],t=(e?icono(e)+' ':'')+esc(sinE
 // Un emoji de los datos → el dibujo del objeto si lo tiene, o el emoji pasado a píxeles
 const icono=e=>DE[e]?obj(DE[e],1):e==='📋'?ic('gremio',1.5):emojiHTML(e);
 function flota(x,y,s,c,grande){const e=emojis(s)[0];J.textos.push({x,y,s:sinEmoji(s),ic:e||null,c,t:0,g:grande})}
+// El dibujo del piso. Si el decorado se mueve (los tilesets nuestros: tiles-capas.js) y está apagado, se pinta parado una sola vez
+const seMueve=()=>ajuste('md-vivo',true)&&CALIDAD.modo!=='baja'&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+function suelo(){
+ const E=J.E,j=J,M=E.mapa;TilesMD.pintarPiso(M,E.maz.tileset).then(c=>{if(J!==j||E.mapa!==M)return;
+  J.vivo=!!c.anima&&seMueve();
+  if(c.anima&&!J.vivo)c.anima(c.getContext('2d'),0,0,0,c.width,c.height,true);J.pisoC=c})}
 function empezar(e){
  const u=e.u!=null?uDe(e.u):null,v=u?vis(u):null;
  if(typeof Sonido!=='undefined')Sonido.md(e);   // js/sonido/enganche.js
  switch(e.k){
   case 'piso':{
    const E=J.E,j=J;J.pisoC=null;J.vis={};J.trampas=new Set(E.trampas.filter(t=>t.vista).map(t=>t.x+','+t.y));J.efectos=[];J.textos=[];J.cam=null;frena();
-   TilesMD.pintarPiso(E.mapa,E.maz.tileset).then(c=>{if(J===j)J.pisoC=c});
+   suelo();
    for(const w of E.unidades)vis(w);
    cartel(esc(E.maz.nombre),E.maz.mundo?'Prueba lo que quieras':'Piso '+e.piso);J.eqK='';msg(E.maz.mundo?E.maz.nombre:`${E.maz.nombre}, piso ${e.piso}`);hud();
    return{dur:1.5};
@@ -312,7 +318,7 @@ function dibujar(dt){
  const K=GolpesMD.camara(J),zz=z*K.zoom,pv=J.crit&&J.vis[J.crit.a],px=pv?(pv.x+.5)*T:J.cam.x,py=pv?(pv.y+.5)*T:J.cam.y;J.z=zz;   // zoom del crítico: el rival no se mueve de su sitio
  const X0=Math.round(w/2-(J.cam.x+sx)*z+px*(z-zz)+K.x),Y0=Math.round(h/2-(J.cam.y+sy)*z+py*(z-zz)+K.y);J.vista={z:zz,x:X0,y:Y0};
  g.setTransform(zz,0,0,zz,X0,Y0);g.imageSmoothingEnabled=false;
- if(J.pisoC)g.drawImage(J.pisoC,0,0);
+ if(J.pisoC){g.drawImage(J.pisoC,0,0);if(J.vivo)J.pisoC.anima(g,J.reloj||0,-X0/zz-1,-Y0/zz-1,(w-X0)/zz+1,(h-Y0)/zz+1)}
  const apunta=J.shift||J.girar||J.rejilla;J.reloj=(J.reloj||0)+dt;
  if(apunta)cuadricula(g,mx,my);
  if(E.mapa.letreros)letreros(g);
@@ -457,5 +463,5 @@ function minimapa(){
  for(const u of MotorMD.vivos(E)){
   const ve=u.bando==='eq'||(u.bando==='cliente'&&E.vistos[u.y*W+u.x])||(sl>=0&&sala[u.y*W+u.x]===sl)||Math.max(Math.abs(u.x-L.x),Math.abs(u.y-L.y))<=2;if(!ve)continue;
   g.fillStyle=NEGRO;g.fillRect(u.x*s-1,u.y*s-1,s+2,s+2);g.fillStyle=u.lider?'#ffe13f':u.bando==='eq'?'#5fe06a':u.bando==='cliente'?'#ffffff':'#ff4d5e';g.fillRect(u.x*s,u.y*s,s,s)}}
-return{abre,para,menu:()=>menu(),msg,faltaSprite,casillas(v){if(J)J.rejilla=v},libre:()=>!!J&&!ocupado(),donde:(x,y)=>{const r=J.cv.getBoundingClientRect(),k=r.width/J.cv.width,V=J.vista;return[r.left+(V.x+(x+.5)*T*V.z)*k,r.top+(V.y+(y+.5)*T*V.z)*k]},get activa(){return!!J}};
+return{abre,para,menu:()=>menu(),msg,faltaSprite,casillas(v){if(J)J.rejilla=v},decorado(){if(J&&J.pisoC&&J.pisoC.anima&&J.vivo!==seMueve())suelo()},libre:()=>!!J&&!ocupado(),donde:(x,y)=>{const r=J.cv.getBoundingClientRect(),k=r.width/J.cv.width,V=J.vista;return[r.left+(V.x+(x+.5)*T*V.z)*k,r.top+(V.y+(y+.5)*T*V.z)*k]},get activa(){return!!J}};
 })();

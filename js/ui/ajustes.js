@@ -214,6 +214,8 @@ Ajustes.añade('aventura',{id:'av-manual',n:'Control manual',d:'En los combates,
 Ajustes.añade('aventura',{id:'av-claves',n:'🧪 Objetos clave',d:'La Megapulsera, el Orbe Teracristal, la Maximuñequera y todas las megapiedras para esta partida. Sin esto no se consiguen: llegarán con Kalos, Galar y Paldea.',boton:'Dar',tipo:'accion',pon:()=>ModoAventura.prueba()});
 Ajustes.añade('mazmorra',{id:'md-zoom',n:'Tamaño del mapa',d:'De cerca se ven menos casillas y más grandes.',tipo:'lista',op:{cerca:'Cerca',normal:'Normal',lejos:'Lejos'},def:'normal',pon:()=>{}});
 Ajustes.añade('mazmorra',{id:'md-casillas',n:'Casillas siempre a la vista',d:'Dibuja la cuadrícula y a quién llegan tus ataques. En el ordenador también se quita y se pone con la G.',tipo:'si',def:false,pon:v=>ExpedicionMD.casillas(!!v)});
+Ajustes.añade('mazmorra',{id:'md-vivo',n:'Decorado animado',d:'El agua, los rayos y las luces se mueven en las mazmorras que los tienen. Con la calidad gráfica en Baja, se quedan quietos.',tipo:'si',def:true,pon:()=>{}});
+Ajustes.alCambiar(()=>ExpedicionMD.decorado());   // también al cambiar la calidad gráfica
 Ajustes.añade('mazmorra',{id:'md-test',n:'🧪 Test de personalidad',d:'El que sale al empezar una partida. Puedes hacerlo las veces que quieras: la tuya no cambia.',boton:'Hacer',tipo:'accion',pon:()=>ModoMazmorra.prueba('test')});
 Ajustes.añade('mazmorra',{id:'md-rango',n:'🧪 Subir de rango',d:'Tu equipo pasa al siguiente rango del gremio.',boton:'Subir',tipo:'accion',pon:()=>ModoMazmorra.prueba('rango')});
 Ajustes.añade('torres',{id:'torres-num',n:'Números de daño',d:'El daño de cada golpe y la vida de las torres. En amarillo, los que son eficaces.',tipo:'si',def:true,pon:v=>ModoTorres.ajusta('num',!!v)});

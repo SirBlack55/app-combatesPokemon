@@ -6,8 +6,9 @@ const TilesMD=(()=>{
   // agua = primera columna del bloque de agua (24 si la hoja tiene la columna 'Unused ground', 21 si no la tiene)
   // m1/m2 = piezas de muro que tienen variante en "Wall Alt. 1" y "Wall Alt. 2" (las que están vacías en la hoja no se usan)
   const TILESETS={
-    'valle-yermo':{src:'img/mazmorras/tilesets/valle-yermo.png',agua:24,m1:[1,100,102,201,101],m2:[1,100,102,201,101]},
-    'pradera-celebi':{src:'img/mazmorras/tilesets/praderaCelebi.png',agua:21,m1:[1,103,100,102,201,101],m2:[101]},
+    'valle-yermo':{n:'Valle Yermo',src:'img/mazmorras/tilesets/valle-yermo.png',agua:24,m1:[1,100,102,201,101],m2:[1,100,102,201,101]},
+    'pradera-celebi':{n:'Pradera del Tiempo',src:'img/mazmorras/tilesets/praderaCelebi.png',agua:21,m1:[1,103,100,102,201,101],m2:[101]},
+    'central':{n:'Central Abandonada',src:'img/mazmorras/tilesets/central.png',capas:typeof TILES_CENTRAL!=='undefined'?TILES_CENTRAL:null},   // dibujado por nosotros: docs/dibujos/central.py
   };
   const X0=9,Y0=163,P=25,T=24;   // origen de la rejilla, paso y tamaño de cada tile en la hoja
   // Vecinos iguales (bits N=1 NE=2 E=4 SE=8 S=16 SO=32 O=64 NO=128) → columna*100+fila dentro del bloque de 3 columnas.
@@ -32,11 +33,13 @@ const TilesMD=(()=>{
     return m;
   }
   const azar=(x,y)=>{let h=(x*374761393+y*668265263)>>>0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+  const ORDEN=Object.keys(PIEZA).map(Number).sort((a,b)=>a-b);   // en qué columna va cada máscara en los tilesets por capas
   // Dibuja el piso entero en un canvas aparte (1 px = 1 px de la hoja). Se hace una vez por piso.
   async function pintarPiso(mapa,tileset){
     const im=await imagen(tileset),{ancho:W,alto:H,c}=mapa,col0={0:3,1:12,2:TILESETS[tileset].agua||24};
     const lienzo=document.createElement('canvas');lienzo.width=W*T;lienzo.height=H*T;
     const g=lienzo.getContext('2d');g.imageSmoothingEnabled=false;
+    if(im&&TILESETS[tileset].capas)return CapasMD.pinta(lienzo,im,TILESETS[tileset].capas,mapa,mascara,ORDEN);   // los nuestros: tiles-capas.js. El lienzo trae además anima()
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
       const tipo=c[y*W+x],m=mascara(mapa,x,y),p=PIEZA[m]??101;let col=col0[tipo]+Math.floor(p/100);const fila=p%100;
       if(im){

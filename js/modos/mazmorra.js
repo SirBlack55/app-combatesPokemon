@@ -166,7 +166,7 @@ const ModoMazmorra=(()=>{
   try{D=await DatosMD.preparar(ids,nivelMax,(n,t)=>va(.04+.9*n/(t||ids.length*3)));for(const k of c.movs)try{D.mov[k]=await DatosMD.movimiento(k)}catch(e){}
    sp[c.id]=await SpritesMD.cargar(c.id);await TilesMD.imagen(Object.keys(TilesMD.TILESETS)[0])}catch(e){return falla(yo,base)}
   if(vez!==yo)return;   // ha vuelto atrás mientras cargaba
-  const E=MotorMD.nuevaExpedicion({maz:MundoPruebas.maz(c.nivel),D,equipo:[{id:c.id,nivel:c.nivel}],mochila:[]});if(c.movs.length)MundoPruebas.ponAtaques(E,c.movs,c.nv);
+  const E=MotorMD.nuevaExpedicion({maz:MundoPruebas.maz(c.nivel,c.deco),D,equipo:[{id:c.id,nivel:c.nivel}],mochila:[]});if(c.movs.length)MundoPruebas.ponAtaques(E,c.movs,c.nv);
   juega(E,sp,()=>base());for(const id of ids)ExpedicionMD.faltaSprite(id);   // el resto de sprites van apareciendo
   ExpedicionMD.msg('Pulsa «Pruebas» para elegir Pokémon, ataques y a qué zona ir.')}
 
